@@ -7,7 +7,8 @@ import { industries } from '../../data/industries';
 export function getStaticPaths() { return cases.map((c) => ({ params: { slug: c.slug }, props: { c } })); }
 const { c } = Astro.props;
 const pk = packages.find((p) => p.name === c.pkg)!;
-const next = cases[(cases.indexOf(c) + 1) % cases.length];
+const ix = cases.indexOf(c), next = cases[(ix + 1) % cases.length], prev = cases[(ix - 1 + cases.length) % cases.length];
+const jumps = [['problem', 'Problem'], ['approach', 'Approach'], ['built', 'What we built'], ['arch', 'Stack'], ['screens', 'Screens'], ['results', c.demo ? 'Results' : 'Scope'], ['outcome', 'Outcome']];
 const related = cases.filter((x) => x !== c && (x.cat === c.cat || x.ind === c.ind)).slice(0, 3);
 const svc = services.filter((x) => c.svcs.includes(x.slug));
 const ind = industries.find((i) => i.slug === c.ind);
@@ -15,12 +16,13 @@ const live = !!c.demo;
 ---
 <Base title={`${c.name} — concept case study`} description={c.summary}>
   <section class="wrap pt-14 md:pt-20">
-    <nav aria-label="Breadcrumb" class="text-[13.5px] mut"><a href="/work" class="nl">Work</a> / <span aria-current="page">{c.name}</span></nav>
+    <div class="flex flex-wrap justify-between items-center gap-3"><nav aria-label="Breadcrumb" class="text-[13.5px] mut"><a href="/" class="nl">Home</a> / <a href="/work" class="nl">Work</a> / <span aria-current="page">{c.name}</span></nav><div class="pn11" aria-label="Browse projects"><a href={`/work/${prev.slug}`} rel="prev" aria-label={`Previous project: ${prev.name}`}>← <span>{prev.name}</span></a><span class="mut text-[13px] tabular-nums">{ix + 1} / {cases.length}</span><a href={`/work/${next.slug}`} rel="next" aria-label={`Next project: ${next.name}`}><span>{next.name}</span> →</a></div></div>
     <div class="flex flex-wrap gap-2 mt-6"><span class="tag tag-sig">{c.status}</span><span class="tag">{c.kind}</span><span class="tag">{c.cat}</span>{ind && <a href={`/industries/${ind.slug}`} class="tag no-underline">{ind.name}</a>}</div>
     <h1 class="h1 mt-4 max-w-[20ch]" style="font-size:clamp(36px,4.8vw,60px)">{c.name}. <span class="dim">{c.summary}</span></h1>
     <div class="card !py-4 mt-8 text-[14px] flex gap-3 items-start" role="note"><span aria-hidden="true">ⓘ</span><p class="mut"><b style="color:var(--txt)" class="font-medium">This is a concept, not a client project.</b> The business is fictional. {live ? ' The build, the code and the measured numbers are real, and the scope and timeline are what we\'d quote for a real client.' : ' This is a concept design: the screens are high-fidelity UI mockups and the build plan is what we would quote. It has not been built or launched, so there are no measured results.'}</p></div>
   </section>
   <section class="wrap mt-10"><div class="cs9"><a href={c.demo || '#screens'} class="frame block"><div class="fb"><b></b><b></b><b></b><span class="ml-3 truncate">{c.url}</span></div><img src={`/img/${c.img}-1600.webp`} srcset={`/img/${c.img}-800.webp 800w, /img/${c.img}-1600.webp 1600w`} sizes="100vw" alt={`${c.name} main screen`} width="1600" height="1000" loading="eager" class="w-full" /></a><div class="ph9 cs9p"><div class="nt"></div><img class="on" src={`/img/${c.mobile}.webp`} alt={`${c.name} mobile screen`} width="780" height="1688" loading="eager" /></div></div></section>
+  <nav class="band sticky top-[68px] z-30 qj11" aria-label="Jump to section" style="backdrop-filter:blur(12px)"><div class="wrap flex gap-6 overflow-x-auto py-3 text-[14px]">{jumps.map(([h, l]) => <a href={`#${h}`} class="nl whitespace-nowrap" data-spy>{l}</a>)}</div></nav>
   <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-12">
     <aside class="lg:col-span-4 order-2 lg:order-1"><div class="card lg:sticky lg:top-24 grid gap-5 text-[14.5px]">
       <div><div class="mut text-[13px]">Package</div><a href={`/services/${pk.slug}`} class="font-medium nl">{pk.name}</a></div>
@@ -31,19 +33,20 @@ const live = !!c.demo;
       {live && <a href={c.demo} class="btn w-full">Open live demo</a>}<a href={`/start?like=${c.slug}`} class="btn btn-sig w-full">Build something like this</a><button class="btn btn-ghost w-full" data-ask={`I want something like ${c.name} (${c.kind}). What would it cost?`}>Ask about this project</button>
     </div></aside>
     <div class="lg:col-span-8 order-1 lg:order-2 prose max-w-none">
-      <h2>The problem</h2><p>{c.problem}</p>
-      <h2>Our approach</h2><ol>{c.approach.map((a) => <li>{a}</li>)}</ol>
-      <h2>What we built</h2><ul>{c.built.map((a) => <li>{a}</li>)}</ul>
-      <h2>Stack & architecture</h2>
+      <h2 id="problem">The problem</h2><p>{c.problem}</p>
+      <h2 id="approach">Our approach</h2><ol>{c.approach.map((a) => <li>{a}</li>)}</ol>
+      <h2 id="built">What we built</h2><ul>{c.built.map((a) => <li>{a}</li>)}</ul>
+      <h2 id="arch">Stack & architecture</h2>
       <div class="not-prose arch9 mt-4">{c.arch.map(([k, v], i) => <div class="ab"><span class="num">{String(i + 1).padStart(2, '0')} · {k}</span><div class="text-[14.5px] mt-1">{v}</div></div>)}</div>
       <h2 id="screens">Screens</h2>
       <div class="not-prose grid gap-4 mt-4">{c.screens.map(([im, cap]) => <figure class="frame"><img src={`/img/${im}-1600.webp`} srcset={`/img/${im}-800.webp 800w, /img/${im}-1600.webp 1600w`} sizes="(max-width:1024px) 100vw, 66vw" alt={cap} width="1600" height="1000" loading="lazy" class="w-full" /><figcaption class="mut text-[13px] px-4 py-3">{cap}</figcaption></figure>)}</div>
-      <h2>{live ? 'Measured results' : 'Planned scope'}</h2>
+      <h2 id="results">{live ? 'Measured results' : 'Planned scope'}</h2>
       <p>{live ? 'Measured on the live concept demo with Lighthouse (mobile) and manual counts. Because this isn\'t a real business, we don\'t report revenue or conversion figures.' : 'Design and planning figures only. Nothing here is a measured result.'}</p>
       <div class="not-prose grid grid-cols-3 gap-3 mt-4">{c.measured.map(([k, v]) => <div class="card"><div class="text-[26px] font-semibold tracking-tight">{v}</div><div class="mut text-[13px] mt-1">{k}</div></div>)}</div>
-      <h2>Outcome</h2><p>{c.outcome}</p>
+      <h2 id="outcome">Outcome</h2><p>{c.outcome}</p>
     </div>
   </div></section>
   {related.length > 0 && <section class="wrap mb-6"><h2 class="h3">Related projects</h2><div class="grid md:grid-cols-3 gap-4 mt-5">{related.map((r) => <a href={`/work/${r.slug}`} class="pc9 in"><div class="pv"><img src={`/img/${r.img}-800.webp`} alt="" width="800" height="500" loading="lazy" /></div><div class="pb"><span class="tag">{r.status}</span><h3 class="text-[17px] font-semibold mt-2">{r.name}</h3><p class="mut text-[13.5px]">{r.kind}</p></div></a>)}</div></section>}
-  <section class="wrap"><a href={`/work/${next.slug}`} class="card card-h no-underline flex justify-between items-center !p-8"><div><div class="mut text-[13px]">Next case study</div><div class="h3 mt-1">{next.name}</div></div><span aria-hidden="true" class="text-2xl">→</span></a></section>
+  <section class="wrap grid sm:grid-cols-2 gap-4"><a href={`/work/${prev.slug}`} class="card card-h no-underline flex gap-4 items-center !p-8"><span aria-hidden="true" class="text-2xl">←</span><div><div class="mut text-[13px]">Previous case study</div><div class="h3 mt-1">{prev.name}</div></div></a><a href={`/work/${next.slug}`} class="card card-h no-underline flex justify-between items-center !p-8"><div><div class="mut text-[13px]">Next case study</div><div class="h3 mt-1">{next.name}</div></div><span aria-hidden="true" class="text-2xl">→</span></a></section>
+  <div class="sb11" data-sb11 aria-label="Project actions" role="region"><div class="wrap flex items-center gap-3"><div class="min-w-0 flex-1"><b class="block truncate text-[14.5px]">{c.name}</b><span class="mut text-[13px] hidden sm:inline tabular-nums">Similar build: <span data-usd={pk.min} data-max={pk.max}>${pk.min.toLocaleString()}–{pk.max.toLocaleString()}</span> · {c.timeline}</span></div><button class="btn btn-sm btn-ghost" data-ask={`I want something like ${c.name} (${c.kind}). What would it cost?`}>Ask</button><a href={`/start?like=${c.slug}`} class="btn btn-sm btn-sig">Build like this</a></div></div>
 </Base>

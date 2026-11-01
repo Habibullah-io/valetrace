@@ -3,3 +3,5 @@ dist
 .env
 .astro
 .admin-password
+.dev.vars
+.wrangler

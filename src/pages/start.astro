@@ -12,8 +12,10 @@ const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.ki
     <h1 class="h1 mt-4" style="font-size:clamp(34px,4.4vw,56px)"><span class="grad">Start your project.</span> <span class="dim">See a price range instantly.</span></h1>
     <div class="grid lg:grid-cols-12 gap-8 mt-10 items-start">
       <form id="wz" class="lg:col-span-8 card !p-6 md:!p-8 wz8" novalidate>
-        <ol class="wz8-steps" aria-label="Steps">{['Service', 'Features', 'Scope', 'Files', 'You'].map((t, i) => <li data-s={i}><span>{i + 1}</span>{t}</li>)}</ol>
+        <ol class="wz8-steps" aria-label="Steps">{['Service', 'Features', 'Scope', 'Files', 'You'].map((t, i) => <li data-s={i}><button type="button" class="wz11-go" data-go={i} aria-label={`Step ${i + 1}: ${t}`}><span>{i + 1}</span>{t}</button></li>)}</ol>
         <div class="wz8-bar"><b></b></div>
+        <div class="wz11-st"><span id="wsl" aria-live="polite">Step 1 of 5 · Service</span><span id="wsv" class="mut"></span></div>
+        <div id="wrs" class="wz11-rs hidden" role="status">Welcome back — we restored your draft. <button type="button" class="nl" id="wrsx">Start over</button></div>
         <section data-step="0"><h2 class="h3">What are we building?</h2><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(SERVICES).map(([k, s], i) => <label class="opt8"><input type="radio" name="service" value={k} checked={i === 0} /><span><b>{s.label}</b><em>from ${s.base[0].toLocaleString('en-US')}</em></span></label>)}</div></section>
         <section data-step="1" hidden><h2 class="h3">Which features do you need?</h2><p class="mut text-[14.5px] mt-1">Pick any — the estimate updates live.</p><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(FEATURES).map(([k, f]) => <label class="opt8"><input type="checkbox" name="features" value={k} /><span><b>{f[0]}</b><em>+${f[1].toLocaleString('en-US')}</em></span></label>)}</div></section>
         <section data-step="2" hidden><h2 class="h3">Scope &amp; timing</h2>
@@ -24,7 +26,7 @@ const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.ki
         <section data-step="3" hidden><h2 class="h3">Attach anything useful</h2><p class="mut text-[14.5px] mt-1">Briefs, wireframes, brand guides, screenshots, spreadsheets. Bigger files? Paste a Drive/Figma link in the description.</p><div id="watt" class="mt-5"></div>
           <label class="font-medium block mt-6 mb-2" for="ex">Existing website or app (optional)</label><input id="ex" name="existing" maxlength="300" placeholder="https://" /></section>
         <section data-step="4" hidden><h2 class="h3">Where should we send the fixed quote?</h2>
-          <div class="grid sm:grid-cols-2 gap-4 mt-5"><div><label class="font-medium block mb-2" for="wn">Name *</label><input id="wn" name="name" required autocomplete="name" maxlength="120" /></div><div><label class="font-medium block mb-2" for="we">Email *</label><input id="we" name="email" type="email" required autocomplete="email" maxlength="200" /></div></div>
+          <div class="grid sm:grid-cols-2 gap-4 mt-5"><div><label class="font-medium block mb-2" for="wn">Name *</label><input id="wn" name="name" required autocomplete="name" maxlength="120" aria-describedby="wne" /><p id="wne" class="fe11" aria-live="polite"></p></div><div><label class="font-medium block mb-2" for="we">Email *</label><input id="we" name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby="wee" /><p id="wee" class="fe11" aria-live="polite"></p></div></div>
           <label class="font-medium block mt-4 mb-2" for="wc">Company (optional)</label><input id="wc" name="company" autocomplete="organization" maxlength="120" />
           <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /></section>
         <p id="werr" role="alert" class="text-[14px] mt-4" style="color:var(--bad)"></p>
@@ -53,19 +55,34 @@ const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.ki
     document.getElementById('elines')!.innerHTML = [`<li class="flex justify-between"><span>${SERVICES[v.service].label}</span><span class="mut">base</span></li>`, ...v.features.map((k) => `<li class="flex justify-between"><span>${FEATURES[k][0]}</span><span class="mut">+${usd(FEATURES[k][1])}</span></li>`)].join(''); }
   function show(n: number) { i = n; steps.forEach((s, k) => (s.hidden = k !== n)); dots.forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
     (f.querySelector('.wz8-bar b') as HTMLElement).style.width = ((n + 1) / steps.length) * 100 + '%'; (document.getElementById('wb') as HTMLButtonElement).disabled = n === 0;
-    document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true }); }
-  f.addEventListener('input', calc); calc(); show(0);
+    document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true });
+    document.getElementById('wsl')!.textContent = `Step ${n + 1} of ${steps.length} · ${NAMES[n]}`; dots.forEach((d, k) => d.querySelector('button')!.setAttribute('aria-current', k === n ? 'step' : 'false')); persist(); }
+  const NAMES = ['Service', 'Features', 'Scope', 'Files', 'You'], DK = 'vs_brief_draft';
+  const persist = () => { try { const d = new FormData(f); const o: any = { step: i, v: {} as any }; for (const [k, v] of d.entries()) { if (k === '_gotcha' || typeof v !== 'string') continue; (o.v[k] ||= []).push(v); } localStorage.setItem(DK, JSON.stringify(o)); const sv = document.getElementById('wsv')!; sv.textContent = 'Draft saved'; } catch {} };
+  const restore = () => { try { const o = JSON.parse(localStorage.getItem(DK) || 'null'); if (!o) return 0;
+    f.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((x) => (x.checked = (o.v[x.name] || []).includes(x.value)));
+    Object.entries(o.v as Record<string, string[]>).forEach(([k, vs]) => { f.querySelectorAll<HTMLInputElement>(`[name="${k}"]`).forEach((el) => { if (el.type === 'radio') el.checked = vs.includes(el.value); else if (el.type !== 'checkbox' && el.type !== 'file') el.value = vs[0]; }); });
+    document.getElementById('wrs')!.classList.remove('hidden'); return Math.min(+o.step || 0, steps.length - 1); } catch { return 0; } };
+  const fe = (inp: HTMLInputElement, out: string, msg: string) => { const bad = inp.type === 'email' ? !inp.value.trim() || !inp.checkValidity() : !inp.value.trim(); inp.setAttribute('aria-invalid', String(bad)); document.getElementById(out)!.textContent = bad ? msg : ''; return !bad; };
+  const wn = document.getElementById('wn') as HTMLInputElement, we = document.getElementById('we') as HTMLInputElement;
+  wn.addEventListener('blur', () => fe(wn, 'wne', 'Please add your name.')); we.addEventListener('blur', () => fe(we, 'wee', 'Enter a valid email, like you@company.com.'));
+  [wn, we].forEach((x) => x.addEventListener('input', () => x.getAttribute('aria-invalid') === 'true' && fe(x, x === wn ? 'wne' : 'wee', x === wn ? 'Please add your name.' : 'Enter a valid email, like you@company.com.')));
+  let pt = 0; f.addEventListener('input', () => { calc(); clearTimeout(pt); pt = window.setTimeout(persist, 250); });
+  f.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => show(+b.dataset.go!)));
+  f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'checkbox') { e.preventDefault(); document.getElementById('wf')!.click(); } });
+  document.getElementById('wrsx')!.onclick = () => { localStorage.removeItem(DK); f.reset(); document.getElementById('wrs')!.classList.add('hidden'); calc(); show(0); };
+  const st0 = restore(); calc(); show(st0);
   document.getElementById('wb')!.onclick = () => show(Math.max(0, i - 1));
   document.getElementById('wf')!.onclick = async () => {
     const err = document.getElementById('werr')!; err.textContent = '';
     if (i < steps.length - 1) return show(i + 1);
     const d = new FormData(f), b = document.getElementById('wf') as HTMLButtonElement;
-    if (!String(d.get('name')).trim() || !(f.elements.namedItem('email') as HTMLInputElement).checkValidity() || !d.get('email')) { err.textContent = 'Please add your name and a valid email.'; return; }
+    const okN = fe(wn, 'wne', 'Please add your name.'), okE = fe(we, 'wee', 'Enter a valid email, like you@company.com.'); if (!okN || !okE) { err.textContent = 'Please fix the highlighted fields.'; (okN ? we : wn).focus(); return; }
     b.disabled = true; b.setAttribute('aria-busy', 'true'); const v = val();
     try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(d), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, timeline: v.speed, estimate: last, attachments: att.tokens(), call: !!d.get('call') }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send'); (window as any).vsConv?.('brief');
-      f.classList.add('hidden'); document.getElementById('wdone')!.classList.remove('hidden'); toast('Brief sent'); }
-    catch (e: any) { err.textContent = e.message; } b.disabled = false; b.removeAttribute('aria-busy'); };
+      localStorage.removeItem(DK); f.classList.add('hidden'); const dn = document.getElementById('wdone')!; dn.classList.remove('hidden'); dn.setAttribute('tabindex', '-1'); dn.focus(); toast('Brief sent'); }
+    catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@verishipped.com.'; } b.disabled = false; b.removeAttribute('aria-busy'); };
 </script>
 <script is:inline define:vars={{ likeMap }}>
   (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like the ${likeMap[k]} concept project: `; })();

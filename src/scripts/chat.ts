@@ -56,7 +56,7 @@ root.innerHTML = `
   <div class="vc-ttl"><div class="vc-name">VeriShipped</div><div class="vc-sub"><span class="vc-dot"></span>Assistant · Text-only · written replies within 1 business day</div></div>
   <button class="vc-ib" data-a="new" title="New conversation" aria-label="Start a new conversation">${ic(I.new)}</button>
   <button class="vc-ib vc-hide-m" data-a="exp" title="Expand" aria-label="Expand chat">${ic(I.exp)}</button>
-  <button class="vc-ib" data-a="close" title="Close (Esc)" aria-label="Close chat">${ic(I.x)}</button>
+  <button class="vc-ib" data-a="close" title="Minimise (Esc) — your conversation is kept" aria-label="Minimise chat">${ic(I.x)}</button>
 </div>
 <div class="vc-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="-1"></div>
 <form class="vc-form" novalidate>
@@ -72,6 +72,12 @@ document.body.append(root);
 const log = root.querySelector('.vc-log') as HTMLElement, form = root.querySelector('form')!, ta = root.querySelector('textarea')!, sendB = root.querySelector('.vc-send') as HTMLButtonElement;
 const launcher = document.getElementById('chatBtn');
 let busy = false, ctrl: AbortController | null = null;
+// v11: keep the unsent draft, and swipe the header down to minimise on mobile
+ta.value = sessionStorage.getItem('vs_chat_draft') || '';
+ta.addEventListener('input', () => sessionStorage.setItem('vs_chat_draft', ta.value));
+form.addEventListener('submit', () => sessionStorage.removeItem('vs_chat_draft'));
+{ const hd = root.querySelector('.vc-head') as HTMLElement; let y0 = 0; hd.addEventListener('touchstart', (e) => (y0 = e.touches[0].clientY), { passive: true });
+  hd.addEventListener('touchend', (e) => { if (e.changedTouches[0].clientY - y0 > 60) close(); }, { passive: true }); }
 
 function welcome() {
   log.innerHTML = `<div class="vc-wel">
@@ -168,7 +174,7 @@ async function stream() {
   busy = true; setBusy(true);
   const a: Msg = { role: 'assistant', content: '', t: Date.now() }; st.msgs.push(a); const i = st.msgs.length - 1;
   const el = bubble({ ...a, content: '' }, i); const b = el.querySelector('.vc-md') as HTMLElement; el.querySelector('.vc-meta')!.classList.add('vc-wait');
-  b.innerHTML = `<span class="vc-think">Thinking</span>`; log.append(el); scroll(true);
+  b.innerHTML = `<span class="vc-think" role="status">Typing<span class="vc-dots11" aria-hidden="true"><i></i><i></i><i></i></span></span>`; log.append(el); scroll(true);
   ctrl = new AbortController();
   try {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
