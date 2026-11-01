@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { steps, docs } from '../data/site';
+const detail = [
+  ['You get', 'A price range in writing, and an honest recommendation even if it is a smaller package.'],
+  ['You get', 'A spec listing every screen, acceptance tests, milestones and one fixed price. You sign it in the portal.'],
+  ['You get', 'A private staging link updated as we go, plus written progress notes in the portal.'],
+  ['You get', 'A test report, security scan results and a Lighthouse report for the main pages.'],
+  ['You get', 'A checklist to approve against. The balance is only due once you approve.'],
+  ['You get', 'Repo, accounts, docs and a walkthrough video. Your warranty starts the day you go live.'],
+];
+---
+<Base title="Process" description="How a VeriShipped project runs: brief, written spec, build on staging, tests, approval and handover. Download sample documents.">
+  <PageHead eyebrow="Process" title="Six steps, all in writing." dim="You always know what's next and what it costs." lead="The same process for a $750 audit and a $12,000 MVP. It exists to remove surprises: on price, on scope, and on what you receive at the end." />
+  <section class="sec"><div class="wrap">
+    <ol class="grid gap-px rounded-[var(--r2)] overflow-hidden border" style="border-color:var(--line);background:var(--line)">
+      {steps.map((s, i) => <li class="grid md:grid-cols-12 gap-4 p-6 md:p-8" style="background:var(--panel)">
+        <div class="md:col-span-3"><div class="num">Step {String(i + 1).padStart(2, '0')}</div><div class="mut text-[14px] mt-1">{s.t}</div></div>
+        <div class="md:col-span-5"><h2 class="h3">{s.title}</h2><p class="mut mt-2">{s.d}</p></div>
+        <div class="md:col-span-4 text-[14.5px]"><span class="tag">{detail[i]?.[0]}</span><p class="mt-2" style="color:var(--txt2)">{detail[i]?.[1]}</p></div>
+      </li>)}
+    </ol>
+  </div></section>
+  <section id="documents" class="sec !pt-0"><div class="wrap">
+    <div class="max-w-[640px]"><div class="eyebrow">Documents</div><h2 class="h2 mt-3">See exactly what you'll receive.</h2><p class="mut mt-3">Real templates with fictional client details. These are the documents every project runs on.</p></div>
+    <div class="grid md:grid-cols-3 gap-4 mt-10">{docs.map((d) => <a href={d.file} download class="card card-h no-underline flex flex-col">
+      <div class="w-10 h-12 rounded-md border grid place-items-center text-[10px] font-semibold" style="border-color:var(--line2);color:var(--acc)">PDF</div>
+      <h3 class="font-medium mt-5">{d.title}</h3><p class="mut text-[14.5px] mt-1.5 flex-1">{d.d}</p><span class="mt-5 text-[14px] font-medium">Download →</span></a>)}</div>
+  </div></section>
+  <section class="wrap"><div class="card !p-8 md:!p-10 flex flex-wrap items-center justify-between gap-6"><div><h2 class="h3">Ready for step one?</h2><p class="mut mt-1">Send a project brief. You'll get an instant range and a written reply within 1 business day.</p></div><a href="/start" class="btn btn-sig">Send a brief</a></div></section>
+</Base>

@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+const posts = Object.values(import.meta.glob('./*.md', { eager: true })) as any[];
+posts.sort((a, b) => +new Date(b.frontmatter.date) - +new Date(a.frontmatter.date));
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+---
+<Base title="Journal" description="Practical notes on building, launching and buying websites and apps.">
+  <PageHead eyebrow="Journal" title="Notes on building and buying software." lead="Practical, no-fluff writing for founders and small business owners." />
+  <section class="wrap-n mt-10">
+    <div class="relative"><label for="bs" class="sr-only">Search the journal</label>
+      <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 mut" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="bs" type="search" placeholder="Search posts…" class="!pl-10" autocomplete="off" /><kbd class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:block">/</kbd></div>
+    <ol id="pl" class="mt-6" aria-live="polite">
+      {posts.map((p) => (
+        <li data-q={`${p.frontmatter.title} ${p.frontmatter.description}`.toLowerCase()}><a href={p.url} class="block py-6 border-b no-underline group" style="border-color:var(--line)">
+          <div class="mut text-[13px]">{fmt(p.frontmatter.date)} · {p.frontmatter.read} min read</div>
+          <h2 class="text-[21px] font-semibold tracking-[-.02em] mt-1.5 group-hover:text-[var(--acc)] transition-colors">{p.frontmatter.title}</h2>
+          <p class="mut mt-1.5 text-[15.5px]">{p.frontmatter.description}</p></a></li>))}
+    </ol>
+    <div id="none" class="empty mt-6 hidden">No posts match "<span id="nq"></span>". <button id="clr" class="underline">Clear search</button></div>
+  </section>
+</Base>
+<script>
+  import { esc } from '../../scripts/fx';
+  const ol = document.getElementById('pl')!, inp = document.getElementById('bs') as HTMLInputElement;
+  const filter = () => { const q = inp.value.trim().toLowerCase(); let n = 0;
+    ol.querySelectorAll<HTMLElement>('li').forEach((li) => { const ok = !q || q.split(/\s+/).every((w) => li.dataset.q!.includes(w)); li.hidden = !ok; if (ok) n++; });
+    document.getElementById('none')!.classList.toggle('hidden', n > 0); document.getElementById('nq')!.textContent = inp.value; };
+  inp.addEventListener('input', filter); document.getElementById('clr')!.onclick = () => { inp.value = ''; filter(); inp.focus(); };
+  addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') { e.preventDefault(); inp.focus(); } });
+  const q0 = new URLSearchParams(location.search).get('q'); if (q0) { inp.value = q0; }
+  fetch('/api/posts').then((r) => r.json()).then((j) => {
+    (j.posts || []).forEach((p: any) => ol.insertAdjacentHTML('afterbegin', `<li data-q="${esc(`${p.title} ${p.excerpt}`.toLowerCase())}"><a href="/blog/post/?s=${encodeURIComponent(p.slug)}" class="block py-6 border-b no-underline group" style="border-color:var(--line)"><div class="mut text-[13px]">${esc((p.created_at || '').slice(0, 10))}</div><h2 class="text-[21px] font-semibold tracking-[-.02em] mt-1.5 group-hover:text-[var(--acc)] transition-colors">${esc(p.title)}</h2><p class="mut mt-1.5 text-[15.5px]">${esc(p.excerpt)}</p></a></li>`));
+    filter();
+  }).catch(() => {});
+  filter();
+</script>

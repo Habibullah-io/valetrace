@@ -1,0 +1,243 @@
+// VeriShipped platform API: auth, portal, proposals, invoices, files, booking, CMS, newsletter, analytics, admin CRM
+import { admin6 } from '../_lib/admin6.js';
+import { public7, admin7 } from '../_lib/v7.js';
+import { public8, admin8, portal8 } from '../_lib/v8.js';
+import { json, ipOf, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body } from '../_lib/util.js';
+
+const now = () => Math.floor(Date.now() / 1000);
+const bad = (m, s = 400) => json({ ok: false, error: m }, s);
+const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
+const MAX_FILE = 1.5 * 1024 * 1024; // D1 fallback cap; R2 (FILES binding) allows 25MB
+const STAGES = ['new', 'contacted', 'call', 'proposal', 'won', 'lost'];
+const MILESTONES = ['Kickoff & written spec', 'Design approved', 'Build on staging', 'QA, tests & security review', 'Launch & handoff'];
+
+async function magicLink(env, origin, email, subject, intro) {
+  const t = rand(32), h = await sha(t), link = `${origin}/api/auth/verify?t=${t}`;
+  const sent = await notify(env, subject, `${intro}\n\nSign in (link valid for 30 minutes, single use):\n${link}\n\n— VeriShipped`, email);
+  await env.DB.prepare('INSERT INTO magic (hash,email,exp,dev_link) VALUES (?,?,?,?)').bind(h, email, now() + 1800, sent === 'sent' ? null : link).run();
+  return sent;
+}
+async function upsertUser(env, email, name = '', company = '') {
+  await env.DB.prepare('INSERT INTO users (email,name,company) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,\'\'),users.name), company=COALESCE(NULLIF(excluded.company,\'\'),users.company)').bind(email, name, company).run();
+  return env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
+}
+function slotsFor(days = 14) {
+  const out = [], d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
+  for (let i = 1; i <= days; i++) {
+    const d = new Date(d0.getTime() + i * 86400000), wd = d.getUTCDay(); if (wd === 0 || wd === 6) continue;
+    for (let m = 16 * 60; m <= 23 * 60; m += 30) out.push(new Date(d.getTime() + m * 60000).toISOString().slice(0, 16) + 'Z'); // 9:00–16:00 PT (PDT)
+  }
+  return out;
+}
+async function hmac(secret, msg) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function ownsProject(env, uid, pid) { return !!(await env.DB.prepare('SELECT 1 FROM projects WHERE id=? AND user_id=?').bind(pid, uid).first()); }
+async function saveFile(env, pid, f, by) {
+  if (!f || typeof f === 'string') throw new Error('No file');
+  const lim = env.FILES ? 25 * 1024 * 1024 : MAX_FILE; if (f.size > lim) throw new Error(`File too large (max ${Math.round(lim / 1048576 * 10) / 10}MB)`);
+  const name = clip(f.name, 120).replace(/[^\w.\- ]/g, '_'), buf = await f.arrayBuffer();
+  if (env.FILES) { const key = `p${pid}/${rand(8)}-${name}`; await env.FILES.put(key, buf, { httpMetadata: { contentType: f.type } }); await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,uploaded_by) VALUES (?,?,?,?,?,?)').bind(pid, name, f.size, f.type, 'r2:' + key, by).run(); }
+  else await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,data,uploaded_by) VALUES (?,?,?,?,?,?,?)').bind(pid, name, f.size, f.type, 'd1', buf, by).run();
+}
+async function sendFile(env, id) {
+  const f = await env.DB.prepare('SELECT * FROM files WHERE id=?').bind(id).first(); if (!f) return bad('Not found', 404);
+  let data = f.data; if (f.store?.startsWith('r2:')) { const o = await env.FILES?.get(f.store.slice(3)); if (!o) return bad('Missing', 404); data = o.body; }
+  else data = new Uint8Array(data);
+  return new Response(data, { headers: { 'content-type': f.type || 'application/octet-stream', 'content-disposition': `attachment; filename="${f.name}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
+}
+async function portalData(env, uid) {
+  const q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
+  const [proposals, projects, invoices] = await Promise.all([q('SELECT * FROM proposals WHERE user_id=? ORDER BY id DESC', uid), q('SELECT * FROM projects WHERE user_id=? ORDER BY id DESC', uid), q('SELECT id,project_id,label,amount,status,paid_at,created_at FROM invoices WHERE user_id=? ORDER BY id DESC', uid)]);
+  for (const p of projects) {
+    [p.milestones, p.files, p.messages] = await Promise.all([q('SELECT * FROM milestones WHERE project_id=? ORDER BY ord', p.id), q('SELECT id,name,size,uploaded_by,created_at FROM files WHERE project_id=? ORDER BY id DESC', p.id), q('SELECT * FROM messages WHERE project_id=? ORDER BY id', p.id)]);
+  }
+  return { proposals, projects, invoices };
+}
+
+export async function onRequest({ request: req, env, params }) {
+  const url = new URL(req.url), m = req.method, seg = [].concat(params.path || []), p = seg.join('/'), ip = ipOf(req), origin = url.origin;
+  try {
+    // ---------- public ----------
+    { const r8 = await public8(p, m, req, env, ip, body); if (r8) return r8; }
+    if (p === 'auth/request' && m === 'POST') {
+      const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
+      if (!isEmail(email)) return bad('Enter a valid email');
+      if (!(await rateLimit(env, `auth:${ip}`, 5, 900)) || !(await rateLimit(env, `authe:${email}`, 3, 900))) return bad('Too many requests, try again in 15 minutes', 429);
+      const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
+      if (u) await magicLink(env, origin, email, 'Your VeriShipped sign-in link', 'Here is your sign-in link for the VeriShipped client portal.');
+      return json({ ok: true, mode: env.RESEND_API_KEY ? 'email' : 'dev' }); // same answer whether or not the account exists
+    }
+    if (p === 'auth/verify' && m === 'GET') {
+      const t = url.searchParams.get('t') || '', h = await sha(t);
+      const r = await env.DB.prepare('SELECT * FROM magic WHERE hash=?').bind(h).first();
+      if (!r || r.used || r.exp < now()) return Response.redirect(origin + '/portal?e=expired', 302);
+      await env.DB.prepare('UPDATE magic SET used=1, dev_link=NULL WHERE hash=?').bind(h).run();
+      const u = await upsertUser(env, r.email), st = rand(32), csrf = rand(16);
+      await env.DB.prepare('INSERT INTO sessions (hash,user_id,csrf,exp) VALUES (?,?,?,?)').bind(await sha(st), u.id, csrf, now() + 14 * 86400).run();
+      return new Response(null, { status: 302, headers: { location: '/portal', 'set-cookie': `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${14 * 86400}` } });
+    }
+    if (p === 'auth/logout' && m === 'POST') {
+      const s = await session(req, env, true); if (s) await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND csrf=?').bind(s.user_id, s.csrf).run();
+      return json({ ok: true }, 200, { 'set-cookie': 'vs_sess=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
+    }
+    if (p === 'me' && m === 'GET') {
+      const s = await session(req, env); if (!s) return bad('Signed out', 401);
+      return json({ ok: true, user: { email: s.email, name: s.name, company: s.company }, csrf: s.csrf, payments: !!env.STRIPE_SECRET_KEY, ...(await portal8(env, s.user_id, await portalData(env, s.user_id))) }, 200, { 'cache-control': 'no-store' });
+    }
+    if (seg[0] === 'proposals' && seg[2] === 'accept' && m === 'POST') {
+      const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+      const pr = await env.DB.prepare('SELECT * FROM proposals WHERE id=? AND user_id=?').bind(int(seg[1]), s.user_id).first();
+      if (!pr) return bad('Not found', 404); if (pr.status !== 'sent') return bad('Already ' + pr.status);
+      await env.DB.prepare("UPDATE proposals SET status='accepted', accepted_at=CURRENT_TIMESTAMP WHERE id=?").bind(pr.id).run();
+      const pj = await env.DB.prepare('INSERT INTO projects (user_id,proposal_id,name) VALUES (?,?,?) RETURNING id').bind(s.user_id, pr.id, pr.title).first();
+      await env.DB.batch(MILESTONES.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done) VALUES (?,?,?,0)').bind(pj.id, t, i)));
+      const dep = Math.round(pr.amount * (pr.deposit_pct || 50) / 100);
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(s.user_id, pj.id, `Deposit (${pr.deposit_pct || 50}%) — ${pr.title}`, dep),
+        env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pj.id, 'VeriShipped', 'Thanks for accepting the proposal! Your deposit invoice is ready. Once it is paid we schedule kickoff and start the written spec.'),
+        env.DB.prepare("UPDATE leads SET stage='won', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, s.email),
+      ]);
+      await notify(env, `Proposal accepted: ${pr.title}`, `${s.email} accepted "${pr.title}" ($${pr.amount}).`);
+      return json({ ok: true, project_id: pj.id });
+    }
+    if (seg[0] === 'proposals' && seg[2] === 'decline' && m === 'POST') {
+      const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+      await env.DB.prepare("UPDATE proposals SET status='declined' WHERE id=? AND user_id=? AND status='sent'").bind(int(seg[1]), s.user_id).run(); return json({ ok: true });
+    }
+    if (seg[0] === 'projects' && seg[2] === 'messages' && m === 'POST') {
+      const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+      const pid = int(seg[1]); if (!(await ownsProject(env, s.user_id, pid))) return bad('Not found', 404);
+      if (!(await rateLimit(env, `msg:${s.user_id}`, 30, 3600))) return bad('Slow down', 429);
+      const b = clip((await body(req)).body, 4000).trim(); if (!b) return bad('Empty message');
+      await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pid, s.name || s.email, b).run();
+      await notify(env, 'New client message', `${s.email} on project ${pid}:\n\n${b}`); return json({ ok: true });
+    }
+    if (seg[0] === 'projects' && seg[2] === 'files' && m === 'POST') {
+      const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+      const pid = int(seg[1]); if (!(await ownsProject(env, s.user_id, pid))) return bad('Not found', 404);
+      if (!(await rateLimit(env, `up:${s.user_id}`, 20, 3600))) return bad('Slow down', 429);
+      await saveFile(env, pid, (await req.formData()).get('file'), 'client'); return json({ ok: true });
+    }
+    if (seg[0] === 'files' && m === 'GET') {
+      const id = int(seg[1]);
+      if (await authed(req, env)) return sendFile(env, id);
+      const s = await session(req, env); if (!s) return bad('Unauthorized', 401);
+      const f = await env.DB.prepare('SELECT f.id FROM files f JOIN projects p ON p.id=f.project_id WHERE f.id=? AND p.user_id=?').bind(id, s.user_id).first();
+      return f ? sendFile(env, id) : bad('Not found', 404);
+    }
+    if (seg[0] === 'invoices' && seg[2] === 'pay' && m === 'POST') {
+      const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+      const inv = await env.DB.prepare('SELECT * FROM invoices WHERE id=? AND user_id=?').bind(int(seg[1]), s.user_id).first();
+      if (!inv) return bad('Not found', 404); if (inv.status === 'paid') return bad('Already paid');
+      if (!env.STRIPE_SECRET_KEY) return bad('Online payments are not configured yet. we will send bank details by email, or add STRIPE_SECRET_KEY.', 501);
+      const f = new URLSearchParams({ mode: 'payment', customer_email: s.email, success_url: `${origin}/portal?paid=${inv.id}`, cancel_url: `${origin}/portal`, 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(inv.amount * 100), 'line_items[0][price_data][product_data][name]': inv.label, 'metadata[invoice_id]': String(inv.id) });
+      const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' }, body: f });
+      const j = await r.json(); if (!r.ok) return bad('Stripe error: ' + (j.error?.message || r.status), 502);
+      await env.DB.prepare('UPDATE invoices SET stripe_session=? WHERE id=?').bind(j.id, inv.id).run();
+      return json({ ok: true, url: j.url });
+    }
+    if (p === 'stripe/webhook' && m === 'POST') {
+      if (!env.STRIPE_WEBHOOK_SECRET) return bad('Webhook not configured', 501);
+      const raw = await req.text(), sig = Object.fromEntries((req.headers.get('stripe-signature') || '').split(',').map((x) => x.split('=')));
+      if (!sig.t || Math.abs(now() - int(sig.t)) > 300 || (await hmac(env.STRIPE_WEBHOOK_SECRET, `${sig.t}.${raw}`)) !== sig.v1) return bad('Bad signature', 400);
+      const ev = JSON.parse(raw);
+      if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
+        const id = int(ev.data.object.metadata?.invoice_id);
+        await env.DB.prepare("UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND stripe_session=?").bind(id, ev.data.object.id).run();
+        await notify(env, `Invoice #${id} paid`, `Stripe session ${ev.data.object.id}`);
+      }
+      return json({ received: true });
+    }
+    if (p === 'slots' && m === 'GET') {
+      const taken = new Set((await env.DB.prepare("SELECT slot FROM bookings WHERE status!='cancelled'").all()).results.map((r) => r.slot));
+      return json({ ok: true, slots: slotsFor().filter((s) => !taken.has(s)) }, 200, { 'cache-control': 'no-store' });
+    }
+    if (p === 'book' && m === 'POST') {
+      const d = await body(req); if (d._gotcha) return json({ ok: true });
+      const email = clip(d.email, 200).trim().toLowerCase(), name = clip(d.name, 120).trim(), slot = clip(d.slot, 20);
+      if (!name || !isEmail(email)) return bad('Name and a valid email are required');
+      if (!slotsFor().includes(slot)) return bad('That slot is not available');
+      if (!(await rateLimit(env, `book:${ip}`, 4, 3600))) return bad('Too many bookings', 429);
+      try { await env.DB.prepare('INSERT INTO bookings (slot,name,email,topic,notes) VALUES (?,?,?,?,?)').bind(slot, name, email, clip(d.topic, 60), clip(d.notes, 1500)).run(); }
+      catch { return bad('Sorry, that slot was just taken — pick another', 409); }
+      await env.DB.prepare("INSERT INTO leads (name,email,source,note,stage) VALUES (?,?,'booking',?,'call')").bind(name, email, `Call ${slot}: ${clip(d.topic, 60)} ${clip(d.notes, 300)}`).run();
+      await notify(env, `New call booked ${slot}`, `${name} <${email}>\n${d.topic || ''}\n${d.notes || ''}`);
+      await notify(env, 'Your VeriShipped call is booked', `Hi ${name},\n\nYour call is confirmed for ${slot} (UTC). We'll send a video link before the call.\n\n— Hameed, VeriShipped`, email);
+      return json({ ok: true, slot });
+    }
+    { const r7 = await public7(p, m, req, env, ip, body); if (r7) return r7; }
+    if (p === 'subscribe' && m === 'POST') {
+      const d = await body(req), email = clip(d.email, 200).trim().toLowerCase(); if (d._gotcha) return json({ ok: true });
+      if (!isEmail(email)) return bad('Enter a valid email');
+      if (!(await rateLimit(env, `sub:${ip}`, 5, 3600))) return bad('Too many requests', 429);
+      await env.DB.prepare('INSERT OR IGNORE INTO subscribers (email,source) VALUES (?,?)').bind(email, clip(d.source, 40)).run();
+      return json({ ok: true });
+    }
+    if (p === 'track' && m === 'POST') {
+      const d = await body(req, 2000); if (!(await rateLimit(env, `tr:${ip}`, 120, 3600))) return json({ ok: true });
+      const ref = (() => { try { return new URL(d.ref).hostname; } catch { return ''; } })();
+      const k = String(d.kind || 'view'); const kind = k === 'view' ? 'view' : /^conv:[a-z]{2,12}$/.test(k) ? k : 'view'; const u = d.utm || {};
+      await env.DB.prepare('INSERT INTO events (day,path,ref,kind,sid,utm_source,utm_medium,utm_campaign) VALUES (?,?,?,?,?,?,?,?)').bind(new Date().toISOString().slice(0, 10), clip(d.path, 200), ref === url.hostname ? '' : ref, kind, clip(d.sid, 40) || null, clip(u.source, 60) || null, clip(u.medium, 60) || null, clip(u.campaign, 80) || null).run();
+      return json({ ok: true });
+    }
+    if (p === 'posts' && m === 'GET') return json({ ok: true, posts: (await env.DB.prepare('SELECT slug,title,excerpt,created_at FROM posts WHERE published=1 ORDER BY id DESC').all()).results }, 200, { 'cache-control': 'public, max-age=60' });
+    if (seg[0] === 'posts' && seg[1] && m === 'GET') { const r = await env.DB.prepare('SELECT slug,title,excerpt,body,created_at,updated_at FROM posts WHERE slug=? AND published=1').bind(clip(seg[1], 120)).first(); return r ? json({ ok: true, post: r }) : bad('Not found', 404); }
+
+    // ---------- admin (Bearer, header-only => not CSRF-able) ----------
+    if (seg[0] === 'admin') {
+      if (!(await rateLimit(env, `adm:${ip}`, 300, 3600))) return bad('Slow down', 429);
+      if (!(await authed(req, env))) return bad('Unauthorized', 401);
+      const a = seg.slice(1).join('/'), q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
+      { const r8 = await admin8(a, seg, m, req, env, body); if (r8) return r8; }
+      { const r6 = await admin6(a, seg, m, req, env, origin, body); if (r6) return r6; }
+      { const r7 = await admin7(a, seg, m, req, env, body); if (r7) return r7; }
+      if (a === 'all' && m === 'GET') {
+        const [leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, views, daily, refs] = await Promise.all([
+          q('SELECT * FROM leads ORDER BY id DESC LIMIT 500'), q('SELECT * FROM quotes ORDER BY id DESC LIMIT 300'), q('SELECT * FROM users ORDER BY id DESC'), q('SELECT p.*, u.email FROM proposals p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'),
+          q('SELECT p.*, u.email FROM projects p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'), q('SELECT * FROM milestones ORDER BY project_id, ord'), q('SELECT i.id,i.project_id,i.label,i.amount,i.status,i.paid_at,i.created_at,u.email FROM invoices i JOIN users u ON u.id=i.user_id ORDER BY i.id DESC'),
+          q('SELECT * FROM bookings ORDER BY slot'), q('SELECT * FROM posts ORDER BY id DESC'), q('SELECT * FROM subscribers ORDER BY id DESC'),
+          q("SELECT session, MIN(created_at) started, COUNT(*) n, GROUP_CONCAT(role || ': ' || substr(content,1,600), char(10)) transcript FROM (SELECT * FROM chats ORDER BY id) GROUP BY session ORDER BY started DESC LIMIT 100"),
+          q('SELECT email, dev_link, exp, created_at FROM magic WHERE used=0 AND dev_link IS NOT NULL AND exp>? ORDER BY created_at DESC LIMIT 20', now()),
+          q('SELECT id,project_id,name,size,uploaded_by,created_at FROM files ORDER BY id DESC'), q('SELECT * FROM messages ORDER BY id'),
+          q("SELECT path, COUNT(*) n FROM events WHERE day>=date('now','-30 day') GROUP BY path ORDER BY n DESC LIMIT 15"), q("SELECT day, COUNT(*) n FROM events WHERE day>=date('now','-30 day') GROUP BY day ORDER BY day"), q("SELECT ref, COUNT(*) n FROM events WHERE ref!='' AND day>=date('now','-30 day') GROUP BY ref ORDER BY n DESC LIMIT 10"),
+        ]);
+        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET } }, 200, { 'cache-control': 'no-store' });
+      }
+      if (m !== 'POST') return bad('Method', 405);
+      if (seg[1] === 'files') { await saveFile(env, int(seg[2]), (await req.formData()).get('file'), 'studio'); return json({ ok: true }); }
+      const d = await body(req);
+      if (seg[1] === 'lead') { if (!STAGES.includes(d.stage)) return bad('Bad stage'); await env.DB.prepare('UPDATE leads SET stage=?, value=COALESCE(?,value) WHERE id=?').bind(d.stage, d.value == null ? null : int(d.value), int(seg[2])).run(); return json({ ok: true }); }
+      if (a === 'proposal') {
+        const email = clip(d.email, 200).trim().toLowerCase(); if (!isEmail(email) || !d.title || !(int(d.amount) > 0)) return bad('Email, title and amount are required');
+        const u = await upsertUser(env, email, clip(d.name, 120), clip(d.company, 120));
+        const r = await env.DB.prepare('INSERT INTO proposals (user_id,quote_id,title,scope,amount,deposit_pct,timeline) VALUES (?,?,?,?,?,?,?) RETURNING id').bind(u.id, d.quote_id ? int(d.quote_id) : null, clip(d.title, 160), clip(d.scope, 6000), int(d.amount), Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), clip(d.timeline, 80)).first();
+        await env.DB.prepare("UPDATE leads SET stage='proposal', value=? WHERE email=? AND stage NOT IN ('won','lost')").bind(int(d.amount), email).run();
+        if (d.quote_id) await env.DB.prepare("UPDATE quotes SET status='proposal' WHERE id=?").bind(int(d.quote_id)).run();
+        const sent = await magicLink(env, origin, email, `Your proposal from VeriShipped: ${clip(d.title, 100)}`, `Hi${d.name ? ' ' + d.name : ''},\n\nYour fixed-price proposal "${d.title}" ($${int(d.amount).toLocaleString('en-US')}) is ready to review and accept in your client portal.`);
+        return json({ ok: true, id: r.id, email: sent });
+      }
+      if (seg[1] === 'project') { await env.DB.prepare('UPDATE projects SET status=COALESCE(?,status), progress=COALESCE(?,progress), staging_url=COALESCE(?,staging_url) WHERE id=?').bind(d.status ? clip(d.status, 40) : null, d.progress == null ? null : Math.min(100, Math.max(0, int(d.progress))), d.staging_url ? clip(d.staging_url, 300) : null, int(seg[2])).run(); return json({ ok: true }); }
+      if (seg[1] === 'milestone') {
+        if (seg[2]) { await env.DB.prepare('UPDATE milestones SET done=? WHERE id=?').bind(d.done ? 1 : 0, int(seg[2])).run(); const ms = await env.DB.prepare('SELECT project_id FROM milestones WHERE id=?').bind(int(seg[2])).first();
+          if (ms) await env.DB.prepare('UPDATE projects SET progress=(SELECT CAST(100.0*SUM(done)/COUNT(*) AS INT) FROM milestones WHERE project_id=?) WHERE id=?').bind(ms.project_id, ms.project_id).run(); return json({ ok: true }); }
+        await env.DB.prepare('INSERT INTO milestones (project_id,title,due,ord) VALUES (?,?,?,99)').bind(int(d.project_id), clip(d.title, 160), clip(d.due, 20)).run(); return json({ ok: true });
+      }
+      if (a === 'message') { await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(int(d.project_id), 'VeriShipped', clip(d.body, 4000)).run(); return json({ ok: true }); }
+      if (a === 'invoice') { const pj = await env.DB.prepare('SELECT user_id FROM projects WHERE id=?').bind(int(d.project_id)).first(); if (!pj || !(int(d.amount) > 0)) return bad('Project and amount required');
+        await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(pj.user_id, int(d.project_id), clip(d.label || 'Invoice', 160), int(d.amount)).run(); return json({ ok: true }); }
+      if (seg[1] === 'invoice' && seg[3] === 'void') { await env.DB.prepare("UPDATE invoices SET status='void' WHERE id=? AND status='open'").bind(int(seg[2])).run(); return json({ ok: true }); }
+      if (seg[1] === 'booking') { await env.DB.prepare('UPDATE bookings SET status=? WHERE id=?').bind(d.status === 'cancelled' ? 'cancelled' : d.status === 'done' ? 'done' : 'confirmed', int(seg[2])).run(); return json({ ok: true }); }
+      if (a === 'post') {
+        const slug = clip(d.slug || d.title, 100).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); if (!slug || !d.title || !d.body) return bad('Title and body required');
+        if (d.id) await env.DB.prepare('UPDATE posts SET slug=?,title=?,excerpt=?,body=?,published=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(slug, clip(d.title, 200), clip(d.excerpt, 400), clip(d.body, 60000), d.published ? 1 : 0, int(d.id)).run();
+        else await env.DB.prepare('INSERT INTO posts (slug,title,excerpt,body,published) VALUES (?,?,?,?,?)').bind(slug, clip(d.title, 200), clip(d.excerpt, 400), clip(d.body, 60000), d.published ? 1 : 0).run();
+        return json({ ok: true, slug });
+      }
+      if (seg[1] === 'post' && seg[3] === 'delete') { await env.DB.prepare('DELETE FROM posts WHERE id=?').bind(int(seg[2])).run(); return json({ ok: true }); }
+      return bad('Unknown admin action', 404);
+    }
+    return bad('Not found', 404);
+  } catch (e) { return bad(String(e.message || e).slice(0, 200), e instanceof SyntaxError ? 400 : 500); }
+}

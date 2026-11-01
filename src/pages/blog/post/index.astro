@@ -1,0 +1,24 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+<Base title="Journal" description="Notes from VeriShipped.">
+  <article class="wrap-n pt-14 md:pt-20 min-h-[60vh]"><a href="/blog" class="nl text-[14px]">← Journal</a>
+    <div id="m" class="mut text-[14px] mt-8 min-h-[21px]"></div>
+    <h1 id="t" class="h1 mt-3" style="font-size:clamp(32px,4.4vw,48px)"><span class="skel inline-block h-12 w-full"></span></h1>
+    <div id="b" class="prose mt-10 border-t pt-10" style="border-color:var(--line)"><div class="skel h-4 w-full mb-3"></div><div class="skel h-4 w-5/6 mb-3"></div><div class="skel h-4 w-4/6"></div></div></article>
+</Base>
+<script>
+  import { esc } from '../../../scripts/fx';
+  const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+  const md = (src: string) => src.split(/\n{2,}/).map((blk) => { const b = blk.trim(); if (!b) return '';
+    if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`; if (b.startsWith('### ')) return `<h3>${inline(b.slice(4))}</h3>`;
+    if (/^[-*] /.test(b)) return '<ul>' + b.split('\n').map((l) => `<li>${inline(l.replace(/^[-*] /, ''))}</li>`).join('') + '</ul>';
+    return `<p>${inline(b).replace(/\n/g, '<br>')}</p>`; }).join('');
+  const s = new URLSearchParams(location.search).get('s') || '';
+  const t = document.getElementById('t')!, b = document.getElementById('b')!;
+  const fail = (h: string, p: string) => { t.textContent = h; b.innerHTML = `<p>${p} <a href="/blog">Back to the journal</a>.</p>`; };
+  fetch('/api/posts/' + encodeURIComponent(s)).then(async (r) => {
+    if (!r.ok) return fail('Post not found.', 'This post may have been unpublished.'); const { post } = await r.json();
+    document.title = post.title + ' — VeriShipped'; t.textContent = post.title;
+    document.getElementById('m')!.textContent = (post.created_at || '').slice(0, 10) + ' · VeriShipped'; b.innerHTML = md(post.body || ''); }).catch(() => fail("Couldn't load this post.", 'Please check your connection.'));
+</script>

@@ -1,0 +1,5 @@
+---
+import Icon from './Icon.astro';
+const t = [['Cloud', 'Hosted on Cloudflare', 'Global edge network'], ['BadgeDollarSign', 'Fixed price', 'Agreed in writing'], ['ShieldCheck', 'Bug-fix warranty', '14–30 days'], ['KeyRound', 'You own the IP', 'Code, repo, accounts'], ['FileLock', 'NDA available', 'Before you share details']];
+---
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3">{t.map(([i, a, b]) => <div class="badge7"><span class="mic"><Icon name={i} size={16} /></span><div><div class="font-medium text-[14px]">{a}</div><div class="mut text-[12.5px]">{b}</div></div></div>)}</div>

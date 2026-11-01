@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
+---
+<Base title="Project cost & timeline calculator" description="Estimate what your website, app or AI project will cost and how long it will take — with every assumption shown.">
+  <PageHead eyebrow="Calculator" title="What will it cost?" dim="How long will it take?" lead="Move the sliders. Every number comes from our public pricing model — nothing hidden, no email required." />
+  <section class="wrap pb-20 grid lg:grid-cols-12 gap-8 items-start">
+    <form id="calc8" class="lg:col-span-7 card !p-6 md:!p-8 grid gap-6">
+      <div><label class="font-medium block mb-2" for="cs">Project type</label><select id="cs" name="service">{Object.entries(SERVICES).map(([k, s]) => <option value={k}>{s.label}</option>)}</select></div>
+      <div><label class="font-medium block mb-2" for="cp">Pages / screens: <output id="cpo">6</output></label><input id="cp" type="range" name="pages" min="1" max="40" value="6" class="w-full" /></div>
+      <fieldset><legend class="font-medium mb-2">Features</legend><div class="grid sm:grid-cols-2 gap-2">{Object.entries(FEATURES).map(([k, f]) => <label class="opt8"><input type="checkbox" name="features" value={k} /><span><b>{f[0]}</b><em>+${f[1].toLocaleString('en-US')}</em></span></label>)}</div></fieldset>
+      <fieldset><legend class="font-medium mb-2">Speed</legend><div class="grid sm:grid-cols-3 gap-2">{Object.entries(SPEED).map(([k, s]) => <label class="opt8"><input type="radio" name="speed" value={k} checked={k === 'standard'} /><span><b>{s[0]}</b></span></label>)}</div></fieldset>
+    </form>
+    <aside class="lg:col-span-5 lg:sticky lg:top-24 card !p-7 est8"><div class="ptab">Estimated investment</div><div id="ca" class="text-[40px] font-semibold tracking-tight tabular-nums mt-2">—</div>
+      <div class="ptab mt-6">Estimated timeline</div><div id="cw" class="text-[26px] font-semibold tracking-tight mt-1">—</div><div class="wk8 mt-3" id="cwk"></div>
+      <p class="mut text-[13px] mt-6">Ranges, not quotes. Fixed price agreed in writing after a written Q&A on your brief.</p>
+      <div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig mag8" href="/start">Turn this into a brief</a><button class="btn btn-ghost" data-ask="">Ask in the chat</button></div></aside>
+  </section>
+</Base>
+<script>
+  import { estimate } from '../lib/estimate';
+  const f = document.getElementById('calc8') as HTMLFormElement, usd = (n: number) => '$' + n.toLocaleString('en-US');
+  const go = () => { const d = new FormData(f), e = estimate(String(d.get('service')), d.getAll('features').map(String), +(d.get('pages') || 6), String(d.get('speed')));
+    document.getElementById('ca')!.textContent = `${usd(e.low)} – ${usd(e.high)}`; document.getElementById('cw')!.textContent = `${e.weeks} weeks`; document.getElementById('cpo')!.textContent = String(d.get('pages'));
+    document.getElementById('cwk')!.innerHTML = Array.from({ length: e.weeks }, (_, k) => `<i style="animation-delay:${k * 30}ms" title="Week ${k + 1}"></i>`).join(''); };
+  f.addEventListener('input', go); go();
+</script>

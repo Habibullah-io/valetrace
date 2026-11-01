@@ -1,0 +1,157 @@
+export const site = {
+  name: 'VeriShipped',
+  tagline: 'Built. Tested. Launched.',
+  description: 'VeriShipped is a web and app development studio that designs, builds, tests and launches complete websites and apps at a fixed price — in days, not months. You own everything.',
+  email: 'hello@verishipped.com',
+  booking: (import.meta as any).env?.PUBLIC_BOOKING_URL || 'https://cal.com/your-handle/scoping-call',
+};
+export type Pkg = { slug: string; name: string; short: string; min: number; max: number; timeline: string; warranty: string; summary: string; includes: string[]; ideal: string[]; notIncluded: string[]; faq: [string, string][] };
+export const packages: Pkg[] = [
+  { slug: 'audit', name: 'App Audit', short: 'Find out exactly what your app needs.', min: 750, max: 950, timeline: '72 hours', warranty: '—',
+    summary: 'An experienced engineer reviews your codebase and running app, then delivers a written report with every issue ranked by severity and a clear verdict: ship, patch, refactor or rebuild.',
+    includes: ['Code and architecture review', 'Security review: auth, permissions, secrets, payments', 'Automated dependency and secret scans', 'Performance and SEO check', 'Ranked fix list with effort estimates', 'Written debrief Q&A in your portal', 'Fixed-price quote for the fixes (optional)'],
+    ideal: ['Apps that work in demos but break with real users', 'Projects left unfinished by a previous developer', 'Founders about to launch who want a second opinion'],
+    notIncluded: ['Fixing the issues (that is a Rescue Sprint)', 'Penetration testing certification'],
+    faq: [['What access do you need?', 'Read-only access to the repository, and a staging login if you have one. You can revoke access after the debrief.'], ['Is the audit fee credited?', 'Yes. If you book a Rescue Sprint or MVP Build within 30 days, the audit fee is deducted.']] },
+  { slug: 'launch-site', name: 'Launch Site', short: 'A fast, professional business website.', min: 2400, max: 3600, timeline: '7–10 days', warranty: '14 days',
+    summary: 'A custom website of up to 8 pages for your business, designed to convert, easy for you to edit, and deployed on your own accounts.',
+    includes: ['Custom design based on your brand', 'Up to 8 responsive pages (extra pages $150 each)', 'Editable content (CMS)', 'Contact and booking forms', 'On-page SEO, sitemap, analytics', 'Performance tuned (fast load times)', 'Deployed to your domain with SSL', 'Handoff docs + walkthrough video', '14-day bug-fix warranty'],
+    ideal: ['Service businesses, clinics, salons, consultants', 'Startups needing a credible marketing site', 'Anyone outgrowing a template builder'],
+    notIncluded: ['Copywriting beyond light editing (add-on)', 'E-commerce catalogues over 20 products', 'Ongoing maintenance'],
+    faq: [['Do I need to write the content?', 'Ideally you supply the core information. We structure and polish it; full copywriting is available as an add-on.'], ['Which platform?', 'A modern static site or headless CMS, depending on how often you edit. Either way, it lives on your accounts.']] },
+  { slug: 'rescue', name: 'Rescue Sprint', short: 'Make an unfinished app production-ready.', min: 4500, max: 6500, timeline: '10 working days', warranty: '14 days',
+    summary: 'A fixed-scope sprint that takes an app that “almost works” and makes it safe, stable and ready for real customers.',
+    includes: ['Authentication and permissions fixed', 'Secrets removed and rotated', 'Payments and webhooks verified', 'Database structure cleaned up', 'Automated tests on critical flows', 'CI/CD pipeline and staging environment', 'Error tracking set up', 'Deploy to production + handoff docs', '14-day bug-fix warranty'],
+    ideal: ['Apps built quickly that now have real users', 'Projects abandoned by a previous developer', 'Founders preparing for a launch or investor demo'],
+    notIncluded: ['New features beyond the agreed scope', 'Full rewrites (quoted separately if needed)'],
+    faq: [['Do I need an audit first?', 'Usually yes. The audit lets us fix the price and scope honestly. Its fee is credited to the sprint.'], ['Will you rewrite everything?', 'No. We stabilise what matters and keep what works. A rebuild is only recommended when it is genuinely cheaper.']] },
+  { slug: 'mvp', name: 'MVP Build', short: 'Your product, built and launched.', min: 6500, max: 12000, timeline: '3–5 weeks', warranty: '30 days',
+    summary: 'A complete web or mobile MVP with accounts, payments and an admin area, built on a proven stack and launched on your own infrastructure.',
+    includes: ['Product scoping and written spec', 'UX/UI design for core screens', 'User accounts and roles', 'Payments and subscriptions (Stripe)', 'Admin dashboard', 'Email notifications', 'Automated tests and security scans', 'Deployed to your accounts', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
+    ideal: ['Non-technical founders validating an idea', 'Businesses digitising a manual process', 'Teams needing an internal tool fast'],
+    notIncluded: ['Ongoing feature development (quote a Phase 2)', 'Native app-store publishing fees'],
+    faq: [['Web or mobile?', 'Both are possible. Web apps are fastest; cross-platform mobile (iOS + Android) sits at the top of the range.'], ['What happens after launch?', 'You get a 30-day bug-fix warranty and complete handoff docs. Further features are quoted as a fixed-price Phase 2.']] },
+];
+export const addons = [
+  { id: 'handoff', name: 'Paid handoff session', min: 300, max: 800, desc: 'Live walkthrough and training for you or your developer.' },
+  { id: 'warranty', name: 'Extended warranty (+30 days)', min: 400, max: 1000, desc: 'Bug fixes only, no new features.' },
+  { id: 'copy', name: 'Copywriting', min: 300, max: 900, desc: 'Professional copy for your key pages.' },
+  { id: 'integration', name: 'Extra integration (CRM, calendar, API)', min: 400, max: 900, desc: 'Each additional third-party integration.' },
+  { id: 'analytics', name: 'Analytics & conversion setup', min: 250, max: 450, desc: 'Events, goals and a simple dashboard.' },
+];
+export const faqs: [string, string][] = [
+  ['How can you deliver so quickly at these prices?', 'We build on proven, reusable components and a modern toolchain — including AI-assisted development for repetitive work. That removes busywork, not care: every release still passes automated tests, security scans and an experienced engineer’s review.'],
+  ['Do you offer ongoing maintenance?', 'No — and that is deliberate. We build, verify and hand over cleanly, with documentation any developer can pick up. You get a bug-fix warranty and an optional paid handoff session.'],
+  ['What counts as a warranty bug?', 'Anything that does not work as described in the signed spec. New features or changes are quoted separately at a fixed price.'],
+  ['Who owns the code and accounts?', 'You do, from the first commit. Everything is deployed to your own repository, hosting and payment accounts.'],
+  ['How does payment work?', '50% deposit to start, 50% after you approve the work on a staging site — before it goes live.'],
+  ['Can you take over an existing project?', 'Yes. Start with an App Audit and we will tell you honestly whether to patch, refactor or rebuild.'],
+  ['How do we communicate?', 'Everything is in writing: the AI chat, your project brief, threaded messages in your client portal, and email. We do not do phone or video calls, so every decision is documented and searchable.'],
+];
+export const steps = [
+  { t: 'Day 0', title: 'Written scoping Q&A', d: '30 minutes, booked straight into the calendar. We understand your goals and give you a fixed price range in writing.' },
+  { t: 'Day 1–2', title: 'Written spec & fixed quote', d: 'A clear spec with acceptance criteria. Sign it, pay the 50% deposit, and we start.' },
+  { t: 'Build', title: 'Build with daily progress', d: 'Built on proven foundations. You get a private staging link and progress updates.' },
+  { t: 'Verify', title: 'Tests, scans & review', d: 'Automated tests, security scans and a line-by-line review of auth, data and payments.' },
+  { t: 'Approve', title: 'You test on staging', d: 'You check everything against the acceptance list. Balance is due only when you approve.' },
+  { t: 'Launch', title: 'Deploy & handoff', d: 'Deployed to your accounts with docs and a walkthrough video. Your warranty starts.' },
+];
+export const guarantees = [
+  { title: 'Fixed price, in writing', d: 'The price on your signed spec is the price you pay. Changes are quoted before any work.' },
+  { title: 'Automated test suite', d: 'Tests cover the flows that matter — sign-up, payments, core actions — and run on every change.' },
+  { title: 'Security check', d: 'Dependency and secret scans plus a manual review of authentication, permissions and payments.' },
+  { title: 'Bug-fix warranty', d: '14 days for sites and sprints, 30 days for MVPs. Anything that misses the spec gets fixed free.' },
+  { title: 'You own everything', d: 'Your repository, your hosting, your keys — from the first commit.' },
+  { title: 'Clean handoff', d: 'README, architecture notes, environment setup and a recorded walkthrough so anyone can continue.' },
+];
+
+export const deliverables: Record<string, string[]> = {
+  audit: ['Written audit report (PDF)', 'Severity-ranked issue list', 'Ship / patch / refactor / rebuild verdict', '30-min debrief call recording'],
+  'launch-site': ['Live site on your domain', 'CMS login + editing guide', 'Source repo in your GitHub', 'Lighthouse + QA report', 'Walkthrough video'],
+  rescue: ['Fixed, deployed production app', 'Test suite for critical flows', 'CI/CD + staging environment', 'Security report', 'Handoff docs + video'],
+  mvp: ['Written spec + clickable design', 'Production app on your accounts', 'Admin dashboard', 'Test suite + security report', 'Docs, video and 30-day warranty'],
+};
+export const marketRefs = [
+  ['HouseofMVPs pricing (Validate $3,999 · Launch $7,499 · Scale from $14,999)', 'https://houseofmvps.com/pricing'],
+  ['Published MVP prices across 54 agencies (2026)', 'https://houseofmvps.com/research/mvp-agency-published-prices-2026'],
+  ['Clutch web development pricing guide', 'https://clutch.co/web-developers/pricing'],
+];
+
+// ---------- v5 company data ----------
+// Fill these in to go live. Empty values render as clearly-marked placeholders.
+export const contact = {
+  email: 'hello@verishipped.com',
+  hours: 'Mon–Fri, 9:00–17:00 Pacific · replies within 1 business day',
+  location: 'Remote studio · clients in North America, Europe, the Gulf and Pakistan',
+  legalName: 'VeriShipped (trading name of Hameed Ullah)', // replace with registered entity when incorporated
+};
+export type Case = { cat: string; ind: string; status: 'Live concept demo' | 'Concept design'; mobile: string; svcs: string[]; screens: [string, string][]; arch: [string, string][]; outcome: string; slug: string; name: string; kind: string; demo?: string; img: string; url: string; summary: string; problem: string; approach: string[]; built: string[]; stack: string[]; measured: [string, string][]; pkg: string; timeline: string };
+export const cases: Case[] = [
+  { cat: 'Website', ind: 'healthcare', status: 'Live concept demo', mobile: 'v9/m-clinic', svcs: ['web-development', 'ui-ux-design', 'qa-testing'], screens: [['demo-clinic', 'Booking flow, desktop'], ['v9/code', 'Playwright test for the booking + deposit flow']], arch: [['Frontend', 'Astro static pages, one booking island'], ['API', 'Cloudflare Functions: slots, holds, bookings'], ['Data', 'D1 tables for services, slots, bookings'], ['Payments', 'Stripe deposit with webhook confirmation'], ['Email', 'Resend reminders the day before']], outcome: 'A working booking flow in 3 steps with a perfect mobile Lighthouse score. As a concept, it has no real patients, so we report build metrics only.', slug: 'lumen-clinic', name: 'Lumen Clinic', kind: 'Booking website', demo: '/demos/clinic-booking', img: 'demo-clinic', url: 'lumenclinic.com/book', pkg: 'Launch Site', timeline: '8 working days (planned)',
+    summary: 'A physiotherapy clinic that takes bookings by phone wants patients to book, and pay a deposit, online.',
+    problem: 'Front-desk staff spend hours a day on the phone confirming slots. No-shows cost the clinic roughly one appointment a day, and the existing template site has no way to take a deposit.',
+    approach: ['Map the 4 appointment types and their durations into a slot engine', 'Design a 3-step booking flow that works one-handed on a phone', 'Take a refundable deposit at booking to cut no-shows', 'Send reminders by email the day before'],
+    built: ['Service picker with prices and durations', 'Live slot grid with unavailable times greyed out', 'Patient details form with validation', 'Confirmation screen and email template'],
+    stack: ['Astro', 'Cloudflare Pages', 'D1', 'Stripe (deposits)', 'Resend'], measured: [['Lighthouse performance (mobile)', '100'], ['Steps to book', '3'], ['Page weight', '34 KB']] },
+  { cat: 'Web app', ind: 'startups', status: 'Live concept demo', mobile: 'v9/m-saas', svcs: ['saas-mvp', 'custom-software', 'devops-cloud'], screens: [['demo-saas', 'KPI overview, desktop'], ['v9/arch', 'Reference architecture']], arch: [['Frontend', 'React SPA with code-split routes'], ['Auth', 'Email magic links + workspaces'], ['Data', 'Postgres with row-level tenancy'], ['Billing', 'Stripe Billing, plans and seats'], ['CI/CD', 'GitHub Actions: tests, then deploy']], outcome: 'A demo-ready dashboard with all 4 core flows under automated test. No real customers, so no revenue figures.', slug: 'northwind-metrics', name: 'Northwind Metrics', kind: 'SaaS MVP', demo: '/demos/saas-dashboard', img: 'demo-saas', url: 'app.northwind.io', pkg: 'MVP Build', timeline: '4 weeks (planned)',
+    summary: 'A two-person startup needs a working analytics dashboard to put in front of its first ten paying customers.',
+    problem: 'The founders have a spreadsheet model and a Figma file. They need accounts, team workspaces, billing and charts that load fast enough to demo live to investors.',
+    approach: ['Agree a written spec for the 6 core screens and their acceptance tests', 'Use proven building blocks for auth and billing, and custom code only where it differentiates', 'Ship a staging link in week one and iterate every two days', 'Cover sign-up, invite, upgrade and cancel with automated tests'],
+    built: ['KPI overview with MRR, churn and active seats', 'Revenue chart with range switching', 'Plans table and customer list', 'Responsive layout for laptop demos'],
+    stack: ['React', 'Postgres', 'Stripe Billing', 'Playwright tests', 'GitHub Actions'], measured: [['Lighthouse performance (mobile)', '100'], ['Core flows under test', '4 / 4'], ['First staging link', 'Week 1']] },
+  { cat: 'Website', ind: 'ecommerce', status: 'Live concept demo', mobile: 'v9/m-cafe', svcs: ['web-development', 'ecommerce', 'ui-ux-design'], screens: [['demo-cafe', 'Menu and order-ahead, desktop']], arch: [['Frontend', 'Astro pages, cart island'], ['Menu', 'Editable menu stored in D1'], ['Checkout', 'Stripe Checkout, pickup windows'], ['Ops', 'Order list for staff, email receipts']], outcome: 'Order-ahead in 4 taps with zero platform commission. Concept only, so no sales figures.', slug: 'hearth-cafe', name: 'Hearth Café', kind: 'Ordering website', demo: '/demos/cafe-site', img: 'demo-cafe', url: 'hearth.cafe/order', pkg: 'Launch Site', timeline: '7 working days (planned)',
+    summary: 'A neighbourhood café wants customers to order ahead for pickup without paying a 30% delivery-app commission.',
+    problem: 'Morning queues are out the door, and the delivery apps take a large share of every order. The owner wants a simple, beautiful menu that staff can update themselves.',
+    approach: ['Design a menu that reads well on a phone held in one hand', 'Keep the cart visible and editable at all times', 'Offer pickup times in 15-minute windows', 'Hand over a menu editor the staff can use without training'],
+    built: ['Categorised menu with prices', 'Sticky order summary with quantity controls', 'Pickup-time selector', 'Order confirmation flow'],
+    stack: ['Astro', 'Cloudflare Pages', 'D1', 'Stripe Checkout'], measured: [['Lighthouse performance (mobile)', '100'], ['Taps to order', '4'], ['Commission', '0% (card fees only)']] },
+
+  { slug: 'ledgerly', name: 'Ledgerly', kind: 'Fintech web app', cat: 'Web app', ind: 'fintech', status: 'Concept design', img: 'v9/ledgerly', mobile: 'v9/m-ledgerly', url: 'app.ledgerly.io', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['custom-software', 'saas-mvp', 'ui-ux-design'],
+    summary: 'Invoicing and cash-flow for small agencies: send invoices, get paid by card or bank transfer, and see who owes what.',
+    problem: 'Agencies track invoices in spreadsheets and chase late payments by hand. They need one place to issue invoices, take payment and see overdue balances.',
+    approach: ['Model invoices, customers and payments with an auditable ledger', 'Design an overview that answers "how much cash is coming in" in one glance', 'Automate polite reminders for overdue invoices', 'Export everything to CSV for the accountant'],
+    built: ['Cash overview with collected, outstanding and overdue', '12-month cash-in vs cash-out chart', 'Invoice list with status pills', 'Mobile summary for founders on the go'],
+    stack: ['Next.js', 'Postgres', 'Stripe', 'Resend', 'Playwright'], measured: [['Core screens designed', '6'], ['Planned flows under test', '5'], ['Planned timeline', '5 weeks']],
+    screens: [['v9/ledgerly', 'Cash overview, desktop']], arch: [['Frontend', 'Next.js app router'], ['Ledger', 'Postgres double-entry tables'], ['Payments', 'Stripe card + bank transfer'], ['Jobs', 'Reminder emails on a schedule']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
+  { slug: 'parcelpath', name: 'ParcelPath', kind: 'Logistics dashboard + driver app', cat: 'Mobile app', ind: 'startups', status: 'Concept design', img: 'v9/parcelpath', mobile: 'v9/m-parcelpath', url: 'dispatch.parcelpath.app', pkg: 'MVP Build', timeline: '6 weeks (planned)', svcs: ['mobile-apps', 'custom-software', 'devops-cloud'],
+    summary: 'Live dispatch for a regional courier: a web map for dispatchers and a phone app customers use to track their parcel.',
+    problem: 'Dispatchers juggle phone calls and a whiteboard to know where vans are. Customers have no idea when a parcel will arrive.',
+    approach: ['Stream vehicle positions to a live map', 'Flag at-risk routes before they are late', 'Give customers a tracking screen with an honest ETA', 'Keep the driver flow to two taps per stop'],
+    built: ['Live map with route lines and stop markers', 'Active routes panel with progress', 'On-time and delay KPIs', 'Customer tracking screen on mobile'],
+    stack: ['React', 'React Native', 'Workers + Durable Objects', 'Postgres', 'Mapbox'], measured: [['Core screens designed', '7'], ['Apps', 'Web + iOS/Android'], ['Planned timeline', '6 weeks']],
+    screens: [['v9/parcelpath', 'Live dispatch, desktop']], arch: [['Driver app', 'React Native, background location'], ['Realtime', 'Durable Objects per route'], ['Web', 'React dispatch map'], ['Data', 'Postgres + PostGIS']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
+  { slug: 'learnloop', name: 'LearnLoop', kind: 'E-learning platform', cat: 'Web app', ind: 'education', status: 'Concept design', img: 'v9/learnloop', mobile: 'v9/m-learnloop', url: 'learnloop.academy', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['saas-mvp', 'web-development', 'ui-ux-design'],
+    summary: 'A course platform for a training company: video lessons, progress tracking, quizzes and certificates.',
+    problem: 'Courses live in scattered video links and PDFs. Learners lose their place and the company cannot see who finished what.',
+    approach: ['Structure courses into lessons, quizzes and assignments', 'Resume exactly where the learner left off', 'Issue certificates automatically on completion', 'Give admins completion reports per cohort'],
+    built: ['Course library with progress', 'Weekly study chart', 'Up-next agenda', 'Mobile continue-learning screen'],
+    stack: ['Astro', 'React', 'D1', 'Stream video', 'Stripe'], measured: [['Core screens designed', '6'], ['Planned flows under test', '6'], ['Planned timeline', '5 weeks']],
+    screens: [['v9/learnloop', 'Learner dashboard, desktop']], arch: [['Frontend', 'Astro + React islands'], ['Video', 'Adaptive streaming with signed URLs'], ['Data', 'Progress events in D1'], ['Certificates', 'PDF generated on completion']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
+  { slug: 'keystone-homes', name: 'Keystone Homes', kind: 'Real estate listings', cat: 'Website', ind: 'real-estate', status: 'Concept design', img: 'v9/keystone', mobile: 'v9/m-keystone', url: 'keystonehomes.com/search', pkg: 'MVP Build', timeline: '4 weeks (planned)', svcs: ['web-development', 'custom-software', 'ui-ux-design'],
+    summary: 'A property search site for a brokerage: map search, saved homes and enquiry by message.',
+    problem: 'The brokerage depends on portals that charge per lead and bury its listings. It wants its own fast, searchable site.',
+    approach: ['Map and list search that stay in sync', 'Fast filters for price, beds and type', 'Saved searches with email alerts', 'Enquiries by message, routed to the right listing'],
+    built: ['Split list + map search', 'Listing cards with status tags', 'Area market snapshot', 'Mobile search with map'],
+    stack: ['Next.js', 'Postgres + PostGIS', 'MapLibre', 'Cloudflare Images'], measured: [['Core screens designed', '5'], ['Planned flows under test', '4'], ['Planned timeline', '4 weeks']],
+    screens: [['v9/keystone', 'Map search, desktop']], arch: [['Frontend', 'Next.js with server rendering for SEO'], ['Search', 'PostGIS bounding-box queries'], ['Media', 'Responsive images via CDN'], ['Alerts', 'Saved-search emails']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
+  { slug: 'cartwise', name: 'Cartwise', kind: 'E-commerce storefront', cat: 'Website', ind: 'ecommerce', status: 'Concept design', img: 'v9/cartwise', mobile: 'v9/m-cartwise', url: 'cartwise.shop', pkg: 'Launch Site', timeline: '3 weeks (planned)', svcs: ['ecommerce', 'web-development', 'ui-ux-design'],
+    summary: 'A direct-to-consumer store for an accessories brand, with a fast catalog and a one-page checkout.',
+    problem: 'The brand sells mostly through marketplaces that take a large cut. It wants its own store that loads instantly on phones.',
+    approach: ['Design a catalog that feels like a magazine', 'Keep the cart visible on desktop', 'One-page checkout with wallets', 'Hand over product editing to the team'],
+    built: ['Campaign hero and best sellers', 'Product cards with ratings', 'Persistent cart panel', 'Mobile catalog'],
+    stack: ['Shopify Hydrogen', 'Stripe', 'Algolia'], measured: [['Core screens designed', '5'], ['Planned flows under test', '4'], ['Planned timeline', '3 weeks']],
+    screens: [['v9/cartwise', 'Storefront, desktop']], arch: [['Storefront', 'Hydrogen on the edge'], ['Catalog', 'Shopify Storefront API'], ['Search', 'Algolia instant search'], ['Checkout', 'Wallets and cards']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
+  { slug: 'opsdesk-ai', name: 'OpsDesk AI', kind: 'AI support inbox', cat: 'AI', ind: 'startups', status: 'Concept design', img: 'v9/opsdesk', mobile: 'v9/m-opsdesk', url: 'app.opsdesk.ai', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['ai-integration', 'saas-mvp', 'custom-software'],
+    summary: 'A support inbox where AI drafts grounded replies from order data and the knowledge base, and agents approve them.',
+    problem: 'A growing store answers the same "where is my order" questions all day. Generic chatbots make things up, so they need drafts grounded in real data.',
+    approach: ['Retrieve order and carrier data before drafting', 'Show sources and confidence on every draft', 'Keep a human approve step for every reply', 'Measure first-response time and AI resolution rate'],
+    built: ['Inbox with AI-draft status', 'Suggested reply with sources', 'Approve, edit or regenerate', 'Mobile approve-on-the-go screen'],
+    stack: ['React', 'Workers AI', 'Vectorize', 'D1', 'Email routing'], measured: [['Core screens designed', '5'], ['Planned flows under test', '5'], ['Planned timeline', '5 weeks']],
+    screens: [['v9/opsdesk', 'AI suggested reply, desktop']], arch: [['Ingest', 'Email + chat into one thread model'], ['Retrieval', 'Vectorize over help docs + order lookups'], ['Model', 'Workers AI with grounded prompts'], ['Guardrails', 'Human approval, audit log']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
+];
+
+export const docs = [
+  { file: '/docs/sample-audit-report.pdf', title: 'Sample App Audit report', d: 'The 8-page report format you receive after an App Audit, shown here for a fictional app.', size: 'PDF' },
+  { file: '/docs/sample-spec.pdf', title: 'Sample written spec', d: 'How scope, acceptance criteria, price and milestones are written down before work starts.', size: 'PDF' },
+  { file: '/docs/handover-checklist.pdf', title: 'Launch & handover checklist', d: 'The 40-point list every project is checked against before launch.', size: 'PDF' },
+];

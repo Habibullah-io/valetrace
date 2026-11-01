@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Something went wrong" noindex>
+  <section class="wrap py-28 md:py-36 text-center">
+    <div class="num">Error 500</div>
+    <h1 class="h1 mt-4" style="font-size:clamp(36px,5vw,60px)">Something went wrong on our side.</h1>
+    <p class="lead mt-4 mx-auto max-w-[50ch]">It's been logged. Please try again in a minute. If it keeps happening, email us and we'll sort it out.</p>
+    <div class="flex flex-wrap justify-center gap-2 mt-8"><button onclick="location.reload()" class="btn">Try again</button><a href="mailto:hello@verishipped.com" class="btn btn-ghost">Email us</a></div>
+  </section>
+</Base>

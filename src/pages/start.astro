@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
+const budgets = ['Under $3,000', '$3,000–6,000', '$6,000–12,000', '$12,000–25,000', '$25,000+', 'Not sure yet'];
+import { cases as _cases } from '../data/site';
+const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.kind})`]));
+---
+<Base title="Start a project — brief wizard with instant estimate" description="Answer five quick steps, attach your files, and see an instant cost and timeline range before you talk to anyone.">
+  <div class="phx -mt-[68px] pt-[68px] pb-6 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
+  <section class="wrap relative pt-12 md:pt-16">
+    <div class="eyebrow">Project brief · about 3 minutes</div>
+    <h1 class="h1 mt-4" style="font-size:clamp(34px,4.4vw,56px)"><span class="grad">Start your project.</span> <span class="dim">See a price range instantly.</span></h1>
+    <div class="grid lg:grid-cols-12 gap-8 mt-10 items-start">
+      <form id="wz" class="lg:col-span-8 card !p-6 md:!p-8 wz8" novalidate>
+        <ol class="wz8-steps" aria-label="Steps">{['Service', 'Features', 'Scope', 'Files', 'You'].map((t, i) => <li data-s={i}><span>{i + 1}</span>{t}</li>)}</ol>
+        <div class="wz8-bar"><b></b></div>
+        <section data-step="0"><h2 class="h3">What are we building?</h2><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(SERVICES).map(([k, s], i) => <label class="opt8"><input type="radio" name="service" value={k} checked={i === 0} /><span><b>{s.label}</b><em>from ${s.base[0].toLocaleString('en-US')}</em></span></label>)}</div></section>
+        <section data-step="1" hidden><h2 class="h3">Which features do you need?</h2><p class="mut text-[14.5px] mt-1">Pick any — the estimate updates live.</p><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(FEATURES).map(([k, f]) => <label class="opt8"><input type="checkbox" name="features" value={k} /><span><b>{f[0]}</b><em>+${f[1].toLocaleString('en-US')}</em></span></label>)}</div></section>
+        <section data-step="2" hidden><h2 class="h3">Scope &amp; timing</h2>
+          <label class="block mt-5 font-medium" for="pg">Pages or screens: <output id="pgo">6</output></label><input id="pg" name="pages" type="range" min="1" max="40" value="6" class="w-full mt-2" />
+          <fieldset class="mt-6"><legend class="font-medium mb-2">Timeline</legend><div class="grid sm:grid-cols-3 gap-2">{Object.entries(SPEED).map(([k, s]) => <label class="opt8"><input type="radio" name="speed" value={k} checked={k === 'standard'} /><span><b>{s[0]}</b></span></label>)}</div></fieldset>
+          <div class="grid sm:grid-cols-2 gap-4 mt-6"><div><label class="font-medium block mb-2" for="bud">Budget</label><select id="bud" name="budget">{budgets.map((b) => <option>{b}</option>)}</select></div><div><label class="font-medium block mb-2" for="goal">Main goal</label><input id="goal" name="goal" maxlength="200" placeholder="e.g. more bookings, launch MVP" /></div></div>
+          <label class="font-medium block mt-6 mb-2" for="desc">Describe it in a few lines</label><textarea id="desc" name="description" rows="4" maxlength="5000" placeholder="Who is it for, what should it do, any sites you like?"></textarea></section>
+        <section data-step="3" hidden><h2 class="h3">Attach anything useful</h2><p class="mut text-[14.5px] mt-1">Briefs, wireframes, brand guides, screenshots, spreadsheets. Bigger files? Paste a Drive/Figma link in the description.</p><div id="watt" class="mt-5"></div>
+          <label class="font-medium block mt-6 mb-2" for="ex">Existing website or app (optional)</label><input id="ex" name="existing" maxlength="300" placeholder="https://" /></section>
+        <section data-step="4" hidden><h2 class="h3">Where should we send the fixed quote?</h2>
+          <div class="grid sm:grid-cols-2 gap-4 mt-5"><div><label class="font-medium block mb-2" for="wn">Name *</label><input id="wn" name="name" required autocomplete="name" maxlength="120" /></div><div><label class="font-medium block mb-2" for="we">Email *</label><input id="we" name="email" type="email" required autocomplete="email" maxlength="200" /></div></div>
+          <label class="font-medium block mt-4 mb-2" for="wc">Company (optional)</label><input id="wc" name="company" autocomplete="organization" maxlength="120" />
+          <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /></section>
+        <p id="werr" role="alert" class="text-[14px] mt-4" style="color:var(--bad)"></p>
+        <div class="flex justify-between mt-6 pt-5 border-t" style="border-color:var(--line)"><button type="button" class="btn btn-ghost" id="wb" disabled>Back</button><button type="button" class="btn btn-sig mag8" id="wf">Continue</button></div>
+      </form>
+      <div id="wdone" class="lg:col-span-8 card !p-8 hidden" role="status"><div class="text-[40px]">🎉</div><h2 class="h3 mt-2">Brief received.</h2><p class="mut mt-2">We will reply in writing within one business day with questions and a fixed price. A copy of your estimate is below.</p><div class="flex gap-2 mt-6"><a class="btn btn-sig" href="/portal">Open the client portal</a><button class="btn btn-ghost" data-ask="">Ask in the chat</button><a class="btn btn-ghost" href="/">Back home</a></div></div>
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 card !p-6 est8" aria-live="polite"><div class="ptab">Instant estimate</div>
+        <div class="text-[34px] font-semibold tracking-tight tabular-nums mt-2" id="eamt">—</div><div class="mut text-[14px]" id="ewk"></div>
+        <div class="est8-bar mt-5"><b id="ebar"></b></div><ul class="mt-5 grid gap-1.5 text-[14px]" id="elines"></ul>
+        <p class="mut text-[12.5px] mt-5">A transparent range from our public pricing model, not a quote. You get a fixed price in writing after a short written Q&A.</p></aside>
+    </div>
+  </section></div>
+</Base>
+<script>
+  import { estimate, SERVICES, FEATURES } from '../lib/estimate';
+  import { mountAttach } from '../scripts/attach';
+  import { toast } from '../scripts/fx';
+  const f = document.getElementById('wz') as HTMLFormElement, steps = [...f.querySelectorAll<HTMLElement>('[data-step]')], dots = [...f.querySelectorAll<HTMLElement>('.wz8-steps li')];
+  const att = mountAttach(document.getElementById('watt')!); let i = 0, last = { low: 0, high: 0, weeks: 0 };
+  const usd = (n: number) => '$' + n.toLocaleString('en-US');
+  const val = () => { const d = new FormData(f); return { service: String(d.get('service')), features: d.getAll('features').map(String), pages: +(d.get('pages') || 6), speed: String(d.get('speed') || 'standard') }; };
+  function calc() { const v = val(); last = estimate(v.service, v.features, v.pages, v.speed);
+    const el = document.getElementById('eamt')!; el.classList.remove('pop8'); void el.offsetWidth; el.classList.add('pop8');
+    el.textContent = `${usd(last.low)} – ${usd(last.high)}`; document.getElementById('ewk')!.textContent = `≈ ${last.weeks} weeks to launch`; document.getElementById('pgo')!.textContent = String(v.pages);
+    (document.getElementById('ebar') as HTMLElement).style.width = Math.min(100, last.high / 400) + '%';
+    document.getElementById('elines')!.innerHTML = [`<li class="flex justify-between"><span>${SERVICES[v.service].label}</span><span class="mut">base</span></li>`, ...v.features.map((k) => `<li class="flex justify-between"><span>${FEATURES[k][0]}</span><span class="mut">+${usd(FEATURES[k][1])}</span></li>`)].join(''); }
+  function show(n: number) { i = n; steps.forEach((s, k) => (s.hidden = k !== n)); dots.forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
+    (f.querySelector('.wz8-bar b') as HTMLElement).style.width = ((n + 1) / steps.length) * 100 + '%'; (document.getElementById('wb') as HTMLButtonElement).disabled = n === 0;
+    document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true }); }
+  f.addEventListener('input', calc); calc(); show(0);
+  document.getElementById('wb')!.onclick = () => show(Math.max(0, i - 1));
+  document.getElementById('wf')!.onclick = async () => {
+    const err = document.getElementById('werr')!; err.textContent = '';
+    if (i < steps.length - 1) return show(i + 1);
+    const d = new FormData(f), b = document.getElementById('wf') as HTMLButtonElement;
+    if (!String(d.get('name')).trim() || !(f.elements.namedItem('email') as HTMLInputElement).checkValidity() || !d.get('email')) { err.textContent = 'Please add your name and a valid email.'; return; }
+    b.disabled = true; b.setAttribute('aria-busy', 'true'); const v = val();
+    try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(d), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, timeline: v.speed, estimate: last, attachments: att.tokens(), call: !!d.get('call') }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send'); (window as any).vsConv?.('brief');
+      f.classList.add('hidden'); document.getElementById('wdone')!.classList.remove('hidden'); toast('Brief sent'); }
+    catch (e: any) { err.textContent = e.message; } b.disabled = false; b.removeAttribute('aria-busy'); };
+</script>
+<script is:inline define:vars={{ likeMap }}>
+  (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like the ${likeMap[k]} concept project: `; })();
+</script>

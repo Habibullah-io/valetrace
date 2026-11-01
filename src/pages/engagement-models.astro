@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import Trust from '../components/Trust.astro';
+const m = [
+  { i: 'BadgeDollarSign', n: 'Fixed price', best: 'Clear scope: sites, MVPs, audits, rescues', price: 750, unit: 'from, per project', pts: ['Price agreed in a written spec', '50% upfront, 50% at launch', 'Change requests quoted before work', 'Bug-fix warranty included'], cta: '/quote', hl: true },
+  { i: 'Milestone', n: 'Milestone roadmap', best: 'Bigger products delivered in phases', price: 4500, unit: 'per 2-week build sprint', pts: ['Each sprint scoped and priced in writing', 'A working build at the end of every sprint', 'Pay per sprint, stop anytime', 'Progress and demos in your client portal'], cta: '/start' },
+  { i: 'Clock', n: 'Time & material', best: 'Evolving scope, discovery, R&D', price: 35, unit: 'per hour', pts: ['Billed weekly against a budget cap', 'Detailed timesheets', 'Re-plan every two weeks', 'Switch to fixed price anytime'], cta: '/start' },
+];
+---
+<Base title="Engagement models" description="Fixed price, milestone roadmap or time and material, with published rates in USD or PKR.">
+  <PageHead eyebrow="Engagement models" title="Work with us the way that fits." dim="Three models, published rates." />
+  <section class="wrap grid lg:grid-cols-3 gap-4">{m.map((x) => <div class="card grid gap-4 content-start" style={x.hl ? 'border-color:#ff4f0066;background:linear-gradient(170deg,#ff4f0012,transparent 50%),var(--bg)' : ''}>
+    <div class="flex justify-between"><span class="mic !w-10 !h-10"><Icon name={x.i} size={18} /></span>{x.hl && <span class="tag">Most common</span>}</div>
+    <h2 class="h3">{x.n}</h2><p class="mut text-[14.5px]">{x.best}</p>
+    <div><span class="text-[38px] font-semibold tracking-tight tabular-nums" data-usd={x.price}>${x.price.toLocaleString()}</span> <span class="mut text-[14px]">{x.unit}</span></div>
+    <ul class="grid gap-2.5 text-[14.5px]">{x.pts.map((p) => <li class="check">{p}</li>)}</ul><a href={x.cta} class={`btn ${x.hl ? 'btn-sig' : 'btn-ghost'} mt-2`}>Choose {x.n.toLowerCase()}</a></div>)}</section>
+  <section class="wrap mt-6"><p class="mut text-[13.5px]">PKR amounts are indicative at Rs 280 per USD; use the USD/PKR switch in the header. Invoices in USD (international) or PKR (Pakistan). We do not offer ongoing maintenance retainers.</p></section>
+  <section class="sec"><div class="wrap"><div class="overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)"><table class="w-full text-[15px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4"></th><th class="p-4">Fixed price</th><th class="p-4">Milestone roadmap</th><th class="p-4">Time & material</th></tr></thead><tbody>
+    {[['Budget certainty', 'Highest', 'Per sprint, predictable', 'Capped, variable'], ['Scope flexibility', 'Low (change requests)', 'High', 'Highest'], ['Your management effort', 'Low', 'Low–medium', 'Medium'], ['Typical length', '1–10 weeks', '2+ sprints', 'Any'], ['IP ownership', 'Yours', 'Yours', 'Yours']].map((r) => <tr class="border-t" style="border-color:var(--line)">{r.map((c, j) => <td class={`p-4 ${j ? '' : 'font-medium'}`}>{c}</td>)}</tr>)}
+  </tbody></table></div></div></section>
+  <section class="wrap"><Trust /></section>
+  <CTA />
+</Base>

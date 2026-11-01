@@ -1,0 +1,178 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import '../styles/v6.css';
+import { site, contact } from '../data/site';
+import { services, pillars } from '../data/services';
+import { industries } from '../data/industries';
+import Icon from '../components/Icon.astro';
+import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean }
+const { title, description = site.description, schema, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — Websites and apps, built, tested and shipped at a fixed price`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL('/og.png', Astro.site);
+const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: '$750–$12,000', areaServed: 'Worldwide' };
+const nav = [['Services', '/services'], ['Industries', '/industries'], ['Work', '/work'], ['Company', '/about'], ['Resources', '/resources']];
+const company = [['About us', '/about', 'Mission, values and standards'], ['Portfolio', '/work', 'Concept builds and case pages'], ['Engagement models', '/engagement-models', 'Fixed price, milestones or T&M'], ['Technologies', '/technologies', 'Our stack, by category'], ['Process', '/process', 'How every project runs'], ['Contact', '/contact', 'Chat, brief or email']];
+const res = [['Free website audit', '/tools/website-audit', 'Instant security, speed & SEO check'], ['Cost calculator', '/calculator', 'Price and timeline in seconds'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample audit, spec and checklist'], ['Pricing', '/pricing', 'Packages and estimator'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
+const path = Astro.url.pathname;
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={canonical} />
+<link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" /><meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)" />
+<meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(org)} />
+{schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+<script is:inline>(function(){var t=localStorage.getItem('theme');if(t!=='light')document.documentElement.classList.add('dark');})();</script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header id="hdr" class="sticky top-0 z-50 border-b border-transparent">
+  <div class="wrap h-[68px] flex items-center justify-between gap-6">
+    <a href="/" class="flex items-center gap-2.5 font-semibold text-[16px] tracking-[-.02em] no-underline" aria-label="VeriShipped home">
+      <span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c);box-shadow:0 0 0 1px #ffffff2e inset,0 6px 20px -6px #ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      VeriShipped
+    </a>
+    <nav aria-label="Main" class="hidden lg:flex navpill mm">
+      <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={13} /></a>
+        <div class="mp mp-xl" role="menu"><div class="grid grid-cols-4 gap-6">
+          {pillars.map((pl) => <div><div class="num mb-3">{pl.name}</div><ul class="grid gap-1">{services.filter((x) => x.pillar === pl.key).map((x) => <li><a href={`/services/${x.slug}`} class="ml"><span class="mic"><Icon name={x.icon} size={16} /></span><span><b>{x.name}</b><small>{x.tagline}</small></span></a></li>)}</ul></div>)}
+        </div><div class="mfoot"><span class="mut">Fixed prices, published. Every service from a written spec.</span><a href="/services" class="nl">All services →</a><a href="/engagement-models" class="nl">Engagement models →</a></div></div></div>
+      <div class="mi"><a href="/industries" aria-haspopup="true" aria-current={path.startsWith('/industries') ? 'page' : undefined}>Industries <Icon name="ChevronDown" size={13} /></a>
+        <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[560px]">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="ml"><span class="mic"><Icon name={x.icon} size={16} /></span><span><b>{x.name}</b><small>{x.tagline}</small></span></a></li>)}</ul></div></div>
+      <div class="mi"><a href="/work" aria-current={path.startsWith('/work') ? 'page' : undefined}>Solutions</a></div>
+      <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/process'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={13} /></a>
+        <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[520px]">{company.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
+      <div class="mi"><a href="/resources" aria-haspopup="true" aria-current={['/resources', '/blog', '/credits'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Resources <Icon name="ChevronDown" size={13} /></a>
+        <div class="mp mp-r" role="menu"><ul class="grid gap-1 w-[300px]">{res.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
+    </nav>
+    <div class="flex items-center gap-1">
+      <button class="curb tag !h-7 hover:!text-[var(--txt)] mr-1 cursor-pointer" aria-label="Switch prices between USD and PKR" title="Show prices in USD or PKR">USD</button>
+      <button id="theme" class="tt w-9 h-9 grid place-items-center rounded-lg hover:bg-[var(--bg2)] transition" aria-label="Toggle dark mode">
+        <svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+      </button>
+      <a href="/portal" class="nl text-[14px] px-3 hidden md:inline">Client login</a>
+      <button class="btn btn-sm btn-ghost hidden md:inline-flex" data-ask=""><Icon name="MessageSquareText" size={14} />Chat</button><a href="/start" class="btn btn-sm btn-sig mag8 hidden sm:inline-flex">Start a project <Icon name="ArrowRight" size={14} class="arr" /></a>
+      <button id="menuBtn" class="burger w-9 h-9 grid place-items-center rounded-lg lg:hidden hover:bg-[var(--bg2)]" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="block"><span></span><span></span></span></button>
+    </div>
+  </div>
+  <nav id="mnav" aria-label="Mobile" class="lg:hidden border-t px-6 pb-6 pt-2 gap-0" style="border-color:var(--line);background:var(--bg)">
+    <details class="acc"><summary>Services</summary><div>{services.map((x) => <a href={`/services/${x.slug}`}>{x.name}</a>)}<a href="/services">All services</a></div></details>
+    <details class="acc"><summary>Industries</summary><div>{industries.map((x) => <a href={`/industries/${x.slug}`}>{x.name}</a>)}</div></details>
+    <a href="/work" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Solutions</a>
+    <details class="acc"><summary>Company</summary><div>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
+    <details class="acc"><summary>Resources</summary><div>{res.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
+    {[['Free website audit', '/tools/website-audit'], ['Cost calculator', '/calculator'], ['Portfolio', '/work'], ['Client login', '/portal']].map(([l, h]) => <a href={h} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
+    <button class="btn btn-sig mt-5" data-ask="">Chat about your project</button><a href="/start" class="btn mt-2">Send a project brief</a>
+  </nav>
+</header>
+<main id="main"><slot /></main>
+<footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)">
+  <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">
+    <div class="md:col-span-4">
+      <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>VeriShipped</div>
+      <p class="mut mt-3 max-w-xs">Websites and web apps, built to a written spec, tested, and handed over in full.</p>
+      <form id="nlF" class="mt-6 flex gap-2 max-w-sm p-1.5 rounded-xl border" style="border-color:var(--line2);background:#ffffff06" aria-label="Newsletter" novalidate>
+        <input name="email" type="email" required placeholder="you@company.com" aria-label="Email address for the newsletter" autocomplete="email" class="!border-0 !bg-transparent !shadow-none !py-2" />
+        <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-sm btn-sig shrink-0">Subscribe</button>
+      </form>
+      <p class="mut text-[12.5px] mt-2">Monthly notes on launching and buying software. Unsubscribe anytime.</p>
+      <div class="flex gap-2 mt-6"><span class="tag"><span class="live !w-1.5 !h-1.5"></span>All systems normal</span><span class="tag">Hosted on Cloudflare</span></div>
+    </div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.slice(0, 7).map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5"><li><a class="nl" href="/about">About</a></li><li><a class="nl" href="/work">Portfolio</a></li><li><a class="nl" href="/industries">Industries</a></li><li><a class="nl" href="/technologies">Technologies</a></li><li><a class="nl" href="/engagement-models">Engagement models</a></li><li><a class="nl" href="/resources">Resources</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/calculator">Cost calculator</a></li><li><a class="nl" href="/tools/website-audit">Free website audit</a></li><li><button class="nl" data-ask="">Chat with us</button></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
+  </div>
+  <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">VeriShipped</div></div>
+  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} {contact.legalName}</span><span>{contact.hours}</span></div>
+</footer>
+
+<!-- cookie consent (only analytics; essential cookies are for sign-in) -->
+<div id="cc" class="card !p-5 hidden" role="dialog" aria-labelledby="ccT" aria-live="polite">
+  <div id="ccT" class="font-medium text-[14.5px]">Cookies & analytics</div>
+  <p class="mut text-[13.5px] mt-1.5">We use one essential cookie for client sign-in and, with your OK, anonymous page-view counts (no third parties, no ad tracking). <a href="/privacy" class="underline">Privacy</a></p>
+  <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
+</div>
+
+<!-- chat launcher (the assistant loads on first interaction) -->
+<button id="chatBtn" class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141418e6;color:#fff;border:1px solid #ffffff24;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000,0 0 40px -12px #ff4f0099" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+  <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
+  <span>Ask VeriShipped</span>
+</button>
+
+<div id="prog8" aria-hidden="true"></div>
+
+{!noindex && <dialog id="exit8" class="exit8" aria-labelledby="ex8t">
+  <button class="exit8-x" aria-label="Close" data-x>×</button>
+  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Get a free website audit — or our monthly build notes.</h2>
+  <p class="mut text-[14.5px] mt-2">See your site's security, speed and SEO score in 10 seconds. No sign-up.</p>
+  <a href="/tools/website-audit" class="btn btn-sig mt-5 w-full justify-center" data-x>Run my free audit</a>
+  <form id="ex8f" class="flex gap-2 mt-4" novalidate><input name="email" type="email" required placeholder="you@company.com" aria-label="Email for newsletter" class="flex-1" /><input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><button class="btn btn-ghost">Subscribe</button></form>
+  <p class="mut text-[12px] mt-2">One email a month. Unsubscribe anytime.</p>
+</dialog>}
+
+<script>
+  import { toast, postJSON } from '../scripts/fx';
+  import '../scripts/fx8';
+  const root = document.documentElement;
+  // header state
+  const hdr = document.getElementById('hdr')!; const onS = () => hdr.classList.toggle('scrolled', scrollY > 8); onS(); addEventListener('scroll', onS, { passive: true });
+  document.getElementById('theme')!.addEventListener('click', () => { root.classList.toggle('dark'); localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light'); });
+  const mb = document.getElementById('menuBtn')!, mn = document.getElementById('mnav')!;
+  mb.addEventListener('click', () => { const o = mn.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); mb.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
+  // currency
+  const RATE = 280, cbs = document.querySelectorAll<HTMLElement>('.curb');
+  const r1k = (n: number) => Math.round((n * RATE) / 1000) * 1000;
+  const fmtM = (n: number, c: string) => (c === 'PKR' ? 'Rs ' + r1k(n).toLocaleString('en-PK') : '$' + n.toLocaleString('en-US'));
+  function applyCur(c: string) {
+    document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0;
+      e.textContent = b ? `${fmtM(a, c)}–${c === 'PKR' ? r1k(b).toLocaleString('en-PK') : b.toLocaleString('en-US')}` : fmtM(a, c); e.title = c === 'PKR' ? `Indicative, at Rs ${RATE} per USD. Invoiced in USD or PKR.` : ''; });
+    cbs.forEach((b) => (b.textContent = c)); root.dataset.cur = c;
+  }
+  let cur = localStorage.getItem('cur') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PKR' : 'USD'); applyCur(cur);
+  cbs.forEach((b) => b.addEventListener('click', () => { cur = cur === 'USD' ? 'PKR' : 'USD'; localStorage.setItem('cur', cur); applyCur(cur); document.dispatchEvent(new Event('vs:cur')); }));
+  // newsletter
+  const nl = document.getElementById('nlF') as HTMLFormElement;
+  nl.addEventListener('submit', async (e) => { e.preventDefault(); const em = nl.email as unknown as HTMLInputElement; const b = nl.querySelector('button')!;
+    if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); toast('Enter a valid email address', 'err'); em.focus(); return; } em.removeAttribute('aria-invalid');
+    b.setAttribute('aria-busy', 'true'); try { await postJSON('/api/subscribe', { email: em.value, _gotcha: (nl as any)._gotcha.value, source: location.pathname }); (window as any).vsConv?.('subscribe'); nl.reset(); toast("You're subscribed. First note arrives next month."); } catch (er: any) { toast(er.message, 'err'); } b.removeAttribute('aria-busy'); });
+  // consent + analytics
+  const cc = document.getElementById('cc')!; const consent = localStorage.getItem('consent');
+  const sp = new URLSearchParams(location.search); if (sp.get('utm_source')) sessionStorage.setItem('utm', JSON.stringify({ source: sp.get('utm_source'), medium: sp.get('utm_medium'), campaign: sp.get('utm_campaign') }));
+  const sid = () => { let s = sessionStorage.getItem('vs_sid'); if (!s) { s = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('vs_sid', s); } return s; };
+  const beacon = (kind = 'view') => { if (localStorage.getItem('consent') !== 'yes' || (navigator.webdriver && !location.search.includes('track'))) return; navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify({ path: location.pathname, ref: document.referrer, kind, sid: sid(), utm: JSON.parse(sessionStorage.getItem('utm') || '{}') })], { type: 'application/json' })); };
+  const track = () => beacon('view'); (window as any).vsConv = (k: string) => beacon('conv:' + k);
+  if (!consent) setTimeout(() => cc.classList.remove('hidden'), 1200); else if (consent === 'yes') track();
+  document.addEventListener('vs:conv', (e: any) => beacon('conv:' + e.detail));
+  cc.querySelectorAll<HTMLElement>('[data-cc]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('consent', b.dataset.cc!); cc.classList.add('hidden'); if (b.dataset.cc === 'yes') track(); }));
+  document.getElementById('ccOpen')!.addEventListener('click', () => cc.classList.remove('hidden'));
+  // hero brief chips
+  document.querySelectorAll<HTMLElement>('.chipq').forEach((b) => b.addEventListener('click', () => { const t = b.closest('form')!.querySelector('textarea')!; t.value = b.dataset.c + ': '; t.focus(); }));
+  // chat: lazy-load the assistant on first intent
+  const cbtn = document.getElementById('chatBtn')!; let chat: any = null;
+  const openChat = async (q?: string) => { if (!chat) { cbtn.setAttribute('aria-busy', 'true'); chat = await import('../scripts/chat'); cbtn.removeAttribute('aria-busy'); } chat.open(q); };
+  cbtn.addEventListener('click', () => openChat());
+  cbtn.addEventListener('pointerenter', () => import('../scripts/chat'), { once: true });
+  addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openChat(); } });
+  document.addEventListener('click', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-ask]'); if (t) { e.preventDefault(); openChat(t.dataset.ask || undefined); } });
+  if (localStorage.getItem('vs_chat_open') === '1') openChat();
+</script>
+</body>
+</html>

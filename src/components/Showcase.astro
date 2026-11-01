@@ -1,0 +1,35 @@
+---
+// v9: filterable project gallery (concept builds only, honestly labelled).
+import Icon from './Icon.astro';
+import { cases } from '../data/site';
+import { industries } from '../data/industries';
+interface Props { full?: boolean }
+const { full = false } = Astro.props;
+const cats = ['All', ...new Set(cases.map((c) => c.cat))];
+const indName = (s: string) => industries.find((i) => i.slug === s)?.name || s;
+const inds = [...new Set(cases.map((c) => c.ind))];
+---
+<div class="sc9" data-sc9>
+  <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filter projects">
+    {cats.map((c, i) => <button type="button" class="f9" aria-pressed={i === 0 ? 'true' : 'false'} data-f={c}>{c}<span>{c === 'All' ? cases.length : cases.filter((x) => x.cat === c).length}</span></button>)}
+    <button type="button" class="f9" aria-pressed="false" data-f="live"><span class="live"></span>Live demos<span>{cases.filter((x) => x.demo).length}</span></button>
+    {full && <select class="ml-auto !w-auto !py-2 text-[14px]" aria-label="Industry" data-ind><option value="">All industries</option>{inds.map((i) => <option value={i}>{indName(i)}</option>)}</select>}
+  </div>
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
+    {cases.map((c, i) => <a href={`/work/${c.slug}`} class="pc9 reveal" data-cat={c.cat} data-ind={c.ind} data-live={c.demo ? '1' : ''}>
+      <div class="pv"><img src={`/img/${c.img}-800.webp`} srcset={`/img/${c.img}-800.webp 800w, /img/${c.img}-1600.webp 1600w`} sizes="(max-width:768px) 100vw, 33vw" alt={`${c.name}: ${c.kind} concept screen`} width="800" height="500" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /><img class="pm" src={`/img/${c.mobile}-sm.webp`} alt="" width="390" height="844" loading="lazy" decoding="async" /></div>
+      <div class="pb"><div class="flex items-center gap-2"><span class={`tag ${c.demo ? 'tag-sig' : ''}`}>{c.status}</span><span class="tag">{c.cat}</span><Icon name="ArrowUpRight" size={17} class="ml-auto mut ar" /></div>
+        <h3 class="text-[19px] font-semibold mt-3">{c.name}</h3><p class="mut text-[14px] mt-1">{c.kind} · {indName(c.ind)}</p><p class="text-[14px] mt-2 text-[var(--txt2)] line-clamp-2">{c.summary}</p>
+        <div class="flex flex-wrap gap-1.5 mt-3">{c.stack.slice(0, 4).map((s) => <span class="st9">{s}</span>)}</div></div>
+    </a>)}
+  </div>
+  <p class="mut text-[14px] mt-6 hidden" data-none>No projects match these filters yet.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sc9]').forEach((root) => {
+    let f = 'All', ind = '';
+    const apply = () => { let n = 0; root.querySelectorAll<HTMLElement>('.pc9').forEach((c) => { const ok = (f === 'All' || (f === 'live' ? c.dataset.live === '1' : c.dataset.cat === f)) && (!ind || c.dataset.ind === ind); c.hidden = !ok; if (ok) { n++; c.classList.add('in'); } }); root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0; root.querySelector<HTMLElement>('[data-none]')!.classList.toggle('hidden', n > 0); };
+    root.querySelectorAll<HTMLButtonElement>('.f9').forEach((b) => b.addEventListener('click', () => { f = b.dataset.f!; root.querySelectorAll('.f9').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); apply(); }));
+    root.querySelector<HTMLSelectElement>('[data-ind]')?.addEventListener('change', (e) => { ind = (e.target as HTMLSelectElement).value; apply(); });
+  });
+</script>

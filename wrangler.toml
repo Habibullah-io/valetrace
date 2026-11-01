@@ -1,0 +1,20 @@
+name = "verishipped"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-10-01"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "verishipped-db"
+database_id = "c15c3460-ca6b-41c2-bbdf-6bfac3d5d35f"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "4e62591dc97b48d79cad86d22b48d4b4"
+
+[vars]
+NOTIFY_TO = "hello@verishipped.com"
+NOTIFY_FROM = "VeriShipped <onboarding@resend.dev>"

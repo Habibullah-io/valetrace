@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import CTA from '../../components/CTA.astro';
+import { industries } from '../../data/industries';
+import { services } from '../../data/services';
+import { cases } from '../../data/site';
+export function getStaticPaths() { return industries.map((i) => ({ params: { slug: i.slug }, props: { i } })); }
+const { i } = Astro.props;
+const svc = services.filter((s) => i.services.includes(s.slug));
+const c = cases.find((x) => x.slug === i.concept);
+---
+<Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
+  <section class="hero7 !min-h-[600px]"><div class="bg"><Photo k={i.photo} eager sizes="100vw" /></div>
+    <div class="wrap relative pb-16 pt-24 max-w-[1200px]"><nav class="text-[13.5px]" style="color:#a1a1aa" aria-label="Breadcrumb"><a href="/industries" class="nl">Industries</a> / {i.name}</nav>
+      <span class="mic !w-11 !h-11 mt-6"><Icon name={i.icon} size={20} /></span><h1 class="h1 mt-5 max-w-[16ch]" style="font-size:clamp(38px,5.2vw,68px);color:#fff">{i.name} software, built to be trusted.</h1><p class="lead mt-5 max-w-[60ch]">{i.intro}</p>
+      <div class="mt-8 flex gap-3 flex-wrap"><a href="/quote" class="btn btn-sig">Discuss your project</a><button class="btn btn-ghost" style="color:#fff;border-color:#ffffff40" data-ask="">Chat about it</button></div></div></section>
+  <section class="sec"><div class="wrap"><div class="eyebrow">Challenges</div><h2 class="h2 mt-3">What we hear from {i.name.toLowerCase()} teams</h2>
+    <div class="grid md:grid-cols-3 gap-4 mt-10">{i.challenges.map(([t, d], n) => <div class="card"><div class="num">0{n + 1}</div><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[15px]">{d}</p></div>)}</div></div></section>
+  <section class="sec light"><div class="wrap grid lg:grid-cols-2 gap-12 items-center">
+    <div><div class="eyebrow">Solutions</div><h2 class="h2 mt-3">What we build</h2><ul class="grid gap-3 mt-8 text-[16px]">{i.solutions.map((x) => <li class="check">{x}</li>)}</ul>
+      <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security & compliance</div><p class="mut mt-2">{i.compliance}</p></div></div>
+    {c ? <a href={`/work/${c.slug}`} class="card !p-0 overflow-hidden no-underline card-h"><img src={`/img/${c.img}-1600.webp`} alt={`${c.name} concept screenshot`} loading="lazy" class="w-full aspect-[16/10] object-cover object-top" /><div class="p-6"><span class="tag">Concept build, not a client project</span><div class="h3 mt-3">{c.name}: {c.kind}</div><p class="mut mt-2 text-[15px]">{c.summary}</p></div></a>
+      : <div class="ph7 aspect-[4/3]"><Photo k={i.photo} sizes="50vw" /></div>}
+  </div></section>
+  <section class="sec"><div class="wrap"><div class="eyebrow">Relevant services</div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{svc.map((s) => <a href={`/services/${s.slug}`} class="svc"><span class="mic"><Icon name={s.icon} size={16} /></span><div class="font-medium">{s.name}</div><p class="mut text-[14px]">{s.tagline}</p><span class="mt-auto text-[14px] font-medium" data-usd={s.from}>${s.from.toLocaleString()}</span></a>)}</div></div></section>
+  <section class="wrap"><div class="eyebrow">Other industries</div><div class="flex flex-wrap gap-2 mt-4">{industries.filter((x) => x.slug !== i.slug).map((x) => <a href={`/industries/${x.slug}`} class="tag no-underline !h-9 !px-4 !text-[14px]">{x.name}</a>)}</div></section>
+  <CTA />
+</Base>

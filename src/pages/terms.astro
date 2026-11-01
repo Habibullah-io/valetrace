@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { contact } from '../data/site';
+---
+<Base title="Terms of service" description="The terms that apply to VeriShipped projects and to this website.">
+  <PageHead eyebrow="Legal" title="Terms of service" lead="Last updated 29 October 2026. Your signed spec always takes priority over these general terms." />
+  <section class="sec"><div class="wrap-n prose">
+    <h2>1. The agreement</h2><p>Each project is defined by a written spec you accept in the client portal. It sets out scope, acceptance criteria, price, milestones and warranty. These terms cover everything the spec doesn't.</p>
+    <h2>2. Price and payment</h2><p>Prices are fixed per spec. Unless the spec says otherwise, 50% is due to start and 50% on your approval of the staging build. Audits are paid upfront. Invoices are due within 7 days. Prices on this website are ranges and are not an offer.</p>
+    <h2>3. Changes</h2><p>Changes to scope are quoted in writing before any work is done. Nothing extra is billed without your written approval.</p>
+    <h2>4. Your responsibilities</h2><p>Provide content, access and feedback on time. If a delay on your side exceeds 14 days, we may reschedule the remaining work.</p>
+    <h2>5. Ownership</h2><p>On full payment you own the code, designs and content created for you. Open-source components remain under their own licences. We may show the work in our portfolio unless you ask us not to.</p>
+    <h2>6. Warranty</h2><p>We fix defects against the spec free of charge for the warranty period stated in your spec. See the <a href="/guarantee">guarantee</a> for what counts as a defect.</p>
+    <h2>7. Cancellation</h2><p>Either party may end a project in writing. You pay for work completed to that point, and receive everything produced so far.</p>
+    <h2>8. Liability</h2><p>Our total liability for a project is limited to the amount you paid for it. We aren't liable for indirect losses, such as lost profits.</p>
+    <h2>9. Confidentiality</h2><p>We keep your business information confidential and will sign your NDA on request.</p>
+    <h2>10. Contact</h2><p>{contact.legalName}, <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+  </div></section>
+</Base>

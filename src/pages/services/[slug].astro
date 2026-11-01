@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import CTA from '../../components/CTA.astro';
+import Trust from '../../components/Trust.astro';
+import { services } from '../../data/services';
+import { industries } from '../../data/industries';
+import { logo } from '../../data/tech';
+export function getStaticPaths() { return services.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, provider: { '@type': 'Organization', name: 'VeriShipped' }, description: s.tagline, offers: { '@type': 'Offer', priceCurrency: 'USD', price: s.from } };
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const inds = industries.filter((i) => i.services.includes(s.slug));
+const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).concat(services.filter((x) => x.pillar !== s.pillar)).slice(0, 3);
+import { cases } from '../../data/site';
+const ex = cases.filter((c) => c.svcs.includes(s.slug));
+---
+<Base title={`${s.name} — from $${s.from.toLocaleString()}`} description={`${s.tagline} ${s.overview[0]}`} schema={[schema, faqSchema]}>
+  <section class="hero7 !min-h-[640px]">
+    <div class="bg"><Photo k={s.photo} eager sizes="100vw" /></div>
+    <div class="wrap relative pb-16 pt-24">
+      <nav aria-label="Breadcrumb" class="text-[13.5px]" style="color:#a1a1aa"><a href="/services" class="nl">Services</a> / <span aria-current="page">{s.name}</span></nav>
+      <div class="grid lg:grid-cols-12 gap-10 mt-5 items-end">
+        <div class="lg:col-span-7"><span class="mic !w-11 !h-11"><Icon name={s.icon} size={20} /></span><h1 class="h1 mt-5" style="font-size:clamp(38px,5.2vw,68px);color:#fff">{s.name}</h1><p class="lead mt-5">{s.tagline}</p>
+          <div class="mt-8 flex flex-wrap gap-3"><a href={`/quote?service=${s.slug}`} class="btn btn-sig">Get a fixed quote <Icon name="ArrowRight" size={14} /></a><button class="btn btn-ghost" style="color:#fff;border-color:#ffffff40" data-ask="">Chat about it</button></div></div>
+        <aside class="lg:col-span-5"><div class="card" style="background:#09090bcc;backdrop-filter:blur(12px)">
+          <div class="num">Pricing from</div><div class="text-[40px] font-semibold tracking-[-.03em] mt-1 tabular-nums" data-usd={s.from}>${s.from.toLocaleString()}</div><div class="mut text-[13.5px]">{s.unit}</div>
+          <dl class="mt-5 grid grid-cols-2 gap-4 text-[14px] border-t pt-5" style="border-color:var(--line)"><div><dt class="mut">Timeline</dt><dd class="font-medium mt-0.5">{s.timeline}</dd></div><div><dt class="mut">You own</dt><dd class="font-medium mt-0.5">All code & IP</dd></div><div><dt class="mut">Contract</dt><dd class="font-medium mt-0.5">Written spec, NDA</dd></div><div><dt class="mut">Invoiced in</dt><dd class="font-medium mt-0.5">USD or PKR</dd></div></dl>
+        </div></aside>
+      </div>
+    </div>
+  </section>
+  <nav class="band sticky top-[68px] z-30" aria-label="On this page" style="backdrop-filter:blur(12px)"><div class="wrap flex gap-6 overflow-x-auto py-3 text-[14px]">{[['overview', 'Overview'], ['process', 'Process'], ['stack', 'Tech stack'], ['deliverables', 'Deliverables'], ['pricing', 'Pricing'], ['faq', 'FAQs']].map(([h, l]) => <a href={`#${h}`} class="nl whitespace-nowrap">{l}</a>)}</div></nav>
+
+  <section id="overview" class="sec scroll-mt-32"><div class="wrap grid lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-7"><div class="eyebrow">Overview</div><h2 class="h2 mt-3">What we deliver</h2>{s.overview.map((p) => <p class="lead mt-5 !text-[17px]">{p}</p>)}
+      <ul class="grid gap-3 mt-8">{s.outcomes.map((o) => <li class="check text-[16px]">{o}</li>)}</ul></div>
+    <div class="lg:col-span-5 grid gap-4 content-start"><div class="card"><div class="num">Best for</div><ul class="grid gap-2.5 mt-4 text-[15px]">{s.fit.map((x) => <li class="check">{x}</li>)}</ul></div>
+      {inds.length > 0 && <div class="card"><div class="num">Industries</div><div class="flex flex-wrap gap-2 mt-4">{inds.map((i) => <a href={`/industries/${i.slug}`} class="tag no-underline hover:!text-[var(--txt)]">{i.name}</a>)}</div></div>}</div>
+  </div></section>
+
+  {ex.length > 0 && <section class="sec" id="examples"><div class="wrap"><div class="flex flex-wrap justify-between items-end gap-6"><div><div class="eyebrow">Example projects</div><h2 class="h2 mt-3">{s.name}, shown through projects.</h2><p class="mut mt-3 max-w-[60ch]">Concept builds that use this service. Each case page shows the problem, the build, the stack and the screens.</p></div><a href="/work" class="btn btn-ghost">Full portfolio</a></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">{ex.map((c) => <a href={`/work/${c.slug}`} class="pc9 in"><div class="pv"><img src={`/img/${c.img}-800.webp`} alt={`${c.name} concept screen`} width="800" height="500" loading="lazy" /><img class="pm" src={`/img/${c.mobile}-sm.webp`} alt="" width="390" height="844" loading="lazy" /></div><div class="pb"><div class="flex gap-2"><span class={`tag ${c.demo ? 'tag-sig' : ''}`}>{c.status}</span><span class="tag">{c.cat}</span></div><h3 class="text-[19px] font-semibold mt-3">{c.name}</h3><p class="mut text-[14px] mt-1">{c.kind}</p><p class="text-[14px] mt-2 text-[var(--txt2)] line-clamp-2">{c.summary}</p></div></a>)}</div></div></section>}
+  <section id="process" class="sec light scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How the engagement runs</h2>
+    <ol class="grid md:grid-cols-4 gap-4 mt-10" style="counter-reset:s">{s.process.map(([t, d]) => <li class="card stp7 grid gap-3"><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14.5px]">{d}</p></li>)}</ol></div></section>
+
+  <section id="stack" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Tech stack</div><h2 class="h2 mt-3">Tools we use for {s.name.toLowerCase()}</h2>
+    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-8">{s.stack.map((t) => { const l = logo(t); return <div class="logo7"><span style={`color:${l.hex}`} set:html={l.svg} /><span>{t}</span></div>; })}</div>
+    <a href="/technologies" class="nl mt-6 inline-block text-[14px]">See all technologies →</a></div></section>
+
+  <section id="deliverables" class="sec !pt-0 scroll-mt-32"><div class="wrap grid md:grid-cols-2 gap-4">
+    <div class="card"><div class="eyebrow">Deliverables</div><h2 class="h3 mt-3">What you receive</h2><ul class="grid gap-3 mt-5">{s.deliverables.map((d) => <li class="check">{d}</li>)}</ul></div>
+    <div id="pricing" class="card scroll-mt-32" style="background:linear-gradient(160deg,#ff4f0014,transparent 60%),var(--bg)"><div class="eyebrow">Pricing</div><h2 class="h3 mt-3">From <span data-usd={s.from}>${s.from.toLocaleString()}</span> <span class="mut text-[15px] font-normal">{s.unit}</span></h2>
+      <p class="mut mt-4 text-[15px]">The final price is fixed in your written spec after a written Q&A on your brief. Prefer phased delivery? See <a href="/engagement-models" class="underline">dedicated team and time-and-material models</a>.</p>
+      <ul class="grid gap-2 mt-5 text-[14.5px]"><li class="check">50% to start, 50% on launch (fixed price)</li><li class="check">Bug-fix warranty after launch</li><li class="check">No maintenance contract required</li></ul>
+      <a href={`/quote?service=${s.slug}`} class="btn btn-sig mt-6">Get your fixed price</a></div>
+  </div></section>
+
+  <section id="faq" class="sec !pt-0 scroll-mt-32"><div class="wrap-n"><h2 class="h2">{s.name} FAQs</h2>
+    <div class="mt-8 border-t" style="border-color:var(--line)">{[...s.faq, ['Do you offer ongoing maintenance?', 'No. We hand over complete documentation so your team or any developer can continue. New work is quoted as a fixed-price phase.']].map(([q, a]) => <details class="border-b py-5" style="border-color:var(--line)"><summary class="flex justify-between gap-6 cursor-pointer font-medium list-none">{q}<span class="pm" aria-hidden="true"></span></summary><p class="mut mt-3">{a}</p></details>)}</div></div></section>
+
+  <section class="wrap"><Trust /></section>
+  <section class="wrap mt-16"><div class="eyebrow">Related services</div><div class="grid md:grid-cols-3 gap-4 mt-5">{rel.map((o) => <a href={`/services/${o.slug}`} class="svc"><span class="mic"><Icon name={o.icon} size={16} /></span><div class="font-medium">{o.name}</div><p class="mut text-[14px]">{o.tagline}</p></a>)}</div></section>
+  <CTA />
+</Base>

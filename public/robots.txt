@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://verishipped.com/sitemap-index.xml

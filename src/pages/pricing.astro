@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import { packages, addons, faqs } from '../data/site';
+const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
+const cmp = [
+  ['Price agreed before work', 'Rarely', 'Usually, after weeks of discovery', 'Yes, in a written spec'],
+  ['Typical timeline', 'Varies', '2–4 months', 'Days to 5 weeks'],
+  ['Automated tests & security check', 'Rarely', 'Sometimes, extra cost', 'Included'],
+  ['You own code & accounts', 'Depends', 'Often after final payment', 'From day one'],
+  ['Client portal for files, invoices, approvals', 'No', 'Sometimes', 'Included'],
+  ['Bug-fix warranty', 'Rarely', 'Paid retainer', '14–30 days included'],
+];
+---
+<Base title="Pricing" description="Published, fixed prices for websites, web apps, rescue sprints and audits. Estimate your project in 30 seconds.">
+  <div class="phx -mt-[68px] pt-[68px] pb-10 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
+  <section class="wrap relative pt-16 md:pt-24">
+    <div class="max-w-[760px]"><div class="eyebrow">Pricing</div><h1 class="h1 grad mt-4" style="font-size:clamp(38px,5vw,64px)">Fixed prices, published openly. <span class="dim">No hourly billing.</span></h1>
+    <p class="lead mt-5">Each package has a range because no two projects are identical. After a written Q&A on your brief you get one fixed figure in a written spec, and that's what you pay. 50% to start, 50% when you approve it on staging.</p></div>
+  </section></div>
+
+  <section class="wrap mt-14">
+    <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+      {packages.map((p, i) => (
+        <div class={`card flex flex-col ${i === 3 ? 'ring-1 ring-[var(--sig)]' : ''}`}>
+          <div class="flex justify-between items-center"><h2 class="font-medium text-[17px]">{p.name}</h2>{i === 3 && <span class="tag tag-sig">Most complete</span>}</div>
+          <p class="mut text-[14.5px] mt-1.5 min-h-[44px]">{p.short}</p>
+          <div class="text-[30px] font-semibold tracking-[-.03em] mt-5 tabular-nums" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
+          <div class="text-[13px] mut mt-1">{p.timeline}{p.warranty !== '—' && ` · ${p.warranty} warranty`}</div>
+          <a href={`/quote?package=${p.slug}`} class={`btn mt-6 w-full ${i === 3 ? 'btn-sig' : 'btn-ghost'}`}>Get a quote</a>
+          <ul class="mt-6 grid gap-2.5 text-[14px] border-t pt-6" style="border-color:var(--line)">{p.includes.map((x) => <li class="check">{x}</li>)}</ul>
+          <a href={`/services/${p.slug}`} class="mt-6 text-[14px] font-medium nl">Full details →</a>
+        </div>
+      ))}
+    </div>
+    <p class="text-[13px] mut mt-4">Prices in USD. Switch to PKR in the header; PKR figures are indicative at Rs 280 per USD, and we invoice in either currency. Taxes, if any, are shown on the invoice.</p>
+  </section>
+
+  <section id="estimator" class="sec">
+    <div class="wrap">
+      <div class="max-w-[640px]"><div class="eyebrow">Estimator</div><h2 class="h2 mt-3">Get a ballpark in 30 seconds.</h2><p class="mut mt-3">The same logic we use for first-brief estimates. Your fixed price is confirmed in writing after a written Q&A.</p></div>
+      <form id="est" class="grid lg:grid-cols-12 gap-4 mt-10" onsubmit="return false">
+        <div class="lg:col-span-7 card grid gap-8">
+          <fieldset><legend class="font-medium mb-3">What do you need?</legend>
+            <div class="grid sm:grid-cols-2 gap-2">{packages.map((p, i) => (
+              <label class="opt"><input type="radio" name="type" value={p.slug} data-min={p.min} data-max={p.max} checked={i === 1} class="sr-only peer" /><span class="block rounded-[var(--r)] border p-3.5 cursor-pointer transition peer-checked:border-[var(--txt)] peer-checked:bg-[var(--bg2)] peer-focus-visible:ring-2 ring-[var(--sig)]" style="border-color:var(--line2)"><span class="font-medium block text-[15px]">{p.name}</span><span class="mut text-[13px]">{p.short}</span></span></label>))}</div>
+          </fieldset>
+          <div id="sizeRow"><label for="size" class="font-medium flex justify-between">Size <span id="sizeLbl" class="mut font-normal">6 pages / screens</span></label><input id="size" type="range" min="1" max="20" value="6" class="range mt-3 !p-0 !border-0" /></div>
+          <fieldset id="featRow"><legend class="font-medium mb-3">Features</legend><div class="grid sm:grid-cols-2 gap-2.5">{feats.map(([l, w]) => <label class="flex gap-2.5 items-center text-[15px] cursor-pointer"><input type="checkbox" name="feat" data-w={w} class="!w-4 !h-4 !p-0 accent-[var(--sig)]" />{l}</label>)}</div></fieldset>
+          <fieldset><legend class="font-medium mb-3">Add-ons</legend><div class="grid gap-2.5">{addons.map((a) => <label class="flex gap-2.5 items-start text-[15px] cursor-pointer"><input type="checkbox" name="addon" data-min={a.min} data-max={a.max} class="!w-4 !h-4 !p-0 mt-1 accent-[var(--sig)]" /><span>{a.name} <span class="mut text-[13px]">— {a.desc}</span></span></label>)}
+            <label class="flex gap-2.5 items-center text-[15px] cursor-pointer"><input id="rush" type="checkbox" class="!w-4 !h-4 !p-0 accent-[var(--sig)]" />Rush delivery <span class="mut text-[13px]">— +20%, subject to availability</span></label></div></fieldset>
+        </div>
+        <aside class="lg:col-span-5"><div class="card lg:sticky lg:top-24" aria-live="polite">
+          <div class="num">Estimated range</div>
+          <div id="out" class="text-[clamp(32px,4vw,44px)] font-semibold tracking-[-.03em] mt-3 tabular-nums">—</div>
+          <div id="outMeta" class="mut text-[14px] mt-1"></div>
+          <div class="h-1 rounded-full mt-6 overflow-hidden" style="background:var(--bg2)"><div id="bar" class="h-full rounded-full transition-[width] duration-500" style="background:var(--sig);width:0"></div></div>
+          <ul id="outList" class="mt-5 grid gap-1.5 text-[14px] mut list-disc pl-5"></ul>
+          <a id="toQuote" href="/quote" class="btn btn-sig w-full mt-7">Turn this into a fixed quote</a>
+          <button class="btn btn-ghost w-full mt-2" data-ask="">Or ask in the chat</button>
+          <p class="text-[12.5px] mut mt-4">Indicative only. Not an offer until confirmed in a written spec.</p>
+        </div></aside>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec !pt-0">
+    <div class="wrap">
+      <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">How we compare.</h2><p class="mut mt-3">General patterns, not claims about any specific company.</p></div>
+      <div class="mt-10 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)">
+        <table class="w-full text-[14.5px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4 font-medium w-[34%]"></th><th class="p-4 font-medium mut">Typical freelancer</th><th class="p-4 font-medium mut">Typical agency</th><th class="p-4 font-semibold">VeriShipped</th></tr></thead>
+        <tbody>{cmp.map(([a, b, c, d]) => <tr class="border-t" style="border-color:var(--line)"><td class="p-4">{a}</td><td class="p-4 mut">{b}</td><td class="p-4 mut">{c}</td><td class="p-4 font-medium"><span class="check">{d}</span></td></tr>)}</tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec !pt-0"><div class="wrap-n">
+    <h2 class="h2">Pricing questions</h2>
+    <div class="mt-8 border-t" style="border-color:var(--line)">{faqs.map(([q, a]) => <details class="border-b py-5" style="border-color:var(--line)"><summary class="flex justify-between gap-6 cursor-pointer font-medium list-none">{q}<span class="pm" aria-hidden="true"></span></summary><p class="mut mt-3">{a}</p></details>)}</div>
+  </div></section>
+</Base>
+<style>.range{appearance:none;height:4px;border-radius:9px;background:linear-gradient(to right,var(--sig) var(--v,25%),var(--bg2) var(--v,25%))}.range::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh)}.range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line2)}</style>
+<script>
+  const $ = (s: string) => document.querySelector(s) as HTMLInputElement;
+  const fmt = (n: number) => document.documentElement.dataset.cur === 'PKR' ? 'Rs ' + (Math.round(n * 280 / 5000) * 5000).toLocaleString('en-PK') : '$' + (Math.round(n / 50) * 50).toLocaleString();
+  const meta: Record<string, string> = { audit: '72 hours', 'launch-site': '7–10 days · 14-day warranty', rescue: '10 working days · 14-day warranty', mvp: '3–5 weeks · 30-day warranty' };
+  const out = document.getElementById('out')!;
+  function calc() {
+    const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const type = t.value; const min = +t.dataset.min!, max = +t.dataset.max!;
+    const size = +$('#size').value; $('#size').style.setProperty('--v', ((size - 1) / 19) * 100 + '%'); const isAudit = type === 'audit';
+    document.getElementById('sizeRow')!.style.display = isAudit ? 'none' : ''; document.getElementById('featRow')!.style.display = isAudit ? 'none' : '';
+    document.getElementById('sizeLbl')!.textContent = `${size} page${size > 1 ? 's' : ''} / screens`;
+    const items: string[] = []; let lo = min, hi = max;
+    if (!isAudit) { const f = Math.min(1, size / 20); lo = min + (max - min) * f * 0.4; hi = min + (max - min) * (0.3 + f * 0.5);
+      document.querySelectorAll<HTMLInputElement>('input[name=feat]:checked').forEach((c) => { const w = +c.dataset.w!; lo += min * w * 1.2; hi += max * w; items.push(c.parentElement!.textContent!.trim()); }); }
+    document.querySelectorAll<HTMLInputElement>('input[name=addon]:checked').forEach((c) => { lo += +c.dataset.min!; hi += +c.dataset.max!; items.push(c.nextElementSibling!.firstChild!.textContent!.trim()); });
+    if ($('#rush').checked) { lo *= 1.2; hi *= 1.2; items.push('Rush delivery'); }
+    if (hi < lo) hi = lo;
+    out.textContent = `${fmt(lo)} – ${fmt(hi)}`; (document.getElementById('bar') as HTMLElement).style.width = Math.min(100, (hi / 16000) * 100) + '%';
+    document.getElementById('outMeta')!.textContent = t.nextElementSibling!.firstChild!.textContent + ' · ' + meta[type];
+    document.getElementById('outList')!.innerHTML = items.map((i) => `<li>${i}</li>`).join('');
+    const q = new URLSearchParams({ package: type, estimate: `${fmt(lo)}-${fmt(hi)}`, size: String(size), features: items.join(', ') });
+    (document.getElementById('toQuote') as HTMLAnchorElement).href = '/quote?' + q.toString();
+  }
+  document.getElementById('est')!.addEventListener('input', calc); document.addEventListener('vs:cur', calc); calc();
+</script>

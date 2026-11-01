@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import CTA from '../../components/CTA.astro';
+import Trust from '../../components/Trust.astro';
+import { services, pillars } from '../../data/services';
+---
+<Base title="Services" description="Web, mobile, custom software, SaaS MVPs, e-commerce, UI/UX, QA, DevOps, AI integration, app rescue and dedicated teams, with published fixed prices.">
+  <PageHead eyebrow="Services" title="Full-cycle software services." dim="Published prices, written specs." lead="Eleven service lines across four practices. Each one has a defined process, a named stack, a list of deliverables and a starting price." />
+  <section class="wrap"><Trust /></section>
+  {pillars.map((pl, i) => <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-4"><div class="num">0{i + 1} · Practice</div><h2 class="h2 mt-3">{pl.name}</h2><p class="mut mt-3">{pl.d}</p>
+      <div class="ph7 mt-6 aspect-[4/3] hidden lg:block"><Photo k={services.find((x) => x.pillar === pl.key)!.photo} sizes="33vw" /></div></div>
+    <div class="lg:col-span-8 grid sm:grid-cols-2 gap-4 content-start">{services.filter((x) => x.pillar === pl.key).map((x) => <a href={`/services/${x.slug}`} class="svc">
+      <span class="mic !w-10 !h-10"><Icon name={x.icon} size={19} /></span><h3 class="h3">{x.name}</h3><p class="mut text-[14.5px]">{x.tagline}</p>
+      <div class="flex flex-wrap gap-1.5 mt-1">{x.stack.slice(0, 4).map((t) => <span class="tag">{t}</span>)}</div>
+      <div class="mt-auto pt-3 flex justify-between items-end border-t" style="border-color:var(--line)"><span class="mut text-[13px]">From</span><span class="font-semibold tabular-nums" data-usd={x.from}>${x.from.toLocaleString()}</span></div></a>)}</div>
+  </div></section>)}
+  <CTA />
+</Base>

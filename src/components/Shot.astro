@@ -1,0 +1,8 @@
+---
+interface Props { src: string; alt: string; url?: string; eager?: boolean; ratio?: string }
+const { src, alt, url = 'verishipped.pages.dev', eager = false, ratio } = Astro.props;
+---
+<figure class="frame group/shot">
+  <div class="fb"><b></b><b></b><b></b><span class="ml-3 truncate">{url}</span></div>
+  <div class="overflow-hidden" style={ratio ? `aspect-ratio:${ratio}` : ''}><img src={`/img/${src}-1600.webp`} srcset={`/img/${src}-800.webp 800w, /img/${src}-1600.webp 1600w`} sizes="(max-width:1024px) 100vw, 60vw" alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1600" height="1000" class="transition-transform duration-[1.2s] group-hover/shot:scale-[1.015] w-full object-cover object-top" style={ratio ? 'height:100%' : ''} /></div>
+</figure>
