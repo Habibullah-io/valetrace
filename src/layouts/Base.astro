@@ -82,7 +82,7 @@ const year = new Date().getFullYear();
   </nav>
 </header>
 <main id="main"><slot /></main>
-<nav class="tb11" aria-label="Quick actions"><a href="/work" aria-current={path.startsWith('/work') ? 'page' : undefined}><Icon name="LayoutGrid" size={18} /><span>Work</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Chat</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start</span></a></nav>
+<nav class="tb11" aria-label="Quick actions"><a href="/work" aria-current={path.startsWith('/work') ? 'page' : undefined}><Icon name="LayoutGrid" size={18} /><span>Work</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Chat</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
 <footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)">
   <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">

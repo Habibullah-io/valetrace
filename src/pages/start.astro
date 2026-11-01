@@ -58,8 +58,8 @@ const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.ki
     document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true });
     document.getElementById('wsl')!.textContent = `Step ${n + 1} of ${steps.length} · ${NAMES[n]}`; dots.forEach((d, k) => d.querySelector('button')!.setAttribute('aria-current', k === n ? 'step' : 'false')); persist(); }
   const NAMES = ['Service', 'Features', 'Scope', 'Files', 'You'], DK = 'vs_brief_draft';
-  const persist = () => { try { const d = new FormData(f); const o: any = { step: i, v: {} as any }; for (const [k, v] of d.entries()) { if (k === '_gotcha' || typeof v !== 'string') continue; (o.v[k] ||= []).push(v); } localStorage.setItem(DK, JSON.stringify(o)); const sv = document.getElementById('wsv')!; sv.textContent = 'Draft saved'; } catch {} };
-  const restore = () => { try { const o = JSON.parse(localStorage.getItem(DK) || 'null'); if (!o) return 0;
+  let sent = false; const persist = () => { if (sent) return; try { const d = new FormData(f); const o: any = { step: i, v: {} as any }; for (const [k, v] of d.entries()) { if (k === '_gotcha' || typeof v !== 'string') continue; (o.v[k] ||= []).push(v); } localStorage.setItem(DK, JSON.stringify(o)); const sv = document.getElementById('wsv')!; sv.textContent = 'Draft saved'; } catch {} };
+  const restore = () => { if (new URLSearchParams(location.search).has('like')) return 0; try { const o = JSON.parse(localStorage.getItem(DK) || 'null'); if (!o) return 0;
     f.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((x) => (x.checked = (o.v[x.name] || []).includes(x.value)));
     Object.entries(o.v as Record<string, string[]>).forEach(([k, vs]) => { f.querySelectorAll<HTMLInputElement>(`[name="${k}"]`).forEach((el) => { if (el.type === 'radio') el.checked = vs.includes(el.value); else if (el.type !== 'checkbox' && el.type !== 'file') el.value = vs[0]; }); });
     document.getElementById('wrs')!.classList.remove('hidden'); return Math.min(+o.step || 0, steps.length - 1); } catch { return 0; } };
@@ -81,7 +81,7 @@ const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.ki
     b.disabled = true; b.setAttribute('aria-busy', 'true'); const v = val();
     try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(d), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, timeline: v.speed, estimate: last, attachments: att.tokens(), call: !!d.get('call') }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send'); (window as any).vsConv?.('brief');
-      localStorage.removeItem(DK); f.classList.add('hidden'); const dn = document.getElementById('wdone')!; dn.classList.remove('hidden'); dn.setAttribute('tabindex', '-1'); dn.focus(); toast('Brief sent'); }
+      sent = true; clearTimeout(pt); localStorage.removeItem(DK); f.classList.add('hidden'); const dn = document.getElementById('wdone')!; dn.classList.remove('hidden'); dn.setAttribute('tabindex', '-1'); dn.focus(); toast('Brief sent'); }
     catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@verishipped.com.'; } b.disabled = false; b.removeAttribute('aria-busy'); };
 </script>
 <script is:inline define:vars={{ likeMap }}>

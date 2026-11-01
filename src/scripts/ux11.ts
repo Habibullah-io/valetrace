@@ -1,9 +1,11 @@
 // v11 UX layer: scroll-spy for on-page navs, contextual sticky action bar, route-level niceties.
 const spy = [...document.querySelectorAll<HTMLAnchorElement>('a[data-spy]')];
-if (spy.length && 'IntersectionObserver' in window) {
-  const map = new Map(spy.map((a) => [a.hash.slice(1), a] as const));
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; spy.forEach((a) => a.removeAttribute('aria-current')); const a = map.get(e.target.id); if (a) { a.setAttribute('aria-current', 'location'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }), { rootMargin: '-35% 0px -60% 0px' });
-  map.forEach((_a, id) => { const t = document.getElementById(id); if (t) io.observe(t); });
+if (spy.length) {
+  const tg = spy.map((a) => [a, document.getElementById(a.hash.slice(1))] as const).filter(([, t]) => t);
+  let cur: HTMLAnchorElement | null = null, raf = 0;
+  const run = () => { raf = 0; let a: HTMLAnchorElement | null = null; for (const [l, t] of tg) if (t!.getBoundingClientRect().top < 200) a = l;
+    if (a === cur) return; cur?.removeAttribute('aria-current'); cur = a; if (a) { a.setAttribute('aria-current', 'location'); a.parentElement!.scrollTo({ left: a.offsetLeft - 24, behavior: 'smooth' }); } };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); run();
 }
 const sb = document.querySelector<HTMLElement>('[data-sb11]');
 if (sb) {
