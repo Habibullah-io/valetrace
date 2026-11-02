@@ -84,5 +84,5 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
     catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@verishipped.com.'; } b.disabled = false; b.removeAttribute('aria-busy'); };
 </script>
 <script is:inline define:vars={{ likeMap }}>
-  (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like the ${likeMap[k]} concept project: `; })();
+  (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like ${likeMap[k]}: `; })();
 </script>

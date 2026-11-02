@@ -91,7 +91,7 @@ const year = new Date().getFullYear();
         <button class="btn btn-sm btn-sig shrink-0">Subscribe</button>
       </form>
       <p class="mut text-[12.5px] mt-2">Monthly notes on launching and buying software. Unsubscribe anytime.</p>
-      <div class="flex gap-2 mt-6"><span class="tag"><span class="live !w-1.5 !h-1.5"></span>All systems normal</span><span class="tag">Hosted on Cloudflare</span></div>
+      <div class="flex gap-2 mt-6"><span class="tag"><span class="live !w-1.5 !h-1.5"></span>All systems normal</span><span class="tag">Deployed on the host you choose</span></div>
     </div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.slice(0, 7).map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5"><li><a class="nl" href="/about">About</a></li><li><a class="nl" href="/#demos">Live demos</a></li><li><a class="nl" href="/industries">Industries</a></li><li><a class="nl" href="/technologies">Technologies</a></li><li><a class="nl" href="/engagement-models">Engagement models</a></li><li><a class="nl" href="/resources">Resources</a></li></ul></div>
