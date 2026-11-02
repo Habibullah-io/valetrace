@@ -75,7 +75,7 @@ async function audit(target) {
   }
   const r = h.r, fin = new URL(cur);
   if (r.status >= 300 && r.status < 400) throw new Unreachable('Site unreachable: too many redirects.');
-  if (r.status < 200 || r.status > 299) throw new Unreachable(`Site unreachable: ${fin.hostname} answered HTTP ${r.status}${r.status >= 520 && r.status <= 530 ? ' (the server behind its CDN is down or does not exist)' : r.status === 404 ? ' (page not found)' : ''}, so there is no page to score.`);
+  if (r.status < 200 || r.status > 299) throw new Unreachable(`Site unreachable: ${fin.hostname} answered HTTP ${r.status}${[401, 403, 429].includes(r.status) ? ' (it refused our automated checker; the site may work fine in a browser)' : r.status >= 520 && r.status <= 530 ? ' (the server behind its CDN is down or does not exist)' : r.status === 404 ? ' (page not found)' : ''}, so there is no page to score.`);
   const ct = r.headers.get('content-type') || '';
   const t1 = Date.now(); const buf = new Uint8Array(await r.arrayBuffer()); const dl = Date.now() - t1;
   if (!buf.length) throw new Unreachable(`Site unreachable: ${fin.hostname} returned an empty page.`);
