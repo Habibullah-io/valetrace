@@ -1,60 +1,68 @@
 ---
 import Base from '../layouts/Base.astro';
-import { vis } from '../lib/vis';
 import Icon from '../components/Icon.astro';
+import Pic from '../components/Pic.astro';
+import Split from '../components/Split.astro';
+import Care from '../components/Care.astro';
 import { packages, faqs, guarantees } from '../data/site';
-import { services, pillars } from '../data/services';
+import { services } from '../data/services';
 import { industries } from '../data/industries';
 import { techGroups, logo } from '../data/tech';
 import Trust from '../components/Trust.astro';
-const chips = [['Globe', 'Website', 'A new website for my business'], ['AppWindow', 'Web app', 'A web app / MVP for my startup'], ['Wrench', 'Fix my app', 'My existing app needs fixing'], ['ScanSearch', 'Audit', 'An independent audit of my app']];
-const stack = [['Cloud', 'Your choice of host'], ['CreditCard', 'Stripe'], ['Database', 'PostgreSQL'], ['Atom', 'React'], ['Rocket', 'Astro'], ['Layers', 'Next.js'], ['GitBranch', 'GitHub Actions'], ['TestTubeDiagonal', 'Playwright'], ['Sparkles', 'OpenAI / Claude / open models'], ['Smartphone', 'React Native'], ['Server', 'Node.js'], ['Wind', 'Tailwind']];
-const promises = [['BadgeCheck', 'Fixed price in writing'], ['ShieldCheck', 'Security reviewed'], ['FlaskConical', 'Automated E2E tests'], ['KeyRound', 'You own every account'], ['Gauge', 'Lighthouse 90+ target'], ['FileCheck2', 'Written spec + acceptance tests'], ['LifeBuoy', '14–30 day warranty'], ['Video', 'Recorded handover']];
+const chips = [['Globe', 'Website', 'A new website for my business'], ['AppWindow', 'Web app', 'A web app / MVP for my startup'], ['Smartphone', 'Mobile app', 'A mobile app for iOS and Android'], ['ShoppingBag', 'Online store', 'An online store for my products']];
 const build = [
-  ['Globe', 'Business websites', 'Fast, mobile-first sites that bring in enquiries.', ['Up to 5–10 pages, copy help', 'Contact and enquiry forms', 'SEO basics, analytics, speed tuning', 'Deployed to your hosting and domain'], '/services/web-development'],
+  ['Globe', 'Business websites', 'Fast, mobile-first sites that bring in enquiries.', ['5–12 custom-designed pages', 'Contact, quote and booking forms', 'SEO basics, analytics, speed tuning', 'Deployed to your hosting and domain'], '/services/web-development'],
   ['AppWindow', 'Web apps & MVPs', 'Logins, dashboards, payments, the product itself.', ['Written spec with acceptance tests', 'Auth, roles, database, admin panel', 'Stripe or local payment gateways', 'Automated end-to-end tests'], '/services/saas-mvp'],
+  ['Smartphone', 'Mobile apps', 'iOS and Android from one codebase.', ['React Native / Expo build', 'Push notifications, offline basics', 'API and admin back end', 'App Store and Play Store submission'], '/services/mobile-apps'],
   ['ShoppingBag', 'E-commerce stores', 'Shopify, WooCommerce or custom storefronts.', ['Catalogue, cart, checkout', 'Payments, shipping and tax set-up', 'Product import and training', 'Order emails and analytics'], '/services/ecommerce'],
-  ['Smartphone', 'Mobile apps', 'iOS and Android from one codebase.', ['React Native / Expo build', 'Push notifications, offline basics', 'API and admin back end', 'App Store and Play Store submission'], '/services/mobile-app-development'],
-  ['LayoutDashboard', 'Portals & internal tools', 'Client portals, booking systems, CRMs.', ['Role-based access', 'Files, messages, approvals', 'Reports and exports', 'Integrations with your tools'], '/services/custom-software'],
-  ['Wrench', 'Rescue & finish a build', 'Take over an unfinished or unstable app.', ['Code and security review first', 'Fixed-price plan to finish', 'Tests added before changes', 'Clean handover and docs'], '/services/app-rescue'],
+  ['LayoutDashboard', 'Custom software & portals', 'Booking systems, CRMs, internal tools.', ['Role-based access', 'Files, messages, approvals', 'Reports and exports', 'Integrations with your tools'], '/services/custom-software'],
+  ['Sparkles', 'AI features, built in', 'Assistants and automation inside your new product.', ['Chat assistants on your own content', 'Smart search and summaries', 'Document and form automation', 'Usage limits and cost controls'], '/services/ai-integration'],
 ];
+const portal = [['portal-overview', 'LayoutDashboard', 'Overview', 'Your project at a glance: progress, next milestone and what needs your approval.'], ['portal-timeline', 'GanttChart', 'Timeline', 'Every milestone from signed spec to launch, with dates agreed in writing.'], ['portal-deliverables', 'BadgeCheck', 'Approvals', 'Review designs and builds on staging, then approve or request changes.'], ['portal-files', 'FolderOpen', 'Files', 'Specs, designs, invoices and handover docs, all in one place.'], ['portal-messages', 'MessagesSquare', 'Messages', 'Threaded written messages, so every decision is documented.']];
 const demos = [
-  ['live-portal', 'Client portal', 'Milestones, deliverable approvals, files, invoices. Sign in to the demo in one click.', '/portal?demo=client'],
-  ['live-admin', 'Studio admin', 'Pipeline, quotes, projects and invoices behind a read-only demo login.', '/admin?demo=1'],
-  ['demo-clinic', 'Clinic booking', 'Pick a service, day and slot; confirmation flow. Fictional clinic.', '/demos/clinic-booking'],
-  ['demo-saas', 'SaaS dashboard', 'KPIs, interactive revenue chart, sortable table. Fictional company.', '/demos/saas-dashboard'],
-  ['demo-cafe', 'Cafe order-ahead', 'Menu filters, cart and pickup order. Fictional cafe.', '/demos/cafe-site'],
-  ['', '', '', ''],
-].filter((d) => d[0]);
-const pkIcons = ['ScanSearch', 'Globe', 'Wrench', 'Rocket'];
+  ['portal-messages', 'Client portal', 'Milestones, approvals, files and messages. Sign in to the demo in one click.', '/portal?demo=client'],
+  ['ind-healthcare', 'Clinic booking', 'Pick a service, day and slot, then confirm. Fictional clinic.', '/demos/clinic-booking'],
+  ['ind-saas-tech', 'SaaS dashboard', 'KPIs, an interactive chart and a sortable table. Fictional company.', '/demos/saas-dashboard'],
+  ['ind-restaurants', 'Cafe order-ahead', 'Menu filters, cart and pickup order. Fictional cafe.', '/demos/cafe-site'],
+];
+const pkIcons = ['Globe', 'Building2', 'Rocket', 'Smartphone'];
 const gIcons = ['BadgeDollarSign', 'FlaskConical', 'ShieldCheck', 'LifeBuoy', 'KeyRound', 'BookOpen'];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const story = [
   ['MessageSquareText', 'Day 0', 'Send a brief or chat', 'Describe the project in the brief wizard or the AI chat. You get an instant estimate range and a written reply within 1 business day.'],
   ['FileSignature', 'Day 1–2', 'Written spec. One fixed price.', 'Every screen, every acceptance test and one price, signed before work starts. Changes get quoted first, always.'],
-  ['Hammer', 'Build', 'Weekly demos on a private staging link', 'You watch it come together in your client portal: milestones, files, messages and invoices in one place.'],
+  ['Hammer', 'Build', 'Progress on a private staging link', 'You watch it come together in your client portal: milestones, files and messages in one place.'],
   ['FlaskConical', 'Verify', 'Tested before you ever see it', 'Automated end-to-end tests on the flows that make you money, plus security and performance checks.'],
-  ['Rocket', 'Launch', 'Deployed to your accounts. Yours to keep.', 'Code, domain and keys in your name, with docs, a recorded walkthrough and a bug-fix warranty.'],
+  ['Rocket', 'Launch', 'Deployed to your accounts', 'Code, domain and keys in your name, with docs, a recorded walkthrough and a bug-fix warranty.'],
+  ['LifeBuoy', 'After', 'Optional care plan', 'Keep it updated and monitored month to month, only for products we built. Or take it in-house.'],
 ];
+const buildCount = services.filter((s) => s.pillar !== 'care').length;
+const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Custom software', 'AI features'];
 ---
-<Base schema={faqSchema} title="Software development company: full web, mobile & software builds" description="VeriShipped designs, builds and launches websites, web apps and MVPs at a fixed price, with a written spec, automated tests and full ownership.">
+<Base schema={faqSchema} title="Software development company: full web, mobile & software builds" description="VeriShipped designs, builds and launches complete websites, mobile apps, web apps and MVPs for 10 industries, at a fixed price with a written spec, automated tests and full ownership.">
   <!-- ============ HERO ============ -->
-  <section class="hero9" id="hero">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="wrap relative grid lg:grid-cols-12 gap-10 items-center pt-16 md:pt-24 pb-10">
+  <section class="hero9 relative overflow-hidden" id="hero">
+    <div class="mesh13" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid13" aria-hidden="true"></div>
+    <div class="wrap relative z-[1] grid lg:grid-cols-12 gap-10 items-center pt-14 md:pt-20 pb-8">
       <div class="lg:col-span-5">
-        <a href="/portal?demo=client" class="pillx"><b>Live</b>Try the working client portal demo <Icon name="ArrowRight" size={14} /></a>
-        <h1 class="h1 mt-7" style="font-size:clamp(40px,5.4vw,76px)">Products, <span class="grad">designed, built</span> and verified.</h1>
-        <p class="lead mt-6 max-w-[52ch]">VeriShipped is a project-first software studio. Websites, web apps, mobile and AI products, scoped in writing at a fixed price, tested before launch and handed over in full.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><button class="btn btn-sig btn-lg mag8" data-ask=""><Icon name="MessageSquareText" size={17} />Chat about your project</button><a href="/start" class="btn btn-ghost btn-lg">Send a project brief <Icon name="ArrowRight" size={16} /></a></div>
-        <p class="mut text-[13.5px] mt-5 flex items-center gap-2"><Icon name="MessagesSquare" size={15} />Text-only by design: chat, brief, portal messages and email. Written replies within 1 business day.</p>
+        <span class="pillx"><b>New studio</b>Full builds only, fixed price</span>
+        <h1 class="h1 mt-6" style="font-size:clamp(40px,5.4vw,76px)"><Split mode="load" text="Products," /> <span class="grad13"><Split mode="load" start={1} text="designed, built" /></span> <Split mode="load" start={3} text="and shipped." /></h1>
+        <p class="lead mt-6 max-w-[52ch]">We design and build complete websites, mobile apps and software for 10 industries. Scoped in writing at one fixed price, tested before launch and handed over in full.</p>
+        <div class="mt-8 flex flex-wrap gap-3"><button class="btn btn-sig btn-lg mag8 shine13" data-ask=""><Icon name="MessageSquareText" size={17} />Chat about your project</button><a href="/start" class="btn btn-ghost btn-lg">Send a project brief <Icon name="ArrowRight" size={16} /></a></div>
+        <p class="mut text-[13.5px] mt-5 flex items-center gap-2"><Icon name="MessagesSquare" size={15} />Text-only by design: chat, brief, portal messages and email.</p>
       </div>
-      <div class="lg:col-span-7"><a href="/portal?demo=client" class="hv12 no-underline block" aria-label="Open the live client portal demo">
-        <div class="br9"><div class="fb"><b></b><b></b><b></b><span class="ml-3 truncate">verishipped.pages.dev/portal · live demo</span></div><img src="/img/live-portal-1600.webp" srcset="/img/live-portal-800.webp 800w, /img/live-portal-1600.webp 1600w" sizes="(max-width:1024px) 100vw, 56vw" alt="The VeriShipped client portal running in demo mode with sample data" width="1600" height="1000" fetchpriority="high" decoding="async" class="w-full block" /></div>
-        <div class="cap9"><span class="tag tag-sig">Live</span><b>Client portal you get with every build</b><span class="mut">Milestones, approvals, files and invoices. Sample data, click to try.</span></div>
-      </a></div>
+      <div class="lg:col-span-7 relative">
+        <div class="orb13 hidden md:block" style="width:120%;aspect-ratio:1;left:-10%;top:-30%" aria-hidden="true"></div>
+        <a href="/portal?demo=client" class="frame13 tilt13 block no-underline relative z-[2]" aria-label="Open the live client portal demo">
+          
+          <Pic k="portal-overview" alt="Client portal overview: project progress, next milestone and items awaiting your approval (sample data)" sizes="(max-width:1024px) 100vw, 56vw" eager />
+        </a>
+        <div class="fl13" style="left:-4%;top:14%;--r:-2deg" aria-hidden="true"><span class="ic"><Icon name="FileSignature" size={15} /></span><div><b>Spec signed</b><br /><span class="mut">One fixed price</span></div></div>
+        <div class="fl13" style="right:-3%;top:-5%;--fd:-2.5s;--r:2deg" aria-hidden="true"><span class="ic"><Icon name="BadgeCheck" size={15} /></span><div><b>Design approved</b><br /><span class="mut">Milestone 2 of 4</span></div></div>
+        <div class="fl13 hide-sm" style="right:8%;bottom:-6%;--fd:-4.5s" aria-hidden="true"><span class="ic"><Icon name="Link" size={15} /></span><div><b>Staging link ready</b><br /><span class="mut">Review before launch</span></div></div>
+      </div>
     </div>
-    <div class="wrap relative pb-6"><form id="brief" class="brief max-w-[920px] text-left" action="/quote" aria-label="Describe your project">
+    <div class="wrap relative z-[1] pb-4"><form id="brief" class="brief max-w-[920px] mx-auto text-left" action="/quote" aria-label="Describe your project">
         <label for="bd" class="sr-only">What do you want to build?</label>
         <textarea id="bd" name="d" rows="2" class="max-sm:!min-h-[96px] !border-0 !bg-transparent !shadow-none resize-none !text-[16px] !px-3 !pt-2.5" placeholder="Describe what you want to build, e.g. a booking site for my clinic…"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-0.5">
@@ -65,125 +73,68 @@ const story = [
   </section>
   <section class="wrap pt-8"><Trust /></section>
 
-  <!-- ============ WHAT WE BUILD ============ -->
-  <section class="sec" id="build"><div class="wrap">
-    <div class="max-w-[720px]"><span class="eyebrow">What we build</span><h2 class="h2 mt-5">Full builds, start to launch. <span class="dim">Here is exactly what you get.</span></h2><p class="mut mt-4">Every build has a written spec and a fixed price. It is deployed where you choose and handed over with the code, accounts and docs.</p></div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">{build.map(([ic, t, d, items, href]) => <a href={href} class="card no-underline card-h grid gap-3 content-start"><span class="ic12"><Icon name={ic} size={20} /></span><h3 class="text-[19px] font-semibold tracking-tight">{t}</h3><p class="mut text-[14.5px]">{d}</p><ul class="grid gap-1.5 text-[14px]">{items.map((x) => <li class="flex gap-2"><Icon name="Check" size={15} class="mt-0.5 shrink-0" style="color:var(--sig)" />{x}</li>)}</ul></a>)}</div>
-    <p class="mut text-[14px] mt-8">We are a new studio, so we show working software instead of a client list: <a class="underline" href="#demos">try the live demos</a>.</p>
-  </div></section>
+  <div class="band13 mt-12" aria-hidden="true"><div class="t">{[...band, ...band].map((w, i) => <><span class={i % 2 ? 'o' : ''}>{w}</span><span class="s">✦</span></>)}</div></div>
 
-  <!-- ============ SERVICE PILLARS ============ -->
-  <section class="sec" id="practices"><div class="wrap">
-    <div class="flex flex-wrap justify-between items-end gap-6"><div class="max-w-[720px]"><span class="eyebrow">What we do</span><h2 class="h2 mt-5">{services.length} service lines. <span class="dim">Four practices.</span></h2></div><a href="/services" class="btn btn-ghost">All services</a></div>
-    <div class="grid lg:grid-cols-4 gap-4 mt-12">{pillars.map((pl) => <div class="card grid gap-4 content-start"><div class="num">{pl.name}</div><p class="mut text-[14px] -mt-2">{pl.d}</p><ul class="grid gap-1">{services.filter((x) => x.pillar === pl.key).map((x) => <li><a href={`/services/${x.slug}`} class="ml !px-2"><span class="mic"><Icon name={x.icon} size={15} /></span><span><b>{x.name}</b><small>From <span data-usd={x.from}>${x.from.toLocaleString()}</span></small></span></a></li>)}</ul></div>)}</div>
+  <!-- ============ WHAT WE BUILD ============ -->
+  <section class="sec13" id="build"><div class="wrap">
+    <div class="hd13"><span class="eyebrow">What we build</span><h2 class="h2 mt-4"><Split text="Full builds, start to launch." /> <span class="dim">Nothing half-done.</span></h2><p class="lead mt-3">Every project is a complete new build, designed and built by us from a written spec, at a fixed price. We do not audit or patch apps built by others.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">{build.map(([ic, t, d, items, href], k) => <a href={href} class="card no-underline lift13 grid gap-3 content-start reveal" style={`--d:${(k % 3) * 70}ms`}><span class="ic12"><Icon name={ic} size={20} /></span><h3 class="text-[19px] font-semibold">{t}</h3><p class="mut text-[14.5px]">{d}</p><ul class="grid gap-2 text-[14px] mt-1">{(items as string[]).map((x) => <li class="check">{x}</li>)}</ul><span class="text-[14px] font-medium inline-flex items-center gap-1.5 mt-1">Details <Icon name="ArrowRight" size={14} /></span></a>)}</div>
+    <p class="mut text-[14px] mt-8 text-center">We are a new studio, so we show working software instead of a client list: <a class="underline" href="#demos">try the live demos</a>.</p>
   </div></section>
 
   <!-- ============ INDUSTRIES ============ -->
-  <section class="sec light"><div class="wrap">
-    <div class="flex flex-wrap justify-between items-end gap-6"><div class="max-w-[720px]"><span class="eyebrow">Industries</span><h2 class="h2 mt-5">Domain-aware projects.</h2></div><a href="/industries" class="btn btn-ghost">All industries</a></div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">{industries.map((i) => <a href={`/industries/${i.slug}`} class="ind !aspect-[16/11]"><img src={`${vis(i.photo)}-800.webp`} alt="" loading="lazy" /><div><h3 class="text-[22px] font-semibold">{i.name}</h3><p class="text-[14px] mt-1" style="color:#d4d4d8">{i.tagline}</p></div></a>)}</div>
+  <section class="sec13 relative overflow-hidden" id="industries">
+    <div class="dots13" aria-hidden="true"></div>
+    <div class="wrap relative">
+      <div class="hd13"><span class="eyebrow">Industries</span><h2 class="h2 mt-4">Built for <span class="ol13">10 industries.</span></h2><p class="lead mt-3">Each one has a concept build with sample data, so you can see the kind of product we make before you brief us.</p></div>
+      <ul class="indg13 mt-10">{industries.map((x, k) => <li class="reveal" style={`--d:${(k % 5) * 50}ms`}><a href={`/industries/${x.slug}`} class="it13 h-full"><span class="it13i"><Icon name={x.icon} size={22} /></span><b>{x.name}</b><small class="mut text-[12px] leading-snug hidden md:block">{x.tagline}</small></a></li>)}</ul>
+      <div class="grid md:grid-cols-3 gap-4 mt-6">{industries.slice(0, 3).map((x, k) => <a href={`/industries/${x.slug}`} class="frame13 lift13 no-underline block reveal" style={`--d:${k * 80}ms`}><Pic k={`ind-${x.slug}`} alt={`${x.name} concept build with sample data`} sizes="(max-width:768px) 100vw, 33vw" /><div class="p-4 flex items-center justify-between"><b class="text-[15px]">{x.name}</b><span class="tag">Concept build</span></div></a>)}</div>
+      <div class="flex justify-center mt-8"><a href="/industries" class="btn btn-ghost">All 10 industries <Icon name="ArrowRight" size={15} /></a></div>
+    </div>
+  </section>
+
+  <!-- ============ CLIENT PORTAL ============ -->
+  <section class="sec13 relative overflow-hidden" id="product">
+    <div class="mesh13 opacity-60" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap relative">
+      <div class="hd13"><span class="eyebrow">Your project portal</span><h2 class="h2 mt-4"><Split text="Watch your product come together." /></h2><p class="lead mt-3">Every client gets a private portal. These are the screens you see: progress, approvals, files and written messages.</p></div>
+      <div class="tabs6 mt-8 flex justify-center flex-wrap" role="tablist" id="sh">
+        {portal.map(([s, i, l], k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-shot={s} data-d={portal[k][3]}><Icon name={i} size={15} />{l}</button>)}
+      </div>
+      <p id="shd" class="mut text-center text-[14.5px] mt-4 min-h-[22px]">{portal[0][3]}</p>
+      <div class="relative max-w-[1100px] mx-auto mt-6">
+        <div class="frame13" data-zoom>
+          <div class="relative" style="aspect-ratio:16/10">{portal.map(([s, , l], k) => <div class={`absolute inset-0 transition-opacity duration-500 ${k ? 'opacity-0' : ''}`} data-pane={s}><Pic k={s} alt={`Client portal: ${l} (sample data)`} sizes="(max-width:1100px) 100vw, 1100px" /></div>)}</div>
+        </div>
+        <div class="fl13 hidden md:flex" style="left:-3%;top:20%;--r:-2deg" aria-hidden="true"><span class="ic"><Icon name="Bell" size={15} /></span><div><b>New deliverable</b><br /><span class="mut">Ready for your review</span></div></div>
+        <div class="fl13 hidden md:flex" style="right:-3%;bottom:14%;--fd:-3s;--r:2deg" aria-hidden="true"><span class="ic"><Icon name="KeyRound" size={15} /></span><div><b>You own the repo</b><br /><span class="mut">From the first commit</span></div></div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 mt-8"><a href="/portal?demo=client" class="btn btn-ghost"><Icon name="LogIn" size={16} />Try the client portal demo</a><a href="/start" class="btn btn-ghost"><Icon name="ClipboardList" size={16} />Try the project brief</a></div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESS (pinned) ============ -->
+  <section class="sec13" id="how">
+    <div class="wrap"><div class="hd13"><span class="eyebrow">How it works</span><h2 class="h2 mt-4">Six steps, <span class="ol13">all in writing.</span></h2></div></div>
+    <div class="pin13 mt-10 overflow-hidden"><div class="pin13-track wrap">
+      {story.map(([ic, t, h, d], k) => <div class="card lift13 grid gap-3 content-start min-h-[220px] reveal" style={`--d:${k * 60}ms`}><div class="flex items-center justify-between"><span class="ic12"><Icon name={ic} size={20} /></span><span class="num">{String(k + 1).padStart(2, '0')} · {t}</span></div><h3 class="text-[19px] font-semibold">{h}</h3><p class="mut text-[14.5px]">{d}</p></div>)}
+    </div></div>
+  </section>
+
+  <!-- ============ REAL NUMBERS ============ -->
+  <section class="wrap py-6"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    {[[industries.length, '', 'industries with a concept build', 'LayoutGrid'], [buildCount, '', 'kinds of full build, one process', 'Hammer'], [30, '-day', 'bug-fix warranty on apps and MVPs', 'ShieldCheck'], [50, '%', 'paid only after you approve on staging', 'BadgeDollarSign']].map(([n, suf, l, i], k) => (
+      <div class="stat6 reveal" style={`--d:${k * 70}ms`}><Icon name={i as string} size={20} class="text-[#ff8a4c]" /><div class="n mt-4"><span data-count13={n}>{n}</span>{suf}</div><p class="mut text-[14px] mt-2 max-w-[26ch]">{l}</p></div>
+    ))}
   </div></section>
 
-  <section class="sec relative overflow-hidden" id="product">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="wrap relative text-center"><span class="eyebrow">Our platform</span><h2 class="h2 mt-5 max-w-[22ch] mx-auto">Every client gets a portal, dashboard and AI assistant.</h2></div>
-    <!-- 3D product stack: real screens from the VeriShipped platform -->
-    <div class="wrap relative mt-16 md:mt-20 pb-10 stage" aria-label="The VeriShipped platform: admin dashboard, client portal and AI assistant">
-      <div class="stack mx-auto max-w-[1080px]" id="stack">
-        <div class="layer l1"><img src="/img/shot-portal-800.webp" alt="" width="800" height="500" loading="eager" decoding="async" /></div>
-        <div class="layer l2"><img src="/img/shot-ai-800.webp" alt="" width="800" height="500" loading="eager" decoding="async" /></div>
-        <div class="layer front"><img src="/img/shot-admin-1600.webp" srcset="/img/shot-admin-800.webp 800w, /img/shot-admin-1600.webp 1600w" sizes="(max-width:1100px) 100vw, 1080px" alt="VeriShipped studio dashboard with revenue, pipeline, funnel and agenda" width="1600" height="1000" fetchpriority="high" decoding="async" /></div>
-        <div class="fchip hidden md:flex" style="left:-3%;top:8%"><span class="ico g"><Icon name="FlaskConical" size={15} /></span><div>22 / 22 checks passed<small>E2E suite · before every deploy</small></div></div>
-        <div class="fchip hidden md:flex" style="right:-4%;top:-4%;animation-delay:-2s"><span class="ico"><Icon name="BadgeDollarSign" size={15} /></span><div>Deposit received<small>Invoice paid via Stripe</small></div></div>
-        <div class="fchip hidden md:flex" style="right:6%;bottom:-6%;animation-delay:-4s"><span class="ico v"><Icon name="Sparkles" size={15} /></span><div>“3 leads this week, 2 need a reply”<small>AI admin assistant</small></div></div>
-        <div class="fchip hidden lg:flex" style="left:8%;bottom:-4%;animation-delay:-3s"><span class="ico b"><Icon name="Gauge" size={15} /></span><div>Lighthouse 100<small>Performance · this site</small></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ MARQUEE ============ -->
-  <section class="py-10 grid gap-3" aria-label="Technology and standards">
-    <p class="text-center mut text-[13px] mb-3 font-mono tracking-wider uppercase">Built on infrastructure trusted by the best product teams</p>
-    <div class="mq"><div class="mq-t">{[...stack, ...stack].map(([i, l]) => <span class="mqi"><Icon name={i} size={16} />{l}</span>)}</div></div>
-    <div class="mq mq-r"><div class="mq-t">{[...promises, ...promises].map(([i, l]) => <span class="mqi"><Icon name={i} size={16} />{l}</span>)}</div></div>
-  </section>
-
-  <!-- ============ STATS ============ -->
-  <section class="wrap py-14">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      {[['100', '', '', 'Lighthouse performance score on this site', 'Gauge'], ['22', '', '', 'automated end-to-end checks run before each deploy', 'FlaskConical'], ['72', '', 'h', 'turnaround on a full App Audit report', 'Timer'], ['30', '', '-day', 'bug-fix warranty on every MVP', 'LifeBuoy']].map(([n, pre, suf, l, i], k) => (
-        <div class={`stat6 spot reveal d${k + 1}`}><Icon name={i} size={20} class="text-[#ff8a4c]" /><div class="n mt-5"><span data-count={n} data-pre={pre} data-suf={suf}>{pre}{n}{suf}</span></div><p class="mut text-[14px] mt-2 max-w-[24ch]">{l}</p></div>
-      ))}
-    </div>
-  </section>
-
-  <!-- ============ BENTO ============ -->
-  <section class="sec !pt-16" id="platform">
-    <div class="wrap">
-      <div class="text-center max-w-[760px] mx-auto"><span class="eyebrow">Everything included</span><h2 class="h2 mt-5">The standards of a funded product team. <span class="dim">At a fixed price.</span></h2></div>
-      <div class="bento mt-14">
-        <div class="tile spot b4 reveal iv"><div class="flex items-start gap-4"><span class="ico g"><Icon name="TerminalSquare" size={19} /></span><div><h3>Tested on every single deploy</h3><p>Playwright end-to-end tests cover sign-up, payments and your core flows. Nothing ships red.</p></div></div>
-          <div class="viz"><div class="term"><div class="tb"><i></i><i></i><i></i></div>
-            {[['w', '$ npm run test:e2e'], ['', '  Running 22 tests using 4 workers'], ['ok', '  ✓ quote form → lead saved (1.2s)'], ['ok', '  ✓ project brief → estimate + files (0.9s)'], ['ok', '  ✓ portal → proposal accepted → invoice (2.1s)'], ['ok', '  ✓ stripe checkout → webhook → paid (1.6s)'], ['ok', '  ✓ admin AI assistant → read-only answer (3.4s)'], ['ok', '  22 passed (14.8s)'], ['o', '▲ Deploying to production…'], ['v', '✓ Live in 38s · Lighthouse 100 · 0 errors']].map(([c, t], i) => <div class={`ln ${c}`} style={`animation-delay:${i * 0.55}s`}>{t}</div>)}
-          </div></div></div>
-        <div class="tile spot b2 reveal d1 iv"><span class="ico b"><Icon name="Gauge" size={19} /></span><h3 class="mt-4">Fast by default</h3><p>Core Web Vitals in the green, measured, not promised.</p>
-          <div class="viz"><div class="rings">{[['Perf'], ['A11y'], ['Best'], ['SEO']].map(([l]) => <div><div class="lr"><span>100</span></div><div class="lrl">{l}</div></div>)}</div></div></div>
-        <div class="tile spot b2 reveal iv"><span class="ico v"><Icon name="Sparkles" size={19} /></span><h3 class="mt-4">AI assistants that know your business</h3><p>On your site for visitors, and in your admin over your own data.</p>
-          <div class="viz flex flex-col gap-2.5 justify-end">
-            <div class="bub u" style="animation-delay:.2s">How much is a booking site for my salon?</div>
-            <div class="bub a" style="animation-delay:1.4s">A <b>Launch Site</b> is $299–499 and includes online booking and payments. Want me to start a written brief?</div>
-            <div class="bub u" style="animation-delay:3s">Yes, start the brief</div>
-            <div class="bub a" style="animation-delay:4.2s">Done ✓ Brief started. You'll get a written scope by email within 1 business day.</div>
-            <div class="bub a !w-16 text-center" style="animation-delay:5.4s"><span class="typing"><i></i><i></i><i></i></span></div>
-          </div></div>
-        <div class="tile spot b2 reveal d1 iv"><span class="ico"><Icon name="ChartSpline" size={19} /></span><h3 class="mt-4">Analytics you own</h3><p>First-party, cookieless, with UTM and funnel tracking.</p>
-          <div class="viz"><svg viewBox="0 0 300 130" class="chartv w-full h-full" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff4f00" stop-opacity=".45"/><stop offset="1" stop-color="#ff4f00" stop-opacity="0"/></linearGradient></defs><path d="M0,110 C30,100 45,80 70,84 S110,60 140,64 S190,30 215,40 S260,12 300,8 L300,130 L0,130Z" fill="url(#ga)"/><path class="l" d="M0,110 C30,100 45,80 70,84 S110,60 140,64 S190,30 215,40 S260,12 300,8" fill="none" stroke="#ff7a3d" stroke-width="2.5"/><path class="l" d="M0,122 C40,118 70,108 100,110 S160,92 200,94 S260,74 300,70" fill="none" stroke="#a78bfa" stroke-width="2" style="animation-delay:.4s"/></svg></div></div>
-        <div class="tile spot b2 reveal d2 iv"><span class="ico"><Icon name="Kanban" size={19} /></span><h3 class="mt-4">A CRM that runs itself</h3><p>Every lead from forms, chat and briefs lands on your board.</p>
-          <div class="viz"><div class="kan"><div class="col"><span>New</span><div class="kk"></div><div class="kk"></div></div><div class="col"><span>Proposal</span><div class="kk"></div></div><div class="col"><span>Won</span><div class="kk"></div><div class="kk"></div></div><div class="mv">Lahore Bakes · $2.9k</div></div></div></div>
-        <div class="tile spot b3 reveal iv"><div class="flex items-start gap-4"><span class="ico g"><Icon name="ListChecks" size={19} /></span><div><h3>A client portal for every project</h3><p>Milestones, files, messages, proposals and invoices, in one login.</p></div></div>
-          <div class="viz flex items-center gap-6"><ul class="ms flex-1">{['Spec signed', 'Design comps approved', 'Build & checkout', 'Tests green → launch'].map((t) => <li><span class="cb"><Icon name="Check" size={12} sw={3} /></span>{t}</li>)}</ul>
-            <div class="lr !w-[104px] !h-[104px] !text-[24px] hidden sm:grid" style="background:conic-gradient(#ff4f00 calc(var(--p)*.75%),#ff4f001f 0);color:#ff8a4c"><span>75%</span></div></div></div>
-        <div class="tile spot b3 reveal d1 iv"><div class="flex items-start gap-4"><span class="ico"><Icon name="CreditCard" size={19} /></span><div><h3>Get paid online, in USD or PKR</h3><p>Card checkout on invoices, or bank transfer. 50% to start, 50% on approval.</p></div></div>
-          <div class="viz grid place-items-center"><div class="inv w-full max-w-[340px]"><div class="stamp">PAID</div><div class="text-[11px] font-mono text-zinc-500">INVOICE · VS-0042</div><div class="font-semibold mt-1">Deposit (50%), MVP Build</div><div class="flex justify-between items-end mt-4"><div class="text-[12px] text-zinc-500">Due on signing</div><div class="text-[28px] font-bold tracking-tight">$600</div></div><div class="mt-3 h-9 rounded-lg grid place-items-center text-white text-[13px] font-semibold" style="background:#635bff">Pay with Stripe</div></div></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ SCROLL STORY ============ -->
-  <section class="sec relative" id="how">
-    <div class="aurora opacity-50" aria-hidden="true"><i></i><i></i></div>
-    <div class="wrap relative">
-      <div class="max-w-[720px]"><span class="eyebrow">How it works</span><h2 class="h2 mt-5">From first message to launch. <span class="dim">No surprises, in writing.</span></h2></div>
-      <div class="story mt-12">
-        <div class="vis order-1 lg:order-none" aria-hidden="true">
-          <div class="scene on" data-scene="0"><div class="screen"><div class="flex items-center justify-between"><span class="font-semibold">Project brief</span><span class="tag">Step 3 of 5</span></div>
-            <div class="grid gap-2 mt-5">{[['Website', 'Booking site for a physio clinic'], ['Pages', 'Home, services, booking, contact'], ['Features', 'Online booking · deposits · reminders'], ['Files', '📎 brand-guide.pdf · sitemap.png']].map(([k, v]) => <div class="flex justify-between gap-4 p-3 rounded-xl bg-[#ffffff06] border border-[var(--line)] text-[13.5px]"><span class="mut">{k}</span><span class="text-right">{v}</span></div>)}</div>
-            <div class="mt-4 p-4 rounded-xl border border-[#ff4f0055] bg-[#ff4f000f]"><div class="mut text-[12px]">Instant estimate</div><div class="text-[26px] font-semibold tracking-tight grad2">$600 – $1,200</div><div class="mut text-[12px]">A range, not a quote. Fixed in your written spec.</div></div>
-            <div class="btn btn-sig w-full mt-4">Send brief</div></div></div>
-          <div class="scene" data-scene="1"><div class="screen"><div class="flex justify-between items-center"><div><div class="tag">SPEC · v1.2</div><div class="font-semibold text-[20px] mt-2">Clinic booking platform</div></div><div class="text-right"><div class="mut text-[12px]">Fixed price</div><div class="text-[30px] font-semibold tracking-tight grad2">$1,200</div></div></div>
-            <div class="mt-5 grid gap-2">{['Patient booking with SMS reminders', 'Doctor schedules & availability', 'Stripe deposits + refunds', 'Admin dashboard & exports', '18 acceptance tests'].map((t, i) => <div class="flex items-center gap-3 p-3 rounded-xl bg-[#ffffff06] border border-[var(--line)] text-[14px]"><span class="ico !w-7 !h-7 !rounded-lg g"><Icon name="Check" size={13} sw={3} /></span>{t}<span class="ml-auto mut text-[12px] font-mono">AC-{String(i + 1).padStart(2, '0')}</span></div>)}</div>
-            <div class="mt-4 flex gap-2"><span class="btn btn-sig flex-1">Sign & pay 50% deposit</span><span class="btn btn-ghost">Ask a question</span></div></div></div>
-          <div class="scene" data-scene="2"><div class="screen !p-0"><div class="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)]"><i class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></i><i class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></i><i class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></i><span class="ml-3 text-[12px] font-mono mut">staging.your-clinic.app</span><span class="ml-auto tag tag-sig">Week 3 demo</span></div><img src="/img/demo-clinic-800.webp" alt="" width="800" height="500" loading="lazy" class="w-full" />
-            <div class="p-4 flex items-center gap-4"><div class="flex-1"><div class="flex justify-between text-[12.5px]"><span>Build progress</span><span class="mut">62%</span></div><div class="h-2 rounded-full bg-[#ffffff10] mt-2 overflow-hidden"><div class="h-full w-[62%] rounded-full" style="background:linear-gradient(90deg,#ff4f00,#ff8a4c)"></div></div></div><span class="tag">3 of 5 milestones</span></div></div></div>
-          <div class="scene" data-scene="3"><div class="screen"><div class="term !h-auto">{['$ npm run verify', '  ✓ 18 acceptance tests', '  ✓ 22 end-to-end checks', '  ✓ npm audit · 0 vulnerabilities', '  ✓ secret scan · clean', '  ✓ auth & permissions reviewed', '  ✓ Lighthouse 95 / 97 / 100 / 100'].map((t, i) => <div class={i ? 'ok' : 'w'}>{t}</div>)}</div>
-            <div class="grid grid-cols-3 gap-2 mt-4">{[['ShieldCheck', 'Security', 'Passed'], ['Gauge', 'Speed', '1.2s LCP'], ['Accessibility', 'A11y', 'AA']].map(([i, l, v]) => <div class="p-3 rounded-xl bg-[#ffffff06] border border-[var(--line)]"><Icon name={i} size={17} class="text-[#4ade80]" /><div class="mut text-[12px] mt-2">{l}</div><div class="font-semibold">{v}</div></div>)}</div></div></div>
-          <div class="scene" data-scene="4"><div class="screen grid place-items-center text-center"><div><div class="mx-auto w-20 h-20 rounded-3xl grid place-items-center text-white" style="background:linear-gradient(135deg,#ff6a1f,#c2410c);box-shadow:0 20px 60px -10px #ff4f00"><Icon name="Rocket" size={34} /></div><div class="text-[26px] font-semibold tracking-tight mt-6">You're live 🎉</div><div class="mut mt-1 font-mono text-[13px]">https://your-clinic.com</div>
-            <div class="flex flex-wrap justify-center gap-2 mt-6">{['Repo in your GitHub', 'Domain in your name', 'Docs + walkthrough video', '30-day warranty active'].map((t) => <span class="tag"><Icon name="Check" size={12} />{t}</span>)}</div></div></div></div>
-        </div>
-        <div>
-          {story.map(([i, k, t, d], n) => <div class={`stp ${n === 0 ? 'on' : ''}`} data-step={n}><span class="ico"><Icon name={i} size={19} /></span><div class="k mt-5">{String(n + 1).padStart(2, '0')} · {k}</div><h3 class="text-[30px] md:text-[36px] font-semibold tracking-[-.035em] leading-[1.1] mt-2">{t}</h3><p class="mut text-[17px] mt-3 max-w-[46ch]">{d}</p></div>)}
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ PACKAGES ============ -->
-  <section class="sec" id="services">
+  <section class="sec13" id="services">
     <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-6"><div class="max-w-[680px]"><span class="eyebrow">Fixed-price packages</span><h2 class="h2 mt-5">Four packages. <span class="grad2">Published prices.</span></h2><p class="lead mt-4">Honest ranges. Your exact figure is fixed in your written spec before any work starts.</p></div><a href="/pricing#estimator" class="btn btn-ghost btn-lg"><Icon name="Calculator" size={17} />Estimate your project</a></div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+      <div class="hd13"><span class="eyebrow">Fixed-price packages</span><h2 class="h2 mt-4">Four packages. <span class="grad13">Published prices.</span></h2><p class="lead mt-3">Honest ranges. Your exact figure is fixed in a written spec before any work starts.</p></div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
         {packages.map((p, i) => (
-          <a href={`/services/${p.slug}`} class={`pk spot reveal d${i + 1} ${i === 3 ? 'feat conic' : ''}`}>
+          <a href={`/services/${p.slug}`} class={`pk spot lift13 reveal ${i === 3 ? 'feat conic' : ''}`} style={`--d:${i * 70}ms`}>
             <div class="flex justify-between items-center"><span class={`ico ${['b', '', 'v', ''][i]}`}><Icon name={pkIcons[i]} size={19} /></span>{i === 3 ? <span class="tag tag-sig">Most complete</span> : <span class="tag">{p.timeline}</span>}</div>
             <div class="font-semibold text-[18px] mt-6">{p.name}</div>
             <div class="price mt-2" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
@@ -197,27 +148,16 @@ const story = [
     </div>
   </section>
 
-  <!-- ============ PLATFORM SHOWCASE ============ -->
-  <section class="sec relative overflow-hidden">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="wrap relative text-center">
-      <span class="eyebrow">Your project HQ</span><h2 class="h2 mt-5 max-w-[20ch] mx-auto">A real platform behind every project.</h2><p class="lead mx-auto mt-4">Not a pile of emails. The same software runs this studio, so you can try it yourself.</p>
-      <div class="tabs6 mt-9" role="tablist" id="sh">
-        {[['shot-admin', 'LayoutDashboard', 'Studio dashboard'], ['shot-portal', 'FolderKanban', 'Client portal'], ['shot-ai', 'Sparkles', 'AI assistant'], ['shot-analytics', 'ChartSpline', 'Analytics']].map(([s, i, l], k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-shot={s}><Icon name={i} size={16} />{l}</button>)}
-      </div>
-      <div class="showf mt-8 max-w-[1100px] mx-auto reveal"><img id="shimg" src="/img/shot-admin-1600.webp" alt="VeriShipped platform screen" width="1600" height="1000" loading="lazy" decoding="async" /></div>
-      <div class="flex flex-wrap justify-center gap-3 mt-8"><a href="/portal" class="btn btn-ghost"><Icon name="LogIn" size={16} />Try the client portal</a><a href="/start" class="btn btn-ghost"><Icon name="ClipboardList" size={16} />Try the project brief</a></div>
-    </div>
-  </section>
+  <Care />
 
   <!-- ============ COMPARISON ============ -->
-  <section class="sec">
+  <section class="sec13">
     <div class="wrap">
-      <div class="text-center max-w-[760px] mx-auto"><span class="eyebrow">Why VeriShipped</span><h2 class="h2 mt-5">Agency standards. <span class="dim">Freelancer pricing.</span></h2></div>
+      <div class="hd13"><span class="eyebrow">Why VeriShipped</span><h2 class="h2 mt-5">Agency standards. <span class="dim">Freelancer pricing.</span></h2></div>
       <div class="mt-12 rounded-[22px] border border-[var(--line2)] overflow-x-auto bg-[#ffffff03] reveal">
         <table class="cmp min-w-[640px]">
           <thead><tr><th></th><th class="us"><span class="inline-flex items-center gap-2"><span class="w-5 h-5 rounded-md grid place-items-center" style="background:linear-gradient(135deg,#ff6a1f,#c2410c)"><Icon name="Check" size={12} sw={3.4} class="text-white" /></span>VeriShipped</span></th><th class="mut">Typical freelancer</th><th class="mut">Agency</th></tr></thead>
-          <tbody>{[['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$99', 'varies', '$5k+']].map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
+          <tbody>{[['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$299', 'varies', '$5k+']].map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
@@ -226,29 +166,22 @@ const story = [
     </div>
   </section>
 
+
   <!-- ============ LIVE DEMOS ============ -->
-  <section class="sec" id="demos">
+  <section class="sec13" id="demos">
     <div class="wrap">
-      <div class="max-w-[680px]"><span class="eyebrow">Working demos</span><h2 class="h2 mt-5">Click through the real thing. <span class="dim">Sample data, real code.</span></h2><p class="mut mt-4">These are working builds, not mockups. The businesses in them are fictional and labelled as such; none of them is presented as client work.</p></div>
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
-        {demos.map(([img, t, d, href], i) => <a href={href} class={`group no-underline reveal d${(i % 3) + 1} block rounded-[22px] p-3 border border-[var(--line2)] bg-[#ffffff04] hover:border-[#ff4f0060] transition-colors`}><div class="rounded-[14px] overflow-hidden border border-[var(--line)]"><img src={`/img/${img}-800.webp`} alt={`${t} screenshot`} width="800" height="500" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" /></div><div class="p-3 pt-4"><div class="flex items-center gap-2"><span class="font-semibold text-[17px]">{t}</span><span class="tag">Live</span><Icon name="ArrowUpRight" size={17} class="ml-auto mut" /></div><p class="mut text-[14px] mt-1">{d}</p></div></a>)}
+      <div class="hd13"><span class="eyebrow">Working demos</span><h2 class="h2 mt-4">Click through <span class="ol13">the real thing.</span></h2><p class="lead mt-3">Working builds with sample data. The businesses in them are fictional.</p></div>
+      <div class="grid md:grid-cols-2 gap-5 mt-10">
+        {demos.map(([img, t, d, href], i) => <a href={href} class="group no-underline reveal block rounded-[22px] p-3 border border-[var(--line2)] bg-[#ffffff04] hover:border-[#ff4f0060] transition-colors lift13" style={`--d:${(i % 2) * 80}ms`}><div class="rounded-[14px] overflow-hidden border border-[var(--line)]"><Pic k={img} alt={`${t} demo screen with sample data`} sizes="(max-width:768px) 100vw, 50vw" class="transition-transform duration-700 group-hover:scale-[1.03]" /></div><div class="p-3 pt-4 flex items-start justify-between gap-4"><div><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14px] mt-1">{d}</p></div><span class="tag tag-sig shrink-0">Open demo</span></div></a>)}
       </div>
     </div>
   </section>
 
   <!-- ============ TECH ============ -->
-  <section class="sec"><div class="wrap"><div class="flex flex-wrap justify-between items-end gap-6"><div><span class="eyebrow">Technologies</span><h2 class="h2 mt-5">Mainstream, proven stack.</h2></div><a href="/technologies" class="btn btn-ghost">All technologies</a></div>
+  <section class="sec13"><div class="wrap"><div class="hd13"><span class="eyebrow">Technologies</span><h2 class="h2 mt-4">Mainstream, <span class="ol13">proven stack.</span></h2><a href="/technologies" class="btn btn-ghost mt-2">All technologies</a></div>
     <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-10">{techGroups.flatMap(([, x]) => x).filter(([, k]) => k).slice(0, 24).map(([n, k]) => { const l = logo(n, k); return <div class="logo7"><span style={`color:${l.hex}`} set:html={l.svg} /><span>{n}</span></div>; })}</div></div></section>
-  <!-- ============ PRESENCE ============ -->
-  <section class="sec !pt-0"><div class="wrap grid lg:grid-cols-2 gap-6 items-stretch">
-    <div class="ph7 min-h-[320px]"><img src="/img/v9/arch-1600.webp" alt="Reference architecture diagram for an edge-first web app" loading="lazy" class="absolute inset-0 w-full h-full object-cover" /></div>
-    <div class="card grid gap-5 content-center"><span class="eyebrow">Presence</span><h2 class="h2">Global delivery, Pakistan engineering base.</h2>
-      <div class="grid sm:grid-cols-2 gap-4"><div class="badge7"><span class="mic"><Icon name="Globe" size={16} /></span><div><b class="text-[14px]">Global</b><div class="mut text-[13px]">North America, Europe, Gulf · USD</div></div></div><div class="badge7"><span class="mic"><Icon name="MapPin" size={16} /></span><div><b class="text-[14px]">Pakistan</b><div class="mut text-[13px]">Local clients · PKR invoicing</div></div></div></div>
-      <p class="mut text-[14.5px]">Switch every price on the site between USD and PKR from the header.</p><a href="/contact" class="btn btn-ghost w-fit">Contact & locations</a></div>
-  </div></section>
-
   <!-- ============ FAQ ============ -->
-  <section class="sec !pt-8">
+  <section class="sec13">
     <div class="wrap grid lg:grid-cols-[1fr_1.5fr] gap-12">
       <div><span class="eyebrow">Questions</span><h2 class="h2 mt-5">Frequently asked</h2><p class="mut mt-4">Something else? <button class="underline" data-ask="">Ask in the chat</button> or <a href="/contact" class="underline">message us</a>.</p></div>
       <div class="grid gap-3">
@@ -270,18 +203,12 @@ const story = [
 
 <script>
   import { initGL } from '../scripts/gl6';
-  const boot = () => { const a = document.getElementById('gl') as HTMLCanvasElement; if (a) initGL(a); const b = document.getElementById('gl2') as HTMLCanvasElement; if (b) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { initGL(b); o.disconnect(); } }, { rootMargin: '200px' }).observe(b); };
+  const boot = () => { const b = document.getElementById('gl2') as HTMLCanvasElement; if (b) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { initGL(b); o.disconnect(); } }, { rootMargin: '200px' }).observe(b); };
   const go = () => setTimeout(() => ('requestIdleCallback' in window) ? (window as any).requestIdleCallback(boot, { timeout: 1500 }) : boot(), 2500); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
-  // 3D stack: untilts as you scroll, follows the pointer
-  const st = document.getElementById('stack')!, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let px = 0, py = 0;
-  const upd = () => { const r = st.getBoundingClientRect(), k = Math.min(1, Math.max(0, 1 - (r.top - innerHeight * .15) / (innerHeight * .75))); st.style.setProperty('--rx', `${(22 * (1 - k) + py * 4).toFixed(2)}deg`); st.style.setProperty('--ry', `${(px * 5).toFixed(2)}deg`); st.style.setProperty('--sc', (.92 + .08 * k).toFixed(3)); };
-  if (!reduce) { addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; requestAnimationFrame(upd); }, { passive: true }); upd(); }
-  // scroll story
-  const steps = document.querySelectorAll<HTMLElement>('.stp'), scenes = document.querySelectorAll<HTMLElement>('.scene');
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const n = (e.target as HTMLElement).dataset.step; steps.forEach((s) => s.classList.toggle('on', s.dataset.step === n)); scenes.forEach((s) => s.classList.toggle('on', s.dataset.scene === n)); }), { rootMargin: '-45% 0px -45% 0px' });
-  steps.forEach((s) => io.observe(s));
-  // showcase tabs
-  const img = document.getElementById('shimg') as HTMLImageElement;
-  document.querySelectorAll<HTMLButtonElement>('#sh [data-shot]').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('#sh [data-shot]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); img.style.opacity = '.2'; const n = new Image(); n.src = `/img/${b.dataset.shot}-1600.webp`; n.onload = () => { img.src = n.src; img.style.opacity = '1'; }; }));
+  // portal tabs
+  const panes = document.querySelectorAll<HTMLElement>('[data-pane]'), shd = document.getElementById('shd')!;
+  document.querySelectorAll<HTMLButtonElement>('#sh [data-shot]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#sh [data-shot]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    panes.forEach((p) => p.classList.toggle('opacity-0', p.dataset.pane !== b.dataset.shot)); shd.textContent = b.dataset.d || '';
+  }));
 </script>

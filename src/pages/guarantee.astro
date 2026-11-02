@@ -8,7 +8,7 @@ import { guarantees } from '../data/site';
   <section class="sec"><div class="wrap grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{guarantees.map((g, i) => <div class="card"><span class="num">{String(i + 1).padStart(2, '0')}</span><h2 class="h3 mt-5">{g.title}</h2><p class="mut mt-2">{g.d}</p></div>)}</div></section>
   <section class="sec !pt-0"><div class="wrap-n prose">
     <h2>Warranty terms</h2>
-    <ul><li><strong>Launch Site & Rescue Sprint:</strong> 14 days from launch.</li><li><strong>MVP Build:</strong> 30 days from launch.</li><li><strong>Extended warranty:</strong> +30 days, available to add before launch.</li></ul>
+    <ul><li><strong>Launch Site:</strong> 14 days from launch.</li><li><strong>Business Website, Mobile App &amp; MVP Build:</strong> 30 days from launch.</li><li><strong>After the warranty:</strong> optional monthly care plans, offered only for products we built.</li><li><strong>Extended warranty:</strong> +30 days, available to add before launch.</li></ul>
     <h3>What counts as a bug</h3><p>Anything that doesn't work as described in the signed spec and its acceptance criteria. For example, a broken form, a payment that doesn't record, or a page that fails on a supported browser.</p>
     <h3>What isn't a bug</h3><p>New features, design or content changes, problems caused by a third-party service changing, or changes someone else makes to the code after handover.</p>
     <h3>How to report one</h3><p>Message us in the client portal or by email, with steps to reproduce. Critical issues (site down, payments failing) are acknowledged within one business day.</p>

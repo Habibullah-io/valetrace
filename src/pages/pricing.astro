@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { packages, addons, faqs } from '../data/site';
+import Care from '../components/Care.astro';
 const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
 const cmp = [
   ['Price agreed before work', 'Rarely', 'Usually, after weeks of discovery', 'Yes, in a written spec'],
@@ -11,7 +12,7 @@ const cmp = [
   ['Bug-fix warranty', 'Rarely', 'Paid retainer', '14–30 days included'],
 ];
 ---
-<Base title="Pricing" description="Published, fixed prices for websites, web apps, rescue sprints and audits. Estimate your project in 30 seconds.">
+<Base title="Pricing" description="Published, fixed prices for websites, web apps, mobile apps and MVPs, plus care plans for our builds. Estimate your project in 30 seconds.">
   <div class="phx -mt-[68px] pt-[68px] pb-10 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
   <section class="wrap relative pt-16 md:pt-24">
     <div class="max-w-[760px]"><div class="eyebrow">Pricing</div><h1 class="h1 grad mt-4" style="font-size:clamp(38px,5vw,64px)">Fixed prices, published openly. <span class="dim">No hourly billing on builds.</span></h1>
@@ -34,6 +35,8 @@ const cmp = [
     </div>
     <p class="text-[13px] mut mt-4">Prices in USD. Switch to PKR in the header; PKR figures are indicative at Rs 280 per USD, and we invoice in either currency. Taxes, if any, are shown on the invoice.</p>
   </section>
+
+  <Care />
 
   <section id="estimator" class="sec">
     <div class="wrap">
@@ -82,11 +85,11 @@ const cmp = [
 <script>
   const $ = (s: string) => document.querySelector(s) as HTMLInputElement;
   const fmt = (n: number) => document.documentElement.dataset.cur === 'PKR' ? 'Rs ' + (Math.round(n * 280 / 5000) * 5000).toLocaleString('en-PK') : '$' + (Math.round(n / 50) * 50).toLocaleString();
-  const meta: Record<string, string> = { audit: '72 hours', 'launch-site': '7–10 days · 14-day warranty', rescue: '10 working days · 14-day warranty', mvp: '3–5 weeks · 30-day warranty' };
+  const meta: Record<string, string> = { 'launch-site': '7–10 days · 14-day warranty', 'business-site': '2–3 weeks · 30-day warranty', mvp: '3–5 weeks · 30-day warranty', 'mobile-app': '5–8 weeks · 30-day warranty' };
   const out = document.getElementById('out')!;
   function calc() {
     const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const type = t.value; const min = +t.dataset.min!, max = +t.dataset.max!;
-    const size = +$('#size').value; $('#size').style.setProperty('--v', ((size - 1) / 19) * 100 + '%'); const isAudit = type === 'audit';
+    const size = +$('#size').value; $('#size').style.setProperty('--v', ((size - 1) / 19) * 100 + '%'); const isAudit = false;
     document.getElementById('sizeRow')!.style.display = isAudit ? 'none' : ''; document.getElementById('featRow')!.style.display = isAudit ? 'none' : '';
     document.getElementById('sizeLbl')!.textContent = `${size} page${size > 1 ? 's' : ''} / screens`;
     const items: string[] = []; let lo = min, hi = max;

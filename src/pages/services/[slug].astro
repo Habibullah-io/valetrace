@@ -1,4 +1,5 @@
 ---
+import Care from '../../components/Care.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Photo from '../../components/Photo.astro';
@@ -39,7 +40,7 @@ const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).c
   </div></section>
 
 
-  <section id="process" class="sec light scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How the engagement runs</h2>
+  <section id="process" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How the engagement runs</h2>
     <ol class="grid md:grid-cols-4 gap-4 mt-10" style="counter-reset:s">{s.process.map(([t, d]) => <li class="card stp7 grid gap-3"><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14.5px]">{d}</p></li>)}</ol></div></section>
 
   <section id="stack" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Tech stack</div><h2 class="h2 mt-3">Tools we use for {s.name.toLowerCase()}</h2>
@@ -59,6 +60,7 @@ const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).c
 
   <section class="wrap"><Trust /></section>
   <section class="wrap mt-16"><div class="eyebrow">Related services</div><div class="grid md:grid-cols-3 gap-4 mt-5">{rel.map((o) => <a href={`/services/${o.slug}`} class="svc"><span class="mic"><Icon name={o.icon} size={16} /></span><div class="font-medium">{o.name}</div><p class="mut text-[14px]">{o.tagline}</p></a>)}</div></section>
+  {s.slug === 'care-plans' && <Care />}
   <CTA />
   <div class="sb11" data-sb11 aria-label="Service actions" role="region"><div class="wrap flex items-center gap-3"><div class="min-w-0 flex-1"><b class="block truncate text-[14.5px]">{s.name}</b><span class="mut text-[13px] hidden sm:inline">From <span data-usd={s.from}>${s.from.toLocaleString()}</span> · {s.timeline}</span></div><button class="btn btn-sm btn-ghost" data-ask={`Tell me about ${s.name}. What would it cost for my project?`}>Ask</button><a href={`/quote?service=${s.slug}`} class="btn btn-sm btn-sig">Get a fixed quote</a></div></div>
 </Base>

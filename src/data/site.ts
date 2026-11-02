@@ -7,31 +7,37 @@ export const site = {
 };
 export type Pkg = { slug: string; name: string; short: string; min: number; max: number; timeline: string; warranty: string; summary: string; includes: string[]; ideal: string[]; notIncluded: string[]; faq: [string, string][] };
 export const packages: Pkg[] = [
-  { slug: 'audit', name: 'App Audit', short: 'Find out exactly what your app needs.', min: 99, max: 149, timeline: '48 hours', warranty: '—',
-    summary: 'An experienced engineer reviews your codebase and running app, then delivers a written report with every issue ranked by severity and a clear verdict: ship, patch, refactor or rebuild.',
-    includes: ['Code and architecture review', 'Security review: auth, permissions, secrets, payments', 'Automated dependency and secret scans', 'Performance and SEO check', 'Ranked fix list with effort estimates', 'Written debrief Q&A in your portal', 'Fixed-price quote for the fixes (optional)'],
-    ideal: ['Apps that work in demos but break with real users', 'Projects left unfinished by a previous developer', 'Founders about to launch who want a second opinion'],
-    notIncluded: ['Fixing the issues (that is a Rescue Sprint)', 'Penetration testing certification'],
-    faq: [['What access do you need?', 'Read-only access to the repository, and a staging login if you have one. You can revoke access after the debrief.'], ['Is the audit fee credited?', 'Yes. If you book a Rescue Sprint or MVP Build within 30 days, the audit fee is deducted.']] },
   { slug: 'launch-site', name: 'Launch Site', short: 'A fast, professional business website.', min: 299, max: 499, timeline: '5–7 days', warranty: '14 days',
     summary: 'A custom website of up to 5 pages (a full business site of 6–12 pages is $600–1,200) for your business, designed to convert, easy for you to edit, and deployed on your own accounts.',
     includes: ['Custom design based on your brand', 'Up to 5 responsive pages (extra pages $40 each)', 'Editable content (CMS)', 'Contact and booking forms', 'On-page SEO, sitemap, analytics', 'Performance tuned (fast load times)', 'Deployed to your domain with SSL', 'Handoff docs + walkthrough video', '14-day bug-fix warranty'],
     ideal: ['Service businesses, clinics, salons, consultants', 'Startups needing a credible marketing site', 'Anyone outgrowing a template builder'],
-    notIncluded: ['Copywriting beyond light editing (add-on)', 'E-commerce catalogues over 20 products', 'Ongoing maintenance'],
+    notIncluded: ['Copywriting beyond light editing (add-on)', 'E-commerce catalogues over 20 products', 'Ongoing care (optional plan, our builds only)'],
     faq: [['Do I need to write the content?', 'Ideally you supply the core information. We structure and polish it; full copywriting is available as an add-on.'], ['Which platform?', 'Whatever suits you: a fast custom site, WordPress, Webflow or a headless CMS, depending on how you want to edit it. It is hosted wherever you prefer, in your name.']] },
-  { slug: 'rescue', name: 'Rescue Sprint', short: 'Make an unfinished app production-ready.', min: 300, max: 900, timeline: '5–10 working days', warranty: '14 days',
-    summary: 'A fixed-scope sprint that takes an app that “almost works” and makes it safe, stable and ready for real customers.',
-    includes: ['Authentication and permissions fixed', 'Secrets removed and rotated', 'Payments and webhooks verified', 'Database structure cleaned up', 'Automated tests on critical flows', 'CI/CD pipeline and staging environment', 'Error tracking set up', 'Deploy to production + handoff docs', '14-day bug-fix warranty'],
-    ideal: ['Apps built quickly that now have real users', 'Projects abandoned by a previous developer', 'Founders preparing for a launch or investor demo'],
-    notIncluded: ['New features beyond the agreed scope', 'Full rewrites (quoted separately if needed)'],
-    faq: [['Do I need an audit first?', 'Usually yes. The audit lets us fix the price and scope honestly. Its fee is credited to the sprint.'], ['Will you rewrite everything?', 'No. We stabilise what matters and keep what works. A rebuild is only recommended when it is genuinely cheaper.']] },
+  { slug: 'business-site', name: 'Business Website', short: 'A complete 6–12 page site for your business.', min: 600, max: 1200, timeline: '2–3 weeks', warranty: '30 days',
+    summary: 'A full custom business website with all your service pages, enquiry forms, CMS and SEO, designed around your brand and deployed on your own accounts.',
+    includes: ['Custom design for every page', '6–12 responsive pages', 'Editable content (CMS)', 'Enquiry and quote forms', 'Blog or news section', 'On-page SEO, sitemap, analytics', 'Speed and accessibility checks', 'Deployed to your domain with SSL', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
+    ideal: ['Established local and service businesses', 'Firms with several service lines', 'Companies replacing an outdated site'],
+    notIncluded: ['Online store over 20 products (see E-commerce)', 'Ongoing care (optional plan, our builds only)'],
+    faq: [['Can I add pages later?', 'Yes. Extra pages are $40 each, quoted in writing first.'], ['Will my team be able to edit it?', 'Yes. You get a CMS login and a written editing guide.']] },
   { slug: 'mvp', name: 'MVP Build', short: 'Your product, built and launched.', min: 1500, max: 4000, timeline: '3–6 weeks', warranty: '30 days',
     summary: 'A complete web or mobile MVP with accounts, payments and an admin area, built on a proven stack and launched on your own infrastructure.',
     includes: ['Product scoping and written spec', 'UX/UI design for core screens', 'User accounts and roles', 'Payments and subscriptions (Stripe, PayPal or local gateways)', 'Admin dashboard', 'Email notifications', 'Automated tests and security scans', 'Deployed to your accounts', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
     ideal: ['Non-technical founders validating an idea', 'Businesses digitising a manual process', 'Teams needing an internal tool fast'],
     notIncluded: ['Ongoing feature development (quote a Phase 2)', 'Native app-store publishing fees'],
     faq: [['Web or mobile?', 'Both are possible. Web apps are fastest; cross-platform mobile (iOS + Android) sits at the top of the range.'], ['What happens after launch?', 'You get a 30-day bug-fix warranty and complete handoff docs. Further features are quoted as a fixed-price Phase 2.']] },
+  { slug: 'mobile-app', name: 'Mobile App', short: 'iOS and Android from one codebase.', min: 2000, max: 5000, timeline: '5–8 weeks', warranty: '30 days',
+    summary: 'A cross-platform mobile app with accounts, an API and an admin back end, published to the App Store and Google Play under your developer accounts.',
+    includes: ['Written spec and clickable design', 'React Native / Expo app for iOS and Android', 'Sign-in, profiles and push notifications', 'API and admin back end', 'Payments or in-app purchases', 'Automated tests on core flows', 'Store listing and submission', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
+    ideal: ['Businesses whose customers live on their phones', 'Startups launching a mobile-first product', 'Companies adding an app to an existing website we build'],
+    notIncluded: ['App store developer account fees', 'Ongoing care (optional plan, our builds only)'],
+    faq: [['Do I need a Mac or developer account?', 'You need Apple and Google developer accounts in your name; we guide you through setting them up.'], ['Can it share a back end with my website?', 'Yes, if we build both, they can share one API and admin.']] },
 ];
+export const carePlans = [
+  { id: 'essential', name: 'Essential', min: 29, desc: 'For sites that mostly stay the same.', items: ['Monthly dependency and security updates', 'Uptime monitoring with alerts', 'Monthly backup check', 'Care report in your portal'] },
+  { id: 'growth', name: 'Growth', min: 69, desc: 'For businesses that change content and features.', items: ['Everything in Essential', 'Up to 2 hours of small changes a month', 'Error tracking and fixes for our code', 'Replies within 1 business day'] },
+  { id: 'priority', name: 'Priority', min: 149, desc: 'For web apps with paying customers.', items: ['Everything in Growth', 'Up to 6 hours of changes a month', 'Same-day replies on business days', 'Quarterly performance and security review'] },
+];
+export const careNote = 'Care plans are offered only for products VeriShipped designed and built. We do not audit, fix or maintain software built by others.';
 export const addons = [
   { id: 'handoff', name: 'Extra handoff walkthrough (written + recorded)', min: 49, max: 99, desc: 'Live walkthrough and training for you or your developer.' },
   { id: 'warranty', name: 'Extended warranty (+30 days)', min: 79, max: 149, desc: 'Bug fixes only, no new features.' },
@@ -43,11 +49,11 @@ export const faqs: [string, string][] = [
   ['Where will my site or app be hosted?', 'Wherever you prefer: Vercel, Netlify, AWS, Cloudflare, a shared host or VPS you already pay for, or the App Store and Play Store for mobile apps. We recommend an option for your budget and set it up in your name, so there is no lock-in.'],
   ['After launch, can you make small changes?', 'Yes. Small changes after handover are $20/hour, always quoted in writing before we start. Larger features are quoted as a fixed-price phase.'],
   ['How can you deliver so quickly at these prices?', 'We build on proven, reusable components and a modern toolchain — including AI-assisted development for repetitive work. That removes busywork, not care: every release still passes automated tests, security scans and an experienced engineer’s review.'],
-  ['Do you offer ongoing maintenance?', 'Not as a monthly retainer. We build, verify and hand over cleanly, with documentation any developer can pick up. You get a bug-fix warranty, and small changes later are $20/hour, quoted first.'],
+  ['Do you offer maintenance?', 'Yes, but only for products we built. After your free bug-fix warranty you can choose an optional monthly care plan (from $29/month) for updates, security patches, monitoring and small changes. We do not maintain, audit or fix software built by others.'],
   ['What counts as a warranty bug?', 'Anything that does not work as described in the signed spec. New features or changes are quoted separately at a fixed price.'],
   ['Who owns the code and accounts?', 'You do, from the first commit. Everything is deployed to your own repository, hosting and payment accounts, on the platform you choose: Vercel, Netlify, AWS, Cloudflare, your own server or VPS, and the App Store / Play Store for mobile.'],
   ['How does payment work?', '50% deposit to start, 50% after you approve the work on a staging site — before it goes live.'],
-  ['Can you take over an existing project?', 'Yes. Start with an App Audit and we will tell you honestly whether to patch, refactor or rebuild.'],
+  ['Can you take over or fix an existing app?', 'No. We only do complete new builds, designed and built by us from a written spec. If your current product needs replacing, we can quote a full rebuild.'],
   ['How do we communicate?', 'Everything is in writing: the AI chat, your project brief, threaded messages in your client portal, and email. We do not do phone or video calls, so every decision is documented and searchable.'],
 ];
 export const steps = [
@@ -62,15 +68,15 @@ export const guarantees = [
   { title: 'Fixed price, in writing', d: 'The price on your signed spec is the price you pay. Changes are quoted before any work.' },
   { title: 'Automated test suite', d: 'Tests cover the flows that matter — sign-up, payments, core actions — and run on every change.' },
   { title: 'Security check', d: 'Dependency and secret scans plus a manual review of authentication, permissions and payments.' },
-  { title: 'Bug-fix warranty', d: '14 days for sites and sprints, 30 days for MVPs. Anything that misses the spec gets fixed free.' },
+  { title: 'Bug-fix warranty', d: '14 days for launch sites, 30 days for business sites, apps and MVPs. Anything that misses the spec gets fixed free.' },
   { title: 'You own everything', d: 'Your repository, your hosting, your keys — from the first commit.' },
   { title: 'Clean handoff', d: 'README, architecture notes, environment setup and a recorded walkthrough so anyone can continue.' },
 ];
 
 export const deliverables: Record<string, string[]> = {
-  audit: ['Written audit report (PDF)', 'Severity-ranked issue list', 'Ship / patch / refactor / rebuild verdict', 'Written debrief Q&A in your portal'],
   'launch-site': ['Live site on your domain', 'CMS login + editing guide', 'Source repo in your GitHub', 'Lighthouse + QA report', 'Walkthrough video'],
-  rescue: ['Fixed, deployed production app', 'Test suite for critical flows', 'CI/CD + staging environment', 'Security report', 'Handoff docs + video'],
+  'business-site': ['Live site on your domain', 'CMS login + editing guide', 'Source repo in your GitHub', 'SEO + speed report', 'Walkthrough video'],
+  'mobile-app': ['Apps in the App Store and Google Play', 'API + admin back end', 'Source repo in your GitHub', 'Test suite', 'Docs, video and 30-day warranty'],
   mvp: ['Written spec + clickable design', 'Production app on your accounts', 'Admin dashboard', 'Test suite + security report', 'Docs, video and 30-day warranty'],
 };
 export const marketRefs = [
@@ -95,7 +101,7 @@ export const cases: Case[] = [
     approach: ['Map the 4 appointment types and their durations into a slot engine', 'Design a 3-step booking flow that works one-handed on a phone', 'Take a refundable deposit at booking to cut no-shows', 'Send reminders by email the day before'],
     built: ['Service picker with prices and durations', 'Live slot grid with unavailable times greyed out', 'Patient details form with validation', 'Confirmation screen and email template'],
     stack: ['Astro', 'Cloudflare Pages', 'D1', 'Stripe (deposits)', 'Resend'], measured: [['Lighthouse performance (mobile)', '100'], ['Steps to book', '3'], ['Page weight', '34 KB']] },
-  { cat: 'Web app', ind: 'startups', status: 'Live concept demo', mobile: 'v9/m-saas', svcs: ['saas-mvp', 'custom-software'], screens: [['demo-saas', 'KPI overview, desktop'], ['v9/arch', 'Reference architecture']], arch: [['Frontend', 'React SPA with code-split routes'], ['Auth', 'Email magic links + workspaces'], ['Data', 'Postgres with row-level tenancy'], ['Billing', 'Stripe Billing, plans and seats'], ['CI/CD', 'GitHub Actions: tests, then deploy']], outcome: 'A demo-ready dashboard with all 4 core flows under automated test. No real customers, so no revenue figures.', slug: 'northwind-metrics', name: 'Northwind Metrics', kind: 'SaaS MVP', demo: '/demos/saas-dashboard', img: 'demo-saas', url: 'app.northwind.io', pkg: 'MVP Build', timeline: '4 weeks (planned)',
+  { cat: 'Web app', ind: 'saas-tech', status: 'Live concept demo', mobile: 'v9/m-saas', svcs: ['saas-mvp', 'custom-software'], screens: [['demo-saas', 'KPI overview, desktop'], ['v9/arch', 'Reference architecture']], arch: [['Frontend', 'React SPA with code-split routes'], ['Auth', 'Email magic links + workspaces'], ['Data', 'Postgres with row-level tenancy'], ['Billing', 'Stripe Billing, plans and seats'], ['CI/CD', 'GitHub Actions: tests, then deploy']], outcome: 'A demo-ready dashboard with all 4 core flows under automated test. No real customers, so no revenue figures.', slug: 'northwind-metrics', name: 'Northwind Metrics', kind: 'SaaS MVP', demo: '/demos/saas-dashboard', img: 'demo-saas', url: 'app.northwind.io', pkg: 'MVP Build', timeline: '4 weeks (planned)',
     summary: 'A two-person startup needs a working analytics dashboard to put in front of its first ten paying customers.',
     problem: 'The founders have a spreadsheet model and a Figma file. They need accounts, team workspaces, billing and charts that load fast enough to demo live to investors.',
     approach: ['Agree a written spec for the 6 core screens and their acceptance tests', 'Use proven building blocks for auth and billing, and custom code only where it differentiates', 'Ship a staging link in week one and iterate every two days', 'Cover sign-up, invite, upgrade and cancel with automated tests'],
@@ -108,14 +114,14 @@ export const cases: Case[] = [
     built: ['Categorised menu with prices', 'Sticky order summary with quantity controls', 'Pickup-time selector', 'Order confirmation flow'],
     stack: ['Astro', 'Cloudflare Pages', 'D1', 'Stripe Checkout'], measured: [['Lighthouse performance (mobile)', '100'], ['Taps to order', '4'], ['Commission', '0% (card fees only)']] },
 
-  { slug: 'ledgerly', name: 'Ledgerly', kind: 'Fintech web app', cat: 'Web app', ind: 'fintech', status: 'Concept design', img: 'v9/ledgerly', mobile: 'v9/m-ledgerly', url: 'app.ledgerly.io', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['custom-software', 'saas-mvp', 'ui-ux-design'],
+  { slug: 'ledgerly', name: 'Ledgerly', kind: 'Fintech web app', cat: 'Web app', ind: 'finance', status: 'Concept design', img: 'v9/ledgerly', mobile: 'v9/m-ledgerly', url: 'app.ledgerly.io', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['custom-software', 'saas-mvp', 'ui-ux-design'],
     summary: 'Invoicing and cash-flow for small agencies: send invoices, get paid by card or bank transfer, and see who owes what.',
     problem: 'Agencies track invoices in spreadsheets and chase late payments by hand. They need one place to issue invoices, take payment and see overdue balances.',
     approach: ['Model invoices, customers and payments with an auditable ledger', 'Design an overview that answers "how much cash is coming in" in one glance', 'Automate polite reminders for overdue invoices', 'Export everything to CSV for the accountant'],
     built: ['Cash overview with collected, outstanding and overdue', '12-month cash-in vs cash-out chart', 'Invoice list with status pills', 'Mobile summary for founders on the go'],
     stack: ['Next.js', 'Postgres', 'Stripe', 'Resend', 'Playwright'], measured: [['Core screens designed', '6'], ['Planned flows under test', '5'], ['Planned timeline', '5 weeks']],
     screens: [['v9/ledgerly', 'Cash overview, desktop']], arch: [['Frontend', 'Next.js app router'], ['Ledger', 'Postgres double-entry tables'], ['Payments', 'Stripe card + bank transfer'], ['Jobs', 'Reminder emails on a schedule']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
-  { slug: 'parcelpath', name: 'ParcelPath', kind: 'Logistics dashboard + driver app', cat: 'Mobile app', ind: 'startups', status: 'Concept design', img: 'v9/parcelpath', mobile: 'v9/m-parcelpath', url: 'dispatch.parcelpath.app', pkg: 'MVP Build', timeline: '6 weeks (planned)', svcs: ['mobile-apps', 'custom-software'],
+  { slug: 'parcelpath', name: 'ParcelPath', kind: 'Logistics dashboard + driver app', cat: 'Mobile app', ind: 'saas-tech', status: 'Concept design', img: 'v9/parcelpath', mobile: 'v9/m-parcelpath', url: 'dispatch.parcelpath.app', pkg: 'MVP Build', timeline: '6 weeks (planned)', svcs: ['mobile-apps', 'custom-software'],
     summary: 'Live dispatch for a regional courier: a web map for dispatchers and a phone app customers use to track their parcel.',
     problem: 'Dispatchers juggle phone calls and a whiteboard to know where vans are. Customers have no idea when a parcel will arrive.',
     approach: ['Stream vehicle positions to a live map', 'Flag at-risk routes before they are late', 'Give customers a tracking screen with an honest ETA', 'Keep the driver flow to two taps per stop'],
@@ -143,7 +149,7 @@ export const cases: Case[] = [
     built: ['Campaign hero and best sellers', 'Product cards with ratings', 'Persistent cart panel', 'Mobile catalog'],
     stack: ['Shopify Hydrogen', 'Stripe', 'Algolia'], measured: [['Core screens designed', '5'], ['Planned flows under test', '4'], ['Planned timeline', '3 weeks']],
     screens: [['v9/cartwise', 'Storefront, desktop']], arch: [['Storefront', 'Hydrogen on the edge'], ['Catalog', 'Shopify Storefront API'], ['Search', 'Algolia instant search'], ['Checkout', 'Wallets and cards']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
-  { slug: 'opsdesk-ai', name: 'OpsDesk AI', kind: 'AI support inbox', cat: 'AI', ind: 'startups', status: 'Concept design', img: 'v9/opsdesk', mobile: 'v9/m-opsdesk', url: 'app.opsdesk.ai', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['ai-integration', 'saas-mvp', 'custom-software'],
+  { slug: 'opsdesk-ai', name: 'OpsDesk AI', kind: 'AI support inbox', cat: 'AI', ind: 'saas-tech', status: 'Concept design', img: 'v9/opsdesk', mobile: 'v9/m-opsdesk', url: 'app.opsdesk.ai', pkg: 'MVP Build', timeline: '5 weeks (planned)', svcs: ['ai-integration', 'saas-mvp', 'custom-software'],
     summary: 'A support inbox where AI drafts grounded replies from order data and the knowledge base, and agents approve them.',
     problem: 'A growing store answers the same "where is my order" questions all day. Generic chatbots make things up, so they need drafts grounded in real data.',
     approach: ['Retrieve order and carrier data before drafting', 'Show sources and confidence on every draft', 'Keep a human approve step for every reply', 'Measure first-response time and AI resolution rate'],
@@ -153,7 +159,6 @@ export const cases: Case[] = [
 ];
 
 export const docs = [
-  { file: '/docs/sample-audit-report.pdf', title: 'Sample App Audit report', d: 'The 8-page report format you receive after an App Audit, shown here for a fictional app.', size: 'PDF' },
   { file: '/docs/sample-spec.pdf', title: 'Sample written spec', d: 'How scope, acceptance criteria, price and milestones are written down before work starts.', size: 'PDF' },
   { file: '/docs/handover-checklist.pdf', title: 'Launch & handover checklist', d: 'The 40-point list every project is checked against before launch.', size: 'PDF' },
 ];

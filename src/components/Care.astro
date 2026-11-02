@@ -1,0 +1,23 @@
+---
+import { carePlans, careNote } from '../data/site';
+import Icon from './Icon.astro';
+const { compact = false } = Astro.props;
+---
+<section id="care" class="sec13 relative">
+  <div class="wrap">
+    <div class="hd13"><span class="eyebrow">After launch</span><h2 class="h2 mt-4">Care plans, <span class="ol13">only for what we build.</span></h2>
+      <p class="lead mt-4">Every build ends with a free bug-fix warranty and a full handover, so you never need us. If you want us to keep it healthy, pick a month-to-month plan.</p></div>
+    <div class="grid md:grid-cols-3 gap-4 mt-10">
+      {carePlans.map((c, i) => (
+        <div class={`card care13 flex flex-col reveal ${i === 1 ? 'ring-1 ring-[var(--sig)]' : ''}`} style={`--d:${i * 80}ms`}>
+          <div class="flex items-center justify-between"><h3 class="font-medium text-[17px]">{c.name}</h3>{i === 1 && <span class="tag tag-sig">Most chosen</span>}</div>
+          <p class="mut text-[14px] mt-1.5">{c.desc}</p>
+          <div class="text-[30px] font-semibold tracking-[-.03em] mt-4 tabular-nums"><span data-usd={c.min}>${c.min}</span><span class="text-[15px] mut font-normal"> /month</span></div>
+          {!compact && <ul class="mt-5 grid gap-2 text-[14px] border-t pt-5" style="border-color:var(--line)">{c.items.map((x) => <li class="check">{x}</li>)}</ul>}
+        </div>
+      ))}
+    </div>
+    <p class="care-note mt-6 flex items-start gap-2.5 justify-center text-center text-[14px] mut"><Icon name="ShieldCheck" size={16} class="mt-0.5 shrink-0 text-[var(--sig)]" /><span><b class="text-[var(--txt)]">Our builds only.</b> {careNote}</span></p>
+    <div class="flex justify-center mt-6"><a href="/services/care-plans" class="btn btn-ghost">How care plans work</a></div>
+  </div>
+</section>

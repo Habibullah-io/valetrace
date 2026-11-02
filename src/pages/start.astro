@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
+import { industries } from '../data/industries';
 const budgets = ['Under $500', '$500–1,500', '$1,500–3,000', '$3,000–5,000', '$5,000+', 'Not sure yet'];
 const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking demo', 'saas-dashboard': 'the SaaS dashboard demo', 'cafe-site': 'the cafe order-ahead demo' };
 ---
@@ -15,7 +16,8 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
         <div class="wz8-bar"><b></b></div>
         <div class="wz11-st"><span id="wsl" aria-live="polite">Step 1 of 5 · Service</span><span id="wsv" class="mut"></span></div>
         <div id="wrs" class="wz11-rs hidden" role="status">Welcome back — we restored your draft. <button type="button" class="nl" id="wrsx">Start over</button></div>
-        <section data-step="0"><h2 class="h3">What are we building?</h2><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(SERVICES).map(([k, s], i) => <label class="opt8"><input type="radio" name="service" value={k} checked={i === 0} /><span><b>{s.label}</b><em>from ${s.base[0].toLocaleString('en-US')}</em></span></label>)}</div></section>
+        <section data-step="0"><h2 class="h3">What are we building?</h2><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(SERVICES).map(([k, s], i) => <label class="opt8"><input type="radio" name="service" value={k} checked={i === 0} /><span><b>{s.label}</b><em>from ${s.base[0].toLocaleString('en-US')}</em></span></label>)}</div>
+          <label class="block mt-6 font-medium" for="wind">Industry</label><select id="wind" name="industry" class="mt-2 w-full"><option value="">Choose your industry (optional)</option>{industries.map((x) => <option value={x.name}>{x.name}</option>)}<option value="Other">Other</option></select></section>
         <section data-step="1" hidden><h2 class="h3">Which features do you need?</h2><p class="mut text-[14.5px] mt-1">Pick any — the estimate updates live.</p><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(FEATURES).map(([k, f]) => <label class="opt8"><input type="checkbox" name="features" value={k} /><span><b>{f[0]}</b><em>+${f[1].toLocaleString('en-US')}</em></span></label>)}</div></section>
         <section data-step="2" hidden><h2 class="h3">Scope &amp; timing</h2>
           <label class="block mt-5 font-medium" for="pg">Pages or screens: <output id="pgo">6</output></label><input id="pg" name="pages" type="range" min="1" max="40" value="6" class="w-full mt-2" />
@@ -85,4 +87,5 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
 </script>
 <script is:inline define:vars={{ likeMap }}>
   (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like ${likeMap[k]}: `; })();
+  { const q = new URLSearchParams(location.search).get('industry'); const sel = document.getElementById('wind'); if (q && sel) sel.value = q; }
 </script>

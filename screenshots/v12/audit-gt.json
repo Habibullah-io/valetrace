@@ -4,7 +4,7 @@
   "status": 200,
   "bytes": 577,
   "score": 58,
-  "ms": 19,
+  "ms": 67,
   "dl": 0,
   "checks": [
    {
@@ -57,7 +57,7 @@
     "id": "ttfb",
     "label": "First byte in under 800 ms",
     "pass": true,
-    "detail": "19 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
+    "detail": "67 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
     "w": 2,
     "fix": "Add caching/CDN; reduce server work."
    },
@@ -171,7 +171,7 @@
     "fix": "Describe every meaningful image with alt text."
    }
   ],
-  "at": "2026-11-02T15:41:26.426Z",
+  "at": "2026-11-02T16:00:38.015Z",
   "note": "Quick health score: 18 pass/fail checks of the homepage HTML (as served, before JavaScript runs) and its response headers, fetched once from a Cloudflare data centre. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one."
  },
  "https://www.yo/": {
@@ -191,7 +191,7 @@
    "status": 200,
    "bytes": 483,
    "score": 52,
-   "ms": 55,
+   "ms": 62,
    "dl": 0,
    "checks": [
     {
@@ -244,7 +244,7 @@
      "id": "ttfb",
      "label": "First byte in under 800 ms",
      "pass": true,
-     "detail": "55 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
+     "detail": "62 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
      "w": 2,
      "fix": "Add caching/CDN; reduce server work."
     },
@@ -357,7 +357,7 @@
      "fix": "Describe every meaningful image with alt text."
     }
    ],
-   "at": "2026-11-02T15:41:30.363Z",
+   "at": "2026-11-02T16:00:42.471Z",
    "note": "Quick health score: 18 pass/fail checks of the homepage HTML (as served, before JavaScript runs) and its response headers, fetched once from a Cloudflare data centre. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one."
   },
   "emailed": "skipped"
@@ -367,10 +367,10 @@
   "report": {
    "url": "https://github.com/",
    "status": 200,
-   "bytes": 530738,
+   "bytes": 531106,
    "score": 76,
-   "ms": 16,
-   "dl": 3,
+   "ms": 22,
+   "dl": 0,
    "checks": [
     {
      "group": "Security",
@@ -422,7 +422,7 @@
      "id": "ttfb",
      "label": "First byte in under 800 ms",
      "pass": true,
-     "detail": "16 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
+     "detail": "22 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
      "w": 2,
      "fix": "Add caching/CDN; reduce server work."
     },
@@ -431,7 +431,7 @@
      "id": "weight",
      "label": "HTML under 150 KB (uncompressed)",
      "pass": false,
-     "detail": "518 KB uncompressed",
+     "detail": "519 KB uncompressed",
      "w": 1,
      "fix": "Trim inline scripts/styles."
     },
@@ -535,7 +535,7 @@
      "fix": "Describe every meaningful image with alt text."
     }
    ],
-   "at": "2026-11-02T15:41:30.641Z",
+   "at": "2026-11-02T16:00:42.854Z",
    "note": "Quick health score: 18 pass/fail checks of the homepage HTML (as served, before JavaScript runs) and its response headers, fetched once from a Cloudflare data centre. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one."
   },
   "emailed": "skipped"
@@ -545,10 +545,10 @@
   "report": {
    "url": "https://www.youtube.com/",
    "status": 200,
-   "bytes": 958125,
+   "bytes": 857533,
    "score": 72,
-   "ms": 78,
-   "dl": 100,
+   "ms": 110,
+   "dl": 103,
    "checks": [
     {
      "group": "Security",
@@ -600,7 +600,7 @@
      "id": "ttfb",
      "label": "First byte in under 800 ms",
      "pass": true,
-     "detail": "78 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
+     "detail": "110 ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)",
      "w": 2,
      "fix": "Add caching/CDN; reduce server work."
     },
@@ -609,7 +609,7 @@
      "id": "weight",
      "label": "HTML under 150 KB (uncompressed)",
      "pass": false,
-     "detail": "936 KB uncompressed",
+     "detail": "837 KB uncompressed",
      "w": 1,
      "fix": "Trim inline scripts/styles."
     },
@@ -713,7 +713,7 @@
      "fix": "Describe every meaningful image with alt text."
     }
    ],
-   "at": "2026-11-02T15:41:31.183Z",
+   "at": "2026-11-02T16:00:43.447Z",
    "note": "Quick health score: 18 pass/fail checks of the homepage HTML (as served, before JavaScript runs) and its response headers, fetched once from a Cloudflare data centre. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one."
   },
   "emailed": "skipped"

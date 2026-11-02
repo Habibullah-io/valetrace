@@ -19,9 +19,11 @@ export async function postJSON(url: string, data: any, headers: Record<string, s
   return j;
 }
 // reveals
-if (reduce || !('IntersectionObserver' in window)) document.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
-else { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el)); }
+(window as any).__fx = 1;
+if (reduce || !('IntersectionObserver' in window)) document.querySelectorAll('.reveal,.sp13-io').forEach((e) => e.classList.add('in'));
+else { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -4% 0px', threshold: 0 });
+  document.querySelectorAll('.reveal,.sp13-io').forEach((el) => io.observe(el));
+  setTimeout(() => document.querySelectorAll('.reveal:not(.in),.sp13-io:not(.in)').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }), 1800); }
 // hover prefetch for same-origin links
 const pre = new Set<string>();
 document.addEventListener('pointerover', (e) => { const a = (e.target as HTMLElement).closest?.('a[href^="/"]') as HTMLAnchorElement | null; if (!a || pre.has(a.pathname) || a.pathname.startsWith('/api') || a.pathname === location.pathname) return;

@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import Photo from '../../components/Photo.astro';
+import Pic from '../../components/Pic.astro';
+import Split from '../../components/Split.astro';
 import CTA from '../../components/CTA.astro';
 import { industries } from '../../data/industries';
 import { services } from '../../data/services';
@@ -10,18 +11,23 @@ const { i } = Astro.props;
 const svc = services.filter((s) => i.services.includes(s.slug));
 ---
 <Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
-  <section class="hero7 !min-h-[600px]"><div class="bg"><Photo k={i.photo} eager sizes="100vw" /></div>
-    <div class="wrap relative pb-16 pt-24 max-w-[1200px]"><nav class="text-[13.5px]" style="color:#a1a1aa" aria-label="Breadcrumb"><a href="/industries" class="nl">Industries</a> / {i.name}</nav>
-      <span class="mic !w-11 !h-11 mt-6"><Icon name={i.icon} size={20} /></span><h1 class="h1 mt-5 max-w-[16ch]" style="font-size:clamp(38px,5.2vw,68px);color:#fff">{i.name} software, built to be trusted.</h1><p class="lead mt-5 max-w-[60ch]">{i.intro}</p>
-      <div class="mt-8 flex gap-3 flex-wrap"><a href="/quote" class="btn btn-sig">Discuss your project</a><button class="btn btn-ghost" style="color:#fff;border-color:#ffffff40" data-ask="">Chat about it</button></div></div></section>
-  <section class="sec"><div class="wrap"><div class="eyebrow">Challenges</div><h2 class="h2 mt-3">What we hear from {i.name.toLowerCase()} teams</h2>
-    <div class="grid md:grid-cols-3 gap-4 mt-10">{i.challenges.map(([t, d], n) => <div class="card"><div class="num">0{n + 1}</div><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[15px]">{d}</p></div>)}</div></div></section>
-  <section class="sec light"><div class="wrap grid lg:grid-cols-2 gap-12 items-center">
+  <section class="relative overflow-hidden"><div class="mesh13" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid13" aria-hidden="true"></div>
+    <div class="wrap relative z-[1] grid lg:grid-cols-12 gap-10 items-center pt-12 md:pt-16 pb-12">
+      <div class="lg:col-span-5"><nav class="text-[13.5px] mut" aria-label="Breadcrumb"><a href="/industries" class="nl">Industries</a> / {i.name}</nav>
+        <span class="it13i mt-6"><Icon name={i.icon} size={22} /></span><h1 class="h1 mt-5" style="font-size:clamp(38px,5vw,64px)"><Split mode="load" text={`${i.name} software,`} /> <span class="grad13"><Split mode="load" start={3} text="built in full." /></span></h1><p class="lead mt-5 max-w-[60ch]">{i.intro}</p>
+        <div class="mt-8 flex gap-3 flex-wrap"><a href={`/start?industry=${encodeURIComponent(i.name)}`} class="btn btn-sig shine13">Brief a {i.name.toLowerCase()} build</a><button class="btn btn-ghost" data-ask="">Chat about it</button></div></div>
+      <div class="lg:col-span-7 relative"><div class="frame13 tilt13"><Pic k={`ind-${i.slug}`} alt={`${i.name} concept build: ${i.tagline} Sample data.`} sizes="(max-width:1024px) 100vw, 56vw" eager /></div>
+        <div class="fl13 hide-sm" style="left:-4%;bottom:10%;--r:-2deg" aria-hidden="true"><span class="ic"><Icon name="BadgeDollarSign" size={15} /></span><div><b>Fixed price</b><br /><span class="mut">Agreed in writing</span></div></div>
+        <div class="fl13" style="right:-2%;top:-5%;--fd:-3s;--r:2deg" aria-hidden="true"><span class="ic"><Icon name="ShieldCheck" size={15} /></span><div><b>Concept build</b><br /><span class="mut">Fictional brand, sample data</span></div></div></div>
+    </div></section>
+  <section class="sec13"><div class="wrap"><div class="hd13"><div class="eyebrow">Challenges</div><h2 class="h2 mt-4">What we hear from <span class="ol13">{i.name.toLowerCase()}</span> teams</h2></div>
+    <div class="grid md:grid-cols-3 gap-4 mt-10">{i.challenges.map(([t, d], n) => <div class="card lift13 reveal" style={`--d:${n * 70}ms`}><div class="num">0{n + 1}</div><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[15px]">{d}</p></div>)}</div></div></section>
+  <section class="sec13"><div class="wrap grid lg:grid-cols-2 gap-12 items-center">
     <div><div class="eyebrow">Solutions</div><h2 class="h2 mt-3">What we build</h2><ul class="grid gap-3 mt-8 text-[16px]">{i.solutions.map((x) => <li class="check">{x}</li>)}</ul>
       <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security & compliance</div><p class="mut mt-2">{i.compliance}</p></div></div>
-    {<div class="ph7 aspect-[4/3]"><Photo k={i.photo} sizes="50vw" /></div>}
+    <div class="frame13" data-par="30"><Pic k={`ind-${i.slug}`} alt="" sizes="(max-width:1024px) 100vw, 50vw" /></div>
   </div></section>
-  <section class="sec"><div class="wrap"><div class="eyebrow">Relevant services</div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{svc.map((s) => <a href={`/services/${s.slug}`} class="svc"><span class="mic"><Icon name={s.icon} size={16} /></span><div class="font-medium">{s.name}</div><p class="mut text-[14px]">{s.tagline}</p><span class="mt-auto text-[14px] font-medium" data-usd={s.from}>${s.from.toLocaleString()}</span></a>)}</div></div></section>
-  <section class="wrap"><div class="eyebrow">Other industries</div><div class="flex flex-wrap gap-2 mt-4">{industries.filter((x) => x.slug !== i.slug).map((x) => <a href={`/industries/${x.slug}`} class="tag no-underline !h-9 !px-4 !text-[14px]">{x.name}</a>)}</div></section>
+  <section class="sec13"><div class="wrap"><div class="hd13"><div class="eyebrow">Relevant services</div></div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{svc.map((s) => <a href={`/services/${s.slug}`} class="svc"><span class="mic"><Icon name={s.icon} size={16} /></span><div class="font-medium">{s.name}</div><p class="mut text-[14px]">{s.tagline}</p><span class="mt-auto text-[14px] font-medium" data-usd={s.from}>${s.from.toLocaleString()}</span></a>)}</div></div></section>
+  <section class="wrap text-center"><div class="eyebrow">Other industries</div><div class="flex flex-wrap justify-center gap-2 mt-4">{industries.filter((x) => x.slug !== i.slug).map((x) => <a href={`/industries/${x.slug}`} class="tag no-underline !h-9 !px-4 !text-[14px]">{x.name}</a>)}</div></section>
   <CTA />
 </Base>

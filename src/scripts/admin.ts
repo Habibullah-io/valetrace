@@ -15,12 +15,12 @@ async function api(path: string, b?: any, form?: FormData) {
 import { svg as ic } from '../lib/icon-client';
 let X: any = { tasks: [], keywords: [], content: [], campaigns: [], checklist: [], notifications: [], analytics: { daily: [], sources: [], campaigns: [], funnel: {}, conversions: [] }, monthly: [], leadDaily: [], ai: [] };
 let Y: any = { applications: [], content: [] };
-let Z: any = { attachments: [], deliverables: [], reviews: [], audits: [], avail: { days: [], blocked: [] }, preview: [] };
+let Z: any = { attachments: [], deliverables: [], reviews: [], avail: { days: [], blocked: [] }, preview: [] };
 type Tab = [key: string, label: string, icon: string];
 const GROUPS: [string, Tab[]][] = [
   ['Workspace', [['overview', 'Overview', 'LayoutDashboard'], ['assistant', 'AI assistant', 'Sparkles'], ['calendar', 'Calendar', 'CalendarDays'], ['tasks', 'Tasks', 'ListChecks']]],
   ['Sales', [['pipeline', 'Pipeline', 'Kanban'], ['quotes', 'Quotes', 'FileText'], ['projects', 'Projects', 'FolderKanban'], ['invoices', 'Invoices', 'Receipt'], ['delivery', 'Delivery & threads', 'PackageCheck'], ['attachments', 'Files & attachments', 'Paperclip'], ['chats', 'Chats', 'MessagesSquare']]],
-  ['Growth', [['analytics', 'Analytics', 'ChartSpline'], ['seo', 'SEO audit', 'SearchCheck'], ['marketing', 'Marketing', 'Megaphone'], ['blog', 'Blog', 'PenLine'], ['subscribers', 'Subscribers', 'Mail'], ['audits', 'Audit leads', 'Gauge']]],
+  ['Growth', [['analytics', 'Analytics', 'ChartSpline'], ['seo', 'SEO audit', 'SearchCheck'], ['marketing', 'Marketing', 'Megaphone'], ['blog', 'Blog', 'PenLine'], ['subscribers', 'Subscribers', 'Mail']]],
   ['Company', [['sitecontent', 'Clients & quotes', 'Building2'], ['reviews', 'Reviews', 'Star']]],
   ['Business', [['launch', 'Ready to start', 'Rocket'], ['settings', 'Setup', 'Settings2']]],
 ];
@@ -185,18 +185,15 @@ function events() {
   return ev.sort((a, b) => (a.day + (a.time || '')).localeCompare(b.day + (b.time || '')));
 }
 const LIB: [string, string, string][] = [
+  ['Bio', 'Profile bio', `Founder of VeriShipped. I design, build and launch complete websites, mobile apps and web apps at a fixed price, tested, documented and fully yours. Optional care plans for products we build. verishipped.pages.dev`],
   ['LinkedIn', 'Launch post', `I build websites and web apps at a fixed price, with the price agreed in writing before any work starts.\n\nWhat that means for you:\n→ A written spec listing every screen and acceptance test\n→ Automated tests on the flows that make you money\n→ Code, domain and accounts in your name from day one\n\nPackages start at $750 for a 72-hour app audit. Free 30-minute scoping call: https://verishipped.pages.dev/book`],
-  ['LinkedIn', 'AI-built app rescue', `Built your app with an AI tool and it's 80% done… and stuck?\n\nThat last 20% (auth, payments, data, deploys) is where most AI-built apps break. My Rescue Sprint fixes it at a fixed price: audit, fix, test, ship.\n\nStart with a 72-hour audit ($750–950) and get a written report you can act on, with me or anyone else.\n\nhttps://verishipped.pages.dev/services/rescue`],
   ['LinkedIn', 'Behind the process', `How a fixed-price project actually runs:\n\n1. Project brief + written Q&A → we learn the goal\n2. Written spec + one price (no hourly surprises)\n3. 50% deposit → weekly demos on a staging link\n4. Automated tests + security & speed checks\n5. Launch, handover, and a bug-fix warranty\n\nYou see everything in a client portal: milestones, files, messages, invoices.`],
   ['X / Twitter', 'Short hook', `Fixed price. Written spec. Tested before you see it. Yours to keep.\n\nWebsites & web apps for founders → verishipped.pages.dev`],
-  ['X / Twitter', 'Audit offer', `Unsure if your app is production-ready? 72-hour audit, $750. Security, speed, code quality, and a fix list ranked by impact. verishipped.pages.dev/services/audit`],
   ['X / Twitter', 'Proof', `This site scores 100 on Lighthouse and runs 22 automated end-to-end checks before every deploy. Same standard for client work. verishipped.pages.dev`],
   ['Email', 'Welcome #1 (day 0)', `Subject: Welcome, here's how fixed-price projects work\n\nHi {first_name},\n\nThanks for subscribing. Once a month I'll send one practical note on launching and buying software, no fluff.\n\nFirst, the short version of how I work: you get a written spec and one fixed price before anything starts. Every flow that makes you money is tested automatically. And everything (code, domain, accounts) is in your name.\n\nIf you have a project in mind, the quickest next step is a 5-minute project brief: https://verishipped.pages.dev/book\n\nHameed`],
   ['Email', 'Nurture #2 (day 3)', `Subject: The 5 questions to ask before hiring a developer\n\nHi {first_name},\n\n1. Will I get a fixed price in writing?\n2. What exactly is "done"? (Ask for acceptance tests.)\n3. Who owns the code, domain and accounts?\n4. How will I see progress each week?\n5. What happens if bugs show up after launch?\n\nIf any answer is vague, that's your risk. Here's how I answer all five: https://verishipped.pages.dev/process\n\nHameed`],
-  ['Email', 'Offer #3 (day 7)', `Subject: A 72-hour audit before you spend more\n\nHi {first_name},\n\nIf you already have an app (AI-built or not), the cheapest insurance is an audit before you spend another dollar on it. In 72 hours you get a ranked fix list covering security, performance and code quality, for $750–950.\n\nBook it here: https://verishipped.pages.dev/services/audit\n\nHameed`],
   ['Chat', 'Lead reply', `Hi {name}, thanks for reaching out to VeriShipped! I'd love to hear more about your project. Could you share what you'd like to build and your ideal launch date? You can also pick a free 30-min slot here: https://verishipped.pages.dev/book (Hameed)`],
   ['Outreach', 'Cold email', `Subject: Quick idea for {company}'s website\n\nHi {name},\n\nI took a quick look at {company}'s site and noticed {specific_issue}. I build fixed-price websites and web apps, with the price agreed in writing upfront and everything tested before launch.\n\nWant a written estimate? Send a 5-minute brief: https://verishipped.pages.dev/book\n\nHameed Ullah, VeriShipped`],
-  ['Bio', 'Profile bio', `Founder of VeriShipped. I design, build and launch websites & web apps at a fixed price, tested, documented and fully yours. Also rescue unfinished AI-built apps.`],
 ];
 function LAUNCH() {
   const c = D.config, M = Object.fromEntries(X.checklist.map((r: any) => [r.k, r])), custom = !/\.pages\.dev$|localhost/.test(location.hostname);
@@ -433,10 +430,6 @@ const V8: any = {
     const R = Z.reviews;
     return head('Reviews', 'Request feedback after delivery. Approved reviews with client consent publish as testimonials.') + (R.length ? `<table class="adm"><tr><th>Client</th><th>Project</th><th>Rating</th><th>Review</th><th>Consent</th><th>Status</th><th></th></tr>${R.map((r: any) => `<tr><td><b>${esc(r.name || r.email)}</b><div class="mut text-xs">${esc(r.role || r.email)}</div></td><td>${esc(r.project)}</td><td>${r.rating ? '★'.repeat(r.rating) : '—'}</td><td class="text-sm" style="max-width:360px">${esc(r.body || '')}</td><td>${r.consent ? 'Yes' : 'No'}</td><td><span class="tag">${esc(r.status)}</span></td><td class="text-right whitespace-nowrap">${r.status === 'submitted' ? `${r.consent ? `<button class="btn btn-sm" data-rva="${r.id}">Publish</button>` : ''} <button class="btn btn-ghost btn-sm" data-rvr="${r.id}">Archive</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">No reviews yet. Use “Request review” on a delivered project.</div>');
   },
-  audits() {
-    const A = Z.audits;
-    return head('Audit leads', `${A.length} free website audits · ${A.filter((a: any) => a.email).length} with email`, `<a class="btn btn-ghost" href="/tools/website-audit" target="_blank">Open tool</a>`) + (A.length ? `<table class="adm"><tr><th>Website</th><th>Score</th><th>Email</th><th>Date</th><th></th></tr>${A.map((a: any) => `<tr><td class="break-all"><b>${esc(a.url)}</b></td><td><span class="tag ${a.score >= 85 ? 'ok' : a.score < 60 ? 'no' : ''}">${a.score}/100</span></td><td>${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : '<span class="mut">anonymous</span>'}</td><td class="num">${dt(a.created_at)}</td><td class="text-right"><button class="btn btn-ghost btn-sm" data-aud="${a.id}">View report</button></td></tr>`).join('')}</table>` : '<div class="empty">No audits yet.</div>');
-  },
 };
 const B8: any = {
   delivery() {
@@ -458,11 +451,6 @@ const B8: any = {
   reviews() {
     on('[data-rva]', async (b) => { try { await api('review/' + b.dataset.rva, { action: 'approve' }); toast('Published as a testimonial'); reload8(); } catch (e: any) { toast(e.message); } });
     on('[data-rvr]', async (b) => { await api('review/' + b.dataset.rvr, { action: 'reject' }); reload8(); });
-  },
-  audits() {
-    on('[data-aud]', async (b) => { const { report: r } = await api('audit/' + b.dataset.aud);
-      $('mbox').innerHTML = `<div class="grid gap-3"><h3 class="font-semibold text-lg break-all">${esc(r.url)} — ${r.score}/100</h3><table class="adm">${r.checks.map((c: any) => `<tr><td class="${c.pass ? 'ok' : 'no'}">${c.pass ? '✓' : '✗'}</td><td>${esc(c.group)}</td><td><b>${esc(c.label)}</b><div class="mut text-xs">${esc(c.detail)}</div></td><td class="text-xs">${c.pass ? '' : esc(c.fix)}</td></tr>`).join('')}</table><div class="flex justify-end"><button class="btn" data-x>Close</button></div></div>`;
-      $('modal').classList.remove('hidden'); $('mbox').querySelector('[data-x]')!.addEventListener('click', () => $('modal').classList.add('hidden')); });
   },
 };
 Object.assign(V, V8); Object.assign(B, B8);

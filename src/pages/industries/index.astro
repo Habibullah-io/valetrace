@@ -1,12 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import Photo from '../../components/Photo.astro';
+import Pic from '../../components/Pic.astro';
+import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
 import { industries } from '../../data/industries';
 ---
-<Base title="Industries" description="Software for healthcare, fintech, e-commerce, education, real estate and startups.">
-  <PageHead eyebrow="Industries" title="Built for your sector." dim="Six industries, one standard." lead="We combine a repeatable engineering process with the specific workflows, risks and expectations of each industry." />
-  <section class="wrap grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{industries.map((i) => <a href={`/industries/${i.slug}`} class="ind"><Photo k={i.photo} sizes="(max-width:800px) 100vw, 33vw" /><div><h2 class="text-[24px] font-semibold tracking-tight">{i.name}</h2><p class="text-[14.5px] mt-1" style="color:#d4d4d8">{i.tagline}</p></div></a>)}</section>
+<Base title="Industries" description={`Full website, mobile app and software builds for ${industries.map((i) => i.name).join(', ')}.`}>
+  <PageHead eyebrow="Industries" title="Built for your sector." dim={`${industries.length} industries, one standard.`} lead="Each industry has a concept build with a fictional brand and sample data, so you can see the kind of product we make." />
+  <section class="wrap grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-6">{industries.map((i, k) => <a href={`/industries/${i.slug}`} class="frame13 lift13 no-underline block reveal" style={`--d:${(k % 3) * 70}ms`}><Pic k={`ind-${i.slug}`} alt={`${i.name} concept build with sample data`} sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" eager={k < 3} /><div class="p-5 flex gap-4 items-start"><span class="it13i shrink-0"><Icon name={i.icon} size={20} /></span><div><h2 class="text-[19px] font-semibold tracking-tight">{i.name}</h2><p class="mut text-[14px] mt-1">{i.tagline}</p></div></div></a>)}</section>
   <CTA />
 </Base>

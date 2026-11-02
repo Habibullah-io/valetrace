@@ -133,7 +133,7 @@ function leadCard(c: HTMLElement) {
     } catch (er: any) { b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@verishipped.com.'; } });
 }
 function estCard(c: HTMLElement) {
-  const T = [['site', 'Website', 299, 1200], ['app', 'Web app / MVP', 1500, 4000], ['fix', 'Fix existing app', 300, 900], ['audit', 'Audit only', 99, 149]] as const;
+  const T = [['site', 'Website', 299, 1200], ['app', 'Web app / MVP', 1500, 4000], ['mobile', 'Mobile app', 2000, 5000], ['shop', 'Online store', 800, 2000]] as const;
   const X = [['pay', 'Payments', 600, 1200], ['auth', 'User accounts', 500, 1000], ['admin', 'Admin panel', 700, 1500], ['int', 'Integrations', 400, 900]] as const;
   c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Quick estimate</span><span class="vc-tag">Indicative</span></div>
     <div class="vc-seg" role="radiogroup" aria-label="Project type">${T.map(([k, l], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-t="${k}">${l}</button>`).join('')}</div>
@@ -142,10 +142,10 @@ function estCard(c: HTMLElement) {
     <div class="vc-acts"><a class="vc-btn" href="/quote">Get it fixed in writing</a><a class="vc-btn vc-gh" href="/pricing#estimator">Full estimator</a></div>`;
   let t = 'site'; const out = c.querySelector('.vc-res b') as HTMLElement, wk = c.querySelector('.vc-wk') as HTMLElement;
   const calc = () => { const b = T.find((x) => x[0] === t)!; let lo = b[2], hi = b[3];
-    if (t !== 'audit') c.querySelectorAll<HTMLInputElement>('.vc-opts input:checked').forEach((i) => { const x = X.find((y) => y[0] === i.value)!; lo += t === 'app' ? 0 : x[2]; hi += t === 'app' ? Math.round(x[3] / 3) : x[3]; });
+    c.querySelectorAll<HTMLInputElement>('.vc-opts input:checked').forEach((i) => { const x = X.find((y) => y[0] === i.value)!; lo += t === 'app' || t === 'mobile' ? 0 : x[2]; hi += t === 'app' || t === 'mobile' ? Math.round(x[3] / 3) : x[3]; });
     out.textContent = range(lo, hi); out.dataset.min = String(lo); out.dataset.max = String(hi);
-    wk.textContent = { site: '7–10 days', app: '3–5 weeks', fix: '10 working days', audit: '72 hours' }[t] + ' · confirmed in writing';
-    (c.querySelector('.vc-opts') as HTMLElement).classList.toggle('off', t === 'audit'); (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/quote?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`; };
+    wk.textContent = { site: '7–10 days', app: '3–5 weeks', mobile: '5–8 weeks', shop: '2–4 weeks' }[t] + ' · confirmed in writing';
+    (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/quote?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`; };
   c.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) { t = b.dataset.t!; c.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); calc(); } });
   c.addEventListener('change', calc); calc();
 }

@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import '../styles/v6.css';
 import '../styles/v11.css';
+import '../styles/v13.css';
 import { site, contact } from '../data/site';
 import { services, pillars } from '../data/services';
 import { industries } from '../data/industries';
@@ -14,17 +15,17 @@ const { title, description = site.description, schema, noindex = false } = Astro
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — Websites and apps, built, tested and shipped at a fixed price`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
-const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: '$99–$5,000', areaServed: 'Worldwide' };
+const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: '$299–$5,000', areaServed: 'Worldwide' };
 const nav = [['Services', '/services'], ['Industries', '/industries'], ['Demos', '/#demos'], ['Company', '/about'], ['Resources', '/resources']];
 const company = [['About us', '/about', 'Mission, values and standards'], ['Live demos', '/#demos', 'Working builds you can click through'], ['Engagement models', '/engagement-models', 'Fixed-price or milestone builds'], ['Technologies', '/technologies', 'Our stack, by category'], ['Process', '/process', 'How every project runs'], ['Contact', '/contact', 'Chat, brief or email']];
-const res = [['Free website health check', '/tools/website-audit', 'Quick 18-point HTML & headers check'], ['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Live demo: studio admin', '/admin?demo=1', 'Sample leads and pipeline, read-only'], ['Cost calculator', '/calculator', 'Price and timeline in seconds'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample audit, spec and checklist'], ['Pricing', '/pricing', 'Packages and estimator'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
+const res = [['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Cost calculator', '/calculator', 'Price and timeline in seconds'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample spec and launch checklist'], ['Pricing', '/pricing', 'Packages and estimator'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
 const path = Astro.url.pathname;
 const year = new Date().getFullYear();
 ---
 <!doctype html>
 <html lang="en" class="dark" style="color-scheme:dark;background:#09090b">
 <head>
-<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta charset="utf-8" /><script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__fx)d.classList.add("rv-all")},2500)})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 {noindex && <meta name="robots" content="noindex" />}
@@ -52,7 +53,7 @@ const year = new Date().getFullYear();
           {pillars.map((pl) => <div><div class="num mb-3">{pl.name}</div><ul class="grid gap-1">{services.filter((x) => x.pillar === pl.key).map((x) => <li><a href={`/services/${x.slug}`} class="ml"><span class="mic"><Icon name={x.icon} size={16} /></span><span><b>{x.name}</b><small>{x.tagline}</small></span></a></li>)}</ul></div>)}
         </div><div class="mfoot"><span class="mut">Fixed prices, published. Every service from a written spec.</span><a href="/services" class="nl">All services →</a><a href="/engagement-models" class="nl">Engagement models →</a></div></div></div>
       <div class="mi"><a href="/industries" aria-haspopup="true" aria-current={path.startsWith('/industries') ? 'page' : undefined}>Industries <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[560px]">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="ml"><span class="mic"><Icon name={x.icon} size={16} /></span><span><b>{x.name}</b><small>{x.tagline}</small></span></a></li>)}</ul></div></div>
+        <div class="mp mp-ind" role="menu"><div class="num mb-3">Industries we build for</div><ul class="ind13">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="it13"><span class="it13i"><Icon name={x.icon} size={20} /></span><b>{x.name}</b></a></li>)}</ul><div class="mfoot"><span class="mut">Concept builds with sample data for every industry.</span><a href="/industries" class="nl">All industries →</a></div></div></div>
       <div class="mi"><a href="/#build">Solutions</a></div>
       <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/process'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={13} /></a>
         <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[520px]">{company.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
@@ -73,7 +74,7 @@ const year = new Date().getFullYear();
     <a href="/#build" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Solutions</a>
     <details class="acc"><summary>Company</summary><div>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
     <details class="acc"><summary>Resources</summary><div>{res.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    {[['Free website health check', '/tools/website-audit'], ['Cost calculator', '/calculator'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
+    {[['Cost calculator', '/calculator'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
     <button class="btn btn-sig mt-5" data-ask="">Chat about your project</button><a href="/start" class="btn mt-2">Send a project brief</a>
   </nav>
 </header>
@@ -84,7 +85,7 @@ const year = new Date().getFullYear();
   <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">
     <div class="md:col-span-4">
       <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>VeriShipped</div>
-      <p class="mut mt-3 max-w-xs">Websites and web apps, built to a written spec, tested, and handed over in full.</p>
+      <p class="mut mt-3 max-w-xs">Complete websites, mobile apps and software, built to a written spec, tested, and handed over in full.</p>
       <form id="nlF" class="mt-6 flex gap-2 max-w-sm p-1.5 rounded-xl border" style="border-color:var(--line2);background:#ffffff06" aria-label="Newsletter" novalidate>
         <input name="email" type="email" required placeholder="you@company.com" aria-label="Email address for the newsletter" autocomplete="email" class="!border-0 !bg-transparent !shadow-none !py-2" />
         <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -93,9 +94,9 @@ const year = new Date().getFullYear();
       <p class="mut text-[12.5px] mt-2">Monthly notes on launching and buying software. Unsubscribe anytime.</p>
       <div class="flex gap-2 mt-6"><span class="tag"><span class="live !w-1.5 !h-1.5"></span>All systems normal</span><span class="tag">Deployed on the host you choose</span></div>
     </div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.slice(0, 7).map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5"><li><a class="nl" href="/about">About</a></li><li><a class="nl" href="/#demos">Live demos</a></li><li><a class="nl" href="/industries">Industries</a></li><li><a class="nl" href="/technologies">Technologies</a></li><li><a class="nl" href="/engagement-models">Engagement models</a></li><li><a class="nl" href="/resources">Resources</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/admin?demo=1" rel="nofollow">Live demo (admin)</a></li><li><a class="nl" href="/calculator">Cost calculator</a></li><li><a class="nl" href="/tools/website-audit">Free website health check</a></li><li><button class="nl" data-ask="">Chat with us</button></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><a class="nl" href="/calculator">Cost calculator</a></li><li><button class="nl" data-ask="">Chat with us</button></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
   </div>
   <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">VeriShipped</div></div>
@@ -119,9 +120,9 @@ const year = new Date().getFullYear();
 
 {!noindex && <dialog id="exit8" class="exit8" aria-labelledby="ex8t">
   <button class="exit8-x" aria-label="Close" data-x>×</button>
-  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Get a free website audit — or our monthly build notes.</h2>
-  <p class="mut text-[14.5px] mt-2">See your site's security, speed and SEO score in 10 seconds. No sign-up.</p>
-  <a href="/tools/website-audit" class="btn btn-sig mt-5 w-full justify-center" data-x>Run my free audit</a>
+  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a new build? Get a price in 30 seconds.</h2>
+  <p class="mut text-[14.5px] mt-2">Pick what you need and see a fixed-price range. No sign-up.</p>
+  <a href="/pricing#estimator" class="btn btn-sig mt-5 w-full justify-center" data-x>Estimate my project</a>
   <form id="ex8f" class="flex gap-2 mt-4" novalidate><input name="email" type="email" required placeholder="you@company.com" aria-label="Email for newsletter" class="flex-1" /><input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><button class="btn btn-ghost">Subscribe</button></form>
   <p class="mut text-[12px] mt-2">One email a month. Unsubscribe anytime.</p>
 </dialog>}
@@ -130,6 +131,7 @@ const year = new Date().getFullYear();
   import { toast, postJSON } from '../scripts/fx';
   import '../scripts/fx8';
   import '../scripts/ux11';
+  import '../scripts/motion13';
   const root = document.documentElement;
   // header state
   const hdr = document.getElementById('hdr')!; const onS = () => hdr.classList.toggle('scrolled', scrollY > 8); onS(); addEventListener('scroll', onS, { passive: true });

@@ -43,4 +43,4 @@ Launching is exciting — and it's exactly when hidden problems surface. Use thi
 19. Hosting, domain and payment accounts are in **your** name.
 20. There's a README explaining how to run and deploy the project.
 
-If more than a few of these are unchecked, an [App Audit](/services/audit) will tell you exactly what to fix and what it will cost.
+If you are planning a new product, every VeriShipped build is checked against this list before launch. [Send a brief](/start) and we reply in writing with a fixed price.

@@ -5,7 +5,6 @@ export const SERVICES: Record<string, { label: string; base: [number, number]; w
   webapp: { label: 'Web app / SaaS MVP', base: [1500, 4000], weeks: 6, perPage: 80 },
   mobile: { label: 'Mobile app (iOS + Android)', base: [2000, 5000], weeks: 8, perPage: 100 },
   ai: { label: 'AI-powered product build', base: [800, 2500], weeks: 4, perPage: 60 },
-  redesign: { label: 'Rescue & complete a build', base: [300, 1500], weeks: 2, perPage: 40 },
 };
 export const FEATURES: Record<string, [string, number, number]> = {
   auth: ['User accounts & login', 250, 1], payments: ['Online payments', 300, 1], cms: ['Editable content (CMS)', 150, 0.5],
