@@ -178,3 +178,6 @@ The backend is in `functions/_lib/admin6.js` and the schema in `migrations/0003_
 
 ## v10 — design leap
 Editorial art direction: paper, ink and one cobalt signal, with an Instrument Serif display face. The home page is down to 8 sections (interactive project reel, sticky scroll story, capabilities trail, method, packages and FAQ, ask box). Each project has a tinted backdrop, and the chat UI was redesigned. Live E2E 37/37 passed. Lighthouse mobile: / 99/97/100/100, /work 100/99/100/100, /work/ledgerly 100/100/100/100.
+
+## v11 — v9 look, better UX
+The v9 visual design is restored unchanged (the v10 source is kept in /tmp/src-v10). The new UX layer lives in `src/styles/v11.css` and `src/scripts/ux11.ts`, with small edits to Base, Showcase, the case, service and start pages, and chat.ts. Changes: active nav states, breadcrumbs, case prev/next and quick-jump with scroll-spy, sticky contextual CTAs, portfolio search with URL state and an empty state, brief wizard autosave, inline validation and clickable steps, a chat typing state, a kept draft and swipe-to-minimise, a mobile thumb bar with tap targets of at least 44px, and a navigation progress bar. Live E2E 45/45 passed.

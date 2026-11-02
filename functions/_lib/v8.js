@@ -79,7 +79,7 @@ async function audit(target) {
     C('Accessibility', 'alt', 'Images have alt text', noAlt === 0, `${imgs.length - noAlt}/${imgs.length} with alt`, 1, 'Describe every meaningful image with alt text.'),
   ];
   const tot = checks.reduce((s, c) => s + c.w, 0), got = checks.reduce((s, c) => s + (c.pass ? c.w : 0), 0);
-  return { url: fin.toString(), score: Math.round(100 * got / tot), ms, checks, at: new Date().toISOString(), note: 'Automated homepage check from our server. A full audit (Lighthouse, Core Web Vitals, crawl) is done by a person.' };
+  return { url: fin.toString(), score: Math.round(100 * got / tot), ms, checks, at: new Date().toISOString(), note: 'Quick health score: 18 pass/fail checks of the homepage HTML and response headers, fetched once from our server. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one.' };
 }
 
 // ---- public ----

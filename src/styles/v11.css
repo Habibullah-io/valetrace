@@ -47,7 +47,7 @@ html.has-sb11:has(.sb11.on) #chatBtn{bottom:84px}
   body{padding-bottom:64px}
   #chatBtn{display:none!important}
   .sb11{bottom:60px;padding-bottom:10px}
-  #menuBtn,#theme{width:var(--tap)!important;height:var(--tap)!important}
+  #menuBtn{width:var(--tap)!important;height:var(--tap)!important}
   #mnav a,#mnav summary{min-height:var(--tap);display:flex;align-items:center}
   html.m11{overflow:hidden}
   #mnav.open{max-height:calc(100dvh - 68px);overflow-y:auto}

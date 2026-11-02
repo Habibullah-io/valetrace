@@ -144,7 +144,7 @@ function estCard(c: HTMLElement) {
   const calc = () => { const b = T.find((x) => x[0] === t)!; let lo = b[2], hi = b[3];
     if (t !== 'audit') c.querySelectorAll<HTMLInputElement>('.vc-opts input:checked').forEach((i) => { const x = X.find((y) => y[0] === i.value)!; lo += t === 'app' ? 0 : x[2]; hi += t === 'app' ? Math.round(x[3] / 3) : x[3]; });
     out.textContent = range(lo, hi); out.dataset.min = String(lo); out.dataset.max = String(hi);
-    wk.textContent = { site: '7–10 days', app: '3–5 weeks', fix: '10 working days', audit: '72 hours' }[t] + ' · confirmed after a 30-min call';
+    wk.textContent = { site: '7–10 days', app: '3–5 weeks', fix: '10 working days', audit: '72 hours' }[t] + ' · confirmed in writing';
     (c.querySelector('.vc-opts') as HTMLElement).classList.toggle('off', t === 'audit'); (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/quote?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`; };
   c.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) { t = b.dataset.t!; c.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); calc(); } });
   c.addEventListener('change', calc); calc();

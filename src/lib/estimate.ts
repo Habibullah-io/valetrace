@@ -4,8 +4,8 @@ export const SERVICES: Record<string, { label: string; base: [number, number]; w
   ecommerce: { label: 'E-commerce store', base: [6000, 9500], weeks: 6, perPage: 220 },
   webapp: { label: 'Web app / SaaS MVP', base: [9000, 15000], weeks: 8, perPage: 450 },
   mobile: { label: 'Mobile app (iOS + Android)', base: [12000, 22000], weeks: 10, perPage: 500 },
-  ai: { label: 'AI feature / chatbot', base: [4000, 8500], weeks: 4, perPage: 300 },
-  redesign: { label: 'Redesign / rescue', base: [2000, 6000], weeks: 3, perPage: 150 },
+  ai: { label: 'AI-powered product build', base: [4000, 8500], weeks: 4, perPage: 300 },
+  redesign: { label: 'Rescue & complete a build', base: [2000, 6000], weeks: 3, perPage: 150 },
 };
 export const FEATURES: Record<string, [string, number, number]> = {
   auth: ['User accounts & login', 1200, 1], payments: ['Online payments', 1400, 1], cms: ['Editable content (CMS)', 900, 0.5],

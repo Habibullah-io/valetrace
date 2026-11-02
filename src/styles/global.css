@@ -3,18 +3,12 @@
 
 /* ============ VeriShipped v5 design system ============ */
 :root{
-  --bg:#fbfbf9;--bg2:#f3f3f0;--panel:#ffffff;--panel-solid:#ffffff;--line:#0b0b0c14;--line2:#0b0b0c24;
-  --txt:#0b0b0c;--txt2:#3a3a3f;--mut:#6a6a72;--acc:#b33600;--sig:#ff4f00;--acc-bg:#0b0b0c;--acc-ink:#fbfbf9;--soft:#ff4f0012;
-  --ok:#15803d;--warn:#b45309;--bad:#dc2626;
-  --sh:0 1px 2px #0b0b0c0a,0 8px 24px -12px #0b0b0c1f;--sh2:0 2px 4px #0b0b0c0d,0 24px 64px -24px #0b0b0c40;
-  --sans:"Geist Variable",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono Variable",ui-monospace,monospace;--serif:var(--sans);
-  --ease:cubic-bezier(.22,1,.36,1);--r:10px;--r2:16px;color-scheme:light;
-}
-.dark{
   --bg:#09090b;--bg2:#111114;--panel:#0f0f12;--panel-solid:#131317;--line:#ffffff10;--line2:#ffffff1f;
   --txt:#f4f4f5;--txt2:#d4d4d8;--mut:#8b8b94;--acc:#ff6a2b;--sig:#ff4f00;--acc-bg:#f4f4f5;--acc-ink:#09090b;--soft:#ff4f0018;
   --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
   --sh:0 1px 0 #ffffff08 inset,0 8px 24px -12px #000c;--sh2:0 1px 0 #ffffff0d inset,0 30px 80px -30px #000;color-scheme:dark;
+  --sans:"Geist Variable",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono Variable",ui-monospace,monospace;--serif:var(--sans);
+  --ease:cubic-bezier(.22,1,.36,1);--r:10px;--r2:16px;
 }
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}

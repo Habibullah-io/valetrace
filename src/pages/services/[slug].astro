@@ -52,7 +52,7 @@ const ex = cases.filter((c) => c.svcs.includes(s.slug));
   <section id="deliverables" class="sec !pt-0 scroll-mt-32"><div class="wrap grid md:grid-cols-2 gap-4">
     <div class="card"><div class="eyebrow">Deliverables</div><h2 class="h3 mt-3">What you receive</h2><ul class="grid gap-3 mt-5">{s.deliverables.map((d) => <li class="check">{d}</li>)}</ul></div>
     <div id="pricing" class="card scroll-mt-32" style="background:linear-gradient(160deg,#ff4f0014,transparent 60%),var(--bg)"><div class="eyebrow">Pricing</div><h2 class="h3 mt-3">From <span data-usd={s.from}>${s.from.toLocaleString()}</span> <span class="mut text-[15px] font-normal">{s.unit}</span></h2>
-      <p class="mut mt-4 text-[15px]">The final price is fixed in your written spec after a written Q&A on your brief. Prefer phased delivery? See <a href="/engagement-models" class="underline">dedicated team and time-and-material models</a>.</p>
+      <p class="mut mt-4 text-[15px]">The final price is fixed in your written spec after a written Q&A on your brief. Prefer phased delivery? See <a href="/engagement-models" class="underline">milestone builds</a>.</p>
       <ul class="grid gap-2 mt-5 text-[14.5px]"><li class="check">50% to start, 50% on launch (fixed price)</li><li class="check">Bug-fix warranty after launch</li><li class="check">No maintenance contract required</li></ul>
       <a href={`/quote?service=${s.slug}`} class="btn btn-sig mt-6">Get your fixed price</a></div>
   </div></section>
