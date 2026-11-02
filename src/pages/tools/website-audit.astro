@@ -22,7 +22,7 @@ import PageHead from '../../components/PageHead.astro';
   function render(r: any, emailed: string) {
     const groups = [...new Set(r.checks.map((c: any) => c.group))] as string[];
     out.innerHTML = `<div class="card !p-7 md:!p-9 rep8"><div class="flex flex-wrap gap-8 items-center">${ring(r.score)}<div class="flex-1 min-w-[240px]"><div class="ptab">Quick health score (18 checks, not Lighthouse) for</div><h2 class="h3 mt-1 break-all">${esc(r.url)}</h2>
-      <p class="mut text-[14px] mt-1">${r.checks.filter((c: any) => !c.pass).length} issues found · responded in ${r.ms} ms · ${new Date(r.at).toLocaleString()}</p>
+      <p class="mut text-[14px] mt-1">${r.checks.filter((c: any) => !c.pass).length} issues found · first byte in ${r.ms} ms from a Cloudflare data centre · ${new Date(r.at).toLocaleString()}</p>
       <div class="flex flex-wrap gap-2 mt-4"><button class="btn btn-sm" id="dl">Download report</button><a class="btn btn-sig btn-sm" href="/start">Get these fixed</a><button class="btn btn-ghost btn-sm" data-ask="I ran the quick health check. Can you explain the failed checks?">Ask in the chat</button></div>
       ${emailed === 'sent' ? '<p class="text-[13px] mt-3" style="color:var(--ok)">A copy is on its way to your inbox.</p>' : emailed === 'skipped' && (f.elements.namedItem('email') as HTMLInputElement).value ? '<p class="mut text-[13px] mt-3">Email delivery isn’t switched on yet — please use Download.</p>' : ''}</div></div>
       <div class="grid md:grid-cols-2 gap-5 mt-9">${groups.map((g) => { const cs = r.checks.filter((c: any) => c.group === g), ok = cs.filter((c: any) => c.pass).length;
@@ -41,7 +41,7 @@ import PageHead from '../../components/PageHead.astro';
     if (!String(d.url).trim()) { err.textContent = 'Enter a website address.'; return; }
     b.disabled = true; out.innerHTML = ''; run.classList.remove('hidden'); const msgs = ['Connecting…', 'Checking security headers…', 'Measuring response time…', 'Reading SEO tags…', 'Checking accessibility…'];
     let k = 0; const t = setInterval(() => (document.getElementById('astep')!.textContent = msgs[++k % msgs.length]), 1400);
-    try { const r = await fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Audit failed');
+    try { const r = await fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }); const j = await r.json(); if (j.unreachable) { out.innerHTML = `<div class="card !p-7 rep8" id="unreach" role="status"><div class="ptab">No score</div><h2 class="h3 mt-1">Site not found or unreachable</h2><p class="mut mt-2">${esc(j.error)}</p><p class="mut text-[13.5px] mt-3">We only score a page we could actually fetch. Check the address and try again.</p></div>`; throw new Error(''); } if (!r.ok) throw new Error(j.error || 'Health check failed');
       rep = j.report; render(rep, j.emailed); (window as any).vsConv?.('audit'); out.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     catch (er: any) { err.textContent = er.message; } clearInterval(t); run.classList.add('hidden'); b.disabled = false; };
   const pre = new URLSearchParams(location.search).get('url'); if (pre) { (f.elements.namedItem('url') as HTMLInputElement).value = pre; }

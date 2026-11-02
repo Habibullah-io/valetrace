@@ -46,40 +46,79 @@ export async function slots8(env) {
 
 // ---- website audit ----
 function privateHost(h) { return /^(localhost|.*\.local|.*\.internal)$/i.test(h) || /^(10|127|0)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|^\[|^::/.test(h); }
+class Unreachable extends Error { constructor(m) { super(m); this.unreachable = true; } }
+async function dnsOk(host) {
+  const q = async (t) => { try { const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${t}`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(4000) }); const j = await r.json(); return j.Status === 0 && (j.Answer || []).some((a) => a.type === 1 || a.type === 28 || a.type === 5); } catch { return null; } };
+  const [a, b] = await Promise.all([q('A'), q('AAAA')]); return a || b ? true : a === null && b === null ? null : false;
+}
+const UA = 'Mozilla/5.0 (compatible; VeriShippedHealthCheck/2.0; +https://verishipped.pages.dev/tools/website-audit)';
+async function hop(url) {
+  const t0 = Date.now(); const r = await fetch(url, { redirect: 'manual', headers: { 'user-agent': UA, accept: 'text/html,*/*', 'accept-encoding': 'gzip, br' }, signal: AbortSignal.timeout(9000) });
+  return { r, ttfb: Date.now() - t0 };
+}
+const decode = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')); return m ? (m[1] ?? m[2] ?? m[3] ?? '') : null; };
 async function audit(target) {
-  let u; try { u = new URL(/^https?:\/\//i.test(target) ? target : 'https://' + target); } catch { throw new Error('Enter a valid website address'); }
-  if (!/^https?:$/.test(u.protocol) || privateHost(u.hostname) || !u.hostname.includes('.')) throw new Error('Enter a public website address');
-  const t0 = Date.now(); let r;
-  try { r = await fetch(u.toString(), { redirect: 'follow', headers: { 'user-agent': 'VeriShippedAudit/1.0 (+https://verishipped.pages.dev/tools/website-audit)' }, signal: AbortSignal.timeout(9000) }); } catch { throw new Error('We could not reach that site (timed out or refused)'); }
-  const ms = Date.now() - t0, html = (await r.text()).slice(0, 1500000), H = (k) => r.headers.get(k) || '', fin = new URL(r.url || u.toString());
-  const g = (re) => (html.match(re) || [])[1] || '', cnt = (re) => (html.match(re) || []).length;
-  const title = g(/<title[^>]*>([^<]*)<\/title>/i).trim(), desc = g(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)/i) || g(/<meta[^>]+content=["']([^"']*)["'][^>]*name=["']description/i);
-  const imgs = html.match(/<img\b[^>]*>/gi) || [], noAlt = imgs.filter((i) => !/\balt=/i.test(i)).length;
-  const side = async (p) => { try { const x = await fetch(new URL(p, fin).toString(), { signal: AbortSignal.timeout(5000) }); return x.ok; } catch { return false; } };
-  const [robots, sitemap] = await Promise.all([side('/robots.txt'), side('/sitemap.xml')]);
+  target = String(target || '').trim(); const hasScheme = /^https?:\/\//i.test(target);
+  let u; try { u = new URL(hasScheme ? target : 'https://' + target); } catch { throw new Error('Enter a valid website address'); }
+  if (!/^https?:$/.test(u.protocol) || privateHost(u.hostname) || !/^[a-z0-9.-]+\.[a-z]{2,63}$/i.test(u.hostname) || u.hostname.split('.').some((l) => !l || l.length > 63 || l.startsWith('-') || l.endsWith('-'))) throw new Error('Enter a public website address, like example.com');
+  const dns = await dnsOk(u.hostname);
+  if (dns === false) throw new Unreachable(`Site not found: ${u.hostname} has no DNS records, so there is no website to check.`);
+  // follow redirects ourselves so we know the real chain and final URL; fall back to http:// if https:// does not answer
+  let cur = u.toString(), chain = [], h;
+  for (let n = 0; n < 6; n++) {
+    try { h = await hop(cur); }
+    catch { if (n === 0 && !hasScheme && cur.startsWith('https:')) { cur = 'http://' + u.host + u.pathname + u.search; try { h = await hop(cur); } catch { throw new Unreachable(`Site unreachable: ${u.hostname} did not answer over HTTPS or HTTP.`); } } else throw new Unreachable(`Site unreachable: ${new URL(cur).hostname} timed out or refused the connection.`); }
+    const loc = h.r.headers.get('location');
+    if (h.r.status >= 300 && h.r.status < 400 && loc) { chain.push(h.r.status); cur = new URL(loc, cur).toString(); continue; }
+    break;
+  }
+  const r = h.r, fin = new URL(cur);
+  if (r.status >= 300 && r.status < 400) throw new Unreachable('Site unreachable: too many redirects.');
+  if (r.status < 200 || r.status > 299) throw new Unreachable(`Site unreachable: ${fin.hostname} answered HTTP ${r.status}${r.status >= 520 && r.status <= 530 ? ' (the server behind its CDN is down or does not exist)' : r.status === 404 ? ' (page not found)' : ''}, so there is no page to score.`);
+  const ct = r.headers.get('content-type') || '';
+  const t1 = Date.now(); const buf = new Uint8Array(await r.arrayBuffer()); const dl = Date.now() - t1;
+  if (!buf.length) throw new Unreachable(`Site unreachable: ${fin.hostname} returned an empty page.`);
+  if (ct && !/html|xml|text\/plain/i.test(ct)) throw new Unreachable(`That address returned ${ct.split(';')[0]}, not a web page.`);
+  const html = new TextDecoder().decode(buf.slice(0, 2000000)), H = (k) => r.headers.get(k) || '';
+  const head = (html.match(/<head[\s\S]*?<\/head>/i) || [html.slice(0, 200000)])[0];
+  const metas = head.match(/<meta\b[^>]*>/gi) || [], links = head.match(/<link\b[^>]*>/gi) || [];
+  const meta = (k, v) => metas.find((m) => (attr(m, k) || '').toLowerCase() === v);
+  const titleRaw = (head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]; const title = titleRaw ? decode(titleRaw) : '';
+  const dm = meta('name', 'description'), desc = dm ? decode(attr(dm, 'content') || '') : '';
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const h1 = (body.match(/<h1\b/gi) || []).length;
+  const imgs = body.match(/<img\b[^>]*>/gi) || [], noAlt = imgs.filter((t) => attr(t, 'alt') === null && !/\balt(\s|>|\/)/i.test(t)).length;
+  const canon = links.some((l) => (attr(l, 'rel') || '').toLowerCase().split(/\s+/).includes('canonical'));
+  const og = !!meta('property', 'og:title');
+  const vp = !!meta('name', 'viewport');
+  const langM = html.match(/<html\b[^>]*>/i), lang = langM ? attr(langM[0], 'lang') : null;
+  const side = async (p, re) => { try { const x = await fetch(new URL(p, fin).toString(), { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(5000) }); if (!x.ok) return false; const t = (await x.text()).slice(0, 4000); return re.test(t) && !/<html/i.test(t.slice(0, 400)); } catch { return false; } };
+  const [robots, sitemap] = await Promise.all([side('/robots.txt', /user-agent|disallow|allow|sitemap/i), side('/sitemap.xml', /<(urlset|sitemapindex)\b/i)]);
+  const enc = H('content-encoding'), https = fin.protocol === 'https:';
   const C = (group, id, label, pass, detail, w = 1, fix = '') => ({ group, id, label, pass: !!pass, detail, w, fix });
   const checks = [
-    C('Security', 'https', 'Served over HTTPS', fin.protocol === 'https:', fin.protocol, 3, 'Install a TLS certificate and redirect HTTP to HTTPS.'),
-    C('Security', 'hsts', 'HSTS header', H('strict-transport-security'), H('strict-transport-security') || 'missing', 1, 'Add Strict-Transport-Security.'),
-    C('Security', 'csp', 'Content-Security-Policy', H('content-security-policy'), H('content-security-policy') ? 'present' : 'missing', 1, 'Add a CSP to reduce XSS risk.'),
-    C('Security', 'nosniff', 'X-Content-Type-Options', /nosniff/i.test(H('x-content-type-options')), H('x-content-type-options') || 'missing', 1, 'Add X-Content-Type-Options: nosniff.'),
-    C('Performance', 'status', 'Homepage returns 200', r.status === 200, String(r.status), 3, 'Fix the homepage response.'),
-    C('Performance', 'ttfb', 'Responds in under 800 ms', ms < 800, ms + ' ms (from our edge)', 2, 'Add caching/CDN; reduce server work.'),
-    C('Performance', 'weight', 'HTML under 150 KB', html.length < 150000, Math.round(html.length / 1024) + ' KB', 1, 'Trim inline scripts/styles.'),
-    C('Performance', 'compress', 'Compression enabled', /gzip|br|zstd/i.test(H('content-encoding')) || !!H('cf-ray'), H('content-encoding') || (H('cf-ray') ? 'via CDN' : 'none'), 1, 'Enable gzip or Brotli.'),
+    C('Security', 'https', 'Final page served over HTTPS', https, fin.protocol.replace(':', '') + ' · ' + fin.host, 3, 'Install a TLS certificate and redirect HTTP to HTTPS.'),
+    C('Security', 'hsts', 'HSTS header', https && H('strict-transport-security'), https ? H('strict-transport-security') || 'missing' : 'not on HTTPS', 1, 'Add Strict-Transport-Security.'),
+    C('Security', 'csp', 'Content-Security-Policy header', H('content-security-policy'), H('content-security-policy') ? 'present' : H('content-security-policy-report-only') ? 'report-only (not enforced)' : 'missing', 1, 'Add a CSP to reduce XSS risk.'),
+    C('Security', 'nosniff', 'X-Content-Type-Options: nosniff', /nosniff/i.test(H('x-content-type-options')), H('x-content-type-options') || 'missing', 1, 'Add X-Content-Type-Options: nosniff.'),
+    C('Performance', 'redirects', 'At most 1 redirect to the final page', chain.length <= 1, chain.length ? `${chain.length} (${chain.join(' → ')})` : 'none', 2, 'Link straight to the final URL; avoid redirect chains.'),
+    C('Performance', 'ttfb', 'First byte in under 800 ms', h.ttfb < 800, `${h.ttfb} ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)`, 2, 'Add caching/CDN; reduce server work.'),
+    C('Performance', 'weight', 'HTML under 150 KB (uncompressed)', buf.length < 150000, Math.round(buf.length / 1024) + ' KB uncompressed', 1, 'Trim inline scripts/styles.'),
+    C('Performance', 'compress', 'Compression (gzip/Brotli) sent', /gzip|br|zstd|deflate/i.test(enc), enc || 'none sent', 1, 'Enable gzip or Brotli.'),
     C('SEO', 'title', 'Title 10–65 characters', title.length >= 10 && title.length <= 65, title ? `"${title.slice(0, 80)}" (${title.length})` : 'missing', 2, 'Write a unique, descriptive title.'),
     C('SEO', 'desc', 'Meta description 50–165 chars', desc.length >= 50 && desc.length <= 165, desc ? desc.length + ' chars' : 'missing', 2, 'Add a compelling meta description.'),
-    C('SEO', 'h1', 'Exactly one H1', cnt(/<h1\b/gi) === 1, cnt(/<h1\b/gi) + ' found', 1, 'Use a single H1 per page.'),
-    C('SEO', 'canonical', 'Canonical link', /rel=["']canonical/i.test(html), /rel=["']canonical/i.test(html) ? 'present' : 'missing', 1, 'Add <link rel="canonical">.'),
-    C('SEO', 'robots', 'robots.txt', robots, robots ? 'found' : 'missing', 1, 'Publish /robots.txt.'),
-    C('SEO', 'sitemap', 'sitemap.xml', sitemap, sitemap ? 'found' : 'missing', 1, 'Publish /sitemap.xml and submit it.'),
-    C('SEO', 'og', 'Open Graph tags', /property=["']og:title/i.test(html), /property=["']og:title/i.test(html) ? 'present' : 'missing', 1, 'Add og:title/og:image for social sharing.'),
-    C('Accessibility', 'lang', 'HTML lang attribute', /<html[^>]+lang=/i.test(html), g(/<html[^>]+lang=["']?([\w-]+)/i) || 'missing', 1, 'Set <html lang="…">.'),
-    C('Accessibility', 'viewport', 'Mobile viewport', /name=["']viewport/i.test(html), /name=["']viewport/i.test(html) ? 'present' : 'missing', 2, 'Add a responsive viewport meta tag.'),
-    C('Accessibility', 'alt', 'Images have alt text', noAlt === 0, `${imgs.length - noAlt}/${imgs.length} with alt`, 1, 'Describe every meaningful image with alt text.'),
+    C('SEO', 'h1', 'Exactly one H1 in the HTML', h1 === 1, h1 + ' found in server HTML', 1, 'Use a single H1 per page.'),
+    C('SEO', 'canonical', 'Canonical link', canon, canon ? 'present' : 'missing', 1, 'Add <link rel="canonical">.'),
+    C('SEO', 'robots', 'robots.txt', robots, robots ? 'found' : 'missing or not a robots file', 1, 'Publish /robots.txt.'),
+    C('SEO', 'sitemap', 'sitemap.xml', sitemap, sitemap ? 'found' : 'missing or not XML', 1, 'Publish /sitemap.xml and submit it.'),
+    C('SEO', 'og', 'Open Graph title', og, og ? 'present' : 'missing', 1, 'Add og:title/og:image for social sharing.'),
+    C('Accessibility', 'lang', 'HTML lang attribute', lang, lang || 'missing', 1, 'Set <html lang="…">.'),
+    C('Accessibility', 'viewport', 'Mobile viewport', vp, vp ? 'present' : 'missing', 2, 'Add a responsive viewport meta tag.'),
+    C('Accessibility', 'alt', 'Images have alt text', noAlt === 0, `${imgs.length - noAlt}/${imgs.length} with alt (server HTML)`, 1, 'Describe every meaningful image with alt text.'),
   ];
   const tot = checks.reduce((s, c) => s + c.w, 0), got = checks.reduce((s, c) => s + (c.pass ? c.w : 0), 0);
-  return { url: fin.toString(), score: Math.round(100 * got / tot), ms, checks, at: new Date().toISOString(), note: 'Quick health score: 18 pass/fail checks of the homepage HTML and response headers, fetched once from our server. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one.' };
+  return { url: fin.toString(), status: r.status, bytes: buf.length, score: Math.round(100 * got / tot), ms: h.ttfb, dl, checks, at: new Date().toISOString(), note: 'Quick health score: 18 pass/fail checks of the homepage HTML (as served, before JavaScript runs) and its response headers, fetched once from a Cloudflare data centre. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one.' };
 }
 
 // ---- public ----
@@ -129,7 +168,7 @@ export async function public8(p, m, req, env, ip, body) {
   if (p === 'audit' && m === 'POST') {
     const d = await body(req); if (d._gotcha) return json({ ok: true });
     if (!(await rateLimit(env, `audit:${ip}`, 8, 3600))) return bad('Too many audits this hour, try later', 429);
-    let rep; try { rep = await audit(clip(d.url, 300).trim()); } catch (e) { return bad(e.message); }
+    let rep; try { rep = await audit(clip(d.url, 300).trim()); } catch (e) { return e.unreachable ? json({ ok: false, unreachable: true, error: e.message }, 422) : bad(e.message); }
     const email = clip(d.email, 200).trim().toLowerCase(), ok = isEmail(email);
     await run(env, 'INSERT INTO audits (url,email,score,report,ip) VALUES (?,?,?,?,?)', rep.url, ok ? email : null, rep.score, JSON.stringify(rep), ip);
     let emailed = 'skipped';
