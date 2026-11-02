@@ -105,7 +105,7 @@ async function audit(target) {
     C('Performance', 'redirects', 'At most 1 redirect to the final page', chain.length <= 1, chain.length ? `${chain.length} (${chain.join(' → ')})` : 'none', 2, 'Link straight to the final URL; avoid redirect chains.'),
     C('Performance', 'ttfb', 'First byte in under 800 ms', h.ttfb < 800, `${h.ttfb} ms to first byte, measured once from a Cloudflare data centre (not your visitors' devices)`, 2, 'Add caching/CDN; reduce server work.'),
     C('Performance', 'weight', 'HTML under 150 KB (uncompressed)', buf.length < 150000, Math.round(buf.length / 1024) + ' KB uncompressed', 1, 'Trim inline scripts/styles.'),
-    C('Performance', 'compress', 'Compression (gzip/Brotli) sent', /gzip|br|zstd|deflate/i.test(enc), enc || 'none sent', 1, 'Enable gzip or Brotli.'),
+    (!enc && H('cf-ray')) ? { group: 'Performance', id: 'compress', label: 'Compression (gzip/Brotli) sent', pass: null, na: true, detail: 'not measurable: the site is behind Cloudflare, which sends our Cloudflare-hosted checker an uncompressed copy (browsers normally get Brotli/gzip). Not counted in the score.', w: 1, fix: '' } : C('Performance', 'compress', 'Compression (gzip/Brotli) sent', /gzip|br|zstd|deflate/i.test(enc), enc || 'none sent', 1, 'Enable gzip or Brotli.'),
     C('SEO', 'title', 'Title 10–65 characters', title.length >= 10 && title.length <= 65, title ? `"${title.slice(0, 80)}" (${title.length})` : 'missing', 2, 'Write a unique, descriptive title.'),
     C('SEO', 'desc', 'Meta description 50–165 chars', desc.length >= 50 && desc.length <= 165, desc ? desc.length + ' chars' : 'missing', 2, 'Add a compelling meta description.'),
     C('SEO', 'h1', 'Exactly one H1 in the HTML', h1 === 1, h1 + ' found in server HTML', 1, 'Use a single H1 per page.'),
@@ -117,7 +117,7 @@ async function audit(target) {
     C('Accessibility', 'viewport', 'Mobile viewport', vp, vp ? 'present' : 'missing', 2, 'Add a responsive viewport meta tag.'),
     C('Accessibility', 'alt', 'Images have alt text', noAlt === 0, `${imgs.length - noAlt}/${imgs.length} with alt (server HTML)`, 1, 'Describe every meaningful image with alt text.'),
   ];
-  const tot = checks.reduce((s, c) => s + c.w, 0), got = checks.reduce((s, c) => s + (c.pass ? c.w : 0), 0);
+  const tot = checks.reduce((s, c) => s + (c.na ? 0 : c.w), 0), got = checks.reduce((s, c) => s + (c.pass ? c.w : 0), 0);
   return { url: fin.toString(), status: r.status, bytes: buf.length, score: Math.round(100 * got / tot), ms: h.ttfb, dl, checks, at: new Date().toISOString(), note: 'Quick health score: 18 pass/fail checks of the homepage HTML (as served, before JavaScript runs) and its response headers, fetched once from a Cloudflare data centre. This is not a Lighthouse, Core Web Vitals or performance test, and the score is not comparable to one.' };
 }
 
@@ -174,7 +174,7 @@ export async function public8(p, m, req, env, ip, body) {
     let emailed = 'skipped';
     if (ok) {
       await run(env, "INSERT INTO leads (name,email,source,note,stage) VALUES (?,?,'audit',?,'new')", clip(d.name, 120), email, `Website audit ${rep.url} — score ${rep.score}/100`);
-      const fails = rep.checks.filter((c) => !c.pass);
+      const fails = rep.checks.filter((c) => c.pass === false);
       emailed = await notify(env, `Your website audit: ${rep.score}/100 for ${new URL(rep.url).hostname}`, `Score: ${rep.score}/100\n\nTo fix:\n${fails.map((c) => `• ${c.label} — ${c.detail}. ${c.fix}`).join('\n') || 'Nothing flagged. Nice work.'}\n\n${rep.note}\n\n— VeriShipped`, email);
       await notify(env, `Audit lead: ${email} (${rep.score}/100)`, `${email} audited ${rep.url}`);
     }
