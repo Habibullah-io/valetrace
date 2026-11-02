@@ -3,10 +3,12 @@
 /services/mvp /services/saas-mvp 301
 /services/rescue /services/app-rescue 301
 /services/audit /services/app-rescue 301
-/solutions /work 301
+/solutions /#build 301
 /services/dedicated-teams /services/custom-software 301
 /book /start 301
-/careers /work 301
-/credits /work 301
+/careers /about 301
+/credits /about 301
 /services/qa-testing /services/app-rescue 301
 /services/devops-cloud /services/custom-software 301
+/work /#demos 301
+/work/* /#demos 301

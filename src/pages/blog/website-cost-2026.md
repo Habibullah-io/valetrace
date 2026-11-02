@@ -16,7 +16,7 @@ If you've asked three people what a website costs, you've probably heard three w
 
 **3. A small agency.** Agency pricing varies widely; [Clutch's pricing guide](https://clutch.co/web-developers/pricing) shows most reviewed projects under $10,000, with US agencies typically billing $100–149/hour, plus monthly fees. You get strategy and polish, but timelines are often measured in months.
 
-**4. A fixed-price studio.** Productized studios like ours sit in between: agency-level process at closer to freelancer pricing, with a fixed scope and a fixed date. Our Launch Site package is $1,500–$3,000 and ships in 5–7 days.
+**4. A fixed-price studio.** Productized studios like ours sit in between: agency-level process at closer to freelancer pricing, with a fixed scope and a fixed date. Our Launch Site package is $299–499 (a full 6–12 page business site is $600–1,200) and ships in 5–7 days.
 
 ## What actually drives the price
 

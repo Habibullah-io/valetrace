@@ -2,7 +2,7 @@
 import Demo from '../../layouts/Demo.astro';
 ---
 <Demo title="Northwind Metrics" bg="#0b0d12" fg="#e8ebf2">
-<style>
+<style is:global>
 .l{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 36px)}@media(max-width:800px){.l{grid-template-columns:1fr}.sb{display:none}}
 .sb{border-right:1px solid #ffffff14;padding:24px 16px}.sb a{display:block;padding:9px 12px;border-radius:8px;color:#9aa3b5;text-decoration:none;font-size:14px}.sb a.on{background:#ffffff0d;color:#fff}
 .mn{padding:28px}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}h1{margin:0;font-size:26px;letter-spacing:-.02em}

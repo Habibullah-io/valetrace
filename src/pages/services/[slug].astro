@@ -13,8 +13,6 @@ const schema = { '@context': 'https://schema.org', '@type': 'Service', name: s.n
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const inds = industries.filter((i) => i.services.includes(s.slug));
 const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).concat(services.filter((x) => x.pillar !== s.pillar)).slice(0, 3);
-import { cases } from '../../data/site';
-const ex = cases.filter((c) => c.svcs.includes(s.slug));
 ---
 <Base title={`${s.name} — from $${s.from.toLocaleString()}`} description={`${s.tagline} ${s.overview[0]}`} schema={[schema, faqSchema]}>
   <section class="hero7 !min-h-[640px]">
@@ -40,8 +38,7 @@ const ex = cases.filter((c) => c.svcs.includes(s.slug));
       {inds.length > 0 && <div class="card"><div class="num">Industries</div><div class="flex flex-wrap gap-2 mt-4">{inds.map((i) => <a href={`/industries/${i.slug}`} class="tag no-underline hover:!text-[var(--txt)]">{i.name}</a>)}</div></div>}</div>
   </div></section>
 
-  {ex.length > 0 && <section class="sec" id="examples"><div class="wrap"><div class="flex flex-wrap justify-between items-end gap-6"><div><div class="eyebrow">Example projects</div><h2 class="h2 mt-3">{s.name}, shown through projects.</h2><p class="mut mt-3 max-w-[60ch]">Concept builds that use this service. Each case page shows the problem, the build, the stack and the screens.</p></div><a href="/work" class="btn btn-ghost">Full portfolio</a></div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">{ex.map((c) => <a href={`/work/${c.slug}`} class="pc9 in"><div class="pv"><img src={`/img/${c.img}-800.webp`} alt={`${c.name} concept screen`} width="800" height="500" loading="lazy" /><img class="pm" src={`/img/${c.mobile}-sm.webp`} alt="" width="390" height="844" loading="lazy" /></div><div class="pb"><div class="flex gap-2"><span class={`tag ${c.demo ? 'tag-sig' : ''}`}>{c.status}</span><span class="tag">{c.cat}</span></div><h3 class="text-[19px] font-semibold mt-3">{c.name}</h3><p class="mut text-[14px] mt-1">{c.kind}</p><p class="text-[14px] mt-2 text-[var(--txt2)] line-clamp-2">{c.summary}</p></div></a>)}</div></div></section>}
+
   <section id="process" class="sec light scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How the engagement runs</h2>
     <ol class="grid md:grid-cols-4 gap-4 mt-10" style="counter-reset:s">{s.process.map(([t, d]) => <li class="card stp7 grid gap-3"><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14.5px]">{d}</p></li>)}</ol></div></section>
 

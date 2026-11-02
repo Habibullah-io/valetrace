@@ -5,8 +5,8 @@ import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
 import Trust from '../components/Trust.astro';
 const m = [
-  { i: 'BadgeDollarSign', n: 'Fixed-price build', best: 'A complete build with a clear scope: site, app, MVP or rescue', price: 750, unit: 'from, per project', pts: ['Price agreed in a written spec', '50% upfront, 50% at launch', 'Change requests quoted before work', 'Bug-fix warranty included'], cta: '/quote', hl: true },
-  { i: 'Milestone', n: 'Milestone build', best: 'A larger product, built end to end in phases', price: 4500, unit: 'per 2-week build sprint', pts: ['Each sprint scoped and priced in writing', 'A working build at the end of every sprint', 'Pay per sprint, stop anytime', 'Progress and demos in your client portal'], cta: '/start' },
+  { i: 'BadgeDollarSign', n: 'Fixed-price build', best: 'A complete build with a clear scope: site, app, MVP or rescue', price: 299, unit: 'from, per project', pts: ['Price agreed in a written spec', '50% upfront, 50% at launch', 'Change requests quoted before work', 'Bug-fix warranty included'], cta: '/quote', hl: true },
+  { i: 'Milestone', n: 'Milestone build', best: 'A larger product, built end to end in phases', price: 600, unit: 'from, per 2-week milestone', pts: ['Each sprint scoped and priced in writing', 'A working build at the end of every sprint', 'Pay per sprint, stop anytime', 'Progress and demos in your client portal'], cta: '/start' },
 ];
 ---
 <Base title="Engagement models" description="Two ways to buy a full build: one fixed price, or a milestone build priced sprint by sprint. Published rates in USD or PKR.">
@@ -16,7 +16,7 @@ const m = [
     <h2 class="h3">{x.n}</h2><p class="mut text-[14.5px]">{x.best}</p>
     <div><span class="text-[38px] font-semibold tracking-tight tabular-nums" data-usd={x.price}>${x.price.toLocaleString()}</span> <span class="mut text-[14px]">{x.unit}</span></div>
     <ul class="grid gap-2.5 text-[14.5px]">{x.pts.map((p) => <li class="check">{p}</li>)}</ul><a href={x.cta} class={`btn ${x.hl ? 'btn-sig' : 'btn-ghost'} mt-2`}>Choose {x.n.toLowerCase()}</a></div>)}</section>
-  <section class="wrap mt-6"><p class="mut text-[13.5px]">PKR amounts are indicative at Rs 280 per USD; use the USD/PKR switch in the header. Invoices in USD (international) or PKR (Pakistan). We do not offer ongoing maintenance retainers.</p></section>
+  <section class="wrap mt-6"><p class="mut text-[13.5px]">PKR amounts are indicative at Rs 280 per USD; use the USD/PKR switch in the header. Invoices in USD (international) or PKR (Pakistan). No monthly retainers; small changes after handover are $20/hour, quoted in writing first.</p></section>
   <section class="sec"><div class="wrap"><div class="overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)"><table class="w-full text-[15px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4"></th><th class="p-4">Fixed-price build</th><th class="p-4">Milestone build</th></tr></thead><tbody>
     {[['What you get', 'A complete, launched product', 'A complete product, shipped in working phases'], ['Budget certainty', 'Highest', 'Per sprint, predictable'], ['Scope flexibility', 'Low (change requests)', 'High'], ['Your management effort', 'Low', 'Low–medium'], ['Typical length', '1–10 weeks', '2+ sprints'], ['IP ownership', 'Yours', 'Yours']].map((r) => <tr class="border-t" style="border-color:var(--line)">{r.map((c, j) => <td class={`p-4 ${j ? '' : 'font-medium'}`}>{c}</td>)}</tr>)}
   </tbody></table></div></div></section>

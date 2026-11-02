@@ -1,16 +1,31 @@
 ---
 import Base from '../layouts/Base.astro';
-import Showcase from '../components/Showcase.astro';
 import { vis } from '../lib/vis';
 import Icon from '../components/Icon.astro';
-import { packages, faqs, cases, guarantees } from '../data/site';
+import { packages, faqs, guarantees } from '../data/site';
 import { services, pillars } from '../data/services';
 import { industries } from '../data/industries';
 import { techGroups, logo } from '../data/tech';
 import Trust from '../components/Trust.astro';
 const chips = [['Globe', 'Website', 'A new website for my business'], ['AppWindow', 'Web app', 'A web app / MVP for my startup'], ['Wrench', 'Fix my app', 'My existing app needs fixing'], ['ScanSearch', 'Audit', 'An independent audit of my app']];
-const stack = [['Cloud', 'Cloudflare'], ['CreditCard', 'Stripe'], ['Database', 'PostgreSQL'], ['Atom', 'React'], ['Rocket', 'Astro'], ['Layers', 'Next.js'], ['GitBranch', 'GitHub Actions'], ['TestTubeDiagonal', 'Playwright'], ['Sparkles', 'Workers AI'], ['Smartphone', 'React Native'], ['Server', 'Node.js'], ['Wind', 'Tailwind']];
-const promises = [['BadgeCheck', 'Fixed price in writing'], ['ShieldCheck', 'Security reviewed'], ['FlaskConical', 'Automated E2E tests'], ['KeyRound', 'You own every account'], ['Gauge', 'Lighthouse 100 standard'], ['FileCheck2', 'Written spec + acceptance tests'], ['LifeBuoy', '14–30 day warranty'], ['Video', 'Recorded handover']];
+const stack = [['Cloud', 'Your choice of host'], ['CreditCard', 'Stripe'], ['Database', 'PostgreSQL'], ['Atom', 'React'], ['Rocket', 'Astro'], ['Layers', 'Next.js'], ['GitBranch', 'GitHub Actions'], ['TestTubeDiagonal', 'Playwright'], ['Sparkles', 'OpenAI / Claude / open models'], ['Smartphone', 'React Native'], ['Server', 'Node.js'], ['Wind', 'Tailwind']];
+const promises = [['BadgeCheck', 'Fixed price in writing'], ['ShieldCheck', 'Security reviewed'], ['FlaskConical', 'Automated E2E tests'], ['KeyRound', 'You own every account'], ['Gauge', 'Lighthouse 90+ target'], ['FileCheck2', 'Written spec + acceptance tests'], ['LifeBuoy', '14–30 day warranty'], ['Video', 'Recorded handover']];
+const build = [
+  ['Globe', 'Business websites', 'Fast, mobile-first sites that bring in enquiries.', ['Up to 5–10 pages, copy help', 'Contact and enquiry forms', 'SEO basics, analytics, speed tuning', 'Deployed to your hosting and domain'], '/services/web-development'],
+  ['AppWindow', 'Web apps & MVPs', 'Logins, dashboards, payments, the product itself.', ['Written spec with acceptance tests', 'Auth, roles, database, admin panel', 'Stripe or local payment gateways', 'Automated end-to-end tests'], '/services/saas-mvp'],
+  ['ShoppingBag', 'E-commerce stores', 'Shopify, WooCommerce or custom storefronts.', ['Catalogue, cart, checkout', 'Payments, shipping and tax set-up', 'Product import and training', 'Order emails and analytics'], '/services/ecommerce'],
+  ['Smartphone', 'Mobile apps', 'iOS and Android from one codebase.', ['React Native / Expo build', 'Push notifications, offline basics', 'API and admin back end', 'App Store and Play Store submission'], '/services/mobile-app-development'],
+  ['LayoutDashboard', 'Portals & internal tools', 'Client portals, booking systems, CRMs.', ['Role-based access', 'Files, messages, approvals', 'Reports and exports', 'Integrations with your tools'], '/services/custom-software'],
+  ['Wrench', 'Rescue & finish a build', 'Take over an unfinished or unstable app.', ['Code and security review first', 'Fixed-price plan to finish', 'Tests added before changes', 'Clean handover and docs'], '/services/app-rescue'],
+];
+const demos = [
+  ['live-portal', 'Client portal', 'Milestones, deliverable approvals, files, invoices. Sign in to the demo in one click.', '/portal?demo=client'],
+  ['live-admin', 'Studio admin', 'Pipeline, quotes, projects and invoices behind a read-only demo login.', '/admin?demo=1'],
+  ['demo-clinic', 'Clinic booking', 'Pick a service, day and slot; confirmation flow. Fictional clinic.', '/demos/clinic-booking'],
+  ['demo-saas', 'SaaS dashboard', 'KPIs, interactive revenue chart, sortable table. Fictional company.', '/demos/saas-dashboard'],
+  ['demo-cafe', 'Cafe order-ahead', 'Menu filters, cart and pickup order. Fictional cafe.', '/demos/cafe-site'],
+  ['', '', '', ''],
+].filter((d) => d[0]);
 const pkIcons = ['ScanSearch', 'Globe', 'Wrench', 'Rocket'];
 const gIcons = ['BadgeDollarSign', 'FlaskConical', 'ShieldCheck', 'LifeBuoy', 'KeyRound', 'BookOpen'];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -28,17 +43,16 @@ const story = [
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap relative grid lg:grid-cols-12 gap-10 items-center pt-16 md:pt-24 pb-10">
       <div class="lg:col-span-5">
-        <a href="/work" class="pillx"><b>{cases.length}</b>concept projects in the showcase <Icon name="ArrowRight" size={14} /></a>
+        <a href="/portal?demo=client" class="pillx"><b>Live</b>Try the working client portal demo <Icon name="ArrowRight" size={14} /></a>
         <h1 class="h1 mt-7" style="font-size:clamp(40px,5.4vw,76px)">Products, <span class="grad">designed, built</span> and verified.</h1>
         <p class="lead mt-6 max-w-[52ch]">VeriShipped is a project-first software studio. Websites, web apps, mobile and AI products, scoped in writing at a fixed price, tested before launch and handed over in full.</p>
         <div class="mt-8 flex flex-wrap gap-3"><button class="btn btn-sig btn-lg mag8" data-ask=""><Icon name="MessageSquareText" size={17} />Chat about your project</button><a href="/start" class="btn btn-ghost btn-lg">Send a project brief <Icon name="ArrowRight" size={16} /></a></div>
         <p class="mut text-[13.5px] mt-5 flex items-center gap-2"><Icon name="MessagesSquare" size={15} />Text-only by design: chat, brief, portal messages and email. Written replies within 1 business day.</p>
       </div>
-      <div class="lg:col-span-7"><div class="dev9" id="dev9" aria-label="Concept project screens">
-        <div class="br9"><div class="fb"><b></b><b></b><b></b><span class="ml-3 truncate" id="dev9u">{cases[3].url}</span></div><div class="scr9">{cases.slice(3).concat(cases.slice(0, 3)).map((c, i) => <img src={`/img/${c.img}-1600.webp`} srcset={`/img/${c.img}-800.webp 800w, /img/${c.img}-1600.webp 1600w`} sizes="(max-width:1024px) 100vw, 56vw" alt={`${c.name} concept screen`} width="1600" height="1000" class={i ? '' : 'on'} data-u={c.url} data-n={c.name} data-k={c.kind} loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} decoding="async" />)}</div></div>
-        <div class="ph9"><div class="nt"></div>{cases.slice(3).concat(cases.slice(0, 3)).map((c, i) => <img src={`/img/${c.mobile}-sm.webp`} alt="" width="390" height="844" class={i ? '' : 'on'} loading={i ? 'lazy' : 'eager'} decoding="async" />)}</div>
-        <div class="cap9"><span class="tag tag-sig">Concept</span><b id="dev9n">{cases[3].name}</b><span class="mut" id="dev9k">{cases[3].kind}</span></div>
-      </div></div>
+      <div class="lg:col-span-7"><a href="/portal?demo=client" class="hv12 no-underline block" aria-label="Open the live client portal demo">
+        <div class="br9"><div class="fb"><b></b><b></b><b></b><span class="ml-3 truncate">verishipped.pages.dev/portal · live demo</span></div><img src="/img/live-portal-1600.webp" srcset="/img/live-portal-800.webp 800w, /img/live-portal-1600.webp 1600w" sizes="(max-width:1024px) 100vw, 56vw" alt="The VeriShipped client portal running in demo mode with sample data" width="1600" height="1000" fetchpriority="high" decoding="async" class="w-full block" /></div>
+        <div class="cap9"><span class="tag tag-sig">Live</span><b>Client portal you get with every build</b><span class="mut">Milestones, approvals, files and invoices. Sample data, click to try.</span></div>
+      </a></div>
     </div>
     <div class="wrap relative pb-6"><form id="brief" class="brief max-w-[920px] text-left" action="/quote" aria-label="Describe your project">
         <label for="bd" class="sr-only">What do you want to build?</label>
@@ -51,16 +65,17 @@ const story = [
   </section>
   <section class="wrap pt-8"><Trust /></section>
 
-  <!-- ============ PROJECT SHOWCASE ============ -->
-  <section class="sec" id="showcase"><div class="wrap">
-    <div class="flex flex-wrap justify-between items-end gap-6"><div class="max-w-[720px]"><span class="eyebrow">Project showcase</span><h2 class="h2 mt-5">The work is the pitch. <span class="dim">Browse the builds.</span></h2><p class="mut mt-4">Every project here is a concept: fictional businesses, real design and engineering. Three have live demos you can click through; the rest are concept designs with a scoped build plan. Nothing is passed off as client work.</p></div><a href="/work" class="btn btn-ghost">Full portfolio <Icon name="ArrowRight" size={15} /></a></div>
-    <div class="mt-10"><Showcase /></div>
+  <!-- ============ WHAT WE BUILD ============ -->
+  <section class="sec" id="build"><div class="wrap">
+    <div class="max-w-[720px]"><span class="eyebrow">What we build</span><h2 class="h2 mt-5">Full builds, start to launch. <span class="dim">Here is exactly what you get.</span></h2><p class="mut mt-4">Every build has a written spec and a fixed price. It is deployed where you choose and handed over with the code, accounts and docs.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">{build.map(([ic, t, d, items, href]) => <a href={href} class="card no-underline card-h grid gap-3 content-start"><span class="ic12"><Icon name={ic} size={20} /></span><h3 class="text-[19px] font-semibold tracking-tight">{t}</h3><p class="mut text-[14.5px]">{d}</p><ul class="grid gap-1.5 text-[14px]">{items.map((x) => <li class="flex gap-2"><Icon name="Check" size={15} class="mt-0.5 shrink-0" style="color:var(--sig)" />{x}</li>)}</ul></a>)}</div>
+    <p class="mut text-[14px] mt-8">We are a new studio, so we show working software instead of a client list: <a class="underline" href="#demos">try the live demos</a>.</p>
   </div></section>
 
   <!-- ============ SERVICE PILLARS ============ -->
   <section class="sec" id="practices"><div class="wrap">
     <div class="flex flex-wrap justify-between items-end gap-6"><div class="max-w-[720px]"><span class="eyebrow">What we do</span><h2 class="h2 mt-5">{services.length} service lines. <span class="dim">Four practices.</span></h2></div><a href="/services" class="btn btn-ghost">All services</a></div>
-    <div class="grid lg:grid-cols-4 gap-4 mt-12">{pillars.map((pl) => <div class="card grid gap-4 content-start"><div class="num">{pl.name}</div><p class="mut text-[14px] -mt-2">{pl.d}</p><ul class="grid gap-1">{services.filter((x) => x.pillar === pl.key).map((x) => <li><a href={`/services/${x.slug}`} class="ml !px-2"><span class="mic"><Icon name={x.icon} size={15} /></span><span><b>{x.name}</b><small>From <span data-usd={x.from}>${x.from.toLocaleString()}</span></small></span></a></li>)}</ul>{(() => { const ex = cases.filter((c) => c.svcs.some((v) => services.some((x) => x.pillar === pl.key && x.slug === v))).slice(0, 3); return ex.length ? <div class="ex9"><span class="num">Example projects</span><div class="flex flex-wrap gap-1.5 mt-2">{ex.map((c) => <a href={`/work/${c.slug}`} class="chip"><img src={`/img/${c.img}-800.webp`} alt="" width="28" height="18" loading="lazy" />{c.name}</a>)}</div></div> : null; })()}</div>)}</div>
+    <div class="grid lg:grid-cols-4 gap-4 mt-12">{pillars.map((pl) => <div class="card grid gap-4 content-start"><div class="num">{pl.name}</div><p class="mut text-[14px] -mt-2">{pl.d}</p><ul class="grid gap-1">{services.filter((x) => x.pillar === pl.key).map((x) => <li><a href={`/services/${x.slug}`} class="ml !px-2"><span class="mic"><Icon name={x.icon} size={15} /></span><span><b>{x.name}</b><small>From <span data-usd={x.from}>${x.from.toLocaleString()}</span></small></span></a></li>)}</ul></div>)}</div>
   </div></section>
 
   <!-- ============ INDUSTRIES ============ -->
@@ -116,7 +131,7 @@ const story = [
         <div class="tile spot b2 reveal iv"><span class="ico v"><Icon name="Sparkles" size={19} /></span><h3 class="mt-4">AI assistants that know your business</h3><p>On your site for visitors, and in your admin over your own data.</p>
           <div class="viz flex flex-col gap-2.5 justify-end">
             <div class="bub u" style="animation-delay:.2s">How much is a booking site for my salon?</div>
-            <div class="bub a" style="animation-delay:1.4s">A <b>Launch Site</b> is $2,400–3,600 and includes online booking and payments. Want me to start a written brief?</div>
+            <div class="bub a" style="animation-delay:1.4s">A <b>Launch Site</b> is $299–499 and includes online booking and payments. Want me to start a written brief?</div>
             <div class="bub u" style="animation-delay:3s">Yes, start the brief</div>
             <div class="bub a" style="animation-delay:4.2s">Done ✓ Brief started. You'll get a written scope by email within 1 business day.</div>
             <div class="bub a !w-16 text-center" style="animation-delay:5.4s"><span class="typing"><i></i><i></i><i></i></span></div>
@@ -128,8 +143,8 @@ const story = [
         <div class="tile spot b3 reveal iv"><div class="flex items-start gap-4"><span class="ico g"><Icon name="ListChecks" size={19} /></span><div><h3>A client portal for every project</h3><p>Milestones, files, messages, proposals and invoices, in one login.</p></div></div>
           <div class="viz flex items-center gap-6"><ul class="ms flex-1">{['Spec signed', 'Design comps approved', 'Build & checkout', 'Tests green → launch'].map((t) => <li><span class="cb"><Icon name="Check" size={12} sw={3} /></span>{t}</li>)}</ul>
             <div class="lr !w-[104px] !h-[104px] !text-[24px] hidden sm:grid" style="background:conic-gradient(#ff4f00 calc(var(--p)*.75%),#ff4f001f 0);color:#ff8a4c"><span>75%</span></div></div></div>
-        <div class="tile spot b3 reveal d1 iv"><div class="flex items-start gap-4"><span class="ico"><Icon name="CreditCard" size={19} /></span><div><h3>Get paid online, in USD or PKR</h3><p>Stripe checkout on every invoice. 50% to start, 50% on approval.</p></div></div>
-          <div class="viz grid place-items-center"><div class="inv w-full max-w-[340px]"><div class="stamp">PAID</div><div class="text-[11px] font-mono text-zinc-500">INVOICE · VS-0042</div><div class="font-semibold mt-1">Deposit (50%), MVP Build</div><div class="flex justify-between items-end mt-4"><div class="text-[12px] text-zinc-500">Due on signing</div><div class="text-[28px] font-bold tracking-tight">$3,250</div></div><div class="mt-3 h-9 rounded-lg grid place-items-center text-white text-[13px] font-semibold" style="background:#635bff">Pay with Stripe</div></div></div></div>
+        <div class="tile spot b3 reveal d1 iv"><div class="flex items-start gap-4"><span class="ico"><Icon name="CreditCard" size={19} /></span><div><h3>Get paid online, in USD or PKR</h3><p>Card checkout on invoices, or bank transfer. 50% to start, 50% on approval.</p></div></div>
+          <div class="viz grid place-items-center"><div class="inv w-full max-w-[340px]"><div class="stamp">PAID</div><div class="text-[11px] font-mono text-zinc-500">INVOICE · VS-0042</div><div class="font-semibold mt-1">Deposit (50%), MVP Build</div><div class="flex justify-between items-end mt-4"><div class="text-[12px] text-zinc-500">Due on signing</div><div class="text-[28px] font-bold tracking-tight">$600</div></div><div class="mt-3 h-9 rounded-lg grid place-items-center text-white text-[13px] font-semibold" style="background:#635bff">Pay with Stripe</div></div></div></div>
       </div>
     </div>
   </section>
@@ -143,14 +158,14 @@ const story = [
         <div class="vis order-1 lg:order-none" aria-hidden="true">
           <div class="scene on" data-scene="0"><div class="screen"><div class="flex items-center justify-between"><span class="font-semibold">Project brief</span><span class="tag">Step 3 of 5</span></div>
             <div class="grid gap-2 mt-5">{[['Website', 'Booking site for a physio clinic'], ['Pages', 'Home, services, booking, contact'], ['Features', 'Online booking · deposits · reminders'], ['Files', '📎 brand-guide.pdf · sitemap.png']].map(([k, v]) => <div class="flex justify-between gap-4 p-3 rounded-xl bg-[#ffffff06] border border-[var(--line)] text-[13.5px]"><span class="mut">{k}</span><span class="text-right">{v}</span></div>)}</div>
-            <div class="mt-4 p-4 rounded-xl border border-[#ff4f0055] bg-[#ff4f000f]"><div class="mut text-[12px]">Instant estimate</div><div class="text-[26px] font-semibold tracking-tight grad2">$2,400 – $3,600</div><div class="mut text-[12px]">A range, not a quote. Fixed in your written spec.</div></div>
+            <div class="mt-4 p-4 rounded-xl border border-[#ff4f0055] bg-[#ff4f000f]"><div class="mut text-[12px]">Instant estimate</div><div class="text-[26px] font-semibold tracking-tight grad2">$600 – $1,200</div><div class="mut text-[12px]">A range, not a quote. Fixed in your written spec.</div></div>
             <div class="btn btn-sig w-full mt-4">Send brief</div></div></div>
-          <div class="scene" data-scene="1"><div class="screen"><div class="flex justify-between items-center"><div><div class="tag">SPEC · v1.2</div><div class="font-semibold text-[20px] mt-2">Clinic booking platform</div></div><div class="text-right"><div class="mut text-[12px]">Fixed price</div><div class="text-[30px] font-semibold tracking-tight grad2">$4,900</div></div></div>
+          <div class="scene" data-scene="1"><div class="screen"><div class="flex justify-between items-center"><div><div class="tag">SPEC · v1.2</div><div class="font-semibold text-[20px] mt-2">Clinic booking platform</div></div><div class="text-right"><div class="mut text-[12px]">Fixed price</div><div class="text-[30px] font-semibold tracking-tight grad2">$1,200</div></div></div>
             <div class="mt-5 grid gap-2">{['Patient booking with SMS reminders', 'Doctor schedules & availability', 'Stripe deposits + refunds', 'Admin dashboard & exports', '18 acceptance tests'].map((t, i) => <div class="flex items-center gap-3 p-3 rounded-xl bg-[#ffffff06] border border-[var(--line)] text-[14px]"><span class="ico !w-7 !h-7 !rounded-lg g"><Icon name="Check" size={13} sw={3} /></span>{t}<span class="ml-auto mut text-[12px] font-mono">AC-{String(i + 1).padStart(2, '0')}</span></div>)}</div>
             <div class="mt-4 flex gap-2"><span class="btn btn-sig flex-1">Sign & pay 50% deposit</span><span class="btn btn-ghost">Ask a question</span></div></div></div>
           <div class="scene" data-scene="2"><div class="screen !p-0"><div class="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)]"><i class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></i><i class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></i><i class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></i><span class="ml-3 text-[12px] font-mono mut">staging.your-clinic.app</span><span class="ml-auto tag tag-sig">Week 3 demo</span></div><img src="/img/demo-clinic-800.webp" alt="" width="800" height="500" loading="lazy" class="w-full" />
             <div class="p-4 flex items-center gap-4"><div class="flex-1"><div class="flex justify-between text-[12.5px]"><span>Build progress</span><span class="mut">62%</span></div><div class="h-2 rounded-full bg-[#ffffff10] mt-2 overflow-hidden"><div class="h-full w-[62%] rounded-full" style="background:linear-gradient(90deg,#ff4f00,#ff8a4c)"></div></div></div><span class="tag">3 of 5 milestones</span></div></div></div>
-          <div class="scene" data-scene="3"><div class="screen"><div class="term !h-auto">{['$ npm run verify', '  ✓ 18 acceptance tests', '  ✓ 22 end-to-end checks', '  ✓ npm audit · 0 vulnerabilities', '  ✓ secret scan · clean', '  ✓ auth & permissions reviewed', '  ✓ Lighthouse 100 / 100 / 100 / 100'].map((t, i) => <div class={i ? 'ok' : 'w'}>{t}</div>)}</div>
+          <div class="scene" data-scene="3"><div class="screen"><div class="term !h-auto">{['$ npm run verify', '  ✓ 18 acceptance tests', '  ✓ 22 end-to-end checks', '  ✓ npm audit · 0 vulnerabilities', '  ✓ secret scan · clean', '  ✓ auth & permissions reviewed', '  ✓ Lighthouse 95 / 97 / 100 / 100'].map((t, i) => <div class={i ? 'ok' : 'w'}>{t}</div>)}</div>
             <div class="grid grid-cols-3 gap-2 mt-4">{[['ShieldCheck', 'Security', 'Passed'], ['Gauge', 'Speed', '1.2s LCP'], ['Accessibility', 'A11y', 'AA']].map(([i, l, v]) => <div class="p-3 rounded-xl bg-[#ffffff06] border border-[var(--line)]"><Icon name={i} size={17} class="text-[#4ade80]" /><div class="mut text-[12px] mt-2">{l}</div><div class="font-semibold">{v}</div></div>)}</div></div></div>
           <div class="scene" data-scene="4"><div class="screen grid place-items-center text-center"><div><div class="mx-auto w-20 h-20 rounded-3xl grid place-items-center text-white" style="background:linear-gradient(135deg,#ff6a1f,#c2410c);box-shadow:0 20px 60px -10px #ff4f00"><Icon name="Rocket" size={34} /></div><div class="text-[26px] font-semibold tracking-tight mt-6">You're live 🎉</div><div class="mut mt-1 font-mono text-[13px]">https://your-clinic.com</div>
             <div class="flex flex-wrap justify-center gap-2 mt-6">{['Repo in your GitHub', 'Domain in your name', 'Docs + walkthrough video', '30-day warranty active'].map((t) => <span class="tag"><Icon name="Check" size={12} />{t}</span>)}</div></div></div></div>
@@ -202,7 +217,7 @@ const story = [
       <div class="mt-12 rounded-[22px] border border-[var(--line2)] overflow-x-auto bg-[#ffffff03] reveal">
         <table class="cmp min-w-[640px]">
           <thead><tr><th></th><th class="us"><span class="inline-flex items-center gap-2"><span class="w-5 h-5 rounded-md grid place-items-center" style="background:linear-gradient(135deg,#ff6a1f,#c2410c)"><Icon name="Check" size={12} sw={3.4} class="text-white" /></span>VeriShipped</span></th><th class="mut">Typical freelancer</th><th class="mut">Agency</th></tr></thead>
-          <tbody>{[['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$750', 'varies', '$15k+']].map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
+          <tbody>{[['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$99', 'varies', '$5k+']].map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
@@ -211,16 +226,15 @@ const story = [
     </div>
   </section>
 
-  <!-- ============ WORK ============ -->
-  <section class="sec">
+  <!-- ============ LIVE DEMOS ============ -->
+  <section class="sec" id="demos">
     <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-6"><div class="max-w-[640px]"><span class="eyebrow">Live concept demos</span><h2 class="h2 mt-5">Click through the real thing. <span class="dim">Measured, not claimed.</span></h2><p class="mut mt-4">These three concept builds run live. Open the demo, then read how each was scoped, built and tested.</p></div><a href="/work" class="btn btn-ghost">All work <Icon name="ArrowRight" size={15} /></a></div>
-      <div class="grid md:grid-cols-3 gap-5 mt-12">
-        {cases.filter((c) => c.demo).map((c, i) => <a href={`/work/${c.slug}`} class={`group no-underline reveal d${i + 1} block rounded-[22px] p-3 border border-[var(--line2)] bg-[#ffffff04] hover:border-[#ff4f0060] transition-colors`}><div class="rounded-[14px] overflow-hidden border border-[var(--line)]"><img src={`/img/${c.img}-800.webp`} alt={`${c.name} concept`} width="800" height="500" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" /></div><div class="p-3 pt-4"><div class="flex items-center gap-2"><span class="font-semibold text-[17px]">{c.name}</span><span class="tag">Concept</span><Icon name="ArrowUpRight" size={17} class="ml-auto mut transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></div><p class="mut text-[14px] mt-1">{c.kind} · {c.summary}</p></div></a>)}
+      <div class="max-w-[680px]"><span class="eyebrow">Working demos</span><h2 class="h2 mt-5">Click through the real thing. <span class="dim">Sample data, real code.</span></h2><p class="mut mt-4">These are working builds, not mockups. The businesses in them are fictional and labelled as such; none of them is presented as client work.</p></div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
+        {demos.map(([img, t, d, href], i) => <a href={href} class={`group no-underline reveal d${(i % 3) + 1} block rounded-[22px] p-3 border border-[var(--line2)] bg-[#ffffff04] hover:border-[#ff4f0060] transition-colors`}><div class="rounded-[14px] overflow-hidden border border-[var(--line)]"><img src={`/img/${img}-800.webp`} alt={`${t} screenshot`} width="800" height="500" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" /></div><div class="p-3 pt-4"><div class="flex items-center gap-2"><span class="font-semibold text-[17px]">{t}</span><span class="tag">Live</span><Icon name="ArrowUpRight" size={17} class="ml-auto mut" /></div><p class="mut text-[14px] mt-1">{d}</p></div></a>)}
       </div>
     </div>
   </section>
-
 
   <!-- ============ TECH ============ -->
   <section class="sec"><div class="wrap"><div class="flex flex-wrap justify-between items-end gap-6"><div><span class="eyebrow">Technologies</span><h2 class="h2 mt-5">Mainstream, proven stack.</h2></div><a href="/technologies" class="btn btn-ghost">All technologies</a></div>
@@ -267,8 +281,6 @@ const story = [
   const steps = document.querySelectorAll<HTMLElement>('.stp'), scenes = document.querySelectorAll<HTMLElement>('.scene');
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const n = (e.target as HTMLElement).dataset.step; steps.forEach((s) => s.classList.toggle('on', s.dataset.step === n)); scenes.forEach((s) => s.classList.toggle('on', s.dataset.scene === n)); }), { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach((s) => io.observe(s));
-  // hero device rotation
-  { const d = document.getElementById('dev9'); if (d && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const B = [...d.querySelectorAll<HTMLImageElement>('.scr9 img')], P = [...d.querySelectorAll<HTMLImageElement>('.ph9 img')]; let n = 0; const show = (k: number) => { B.forEach((x, i) => x.classList.toggle('on', i === k)); P.forEach((x, i) => x.classList.toggle('on', i === k)); const im = B[k]; document.getElementById('dev9u')!.textContent = im.dataset.u!; document.getElementById('dev9n')!.textContent = im.dataset.n!; document.getElementById('dev9k')!.textContent = im.dataset.k!; }; let t = setInterval(() => show(n = (n + 1) % B.length), 3600); d.addEventListener('mouseenter', () => clearInterval(t)); d.addEventListener('mouseleave', () => { t = setInterval(() => show(n = (n + 1) % B.length), 3600); }); } }
   // showcase tabs
   const img = document.getElementById('shimg') as HTMLImageElement;
   document.querySelectorAll<HTMLButtonElement>('#sh [data-shot]').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('#sh [data-shot]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); img.style.opacity = '.2'; const n = new Image(); n.src = `/img/${b.dataset.shot}-1600.webp`; n.onload = () => { img.src = n.src; img.style.opacity = '1'; }; }));

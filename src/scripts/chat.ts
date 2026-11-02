@@ -133,7 +133,7 @@ function leadCard(c: HTMLElement) {
     } catch (er: any) { b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@verishipped.com.'; } });
 }
 function estCard(c: HTMLElement) {
-  const T = [['site', 'Website', 2400, 3600], ['app', 'Web app / MVP', 6500, 12000], ['fix', 'Fix existing app', 4500, 6500], ['audit', 'Audit only', 750, 950]] as const;
+  const T = [['site', 'Website', 299, 1200], ['app', 'Web app / MVP', 1500, 4000], ['fix', 'Fix existing app', 300, 900], ['audit', 'Audit only', 99, 149]] as const;
   const X = [['pay', 'Payments', 600, 1200], ['auth', 'User accounts', 500, 1000], ['admin', 'Admin panel', 700, 1500], ['int', 'Integrations', 400, 900]] as const;
   c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Quick estimate</span><span class="vc-tag">Indicative</span></div>
     <div class="vc-seg" role="radiogroup" aria-label="Project type">${T.map(([k, l], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-t="${k}">${l}</button>`).join('')}</div>

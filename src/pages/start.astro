@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
-const budgets = ['Under $3,000', '$3,000–6,000', '$6,000–12,000', '$12,000–25,000', '$25,000+', 'Not sure yet'];
-import { cases as _cases } from '../data/site';
-const likeMap = Object.fromEntries(_cases.map((c) => [c.slug, `${c.name} (${c.kind})`]));
+const budgets = ['Under $500', '$500–1,500', '$1,500–3,000', '$3,000–5,000', '$5,000+', 'Not sure yet'];
+const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking demo', 'saas-dashboard': 'the SaaS dashboard demo', 'cafe-site': 'the cafe order-ahead demo' };
 ---
 <Base title="Start a project — brief wizard with instant estimate" description="Answer five quick steps, attach your files, and see an instant cost and timeline range before you talk to anyone.">
   <div class="phx -mt-[68px] pt-[68px] pb-6 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>

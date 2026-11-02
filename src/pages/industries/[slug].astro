@@ -5,11 +5,9 @@ import Photo from '../../components/Photo.astro';
 import CTA from '../../components/CTA.astro';
 import { industries } from '../../data/industries';
 import { services } from '../../data/services';
-import { cases } from '../../data/site';
 export function getStaticPaths() { return industries.map((i) => ({ params: { slug: i.slug }, props: { i } })); }
 const { i } = Astro.props;
 const svc = services.filter((s) => i.services.includes(s.slug));
-const c = cases.find((x) => x.slug === i.concept);
 ---
 <Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
   <section class="hero7 !min-h-[600px]"><div class="bg"><Photo k={i.photo} eager sizes="100vw" /></div>
@@ -21,8 +19,7 @@ const c = cases.find((x) => x.slug === i.concept);
   <section class="sec light"><div class="wrap grid lg:grid-cols-2 gap-12 items-center">
     <div><div class="eyebrow">Solutions</div><h2 class="h2 mt-3">What we build</h2><ul class="grid gap-3 mt-8 text-[16px]">{i.solutions.map((x) => <li class="check">{x}</li>)}</ul>
       <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security & compliance</div><p class="mut mt-2">{i.compliance}</p></div></div>
-    {c ? <a href={`/work/${c.slug}`} class="card !p-0 overflow-hidden no-underline card-h"><img src={`/img/${c.img}-1600.webp`} alt={`${c.name} concept screenshot`} loading="lazy" class="w-full aspect-[16/10] object-cover object-top" /><div class="p-6"><span class="tag">Concept build, not a client project</span><div class="h3 mt-3">{c.name}: {c.kind}</div><p class="mut mt-2 text-[15px]">{c.summary}</p></div></a>
-      : <div class="ph7 aspect-[4/3]"><Photo k={i.photo} sizes="50vw" /></div>}
+    {<div class="ph7 aspect-[4/3]"><Photo k={i.photo} sizes="50vw" /></div>}
   </div></section>
   <section class="sec"><div class="wrap"><div class="eyebrow">Relevant services</div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{svc.map((s) => <a href={`/services/${s.slug}`} class="svc"><span class="mic"><Icon name={s.icon} size={16} /></span><div class="font-medium">{s.name}</div><p class="mut text-[14px]">{s.tagline}</p><span class="mt-auto text-[14px] font-medium" data-usd={s.from}>${s.from.toLocaleString()}</span></a>)}</div></div></section>
   <section class="wrap"><div class="eyebrow">Other industries</div><div class="flex flex-wrap gap-2 mt-4">{industries.filter((x) => x.slug !== i.slug).map((x) => <a href={`/industries/${x.slug}`} class="tag no-underline !h-9 !px-4 !text-[14px]">{x.name}</a>)}</div></section>

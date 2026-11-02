@@ -3,7 +3,7 @@ import Demo from '../../layouts/Demo.astro';
 const svcs = [['Consultation', '30 min', 80], ['Physiotherapy', '45 min', 95], ['Sports massage', '60 min', 110], ['Follow-up', '20 min', 50]];
 ---
 <Demo title="Lumen Clinic" bg="#f4f7f6" fg="#0d2a26">
-<style>
+<style is:global>
 .w{max-width:1100px;margin:auto;padding:40px 20px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.03em;margin:0 0 8px;line-height:1}
 .g{display:grid;gap:24px;grid-template-columns:1fr 1.2fr}@media(max-width:800px){.g{grid-template-columns:1fr}}
 .c{background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px -18px #0d2a2655}

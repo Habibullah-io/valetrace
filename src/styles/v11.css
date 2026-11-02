@@ -56,3 +56,6 @@ html.has-sb11:has(.sb11.on) #chatBtn{bottom:84px}
 html.nav11::before{content:"";position:fixed;top:0;left:0;height:2px;z-index:100;background:var(--sig);animation:nv11 1.2s ease-out forwards}
 @keyframes nv11{from{width:0}to{width:85%}}
 @media (prefers-reduced-motion:reduce){.vc-dots11 i,html.nav11::before{animation:none}.sb11{transition:none}}
+.hv12{position:relative;border-radius:22px;padding:10px;border:1px solid var(--line2);background:#ffffff05;transition:border-color .3s}.hv12:hover{border-color:#ff4f0066}
+.hv12 .br9{position:relative}.hv12 .cap9{position:static;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.ic12{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#ff4f0014;color:var(--sig);border:1px solid #ff4f0033}
