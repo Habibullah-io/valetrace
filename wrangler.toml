@@ -18,3 +18,8 @@ id = "4e62591dc97b48d79cad86d22b48d4b4"
 [vars]
 NOTIFY_TO = "hello@verishipped.com"
 NOTIFY_FROM = "VeriShipped <onboarding@resend.dev>"
+
+[[d1_databases]]
+binding = "DEMO_DB"
+database_name = "verishipped-demo"
+database_id = "61ca6d1d-c724-41aa-bf15-43e4be2e9d37"

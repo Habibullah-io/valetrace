@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
       <div class="md:col-span-5 md:col-start-1 card !p-7">
         <h2 class="h3">Sign in</h2>
         <p class="mut text-[15px] mt-2">No password needed. Enter the email you use with us and we'll send a one-time sign-in link, valid for 30 minutes.</p>
-        <form id="lf" class="grid gap-3 mt-6" novalidate><label for="le" class="font-medium text-[14.5px]">Email</label><input id="le" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button class="btn btn-sig">Email me a sign-in link</button>
+        <form id="lf" class="grid gap-3 mt-6" novalidate><label for="le" class="font-medium text-[14.5px]">Email</label><input id="le" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button class="btn btn-sig">Email me a sign-in link</button><div class="demo-or"><span>or</span></div><button type="button" id="cdemo" class="btn btn-ghost">Enter client demo</button><p class="mut text-[12.5px] -mt-1">See the project room with a fictional sample project. Read-only, no sign-up.</p>
           <p id="lerr" role="alert" class="text-[14px]" style="color:var(--bad)"></p>
           <div id="sent" class="hidden rounded-[var(--r)] p-4 text-[14.5px]" style="background:var(--bg2)" role="status"><b class="font-medium">Check your inbox.</b> <span class="mut">If that email has a project or proposal with us, a sign-in link is on its way. Look in spam if you don't see it within a minute.</span></div></form>
       </div>
@@ -23,6 +23,7 @@ import Base from '../layouts/Base.astro';
 
     <div id="fail" class="hidden empty mt-10"><b>We couldn't load your portal.</b><p class="mut mt-1">This is usually a network blip.</p><button class="btn btn-sm mt-4" onclick="location.reload()">Try again</button></div>
 
+    <div id="demobar" class="demobar hidden mt-6" role="status"><b>Demo mode, sample data.</b> <span>This project, its files, quotes and invoices are fictional and read-only; nothing you do is saved.</span></div>
     <div id="app" class="hidden mt-10 grid gap-12">
       <section id="ntf"></section>
       <section id="review"></section>
@@ -43,7 +44,9 @@ import Base from '../layouts/Base.astro';
   const $ = (i: string) => document.getElementById(i)!;
   const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
   let csrf = '';
-  const post = async (u: string, b?: any, form?: FormData) => { const r = await fetch(u, { method: 'POST', headers: form ? { 'x-csrf': csrf } : { 'content-type': 'application/json', 'x-csrf': csrf }, body: form || JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed. Please try again.'); return j; };
+  const DEMO = () => sessionStorage.getItem('vs_demo') === 'client';
+  const B = (u: string) => DEMO() ? u.replace('/api/', '/api/demo/') : u;
+  const post = async (u: string, b?: any, form?: FormData) => { const r = await fetch(B(u), { method: 'POST', headers: form ? { 'x-csrf': csrf } : { 'content-type': 'application/json', 'x-csrf': csrf }, body: form || JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed. Please try again.'); return j; };
   const q = new URLSearchParams(location.search);
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment received, thank you. It can take a moment to show as paid.');
@@ -53,7 +56,9 @@ import Base from '../layouts/Base.astro';
     try { const r = await fetch('/api/auth/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); $('sent').classList.remove('hidden'); }
     catch (er: any) { $('lerr').textContent = er.message; } btn.disabled = false; btn.removeAttribute('aria-busy'); });
-  $('out').addEventListener('click', async () => { await post('/api/auth/logout').catch(() => {}); location.href = '/portal'; });
+  $('out').addEventListener('click', async () => { if (DEMO()) { await fetch('/api/demo/end', { method: 'POST' }).catch(() => {}); sessionStorage.removeItem('vs_demo'); } else await post('/api/auth/logout').catch(() => {}); location.href = '/portal'; });
+  $('cdemo').addEventListener('click', async () => { const r = await fetch('/api/demo/start?role=client', { method: 'POST' }); if (!r.ok) { $('lerr').textContent = 'Demo is unavailable right now.'; return; } sessionStorage.setItem('vs_demo', 'client'); $('login').classList.add('hidden'); load(); });
+  document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/api/files/"]'); if (a && DEMO()) a.href = a.getAttribute('href')!.replace('/api/', '/api/demo/'); }, true);
   const cls: Record<string, string> = { sent: 'pst-warn', accepted: 'pst-ok', declined: 'pst-mut', paid: 'pst-ok', open: 'pst-warn', void: 'pst-mut', active: 'pst-warn', live: 'pst-ok', done: 'pst-ok' };
   const pill = (s: string) => `<span class="pst ${cls[s] || 'pst-warn'}">${esc(s)}</span>`;
   const ago = (t: string) => { const s = (Date.now() - Date.parse(t.replace(' ', 'T') + 'Z')) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
@@ -68,11 +73,11 @@ import Base from '../layouts/Base.astro';
       <form class="msgf mt-3 grid gap-2"><input type="hidden" name="parent_id" /><div class="repto mut text-[12.5px] hidden"></div><textarea name="body" rows="2" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea>
       <div class="flex items-center gap-2"><label class="btn btn-ghost btn-sm cursor-pointer" title="Attach a file">📎<input type="file" name="file" hidden /></label><span class="fname mut text-[12.5px] truncate"></span><button class="btn btn-sm ml-auto">Send</button></div></form>`; };
   async function load() {
-    let r: Response; try { r = await fetch('/api/me', { cache: 'no-store' }); } catch { $('boot').classList.add('hidden'); $('fail').classList.remove('hidden'); return; }
+    let r: Response; try { r = await fetch(B('/api/me'), { cache: 'no-store' }); } catch { $('boot').classList.add('hidden'); $('fail').classList.remove('hidden'); return; }
     $('boot').classList.add('hidden');
-    if (r.status === 401) { $('login').classList.remove('hidden'); return; }
+    if (r.status === 401) { if (DEMO()) { sessionStorage.removeItem('vs_demo'); } $('login').classList.remove('hidden'); return; }
     if (!r.ok) { $('fail').classList.remove('hidden'); return; }
-    const d = await r.json(); csrf = d.csrf; $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
+    const d = await r.json(); csrf = d.csrf; if (DEMO()) { $('demobar').classList.remove('hidden'); d.payments = false; $('out').textContent = 'Exit demo'; } $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
     $('hi').textContent = `Welcome back, ${d.user.name || d.user.email.split('@')[0]}`;
     const un = d.notifications.filter((n: any) => !n.read).length;
     $('ntf').innerHTML = d.notifications.length ? `<div class="card !p-5"><div class="flex justify-between items-center"><h2 class="text-[17px] font-semibold flex items-center gap-2">🔔 Notifications ${un ? `<span class="badge8">${un} new</span>` : ''}</h2>${un ? '<button class="btn btn-ghost btn-sm" id="nread">Mark all read</button>' : ''}</div>
@@ -117,5 +122,5 @@ import Base from '../layouts/Base.astro';
     const rv = document.getElementById('rvf') as HTMLFormElement | null; if (rv) rv.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(rv); withBusy(rv.querySelector('button')!, async () => { await post(`/api/reviews/${rv.dataset.id}`, { rating: fd.get('rating'), body: fd.get('body'), name: fd.get('name'), role: fd.get('role'), consent: !!fd.get('consent') }); toast('Thank you for the feedback!'); await load(); })(); };
     document.querySelectorAll<HTMLFormElement>('form.up').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const pid = f.closest<HTMLElement>('[data-pid]')!.dataset.pid; withBusy(f.querySelector('button')!, async () => { await post(`/api/projects/${pid}/files`, null, new FormData(f)); toast('File uploaded'); await load(); })(); }));
   }
-  load();
+  if (q.get('demo') === 'client' && !DEMO()) $('cdemo').click(); else load();
 </script>

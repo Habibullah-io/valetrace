@@ -2,7 +2,8 @@
 import { admin6 } from '../_lib/admin6.js';
 import { public7, admin7 } from '../_lib/v7.js';
 import { public8, admin8, portal8 } from '../_lib/v8.js';
-import { json, ipOf, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body } from '../_lib/util.js';
+import { onRequestGet as adminData } from './admin/data.js';
+import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body } from '../_lib/util.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
@@ -56,7 +57,7 @@ async function portalData(env, uid) {
   return { proposals, projects, invoices };
 }
 
-export async function onRequest({ request: req, env, params }) {
+async function handle({ request: req, env, params }) {
   const url = new URL(req.url), m = req.method, seg = [].concat(params.path || []), p = seg.join('/'), ip = ipOf(req), origin = url.origin;
   try {
     // ---------- public ----------
@@ -240,4 +241,31 @@ export async function onRequest({ request: req, env, params }) {
     }
     return bad('Not found', 404);
   } catch (e) { return bad(String(e.message || e).slice(0, 200), e instanceof SyntaxError ? 400 : 500); }
+}
+
+// ---------- one-click demo (sandboxed) ----------
+// Demo sessions read a separate, seeded D1 database (DEMO_DB, fictional sample data only). The real DB, real admin password
+// and real client sessions are never used: the demo env replaces DB and ADMIN_PASSWORD, and every demo write is refused.
+const DEMO_PW = 'demo-admin-readonly', DEMO_SESS = 'demo-client-session-v12';
+const demoCookie = (v, age) => `vs_demo=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
+export async function onRequest(ctx) {
+  const { request: req, env, params } = ctx, seg = [].concat(params.path || []);
+  if (seg[0] !== 'demo') {
+    if (seg[0] === 'admin' && (req.headers.get('authorization') || '') === 'Bearer ' + DEMO_PW) return json({ ok: false, error: 'Unauthorized' }, 401);
+    return handle(ctx);
+  }
+  const role = (cookies(req).vs_demo || ''), rest = seg.slice(1);
+  if (rest[0] === 'start' && req.method === 'POST') { const r = new URL(req.url).searchParams.get('role'); if (!['client', 'admin'].includes(r)) return json({ ok: false, error: 'Bad role' }, 400); return json({ ok: true, role: r, demo: true }, 200, { 'set-cookie': demoCookie(r, 7200) }); }
+  if (rest[0] === 'end') return json({ ok: true }, 200, { 'set-cookie': demoCookie('', 0) });
+  if (!env.DEMO_DB) return json({ ok: false, error: 'Demo unavailable' }, 503);
+  const isAdm = rest[0] === 'admin';
+  if ((isAdm && role !== 'admin') || (!isAdm && role !== 'client')) return json({ ok: false, error: 'Start the demo first', demo: true }, 401);
+  if (!['GET', 'HEAD'].includes(req.method)) return json({ ok: false, demo: true, error: 'Demo mode: this is sample data, so changes are not saved.' }, 403);
+  const h = new Headers(); h.set('user-agent', req.headers.get('user-agent') || '');
+  if (isAdm) h.set('authorization', 'Bearer ' + DEMO_PW); else h.set('cookie', 'vs_sess=' + DEMO_SESS);
+  const u = new URL(req.url); u.pathname = '/api/' + rest.join('/');
+  const denv = { AI: env.AI, DB: env.DEMO_DB, ADMIN_PASSWORD: DEMO_PW, NOTIFY_TO: '', DEMO: '1' };
+  const r2 = new Request(u.toString(), { method: 'GET', headers: h });
+  const res = rest.join('/') === 'admin/data' ? await adminData({ request: r2, env: denv }) : await handle({ request: r2, env: denv, params: { path: rest } });
+  const out = new Response(res.body, res); out.headers.set('x-demo', '1'); out.headers.set('cache-control', 'no-store'); out.headers.delete('set-cookie'); return out;
 }
