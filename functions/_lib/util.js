@@ -42,7 +42,13 @@ export async function authed(req, env) {
   if (!env.ADMIN_PASSWORD || !pw) return false;
   if (env.ADMIN_EMAIL && (req.headers.get('x-admin-email') || '').trim().toLowerCase() !== String(env.ADMIN_EMAIL).toLowerCase()) return false;
   const enc = new TextEncoder(); const a = await crypto.subtle.digest('SHA-256', enc.encode(pw)); const b = await crypto.subtle.digest('SHA-256', enc.encode(env.ADMIN_PASSWORD));
-  return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b) : btoa(String.fromCharCode(...new Uint8Array(a))) === btoa(String.fromCharCode(...new Uint8Array(b)));
+  const okPw = crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b) : btoa(String.fromCharCode(...new Uint8Array(a))) === btoa(String.fromCharCode(...new Uint8Array(b)));
+  if (!okPw) return false;
+  // Optional TOTP 2FA: once enabled, every admin request also needs a short-lived admin session issued after a valid code.
+  const tf = await setting(env, 'totp', null); if (!tf || !tf.enabled) return true;
+  const st = req.headers.get('x-admin-session') || ''; if (!st) return false;
+  const r = await env.DB.prepare('SELECT exp FROM admin_sessions WHERE hash=?').bind(await sha(st)).first().catch(() => null);
+  return !!r && r.exp > Date.now() / 1000;
 }
 
 export const rand = (n = 32) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -57,3 +63,33 @@ export async function session(req, env, write = false) {
   return s;
 }
 export async function body(req, max = 20000) { const t = await req.text(); if (t.length > max) throw new Error('Too large'); return t ? JSON.parse(t) : {}; }
+// ---- v15: names, business time zone, TOTP 2FA ----
+// Full name: trimmed, 2–80 chars, letters (any script) plus space ' - . ; at least 2 letters; Latin-only names need a vowel (catches "sdsd").
+export function cleanName(v) {
+  const n = String(v ?? '').replace(/\s+/g, ' ').trim();
+  if (n.length < 2 || n.length > 80) return null;
+  if (!/^[\p{L}][\p{L}\p{M}' .\-]*$/u.test(n)) return null;
+  const letters = n.match(/\p{L}/gu) || []; if (letters.length < 2) return null;
+  if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return null;
+  return n;
+}
+export const NAME_ERR = 'Enter your full name (at least 2 letters, letters only).';
+export async function setting(env, k, dv = null) { try { const r = await env.DB.prepare('SELECT v FROM settings WHERE k=?').bind(k).first(); return r ? JSON.parse(r.v) : dv; } catch { return dv; } }
+export async function putSetting(env, k, v) { await env.DB.prepare('INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, JSON.stringify(v)).run(); }
+export async function bizTz(env) { const b = await setting(env, 'biz', {}); return (b && b.tz) || env.BUSINESS_TZ || 'America/Los_Angeles'; }
+// minutes east of UTC for a zone right now (e.g. -480 for PST)
+export function tzOffsetMin(tz, d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - Math.floor(d.getTime() / 60000) * 60000) / 60000);
+}
+export const localDay = (tz, d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function b32enc(bytes) { let bits = 0, val = 0, out = ''; for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) out += B32[(val << (5 - bits)) & 31]; return out; }
+function b32dec(s) { let bits = 0, val = 0; const out = []; for (const c of s.replace(/=+$/, '').toUpperCase()) { const i = B32.indexOf(c); if (i < 0) continue; val = (val << 5) | i; bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); }
+async function hotp(secret, ctr) {
+  const k = await crypto.subtle.importKey('raw', b32dec(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const buf = new ArrayBuffer(8), dv = new DataView(buf); dv.setUint32(0, Math.floor(ctr / 2 ** 32)); dv.setUint32(4, ctr >>> 0);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, buf)), o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0');
+}
+export async function totpOk(secret, code) { code = String(code || '').replace(/\s/g, ''); if (!/^\d{6}$/.test(code) || !secret) return false; const t = Math.floor(Date.now() / 30000); for (const w of [-1, 0, 1]) if ((await hotp(secret, t + w)) === code) return true; return false; }

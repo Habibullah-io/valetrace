@@ -3,7 +3,8 @@ import { admin6 } from '../_lib/admin6.js';
 import { public7, admin7 } from '../_lib/v7.js';
 import { public8, admin8, portal8 } from '../_lib/v8.js';
 import { onRequestGet as adminData } from './admin/data.js';
-import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body } from '../_lib/util.js';
+import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR } from '../_lib/util.js';
+import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
@@ -61,6 +62,7 @@ async function handle({ request: req, env, params }) {
   const url = new URL(req.url), m = req.method, seg = [].concat(params.path || []), p = seg.join('/'), ip = ipOf(req), origin = url.origin;
   try {
     // ---------- public ----------
+    { const r15 = await public15(p, seg, m, req, env, ip, body); if (r15) return r15; }
     { const r8 = await public8(p, m, req, env, ip, body); if (r8) return r8; }
     if (p === 'auth/request' && m === 'POST') {
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
@@ -77,9 +79,11 @@ async function handle({ request: req, env, params }) {
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
       if (!isEmail(email)) return bad('Enter a valid email');
       if (!(await rateLimit(env, `authd:${ip}`, 20, 900))) return bad('Too many requests, try again in 15 minutes', 429);
-      const u = await upsertUser(env, email), st = rand(32), csrf = rand(16);
+      let nm = ''; if (d.name) { nm = cleanName(d.name); if (!nm) return bad(NAME_ERR); }
+      const u = await upsertUser(env, email, nm), st = rand(32), csrf = rand(16);
       await env.DB.prepare('INSERT INTO sessions (hash,user_id,csrf,exp) VALUES (?,?,?,?)').bind(await sha(st), u.id, csrf, now() + 7 * 86400).run();
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'set-cookie': `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${7 * 86400}` } });
+      const h = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' }); h.append('set-cookie', `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${7 * 86400}`); h.append('set-cookie', hintCookie(cleanName(u.name) || '1', 7 * 86400));
+      return new Response(JSON.stringify({ ok: true, needName: !cleanName(u.name) }), { status: 200, headers: h });
     }
     if (p === 'auth/verify' && m === 'GET') {
       const t = url.searchParams.get('t') || '', h = await sha(t);
@@ -88,15 +92,18 @@ async function handle({ request: req, env, params }) {
       await env.DB.prepare('UPDATE magic SET used=1, dev_link=NULL WHERE hash=?').bind(h).run();
       const u = await upsertUser(env, r.email), st = rand(32), csrf = rand(16);
       await env.DB.prepare('INSERT INTO sessions (hash,user_id,csrf,exp) VALUES (?,?,?,?)').bind(await sha(st), u.id, csrf, now() + 14 * 86400).run();
-      return new Response(null, { status: 302, headers: { location: '/portal', 'set-cookie': `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${14 * 86400}` } });
+      const hh = new Headers({ location: '/portal' }); hh.append('set-cookie', `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${14 * 86400}`); hh.append('set-cookie', hintCookie(cleanName(u.name) || '1', 14 * 86400));
+      return new Response(null, { status: 302, headers: hh });
     }
     if (p === 'auth/logout' && m === 'POST') {
       const s = await session(req, env, true); if (s) await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND csrf=?').bind(s.user_id, s.csrf).run();
-      return json({ ok: true }, 200, { 'set-cookie': 'vs_sess=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
+      const h = new Headers({ 'content-type': 'application/json' }); h.append('set-cookie', 'vs_sess=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'); h.append('set-cookie', hintCookie('', 0));
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h });
     }
     if (p === 'me' && m === 'GET') {
-      const s = await session(req, env); if (!s) return bad('Signed out', 401);
-      return json({ ok: true, user: { email: s.email, name: s.name, company: s.company }, csrf: s.csrf, payments: !!env.STRIPE_SECRET_KEY, ...(await portal8(env, s.user_id, await portalData(env, s.user_id))) }, 200, { 'cache-control': 'no-store' });
+      const s = await session(req, env); if (!s) return json({ ok: false, error: 'Signed out' }, 401, { 'set-cookie': hintCookie('', 0) });
+      const vn = cleanName(s.name);
+      return json({ ok: true, care: await careForUser(env, s.user_id), user: { email: s.email, name: vn || '', rawName: s.name || '', company: s.company, needName: !vn }, csrf: s.csrf, payments: !!env.STRIPE_SECRET_KEY, ...(await portal8(env, s.user_id, await portalData(env, s.user_id))) }, 200, { 'cache-control': 'no-store' });
     }
     if (seg[0] === 'proposals' && seg[2] === 'accept' && m === 'POST') {
       const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
@@ -202,6 +209,7 @@ async function handle({ request: req, env, params }) {
       if (!(await rateLimit(env, `adm:${ip}`, 300, 3600))) return bad('Slow down', 429);
       if (!(await authed(req, env))) return bad('Unauthorized', 401);
       const a = seg.slice(1).join('/'), q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
+      { const r15 = await admin15(a, seg, m, req, env, body); if (r15) return r15; }
       { const r8 = await admin8(a, seg, m, req, env, body); if (r8) return r8; }
       { const r6 = await admin6(a, seg, m, req, env, origin, body); if (r6) return r6; }
       { const r7 = await admin7(a, seg, m, req, env, body); if (r7) return r7; }

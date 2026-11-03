@@ -24,19 +24,38 @@ import Base from '../layouts/Base.astro';
     <div id="fail" class="hidden empty mt-10"><b>We couldn't load your portal.</b><p class="mut mt-1">This is usually a network blip.</p><button class="btn btn-sm mt-4" onclick="location.reload()">Try again</button></div>
 
     <div id="demobar" class="demobar hidden mt-6" role="status"><b>Demo mode, sample data.</b> <span>This project, its files, quotes and invoices are fictional and read-only; nothing you do is saved.</span></div>
-    <div id="app" class="hidden mt-10 grid gap-12">
-      <section id="ntf"></section>
-      <section id="review"></section>
-      <section id="props"></section>
-      <section id="projs"></section>
-      <section id="invoices"><h2 class="h3 mb-4">Invoices &amp; payments</h2><div class="card !p-0 overflow-x-auto"><table class="ledger w-full" id="invs"></table></div><p id="payNote" class="mut text-[13.5px] mt-3"></p></section>
+    <div id="app" class="hidden mt-8 pgrid15">
+      <nav id="pnav" class="pnav15" aria-label="Portal sections"></nav>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><ol id="crumb" class="crumb15" aria-label="Breadcrumb"></ol><label id="pswl" class="hidden items-center gap-2 text-[13.5px]"><span class="mut">Project</span><select id="psw" class="!py-1.5 !w-auto"></select></label></div>
+        <div id="pv" tabindex="-1" class="outline-none"></div>
+      </div>
     </div>
+    <dialog id="namedlg" class="dlg15" aria-labelledby="ndt"><form id="nf" class="grid gap-3" novalidate><h2 id="ndt" class="h3">What should we call you?</h2><p class="mut text-[14.5px]">Add your full name so proposals, invoices and messages are addressed properly.</p>
+      <label for="nn" class="font-medium text-[14px]">Full name</label><input id="nn" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="e.g. Sara Ahmed" aria-describedby="nerr" />
+      <label for="nc" class="font-medium text-[14px]">Company <span class="mut font-normal">(optional)</span></label><input id="nc" name="company" autocomplete="organization" maxlength="120" />
+      <p id="nerr" role="alert" class="text-[13.5px]" style="color:var(--bad)"></p><button class="btn btn-sig">Save and continue</button></form></dialog>
   </section>
 </Base>
 <style is:global>
   .pst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--bg2);text-transform:capitalize}
   .pst::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
   .pst-ok{color:var(--ok)}.pst-warn{color:var(--warn)}.pst-mut{color:var(--mut)}
+  .pgrid15{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;align-items:start}
+  .pnav15{position:sticky;top:88px;display:grid;gap:2px}
+  .pnav15 a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:14.5px;color:var(--txt2);text-decoration:none}
+  .pnav15 a span{width:18px;text-align:center;opacity:.8}.pnav15 a:hover{background:var(--bg2);color:var(--txt)}
+  .pnav15 a[aria-current]{background:var(--bg2);color:var(--txt);box-shadow:inset 2px 0 0 var(--sig)}
+  .pnav15 em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;background:var(--sig);color:#000;border-radius:999px;padding:1px 7px}
+  @media (max-width:820px){.pgrid15{grid-template-columns:1fr;gap:20px}.pnav15{position:static;display:flex;overflow-x:auto;gap:4px;margin:0 -4px;padding:0 4px 4px;scrollbar-width:none}.pnav15 a{white-space:nowrap;padding:8px 12px;border:1px solid var(--line)}.pnav15 a[aria-current]{box-shadow:inset 0 -2px 0 var(--sig)}}
+  .crumb15{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--mut);list-style:none;padding:0;margin:0}.crumb15 li+li::before{content:'/';margin-right:6px;opacity:.6}.crumb15 a{color:var(--mut)}.crumb15 a:hover{color:var(--txt)}.crumb15 [aria-current]{color:var(--txt)}
+  .empty15{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center}
+  .steps15{display:grid;gap:18px;list-style:none;padding:0}.steps15 li{display:flex;gap:14px}.steps15 span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--bg2);border:1px solid var(--line);color:var(--sig)}
+  @media (min-width:900px){.steps15{grid-template-columns:repeat(3,1fr)}}
+  .ghost15{opacity:.75}.strip15{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;list-style:none;padding:0;font-size:12.5px;color:var(--mut)}.strip15 i{display:block;height:6px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);margin-bottom:8px}
+  .bar15{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden}.bar15>div{height:100%;background:var(--sig);border-radius:99px;transition:width .7s}
+  .dlg15{max-width:440px;width:calc(100% - 32px);background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:28px}.dlg15::backdrop{background:#000b;backdrop-filter:blur(4px)}
+  #pv:focus{outline:none;box-shadow:none}.ghost15 .pst{text-transform:none}
   .ptab{font-size:12px;font-weight:500;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 </style>
 <script>
@@ -54,75 +73,132 @@ import Base from '../layouts/Base.astro';
   $('lf').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('le') as HTMLInputElement; $('lerr').textContent = '';
     if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); $('lerr').textContent = 'Enter a valid email address.'; em.focus(); return; } em.removeAttribute('aria-invalid');
     const btn = (e.target as HTMLFormElement).querySelector('button')!; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
-    try { if (DEVL) { const r = await fetch('/api/auth/dev', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); location.href = '/portal'; return; }
+    try { if (DEVL) { const r = await fetch('/api/auth/dev', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); location.href = '/portal' + location.hash; return; }
       const r = await fetch('/api/auth/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); $('sent').classList.remove('hidden'); }
     catch (er: any) { $('lerr').textContent = er.message; } btn.disabled = false; btn.removeAttribute('aria-busy'); });
   $('out').addEventListener('click', async () => { if (DEMO()) { await fetch('/api/demo/end', { method: 'POST' }).catch(() => {}); sessionStorage.removeItem('vs_demo'); } else await post('/api/auth/logout').catch(() => {}); location.href = '/portal'; });
   $('cdemo').addEventListener('click', async () => { const r = await fetch('/api/demo/start?role=client', { method: 'POST' }); if (!r.ok) { $('lerr').textContent = 'Demo is unavailable right now.'; return; } sessionStorage.setItem('vs_demo', 'client'); $('login').classList.add('hidden'); load(); });
   document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/api/files/"]'); if (a && DEMO()) a.href = a.getAttribute('href')!.replace('/api/', '/api/demo/'); }, true);
-  const cls: Record<string, string> = { sent: 'pst-warn', accepted: 'pst-ok', declined: 'pst-mut', paid: 'pst-ok', open: 'pst-warn', void: 'pst-mut', active: 'pst-warn', live: 'pst-ok', done: 'pst-ok' };
+  const cls: Record<string, string> = { sent: 'pst-warn', accepted: 'pst-ok', declined: 'pst-mut', paid: 'pst-ok', open: 'pst-warn', void: 'pst-mut', active: 'pst-warn', live: 'pst-ok', done: 'pst-ok', approved: 'pst-ok', withdrawn: 'pst-mut', cancelled: 'pst-mut', paused: 'pst-mut', kickoff: 'pst-warn' };
   const pill = (s: string) => `<span class="pst ${cls[s] || 'pst-warn'}">${esc(s)}</span>`;
   const ago = (t: string) => { const s = (Date.now() - Date.parse(t.replace(' ', 'T') + 'Z')) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
-  const timeline = (p: any) => { const ms = p.milestones; if (!ms.length) return '<p class="mut text-[14px]">Milestones appear once the spec is signed.</p>'; const cur = ms.findIndex((m: any) => !m.done);
+  let D: any = null, TAB = 'overview', PID = 0;
+  const TABS: [string, string, string][] = [['overview', 'Overview', '◎'], ['timeline', 'Timeline', '↗'], ['approvals', 'Approvals', '✓'], ['files', 'Files', '▤'], ['messages', 'Messages', '✉'], ['invoices', 'Invoices', '$'], ['settings', 'Settings', '⚙']];
+  const NAME_RE = /^[\p{L}][\p{L}\p{M}' .\-]*$/u;
+  const validName = (v: string) => { const n = v.replace(/\s+/g, ' ').trim(); if (n.length < 2 || n.length > 80 || !NAME_RE.test(n) || (n.match(/\p{L}/gu) || []).length < 2) return ''; if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return ''; return n; };
+  const firstName = () => (D.user.name ? D.user.name.split(' ')[0] : D.user.email.split('@')[0]);
+  const proj = () => D.projects.find((p: any) => p.id === PID) || D.projects[0];
+  const route = () => { const pm = location.hash.match(/^#p(\d+)$/); if (pm) { history.replaceState(null, '', `#/approvals/${pm[1]}`); } const [t, p] = location.hash.replace(/^#\/?/, '').split('/'); TAB = TABS.some((x) => x[0] === t) ? t : 'overview'; PID = +p || D?.projects[0]?.id || 0; };
+  const go = (t: string, pid?: number) => { location.hash = `#/${t}${pid || PID ? '/' + (pid || PID) : ''}`; };
+  window.addEventListener('hashchange', () => { if (D) { route(); render(); $('pv').focus({ preventScroll: true }); } });
+  const empty = (t: string, d: string, cta = '') => `<div class="empty15"><b>${t}</b><p class="mut mt-1 text-[14.5px]">${d}</p>${cta}</div>`;
+  const STEPS = ['Discovery', 'Design', 'Build', 'QA & launch', 'Handover'];
+  const zeroGuide = () => `<section class="card !p-6"><h2 class="h3">What happens next</h2><ol class="steps15 mt-5">${[['Send your brief', 'Tell us what you want to build. It takes about 5 minutes.'], ['Receive a proposal', 'A fixed scope, price and timeline, usually within 1 business day.'], ['Accept to start', 'Accept online and your project room opens here.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p class="mut text-[14px]">${d}</p></div></li>`).join('')}</ol>
+    <a href="/start" class="btn btn-sig mt-6">Start a project</a></section>
+    <section class="card !p-6 ghost15" aria-label="Project milestones, not started yet"><div class="flex justify-between items-center"><h2 class="text-[16px] font-semibold">Milestones</h2><span class="pst pst-mut">Not started yet</span></div><ol class="strip15 mt-4">${STEPS.map((s) => `<li><i></i>${s}</li>`).join('')}</ol></section>`;
+  const propsSec = () => `<section id="proposals" aria-labelledby="pq"><h2 id="pq" class="h3 mb-4">Quotes &amp; proposals</h2>` + (D.proposals.length ? D.proposals.map((p: any) => `
+      <article class="card mb-3"><div class="flex flex-wrap justify-between gap-4"><div><div class="ptab">Proposal #${p.id} · ${esc(p.created_at.slice(0, 10))}</div><h3 class="text-[20px] font-semibold tracking-tight mt-1.5">${esc(p.title)}</h3></div>
+      <div class="text-right"><div class="text-[26px] font-semibold tracking-tight tabular-nums">${usd(p.amount)}</div><div class="mut text-[13px]">${esc(p.timeline || '')} · ${p.deposit_pct}% deposit</div></div></div>
+      <p class="mt-4 whitespace-pre-wrap text-[15px]" style="color:var(--txt2)">${esc(p.scope)}</p>
+      <div class="flex gap-2 items-center mt-6 pt-5 border-t" style="border-color:var(--line)">${p.status === 'sent' ? `<button class="btn btn-sig" data-acc="${p.id}">Accept proposal</button><button class="btn btn-ghost" data-dec="${p.id}">Decline</button>` : pill(p.status)}</div></article>`).join('') : empty('No proposals yet', 'When you send a brief, your proposal appears here to review and accept.', '<a href="/start" class="btn btn-ghost btn-sm mt-4">Send a brief</a>')) + '</section>';
+  const noProj = (what: string) => empty(`No ${what} yet`, `${what[0].toUpperCase() + what.slice(1)} appear here once a project starts. Accept a proposal to begin.`, D.proposals.some((p: any) => p.status === 'sent') ? `<button class="btn btn-ghost btn-sm mt-4" data-go="overview">Review your proposal</button>` : '<a href="/start" class="btn btn-ghost btn-sm mt-4">Start a project</a>');
+  const pendingOf = (p: any) => (p.deliverables || []).filter((d: any) => d.status === 'pending').length;
+  function overview() {
+    const un = D.notifications.filter((n: any) => !n.read).length, open = D.invoices.filter((i: any) => i.status === 'open');
+    const rq = D.reviews.find((r: any) => r.status === 'requested');
+    let h = '';
+    if (D.notifications.length) h += `<section class="card !p-5"><div class="flex justify-between items-center"><h2 class="text-[17px] font-semibold flex items-center gap-2">Notifications ${un ? `<span class="badge8">${un} new</span>` : ''}</h2>${un ? '<button class="btn btn-ghost btn-sm" id="nread">Mark all read</button>' : ''}</div>
+      <ul class="ntf8 mt-3">${D.notifications.slice(0, 6).map((n: any) => `<li class="${n.read ? '' : 'new'}"><a href="${esc(n.href || '#')}"><b>${esc(n.title)}</b>${n.body ? ` <span class="mut">— ${esc(n.body)}</span>` : ''}</a><span class="mut text-[12px] shrink-0">${ago(n.created_at)}</span></li>`).join('')}</ul></section>`;
+    if (rq) h += `<form id="rvf" class="card !p-6 rv8" data-id="${rq.id}"><h2 class="h3">How did we do?</h2><p class="mut text-[14.5px] mt-1">Two minutes of honest feedback helps us improve and, only if you allow it, helps other buyers.</p>
+      <div class="stars8 mt-4" role="radiogroup" aria-label="Rating">${[5, 4, 3, 2, 1].map((i) => `<label><input type="radio" name="rating" value="${i}" required /><span aria-label="${i} stars">★</span></label>`).join('')}</div>
+      <textarea name="body" rows="3" required minlength="10" maxlength="2000" class="mt-3" placeholder="What went well? What could be better?" aria-label="Your feedback"></textarea>
+      <div class="grid sm:grid-cols-2 gap-2 mt-2"><input name="name" aria-label="Name to show" placeholder="Name to show" value="${esc(D.user.name || '')}" /><input name="role" aria-label="Role and company" placeholder="Role & company (optional)" /></div>
+      <label class="flex gap-2 items-center text-[14px] mt-3"><input type="checkbox" name="consent" /> You may publish this as a testimonial on verishipped.com</label><button class="btn btn-sig mt-4">Send feedback</button></form>`;
+    if (!D.projects.length) h += zeroGuide();
+    else h += `<section aria-labelledby="yp"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
+      return `<article class="card !p-5"><div class="flex flex-wrap justify-between gap-3 items-start"><div><div class="ptab">VS-${String(p.id).padStart(4, '0')}</div><h3 class="text-[19px] font-semibold tracking-tight mt-1">${esc(p.name)}</h3></div>${pill(p.status)}</div>
+      <div class="mt-4"><div class="flex justify-between text-[13px] mut mb-2"><span>${nx ? 'Next: ' + esc(nx.title) + (nx.due ? ' · due ' + esc(nx.due) : '') : 'All milestones complete'}</span><span class="tabular-nums">${p.progress}%</span></div><div class="bar15" role="progressbar" aria-label="Progress" aria-valuenow="${p.progress}" aria-valuemin="0" aria-valuemax="100"><div style="width:${p.progress}%"></div></div></div>
+      <div class="flex flex-wrap gap-2 mt-4">${pa ? `<button class="btn btn-sig btn-sm" data-go="approvals" data-p="${p.id}">${pa} awaiting approval</button>` : ''}<button class="btn btn-ghost btn-sm" data-go="timeline" data-p="${p.id}">Timeline</button><button class="btn btn-ghost btn-sm" data-go="messages" data-p="${p.id}">Messages</button><button class="btn btn-ghost btn-sm" data-go="files" data-p="${p.id}">Files</button>${p.staging_url ? `<a class="btn btn-ghost btn-sm" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Staging ↗</a>` : ''}</div></article>`; }).join('')}</div></section>`;
+    if (open.length) h += `<section class="card !p-5 flex flex-wrap justify-between items-center gap-3"><div><b>${open.length} open invoice${open.length > 1 ? 's' : ''}</b> <span class="mut">· ${usd(open.reduce((a: number, i: any) => a + i.amount, 0))} due</span></div><button class="btn btn-sm" data-go="invoices">View invoices</button></section>`;
+    return h + propsSec();
+  }
+  const timeline = (p: any) => { const ms = p.milestones; if (!ms.length) return empty('No milestones yet', 'Milestones appear once the spec is signed.'); const cur = ms.findIndex((m: any) => !m.done);
     return `<ol class="tl8">${ms.map((m: any, i: number) => `<li class="${m.done ? 'done' : i === cur ? 'now' : ''}"><i></i><div><b>${esc(m.title)}</b><span class="mut">${m.done ? 'Completed' : i === cur ? 'In progress' : 'Up next'}${m.due ? ' · due ' + esc(m.due) : ''}</span></div></li>`).join('')}</ol>`; };
-  const delivs = (p: any) => (p.deliverables || []).length ? p.deliverables.map((d: any) => `<div class="dv8 dv8-${d.status}" data-dv="${d.id}"><div class="flex justify-between gap-2"><b>${esc(d.title)}</b>${pill(d.status === 'changes' ? 'changes requested' : d.status)}</div>
+  const delivs = (p: any) => (p.deliverables || []).length ? `<div class="grid gap-3">${p.deliverables.map((d: any) => `<div class="dv8 dv8-${d.status}"><div class="flex justify-between gap-2"><b>${esc(d.title)}</b>${pill(d.status === 'changes' ? 'changes requested' : d.status)}</div>
       ${d.note ? `<p class="mut text-[13.5px] mt-1">${esc(d.note)}</p>` : ''}<div class="flex gap-3 text-[13.5px] mt-1.5">${d.url ? `<a class="underline" href="${esc(d.url)}" target="_blank" rel="noopener">Preview ↗</a>` : ''}${d.file_id ? `<a class="underline" href="/api/files/${d.file_id}">Download file</a>` : ''}</div>
-      ${d.status === 'pending' ? `<div class="flex gap-2 mt-3"><button class="btn btn-sig btn-sm" data-ok="${d.id}">Approve</button><button class="btn btn-ghost btn-sm" data-chg="${d.id}">Request changes</button></div>` : d.comment ? `<p class="text-[13px] mt-2">“${esc(d.comment)}”</p>` : ''}</div>`).join('') : '<p class="mut text-[14px]">Nothing to approve right now.</p>';
+      ${d.status === 'pending' ? `<div class="flex gap-2 mt-3"><button class="btn btn-sig btn-sm" data-ok="${d.id}">Approve</button><button class="btn btn-ghost btn-sm" data-chg="${d.id}">Request changes</button></div>` : d.comment ? `<p class="text-[13px] mt-2">“${esc(d.comment)}”</p>` : ''}</div>`).join('')}</div>` : empty('Nothing to approve', 'When we share a design, build or document for sign-off, it shows up here.');
+  const files = (p: any) => `<div class="card !p-0 overflow-x-auto"><table class="ledger w-full"><tr><th>File</th><th>Size</th><th>From</th><th>Added</th></tr>${p.files.map((f: any) => `<tr><td><a class="underline" href="/api/files/${f.id}">${esc(f.name)}</a></td><td class="tabular-nums">${Math.max(1, Math.round(f.size / 1024))} KB</td><td>${String(f.uploaded_by).startsWith('studio') ? 'VeriShipped' : 'You'}</td><td class="mut">${esc((f.created_at || '').slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">No files yet. Upload logos, content or references below.</td></tr>'}</table></div>
+    <form class="up card !p-5 mt-4 grid gap-2" data-pid="${p.id}"><label class="font-medium text-[14px]" for="upf">Upload a file</label><input id="upf" type="file" name="file" required class="!py-2 text-[13px]" /><span class="mut text-[12.5px]">Up to 1.5 MB per file.</span><button class="btn btn-ghost btn-sm justify-self-start">Upload</button></form>`;
   const thread = (p: any) => { const top = p.messages.filter((m: any) => !m.parent_id), kids = (id: number) => p.messages.filter((m: any) => m.parent_id === id);
     const one = (m: any, r = false) => `<div class="msg8 ${m.author === 'VeriShipped' ? 'us' : ''} ${r ? 'rep' : ''}"><div class="mut text-[12px] mb-1">${esc(m.author)} · ${ago(m.created_at)}</div><div class="whitespace-pre-wrap">${esc(m.body)}</div>${m.file_id ? `<a class="chip8" href="/api/files/${m.file_id}">📎 attachment</a>` : ''}${r ? '' : `<button class="rep8" data-rep="${m.id}">Reply</button>`}</div>`;
-    return `<div class="grid gap-2 max-h-[26rem] overflow-auto pr-1">${top.map((m: any) => one(m) + kids(m.id).map((k: any) => one(k, true)).join('')).join('') || '<p class="mut text-[14px]">No messages yet. Say hello.</p>'}</div>
-      <form class="msgf mt-3 grid gap-2"><input type="hidden" name="parent_id" /><div class="repto mut text-[12.5px] hidden"></div><textarea name="body" rows="2" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea>
-      <div class="flex items-center gap-2"><label class="btn btn-ghost btn-sm cursor-pointer" title="Attach a file">📎<input type="file" name="file" hidden /></label><span class="fname mut text-[12.5px] truncate"></span><button class="btn btn-sm ml-auto">Send</button></div></form>`; };
+    return `<div class="card !p-5" data-pid="${p.id}"><div class="grid gap-2 max-h-[30rem] overflow-auto pr-1">${top.map((m: any) => one(m) + kids(m.id).map((k: any) => one(k, true)).join('')).join('') || '<p class="mut text-[14px]">No messages yet. Say hello.</p>'}</div>
+      <form class="msgf mt-4 grid gap-2"><input type="hidden" name="parent_id" /><div class="repto mut text-[12.5px] hidden"></div><textarea name="body" rows="3" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea>
+      <div class="flex items-center gap-2"><label class="btn btn-ghost btn-sm cursor-pointer" title="Attach a file">📎 Attach<input type="file" name="file" hidden /></label><span class="fname mut text-[12.5px] truncate"></span><button class="btn btn-sm ml-auto">Send</button></div></form></div>`; };
+  const invoices = () => `<div class="card !p-0 overflow-x-auto"><table class="ledger w-full" id="invs"><tr><th>Invoice</th><th>Item</th><th>Amount</th><th>Status</th><th></th></tr>${D.invoices.map((i: any) => `<tr><td class="tabular-nums">INV-${String(i.id).padStart(4, '0')}</td><td>${esc(i.label)}</td><td class="tabular-nums">${usd(i.amount)}</td><td>${pill(i.status)}</td><td class="text-right">${i.status === 'open' ? `<button class="btn btn-sm" data-pay="${i.id}">Pay ${usd(i.amount)}</button>` : `<span class="mut text-[13px]">${esc(i.paid_at?.slice(0, 10) || '')}</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">No invoices yet. Your deposit invoice appears here when you accept a proposal.</td></tr>'}</table></div>
+    <p class="mut text-[13.5px] mt-3">${D.payments ? 'Card payments are processed securely by Stripe.' : 'Online card payment is being set up. Your invoice is also emailed with bank-transfer details.'}</p>
+    <h2 class="h3 mt-10 mb-4">Care plan</h2>${(D.care || []).length ? `<div class="grid gap-3">${D.care.map((c: any) => `<div class="card !p-5 flex flex-wrap justify-between gap-3"><div><b>${esc(c.plan)}</b> <span class="mut">· ${esc(c.project || '')}</span><div class="mut text-[13px] mt-1">Since ${esc(c.created_at.slice(0, 10))}</div></div><div class="text-right"><div class="tabular-nums font-semibold">${usd(c.price)}/mo</div>${pill(c.status)}</div></div>`).join('')}</div>` : empty('No care plan', 'After launch you can add hosting, updates and support on a monthly plan.', '<a href="/services/care-plans" class="btn btn-ghost btn-sm mt-4">See care plans</a>')}`;
+  const settings = () => `<form id="sf" class="card !p-6 grid gap-3 max-w-xl" novalidate><h2 class="h3">Profile</h2>
+    <label for="sn" class="font-medium text-[14px]">Full name</label><input id="sn" name="name" autocomplete="name" value="${esc(D.user.name || D.user.rawName || '')}" ${DEMO() ? 'disabled' : ''} />
+    <label for="sc" class="font-medium text-[14px]">Company</label><input id="sc" name="company" autocomplete="organization" value="${esc(D.user.company || '')}" ${DEMO() ? 'disabled' : ''} />
+    <label for="se" class="font-medium text-[14px]">Email</label><input id="se" value="${esc(D.user.email)}" disabled /><span class="mut text-[12.5px] -mt-1">To change your email, message us from the Messages tab.</span>
+    <p id="serr" role="alert" class="text-[13.5px]" style="color:var(--bad)"></p><div class="flex gap-2">${DEMO() ? '<span class="mut text-[13.5px]">Settings are read-only in the demo.</span>' : '<button class="btn btn-sig">Save changes</button>'}</div></form>
+    <section class="card !p-6 mt-4 max-w-xl"><h2 class="text-[17px] font-semibold">Session</h2><p class="mut text-[14px] mt-1">Signed in as ${esc(D.user.email)}.</p><button class="btn btn-ghost btn-sm mt-4" id="out2">Sign out</button></section>`;
+  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approvals', files: 'Files', messages: 'Messages' };
+  function render() {
+    const p = proj(), pend = D.projects.reduce((a: number, x: any) => a + pendingOf(x), 0), open = D.invoices.filter((i: any) => i.status === 'open').length;
+    const badge: Record<string, number> = { approvals: pend, invoices: open };
+    $('pnav').innerHTML = TABS.map(([k, l, ic]) => `<a href="#/${k}${PID ? '/' + PID : ''}" ${TAB === k ? 'aria-current="page"' : ''} data-tab="${k}"><span aria-hidden="true">${ic}</span>${l}${badge[k] ? `<em aria-label="${badge[k]} pending">${badge[k]}</em>` : ''}</a>`).join('');
+    const perProj = !!TITLES[TAB];
+    $('crumb').innerHTML = `<li><a href="#/overview">Portal</a></li>${perProj && p ? `<li><a href="#/overview">${esc(p.name)}</a></li>` : ''}<li aria-current="page">${TABS.find((t) => t[0] === TAB)![1]}</li>`;
+    $('pswl').classList.toggle('hidden', !(perProj && D.projects.length > 1)); $('pswl').classList.toggle('flex', perProj && D.projects.length > 1);
+    ($('psw') as HTMLSelectElement).innerHTML = D.projects.map((x: any) => `<option value="${x.id}" ${p && x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    const head = (t: string, d: string) => `<header class="mb-6"><h2 class="h3">${t}</h2><p class="mut text-[14.5px] mt-1">${d}</p></header>`;
+    let h = '';
+    if (TAB === 'overview') h = `<div class="grid gap-8">${overview()}</div>`;
+    else if (perProj && !p) h = head(TITLES[TAB], '') + noProj(TAB === 'approvals' ? 'approvals' : TAB);
+    else if (TAB === 'timeline') h = head('Timeline', `${esc(p.name)} · ${p.progress}% complete`) + `<div class="card !p-6">${timeline(p)}</div>`;
+    else if (TAB === 'approvals') h = head('Approvals', 'Review what we shared and approve it, or ask for changes.') + delivs(p);
+    else if (TAB === 'files') h = head('Files', 'Everything shared on this project, both ways.') + files(p);
+    else if (TAB === 'messages') h = head('Messages', 'Threaded conversation with the studio. We reply within one business day.') + thread(p);
+    else if (TAB === 'invoices') h = head('Invoices & payments', 'Deposits, milestone payments and your care plan.') + invoices();
+    else h = head('Settings', 'Your profile and session.') + settings();
+    $('pv').innerHTML = h; bind();
+  }
+  function askName() { if (DEMO() || !D.user.needName) return; const dl = $('namedlg') as HTMLDialogElement; ($('nn') as HTMLInputElement).value = ''; ($('nc') as HTMLInputElement).value = D.user.company || ''; dl.showModal(); dl.addEventListener('cancel', (e) => e.preventDefault()); ($('nn') as HTMLInputElement).focus(); }
+  async function saveName(name: string, company: string, errEl: HTMLElement) {
+    const n = validName(name); if (!n) { errEl.textContent = 'Enter your full name (at least 2 letters, letters only).'; return false; }
+    try { await post('/api/me/profile', { name: n, company }); return true; } catch (e: any) { errEl.textContent = e.message; return false; } }
+  $('nf').addEventListener('submit', async (e) => { e.preventDefault(); const b = (e.target as HTMLFormElement).querySelector('button')!; b.disabled = true;
+    if (await saveName(($('nn') as HTMLInputElement).value, ($('nc') as HTMLInputElement).value, $('nerr'))) { ($('namedlg') as HTMLDialogElement).close(); toast('Thanks, ' + validName(($('nn') as HTMLInputElement).value).split(' ')[0] + '!'); await load(); } b.disabled = false; });
+  ($('psw') as HTMLSelectElement).addEventListener('change', (e) => go(TAB, +(e.target as HTMLSelectElement).value));
   async function load() {
     let r: Response; try { r = await fetch(B('/api/me'), { cache: 'no-store' }); } catch { $('boot').classList.add('hidden'); $('fail').classList.remove('hidden'); return; }
     $('boot').classList.add('hidden');
     if (r.status === 401) { if (DEMO()) { sessionStorage.removeItem('vs_demo'); } $('login').classList.remove('hidden'); return; }
     if (!r.ok) { $('fail').classList.remove('hidden'); return; }
-    const d = await r.json(); csrf = d.csrf; if (DEMO()) { $('demobar').classList.remove('hidden'); d.payments = false; $('out').textContent = 'Exit demo'; } $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
-    $('hi').textContent = `Welcome back, ${d.user.name || d.user.email.split('@')[0]}`;
-    const un = d.notifications.filter((n: any) => !n.read).length;
-    $('ntf').innerHTML = d.notifications.length ? `<div class="card !p-5"><div class="flex justify-between items-center"><h2 class="text-[17px] font-semibold flex items-center gap-2">🔔 Notifications ${un ? `<span class="badge8">${un} new</span>` : ''}</h2>${un ? '<button class="btn btn-ghost btn-sm" id="nread">Mark all read</button>' : ''}</div>
-      <ul class="ntf8 mt-3">${d.notifications.slice(0, 8).map((n: any) => `<li class="${n.read ? '' : 'new'}"><a href="${esc(n.href || '#')}"><b>${esc(n.title)}</b>${n.body ? ` <span class="mut">— ${esc(n.body)}</span>` : ''}</a><span class="mut text-[12px] shrink-0">${ago(n.created_at)}</span></li>`).join('')}</ul></div>` : '';
-    const rq = d.reviews.find((r: any) => r.status === 'requested');
-    $('review').innerHTML = rq ? `<form id="rvf" class="card !p-6 rv8" data-id="${rq.id}"><h2 class="h3">How did we do?</h2><p class="mut text-[14.5px] mt-1">Two minutes of honest feedback helps us improve${''} — and, only if you allow it, helps other buyers.</p>
-      <div class="stars8 mt-4" role="radiogroup" aria-label="Rating">${[5, 4, 3, 2, 1].map((i) => `<label><input type="radio" name="rating" value="${i}" required /><span aria-label="${i} stars">★</span></label>`).join('')}</div>
-      <textarea name="body" rows="3" required minlength="10" maxlength="2000" class="mt-3" placeholder="What went well? What could be better?"></textarea>
-      <div class="grid sm:grid-cols-2 gap-2 mt-2"><input name="name" placeholder="Name to show" value="${esc(d.user.name || '')}" /><input name="role" placeholder="Role & company (optional)" /></div>
-      <label class="flex gap-2 items-center text-[14px] mt-3"><input type="checkbox" name="consent" /> You may publish this as a testimonial on verishipped.com</label><button class="btn btn-sig mt-4">Send feedback</button></form>` : '';
-    $('props').innerHTML = d.proposals.length ? `<h2 class="h3 mb-4">Quotes &amp; proposals</h2>` + d.proposals.map((p: any) => `
-      <article class="card mb-3" id="proposals"><div class="flex flex-wrap justify-between gap-4"><div><div class="ptab">Proposal #${p.id} · ${esc(p.created_at.slice(0, 10))}</div><h3 class="text-[20px] font-semibold tracking-tight mt-1.5">${esc(p.title)}</h3></div>
-      <div class="text-right"><div class="text-[26px] font-semibold tracking-tight tabular-nums">${usd(p.amount)}</div><div class="mut text-[13px]">${esc(p.timeline || '')} · ${p.deposit_pct}% deposit</div></div></div>
-      <p class="mt-4 whitespace-pre-wrap text-[15px]" style="color:var(--txt2)">${esc(p.scope)}</p>
-      <div class="flex gap-2 items-center mt-6 pt-5 border-t" style="border-color:var(--line)">${p.status === 'sent' ? `<button class="btn btn-sig" data-acc="${p.id}">Accept proposal</button><button class="btn btn-ghost" data-dec="${p.id}">Decline</button>` : pill(p.status)}</div></article>`).join('') : '';
-    $('projs').innerHTML = `<h2 class="h3 mb-4">Projects</h2>` + (d.projects.length ? d.projects.map((p: any) => `
-      <article class="card mb-4" id="p${p.id}" data-pid="${p.id}"><div class="flex flex-wrap justify-between gap-4 items-start"><div><div class="ptab">VS-${String(p.id).padStart(4, '0')}</div><h3 class="text-[20px] font-semibold tracking-tight mt-1.5">${esc(p.name)}</h3></div>${pill(p.status)}</div>
-      <div class="mt-5"><div class="flex justify-between text-[13px] mut mb-2"><span>Progress</span><span class="tabular-nums">${p.progress}%</span></div><div class="h-1.5 rounded-full overflow-hidden" style="background:var(--bg2)"><div class="h-full rounded-full transition-all duration-700" style="width:${p.progress}%;background:var(--sig)"></div></div></div>
-      ${p.staging_url ? `<p class="mt-4 text-[14.5px]"><span class="mut">Staging:</span> <a class="underline" href="${esc(p.staging_url)}" target="_blank" rel="noopener">${esc(p.staging_url)}</a></p>` : ''}
-      <div class="pgrid8 mt-7 pt-6 border-t" style="border-color:var(--line)">
-        <div><div class="ptab mb-3">Timeline</div>${timeline(p)}</div>
-        <div><div class="ptab mb-3">Awaiting your approval</div>${delivs(p)}
-          <div class="ptab mb-3 mt-7">Shared files</div><ul class="grid">${p.files.map((f: any) => `<li class="flex justify-between gap-2 py-2 text-[14px]"><a class="underline truncate" href="/api/files/${f.id}">${esc(f.name)}</a><span class="mut text-[12.5px] shrink-0">${Math.max(1, Math.round(f.size / 1024))} KB · ${String(f.uploaded_by).startsWith('studio') ? 'from us' : 'from you'}</span></li>`).join('') || '<li class="mut text-[14px] py-1">No files yet.</li>'}</ul>
-          <form class="up mt-3 grid gap-2"><input type="file" name="file" required aria-label="Upload a file" class="!py-2 text-[13px]" /><button class="btn btn-ghost btn-sm justify-self-start">Upload file</button><span class="mut text-[12px]">Up to 1.5 MB per file.</span></form></div>
-        <div><div class="ptab mb-3">Conversation</div>${thread(p)}</div>
-      </div></article>`).join('') : '<div class="empty">No active projects yet. Accept a proposal above to start one.</div>');
-    $('invs').innerHTML = `<tr><th>Invoice</th><th>Item</th><th>Amount</th><th>Status</th><th></th></tr>` + (d.invoices.map((i: any) => `<tr><td class="tabular-nums">INV-${String(i.id).padStart(4, '0')}</td><td>${esc(i.label)}</td><td class="tabular-nums">${usd(i.amount)}</td><td>${pill(i.status)}</td><td class="text-right">${i.status === 'open' ? `<button class="btn btn-sm" data-pay="${i.id}">Pay ${usd(i.amount)}</button>` : `<span class="mut text-[13px]">${esc(i.paid_at?.slice(0, 10) || '')}</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">No invoices yet.</td></tr>');
-    $('payNote').textContent = d.payments ? 'Card payments are processed securely by Stripe.' : 'Online card payment is being set up. Your invoice is also emailed with bank-transfer details.';
-    bind();
+    D = await r.json(); csrf = D.csrf; if (DEMO()) { $('demobar').classList.remove('hidden'); D.payments = false; $('out').textContent = 'Exit demo'; if (!D.user.name) D.user.name = D.user.rawName || ''; }
+    $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
+    $('hi').textContent = `Welcome back, ${firstName()}`;
+    route(); render(); askName();
   }
   const withBusy = (b: HTMLElement, fn: () => Promise<any>) => async () => { b.setAttribute('aria-busy', 'true'); (b as HTMLButtonElement).disabled = true; try { await fn(); } catch (e: any) { toast(e.message, 'err'); } b.removeAttribute('aria-busy'); (b as HTMLButtonElement).disabled = false; };
   function bind() {
+    document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go!, +(b.dataset.p || 0) || undefined)));
     document.querySelectorAll<HTMLElement>('[data-acc]').forEach((b) => (b.onclick = () => { if (!confirm('Accept this proposal? This starts the project and issues the deposit invoice.')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.acc}/accept`); toast('Proposal accepted. Welcome aboard.'); await load(); })(); }));
     document.querySelectorAll<HTMLElement>('[data-dec]').forEach((b) => (b.onclick = () => { if (!confirm('Decline this proposal?')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.dec}/decline`); await load(); })(); }));
     document.querySelectorAll<HTMLElement>('[data-pay]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/invoices/${b.dataset.pay}/pay`); location.href = j.url; })));
     document.querySelectorAll<HTMLFormElement>('form.msgf').forEach((f) => { const fi = f.querySelector<HTMLInputElement>('input[type=file]')!; fi.onchange = () => (f.querySelector('.fname')!.textContent = fi.files?.[0]?.name || '');
-      f.onsubmit = (e) => { e.preventDefault(); const pid = f.closest<HTMLElement>('[data-pid]')!.dataset.pid; withBusy(f.querySelector('button.ml-auto')!, async () => { await post(`/api/projects/${pid}/thread`, null, new FormData(f)); toast('Message sent'); await load(); })(); }; });
+      f.onsubmit = (e) => { e.preventDefault(); const pid = f.closest<HTMLElement>('[data-pid]')!.dataset.pid; if (!(f.elements.namedItem('body') as HTMLTextAreaElement).value.trim() && !fi.files?.length) { toast('Write a message or attach a file', 'err'); return; } withBusy(f.querySelector('button.ml-auto')!, async () => { await post(`/api/projects/${pid}/thread`, null, new FormData(f)); toast('Message sent'); await load(); })(); }; });
     document.querySelectorAll<HTMLElement>('[data-rep]').forEach((b) => (b.onclick = () => { const f = b.closest('[data-pid]')!.querySelector<HTMLFormElement>('form.msgf')!; (f.elements.namedItem('parent_id') as HTMLInputElement).value = b.dataset.rep!; const r = f.querySelector('.repto')!; r.classList.remove('hidden'); r.textContent = 'Replying in thread'; f.querySelector('textarea')!.focus(); }));
-    document.querySelectorAll<HTMLElement>('[data-ok]').forEach((b) => (b.onclick = withBusy(b, async () => { await post(`/api/deliverables/${b.dataset.ok}/decide`, { status: 'approved' }); toast('Approved — thank you!'); await load(); })));
+    document.querySelectorAll<HTMLElement>('[data-ok]').forEach((b) => (b.onclick = withBusy(b, async () => { await post(`/api/deliverables/${b.dataset.ok}/decide`, { status: 'approved' }); toast('Approved, thank you!'); await load(); })));
     document.querySelectorAll<HTMLElement>('[data-chg]').forEach((b) => (b.onclick = () => { const c = prompt('What should we change?'); if (!c) return; withBusy(b, async () => { await post(`/api/deliverables/${b.dataset.chg}/decide`, { status: 'changes', comment: c }); toast('Change request sent'); await load(); })(); }));
     document.getElementById('nread')?.addEventListener('click', async () => { await post('/api/notifications/read'); await load(); });
+    document.getElementById('out2')?.addEventListener('click', () => $('out').click());
     const rv = document.getElementById('rvf') as HTMLFormElement | null; if (rv) rv.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(rv); withBusy(rv.querySelector('button')!, async () => { await post(`/api/reviews/${rv.dataset.id}`, { rating: fd.get('rating'), body: fd.get('body'), name: fd.get('name'), role: fd.get('role'), consent: !!fd.get('consent') }); toast('Thank you for the feedback!'); await load(); })(); };
-    document.querySelectorAll<HTMLFormElement>('form.up').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const pid = f.closest<HTMLElement>('[data-pid]')!.dataset.pid; withBusy(f.querySelector('button')!, async () => { await post(`/api/projects/${pid}/files`, null, new FormData(f)); toast('File uploaded'); await load(); })(); }));
+    document.querySelectorAll<HTMLFormElement>('form.up').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); withBusy(f.querySelector('button')!, async () => { await post(`/api/projects/${f.dataset.pid}/files`, null, new FormData(f)); toast('File uploaded'); await load(); })(); }));
+    const sf = document.getElementById('sf') as HTMLFormElement | null; if (sf && !DEMO()) sf.onsubmit = (e) => { e.preventDefault(); $('serr').textContent = ''; withBusy(sf.querySelector('button')!, async () => { if (await saveName(($('sn') as HTMLInputElement).value, ($('sc') as HTMLInputElement).value, $('serr'))) { toast('Profile saved'); await load(); } })(); };
   }
-  if (q.get('demo') === 'client' && !DEMO()) $('cdemo').click(); else load();
+  if (q.get('logout')) { (async () => { await fetch('/api/me').then((r) => r.json()).then((j) => j.csrf && fetch('/api/auth/logout', { method: 'POST', headers: { 'x-csrf': j.csrf } })).catch(() => {}); document.cookie = 'vs_in=; Path=/; Max-Age=0'; location.replace('/portal'); })(); }
+  else if (q.get('demo') === 'client' && !DEMO()) $('cdemo').click(); else load();
 </script>

@@ -1,5 +1,5 @@
 // v8: attachments, brief wizard, availability-driven booking, portal approvals/threads/notifications/reviews
-import { json, clip, isEmail, rateLimit, notify, rand, session } from './util.js';
+import { json, clip, isEmail, rateLimit, notify, rand, session, cleanName, NAME_ERR } from './util.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const MAXF = 1.5 * 1024 * 1024;
@@ -75,8 +75,8 @@ export async function public8(p, m, req, env, ip, body) {
   }
   if (p === 'brief' && m === 'POST') {
     const d = await body(req, 30000); if (d._gotcha) return json({ ok: true });
-    const email = clip(d.email, 200).trim().toLowerCase(), name = clip(d.name, 120).trim();
-    if (!name || !isEmail(email)) return bad('Name and a valid email are required');
+    const email = clip(d.email, 200).trim().toLowerCase(), name = cleanName(d.name);
+    if (!name) return bad(NAME_ERR); if (!isEmail(email)) return bad('Enter a valid email');
     if (!(await rateLimit(env, `brief:${ip}`, 5, 3600))) return bad('Too many requests, try later', 429);
     const feats = (Array.isArray(d.features) ? d.features : []).slice(0, 30).map((x) => clip(x, 60)), e = d.estimate || {};
     const est = e.low ? `$${int(e.low).toLocaleString('en-US')}–$${int(e.high).toLocaleString('en-US')} · ~${int(e.weeks)} weeks` : '';

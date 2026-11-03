@@ -1,4 +1,4 @@
-import { json, clip } from './util.js';
+import { json, clip, bizTz, tzOffsetMin, localDay } from './util.js';
 const bad = (e, s = 400) => json({ ok: false, error: e }, s);
 const int = (v) => Number.parseInt(v, 10) || 0;
 const all = (env, s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
@@ -98,10 +98,10 @@ async function seoAudit(env, origin) {
 }
 // ---------- dashboard data ----------
 async function v6data(env) {
-  const now = new Date().toISOString();
+  const now = new Date().toISOString(), tz = await bizTz(env), off = tzOffsetMin(tz), mod = `${off >= 0 ? '+' : ''}${off} minutes`, today = localDay(tz);
   const [tasks, keywords, content, campaigns, checklist, daily, sources, camp, funnelRaw, conv, uniq, ai, monthly, leadDaily] = await Promise.all([
     all(env, 'SELECT * FROM tasks ORDER BY done, COALESCE(due,\'9999\'), id DESC LIMIT 200'), all(env, 'SELECT * FROM keywords ORDER BY id DESC'), all(env, 'SELECT * FROM content ORDER BY COALESCE(day,\'9999\')'), all(env, 'SELECT * FROM campaigns ORDER BY id DESC'), all(env, 'SELECT * FROM checklist'),
-    all(env, `SELECT day, SUM(kind='view') views, SUM(kind LIKE 'conv:%') conv, COUNT(DISTINCT sid) visitors FROM events WHERE day>=date('now','-29 day') GROUP BY day ORDER BY day`),
+    all(env, `SELECT date(created_at, ?) day, SUM(kind='view') views, SUM(kind LIKE 'conv:%') conv, COUNT(DISTINCT sid) visitors FROM events WHERE created_at>=datetime('now','-31 day') GROUP BY 1 ORDER BY 1`, mod),
     all(env, `SELECT COALESCE(NULLIF(utm_source,''),NULLIF(ref,''),'direct') src, COUNT(*) n FROM events WHERE kind='view' AND day>=date('now','-29 day') GROUP BY 1 ORDER BY n DESC LIMIT 8`),
     all(env, `SELECT utm_campaign c, utm_source s, utm_medium m, SUM(kind='view') views, SUM(kind LIKE 'conv:%') conv, COUNT(DISTINCT sid) visitors FROM events WHERE COALESCE(utm_campaign,'')<>'' GROUP BY 1,2,3 ORDER BY views DESC LIMIT 20`),
     one(env, `SELECT COUNT(DISTINCT sid) a, COUNT(DISTINCT CASE WHEN path LIKE '/pricing%' OR path LIKE '/services%' THEN sid END) b, COUNT(DISTINCT CASE WHEN path LIKE '/start%' OR path LIKE '/contact%' THEN sid END) c, COUNT(DISTINCT CASE WHEN kind LIKE 'conv:%' THEN sid END) d FROM events WHERE day>=date('now','-29 day') AND sid IS NOT NULL`),
@@ -109,7 +109,7 @@ async function v6data(env) {
     one(env, `SELECT COUNT(DISTINCT sid) n FROM events WHERE day>=date('now','-29 day')`),
     all(env, 'SELECT q, a, tools, created_at FROM ai_log ORDER BY id DESC LIMIT 8'),
     all(env, `SELECT substr(COALESCE(paid_at,created_at),1,7) m, SUM(CASE WHEN status='paid' THEN amount ELSE 0 END) paid, SUM(CASE WHEN status='open' THEN amount ELSE 0 END) open FROM invoices GROUP BY 1 ORDER BY 1 DESC LIMIT 12`),
-    all(env, `SELECT substr(created_at,1,10) day, COUNT(*) n FROM leads WHERE created_at>=datetime('now','-29 day') GROUP BY 1`),
+    all(env, `SELECT date(created_at, ?) day, COUNT(*) n FROM leads WHERE created_at>=datetime('now','-31 day') GROUP BY 1`, mod),
   ]);
   const notes = [];
   (await all(env, `SELECT name,email,source,created_at FROM leads WHERE created_at>=datetime('now','-2 day') ORDER BY id DESC LIMIT 6`)).forEach((l) => notes.push({ kind: 'lead', title: `New lead: ${l.name || l.email}`, detail: `via ${l.source || 'site'}`, at: l.created_at, href: '#pipeline' }));
@@ -117,7 +117,7 @@ async function v6data(env) {
   (await all(env, `SELECT title,due FROM tasks WHERE done=0 AND due IS NOT NULL AND due<? ORDER BY due LIMIT 6`, now.slice(0, 10))).forEach((t) => notes.push({ kind: 'task', title: `Overdue: ${t.title}`, detail: `due ${t.due}`, at: t.due, href: '#tasks' }));
   (await all(env, `SELECT i.label,i.amount,i.created_at,u.email FROM invoices i JOIN users u ON u.id=i.user_id WHERE i.status='open' AND i.created_at<datetime('now','-7 day') LIMIT 6`)).forEach((i) => notes.push({ kind: 'invoice', title: `Invoice unpaid 7+ days: $${i.amount}`, detail: i.email, at: i.created_at, href: '#invoices' }));
   (await all(env, `SELECT m.project_id, m.body, m.created_at, p.name FROM messages m JOIN projects p ON p.id=m.project_id WHERE m.id IN (SELECT MAX(id) FROM messages GROUP BY project_id) AND m.author<>'VeriShipped' LIMIT 6`)).forEach((m) => notes.push({ kind: 'message', title: `Client waiting on a reply: ${m.name}`, detail: m.body.slice(0, 80), at: m.created_at, href: '#projects' }));
-  return json({ ok: true, tasks, keywords, content, campaigns, checklist, ai, monthly, leadDaily, notifications: notes, analytics: { daily, sources, campaigns: camp, funnel: funnelRaw || {}, conversions: conv, visitors: uniq?.n || 0 } });
+  return json({ ok: true, tz, today, tzOffset: off, tasks, keywords, content, campaigns, checklist, ai, monthly, leadDaily, notifications: notes, analytics: { daily, sources, campaigns: camp, funnel: funnelRaw || {}, conversions: conv, visitors: uniq?.n || 0 } });
 }
 export async function admin6(a, seg, m, req, env, origin, body) {
   if (a === 'v6' && m === 'GET') return v6data(env);

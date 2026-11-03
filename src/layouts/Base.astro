@@ -5,6 +5,7 @@ import '../styles/global.css';
 import '../styles/v6.css';
 import '../styles/v11.css';
 import '../styles/v13.css';
+import '../styles/v15.css';
 import { site, contact } from '../data/site';
 import { services, pillars } from '../data/services';
 import { industries } from '../data/industries';
@@ -18,8 +19,9 @@ const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: '$299–$5,000', areaServed: 'Worldwide' };
 const nav = [['Services', '/services'], ['Industries', '/industries'], ['Demos', '/#demos'], ['Company', '/about'], ['Resources', '/resources']];
 const company = [['About us', '/about', 'Mission, values and standards'], ['Live demos', '/#demos', 'Working builds you can click through'], ['Engagement models', '/engagement-models', 'Fixed-price or milestone builds'], ['Technologies', '/technologies', 'Our stack, by category'], ['Process', '/process', 'How every project runs'], ['Contact', '/contact', 'Chat, brief or email']];
-const res = [['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Pricing', '/pricing', 'Published package prices'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample spec and launch checklist'], ['Pricing', '/pricing', 'Packages and estimator'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
+const res = [['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Pricing', '/pricing', 'Published package prices'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample spec and launch checklist'], ['Care plans', '/services/care-plans', 'Hosting, updates and support after launch'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
 const path = Astro.url.pathname;
+const solutions = [['Globe', 'Business websites', 'Sites that bring in enquiries', '/services/web-development'], ['AppWindow', 'Web apps & MVPs', 'Logins, dashboards, payments', '/services/saas-mvp'], ['Smartphone', 'Mobile apps', 'iOS and Android, one codebase', '/services/mobile-apps'], ['ShoppingBag', 'E-commerce stores', 'Shopify, WooCommerce or custom', '/services/ecommerce'], ['LayoutDashboard', 'Custom software & portals', 'Booking systems, CRMs, tools', '/services/custom-software'], ['Sparkles', 'AI features, built in', 'Assistants and automation', '/services/ai-integration']];
 const year = new Date().getFullYear();
 ---
 <!doctype html>
@@ -54,17 +56,18 @@ const year = new Date().getFullYear();
         </div><div class="mfoot"><span class="mut">Fixed prices, published. Every service from a written spec.</span><a href="/services" class="nl">All services →</a><a href="/engagement-models" class="nl">Engagement models →</a></div></div></div>
       <div class="mi"><a href="/industries" aria-haspopup="true" aria-current={path.startsWith('/industries') ? 'page' : undefined}>Industries <Icon name="ChevronDown" size={13} /></a>
         <div class="mp mp-ind" role="menu"><div class="num mb-3">Industries we build for</div><ul class="ind13">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="it13"><span class="it13i"><Icon name={x.icon} size={20} /></span><b>{x.name}</b></a></li>)}</ul><div class="mfoot"><span class="mut">Concept builds with sample data for every industry.</span><a href="/industries" class="nl">All industries →</a></div></div></div>
-      <div class="mi"><a href="/#build">Solutions</a></div>
+      <div class="mi"><a href="/#build" aria-haspopup="true">Solutions <Icon name="ChevronDown" size={13} /></a>
+        <div class="mp" role="menu"><div class="num mb-3">What we build</div><ul class="grid grid-cols-2 gap-1 w-[560px]">{solutions.map(([ic, l, d, h]) => <li><a href={h} class="ml"><span class="mic"><Icon name={ic} size={16} /></span><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul><div class="mfoot"><span class="mut">Full builds only, from a written spec.</span><a href="/#build" class="nl">Compare all →</a></div></div></div>
       <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/process'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={13} /></a>
         <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[520px]">{company.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
       <div class="mi"><a href="/resources" aria-haspopup="true" aria-current={['/resources', '/blog', '/credits'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Resources <Icon name="ChevronDown" size={13} /></a>
         <div class="mp mp-r" role="menu"><ul class="grid gap-1 w-[300px]">{res.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
     </nav>
     <div class="flex items-center gap-1">
-      <button class="curb tag !h-7 hover:!text-[var(--txt)] mr-1 cursor-pointer" aria-label="Switch prices between USD and PKR" title="Show prices in USD or PKR">USD</button>
+      <button class="curw tag !h-7 hover:!text-[var(--txt)] mr-1 cursor-pointer inline-flex items-center gap-1" aria-label="Currency: switch prices between USD and PKR" title="Show prices in USD or PKR"><span class="sr-only">Currency: </span><span class="curb">USD</span><Icon name="ChevronsUpDown" size={12} /></button>
       
-      <a href="/portal" class="nl text-[14px] px-3 hidden md:inline">Client login</a>
-      <button class="btn btn-sm btn-ghost hidden md:inline-flex" data-ask=""><Icon name="MessageSquareText" size={14} />Quick question</button><a href="/start" class="btn btn-sm btn-sig mag8 hidden sm:inline-flex">Start a project <Icon name="ArrowRight" size={14} class="arr" /></a>
+      <a href="/portal" id="acctLogin" class="nl text-[14px] px-3 hidden md:inline">Client login</a><div id="acct" class="acct15 hidden"><button type="button" id="acctBtn" class="nl text-[14px] px-3 inline-flex items-center gap-1.5" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><span class="acct15-av" aria-hidden="true"></span><span>My portal</span><Icon name="ChevronDown" size={13} /></button><div id="acctMenu" class="acct15-m" role="menu" hidden><div class="acct15-n mut text-[12.5px] px-3 pt-2 pb-1">Signed in as <b id="acctName"></b></div><a role="menuitem" href="/portal">Overview</a><a role="menuitem" href="/portal#/messages">Messages</a><a role="menuitem" href="/portal#/invoices">Invoices</a><a role="menuitem" href="/portal#/settings">Settings</a><a role="menuitem" href="/portal?logout=1">Sign out</a></div></div>
+      <button class="qq15 hidden md:inline-flex" data-ask=""><Icon name="MessageSquareText" size={14} />Quick question</button><a href="/start" class="btn btn-sm btn-sig mag8 hidden sm:inline-flex">Start a project <Icon name="ArrowRight" size={14} class="arr" /></a>
       <button id="menuBtn" class="burger w-9 h-9 grid place-items-center rounded-lg lg:hidden hover:bg-[var(--bg2)]" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="block"><span></span><span></span></span></button>
     </div>
   </div>
@@ -74,12 +77,12 @@ const year = new Date().getFullYear();
     <a href="/#build" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Solutions</a>
     <details class="acc"><summary>Company</summary><div>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
     <details class="acc"><summary>Resources</summary><div>{res.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    {[['Pricing', '/pricing'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
+    {[['Pricing', '/pricing'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} data-login={l === 'Client login' ? '' : undefined} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
     <a href="/start" class="btn btn-sig mt-5">Start a project</a><button class="btn mt-2" data-ask="">Quick question</button>
   </nav>
 </header>
 <main id="main"><slot /></main>
-<nav class="tb11" aria-label="Quick actions"><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Chat</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
+<nav class="tb11" aria-label="Quick actions"><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
 <footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)">
   <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">
@@ -140,6 +143,16 @@ const year = new Date().getFullYear();
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && mn.classList.contains('open')) { setM(false); mb.focus(); } });
   mn.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setM(false); });
   mb.addEventListener('click', () => { const o = mn.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); mb.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
+  // signed-in hint (non-secret cookie set at sign-in) → account menu instead of "Client login"
+  { const m = document.cookie.match(/(?:^|; )vs_in=([^;]*)/), nm = m && m[1] ? decodeURIComponent(m[1]) : '';
+    if (nm) { const ac = document.getElementById('acct')!, bt = document.getElementById('acctBtn')!, mu = document.getElementById('acctMenu')!;
+      document.getElementById('acctLogin')!.remove(); ac.classList.remove('hidden'); ac.classList.add('hidden', 'md:block');
+      const first = nm === '1' ? '' : nm.split(' ')[0]; document.getElementById('acctName')!.textContent = nm === '1' ? 'your account' : nm; (ac.querySelector('.acct15-av') as HTMLElement).textContent = (first[0] || '•').toUpperCase();
+      document.querySelectorAll<HTMLAnchorElement>('[data-login]').forEach((a) => (a.textContent = 'My portal'));
+      const set = (o: boolean) => { mu.hidden = !o; bt.setAttribute('aria-expanded', String(o)); };
+      bt.addEventListener('click', (e) => { e.stopPropagation(); set(mu.hidden); });
+      document.addEventListener('click', (e) => { if (!ac.contains(e.target as Node)) set(false); });
+      ac.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); bt.focus(); } }); } }
   // currency
   const RATE = 280, cbs = document.querySelectorAll<HTMLElement>('.curb');
   const r1k = (n: number) => Math.round((n * RATE) / 1000) * 1000;
@@ -147,10 +160,10 @@ const year = new Date().getFullYear();
   function applyCur(c: string) {
     document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0;
       e.textContent = b ? `${fmtM(a, c)}–${c === 'PKR' ? r1k(b).toLocaleString('en-PK') : b.toLocaleString('en-US')}` : fmtM(a, c); e.title = c === 'PKR' ? `Indicative, at Rs ${RATE} per USD. Invoiced in USD or PKR.` : ''; });
-    cbs.forEach((b) => (b.textContent = c)); root.dataset.cur = c;
+    cbs.forEach((b) => { b.textContent = c; b.closest('button')?.setAttribute('aria-label', `Currency: ${c}. Switch to ${c === 'USD' ? 'PKR' : 'USD'}`); }); root.dataset.cur = c;
   }
   let cur = localStorage.getItem('cur') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PKR' : 'USD'); applyCur(cur);
-  cbs.forEach((b) => b.addEventListener('click', () => { cur = cur === 'USD' ? 'PKR' : 'USD'; localStorage.setItem('cur', cur); applyCur(cur); document.dispatchEvent(new Event('vs:cur')); }));
+  cbs.forEach((b) => (b.closest('button') || b).addEventListener('click', () => { cur = cur === 'USD' ? 'PKR' : 'USD'; localStorage.setItem('cur', cur); applyCur(cur); document.dispatchEvent(new Event('vs:cur')); }));
   // newsletter
   const nl = document.getElementById('nlF') as HTMLFormElement;
   nl.addEventListener('submit', async (e) => { e.preventDefault(); const em = nl.email as unknown as HTMLInputElement; const b = nl.querySelector('button')!;

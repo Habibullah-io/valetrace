@@ -49,14 +49,14 @@ function parse(text: string, final = false) {
 }
 
 // ---------- DOM ----------
-const root = document.createElement('div'); root.id = 'vsChat'; root.className = 'vc'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'false'); root.setAttribute('aria-label', 'VeriShipped assistant'); root.hidden = true;
+const root = document.createElement('div'); root.id = 'vsChat'; root.className = 'vc'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'false'); root.setAttribute('aria-label', 'Quick question'); root.hidden = true;
 root.innerHTML = `
 <div class="vc-head">
   <div class="vc-av">${LOGO}</div>
-  <div class="vc-ttl"><div class="vc-name">VeriShipped</div><div class="vc-sub"><span class="vc-dot"></span>Assistant · Text-only · written replies within 1 business day</div></div>
+  <div class="vc-ttl"><div class="vc-name">Quick question</div><div class="vc-sub"><span class="vc-dot"></span>Assistant · Text-only · written replies within 1 business day</div></div>
   <button class="vc-ib" data-a="new" title="New conversation" aria-label="Start a new conversation">${ic(I.new)}</button>
-  <button class="vc-ib vc-hide-m" data-a="exp" title="Expand" aria-label="Expand chat">${ic(I.exp)}</button>
-  <button class="vc-ib" data-a="close" title="Minimise (Esc) — your conversation is kept" aria-label="Minimise chat">${ic(I.x)}</button>
+  <button class="vc-ib vc-hide-m" data-a="exp" title="Expand" aria-label="Expand Quick question">${ic(I.exp)}</button>
+  <button class="vc-ib" data-a="close" title="Minimise (Esc) — your conversation is kept" aria-label="Minimise Quick question">${ic(I.x)}</button>
 </div>
 <div class="vc-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="-1"></div>
 <form class="vc-form" novalidate>
