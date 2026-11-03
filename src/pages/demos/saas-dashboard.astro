@@ -5,7 +5,7 @@ import Demo from '../../layouts/Demo.astro';
 <style is:global>
 .l{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 36px)}@media(max-width:800px){.l{grid-template-columns:1fr}.sb{display:none}}
 .sb{border-right:1px solid #ffffff14;padding:24px 16px}.sb a{display:block;padding:9px 12px;border-radius:8px;color:#9aa3b5;text-decoration:none;font-size:14px}.sb a.on{background:#ffffff0d;color:#fff}
-.mn{padding:28px}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.mn{padding:28px;min-width:0}@media(max-width:600px){.mn{padding:16px}}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .rg button{background:#ffffff0a;border:1px solid #ffffff14;color:#c9cfdc;padding:7px 12px;border-radius:8px;margin-left:4px}.rg button.on{background:#6b5cff;border-color:#6b5cff;color:#fff}
 .k{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}@media(max-width:900px){.k{grid-template-columns:repeat(2,1fr)}}
 .c{background:#12151c;border:1px solid #ffffff12;border-radius:14px;padding:18px}.c small{color:#8b93a7}.c b{display:block;font-size:26px;margin-top:6px}.up{color:#3ccf8e;font-size:13px}
@@ -17,7 +17,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <main class="mn"><div class="top"><h1>Overview</h1><div class="rg" id="rg"><button data-n="7">7d</button><button data-n="30" class="on">30d</button><button data-n="90">90d</button></div></div>
 <div class="k" id="kpi"></div>
 <div class="c" style="position:relative"><small>Revenue (USD)</small><svg id="ch" viewBox="0 0 800 260" style="width:100%;height:auto;margin-top:10px"></svg><div id="tip"></div></div>
-<div class="c" style="margin-top:14px"><small>Top plans</small><table><thead><tr><th data-k="0">Plan</th><th data-k="1">Customers ↕</th><th data-k="2">MRR ↕</th><th>Share</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="c" style="margin-top:14px"><small>Top plans</small><div style="overflow-x:auto"><table><thead><tr><th data-k="0">Plan</th><th data-k="1">Customers ↕</th><th data-k="2">MRR ↕</th><th>Share</th></tr></thead><tbody id="tb"></tbody></table></div></div>
 </main></div>
 <script>
 let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
@@ -32,6 +32,6 @@ document.querySelectorAll<HTMLButtonElement>('#rg button').forEach(b=>b.onclick=
 draw(30);
 let rows:[string,number,number][]=[['Starter',412,8240],['Growth',236,18880],['Business',88,17600],['Enterprise',14,9800]];let dir=1;
 function tb(){const t=rows.reduce((a,r)=>a+r[2],0);document.getElementById('tb')!.innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>$${r[2].toLocaleString()}</td><td style="width:30%"><div class="bar" style="width:${(r[2]/t*100).toFixed(0)}%"></div></td></tr>`).join('')}
-document.querySelectorAll<HTMLElement>('th[data-k]').forEach(h=>h.onclick=()=>{const k=+h.dataset.k!;dir=-dir;rows.sort((a,b)=>(a[k]>b[k]?1:-1)*dir);tb()});tb();
+let sk=1;dir=-1;document.querySelectorAll<HTMLElement>('th[data-k]').forEach(h=>{h.tabIndex=0;h.setAttribute('role','button');h.style.cursor='pointer';const go=()=>{const k=+h.dataset.k!;dir=sk===k?-dir:(k===0?1:-1);sk=k;rows.sort((a,b)=>(a[k]>b[k]?1:-1)*dir);document.querySelectorAll('th[data-k]').forEach(x=>x.removeAttribute('aria-sort'));h.setAttribute('aria-sort',dir>0?'ascending':'descending');tb()};h.onclick=go;h.onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});tb();
 </script>
 </Demo>

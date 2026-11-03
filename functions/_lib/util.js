@@ -40,6 +40,7 @@ export const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e || '');
 export async function authed(req, env) {
   const h = req.headers.get('authorization') || ''; const pw = h.startsWith('Bearer ') ? h.slice(7) : '';
   if (!env.ADMIN_PASSWORD || !pw) return false;
+  if (env.ADMIN_EMAIL && (req.headers.get('x-admin-email') || '').trim().toLowerCase() !== String(env.ADMIN_EMAIL).toLowerCase()) return false;
   const enc = new TextEncoder(); const a = await crypto.subtle.digest('SHA-256', enc.encode(pw)); const b = await crypto.subtle.digest('SHA-256', enc.encode(env.ADMIN_PASSWORD));
   return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b) : btoa(String.fromCharCode(...new Uint8Array(a))) === btoa(String.fromCharCode(...new Uint8Array(b)));
 }

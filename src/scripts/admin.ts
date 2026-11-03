@@ -5,11 +5,12 @@ const usd = (n: any) => n == null || n === '' ? '—' : '$' + Number(n).toLocale
 const dt = (s: string) => esc((s || '').slice(0, 16).replace('T', ' '));
 let D: any = null, tab = location.hash.slice(1) || 'overview';
 const pw = () => sessionStorage.getItem('adm') || '';
+const ah = (): Record<string, string> => ({ authorization: 'Bearer ' + pw(), 'x-admin-email': sessionStorage.getItem('admem') || '' });
 const DEMO = () => sessionStorage.getItem('admdemo') === '1';
 const dapi = (u: string) => DEMO() ? u.replace('/api/', '/api/demo/') : u;
 const toast = (t: string) => { const e = $('toast'); e.innerHTML = ic('CircleCheck', 15) + '<span>' + esc(t) + '</span>'; e.classList.remove('hidden'); clearTimeout((e as any)._t); (e as any)._t = setTimeout(() => e.classList.add('hidden'), 2600); };
 async function api(path: string, b?: any, form?: FormData) {
-  const r = await fetch(dapi('/api/admin/' + path), { method: b || form ? 'POST' : 'GET', headers: { ...(DEMO() ? {} : { authorization: 'Bearer ' + pw() }), ...(form ? {} : { 'content-type': 'application/json' }) }, body: form || (b ? JSON.stringify(b) : undefined), cache: 'no-store' });
+  const r = await fetch(dapi('/api/admin/' + path), { method: b || form ? 'POST' : 'GET', headers: { ...(DEMO() ? {} : ah()), ...(form ? {} : { 'content-type': 'application/json' }) }, body: form || (b ? JSON.stringify(b) : undefined), cache: 'no-store' });
   const j = await r.json().catch(() => ({})); if (r.status === 401) { sessionStorage.removeItem('adm'); sessionStorage.removeItem('admdemo'); location.reload(); } if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j;
 }
 import { svg as ic } from '../lib/icon-client';
@@ -148,7 +149,7 @@ const B: any = {
     fm('.msg', (f, pid) => api('message', { project_id: pid, body: new FormData(f).get('body') }));
     fm('.invf', (f, pid) => api('invoice', { project_id: pid, label: new FormData(f).get('label'), amount: Number(new FormData(f).get('amount')) }));
     fm('.fup', (f, pid) => api('files/' + pid, null, new FormData(f)));
-    on('[data-file]', async (a) => { const r = await fetch(dapi('/api/files/' + a.dataset.file), { headers: { authorization: 'Bearer ' + pw() } }); const u = URL.createObjectURL(await r.blob()); const x = document.createElement('a'); x.href = u; x.download = a.textContent || 'file'; x.click(); });
+    on('[data-file]', async (a) => { const r = await fetch(dapi('/api/files/' + a.dataset.file), { headers: ah() }); const u = URL.createObjectURL(await r.blob()); const x = document.createElement('a'); x.href = u; x.download = a.textContent || 'file'; x.click(); });
   },
   invoices() { on('[data-void]', async (b) => { if (confirm('Void this invoice?')) { await api(`invoice/${b.dataset.void}/void`, {}); load(); } }); },
   bookings() { on('[data-bk]', async (b) => { await api('booking/' + b.dataset.bk, { status: b.dataset.s }); toast('Booking ' + b.dataset.s); load(); }); },
@@ -396,7 +397,7 @@ const B7: any = {
 Object.assign(V, V7); Object.assign(B, B7);
 // ===== v8: delivery, threads, attachments, availability, reviews, audit leads =====
 async function reload8() { Z = await api('v8'); D = await api('all'); render(); }
-async function dl(url: string, name: string) { const r = await fetch(dapi(url), { headers: { authorization: 'Bearer ' + pw() } }); if (!r.ok) return toast('Download failed'); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click(); }
+async function dl(url: string, name: string) { const r = await fetch(dapi(url), { headers: ah() }); if (!r.ok) return toast('Download failed'); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click(); }
 const kb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 const ctxL: any = { quote: 'Project brief', lead: 'Contact form', chat: 'AI chat', booking: 'Booking', pending: 'Unlinked' };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -462,7 +463,7 @@ document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).close
 $('mside').onclick = () => $('side').classList.toggle('open');
 addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && D) { e.preventDefault(); go('assistant'); } });
 
-$('lgf').addEventListener('submit', (e) => { e.preventDefault(); sessionStorage.setItem('adm', ($('pw') as HTMLInputElement).value); load(); });
+$('lgf').addEventListener('submit', (e) => { e.preventDefault(); sessionStorage.setItem('admem', ($('aem') as HTMLInputElement).value.trim()); sessionStorage.setItem('adm', ($('pw') as HTMLInputElement).value); load(); });
 $('rf').onclick = () => load().then(() => toast('Refreshed')); $('lo').onclick = async () => { if (DEMO()) await fetch('/api/demo/end', { method: 'POST' }).catch(() => {}); sessionStorage.removeItem('adm'); sessionStorage.removeItem('admdemo'); location.reload(); };
 $('admdemo').addEventListener('click', async () => { const r = await fetch('/api/demo/start?role=admin', { method: 'POST' }); if (!r.ok) { $('er').textContent = 'Demo is unavailable right now.'; return; } sessionStorage.removeItem('adm'); sessionStorage.setItem('admdemo', '1'); load(); });
 $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) $('modal').classList.add('hidden'); });

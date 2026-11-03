@@ -18,7 +18,7 @@ const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: '$299–$5,000', areaServed: 'Worldwide' };
 const nav = [['Services', '/services'], ['Industries', '/industries'], ['Demos', '/#demos'], ['Company', '/about'], ['Resources', '/resources']];
 const company = [['About us', '/about', 'Mission, values and standards'], ['Live demos', '/#demos', 'Working builds you can click through'], ['Engagement models', '/engagement-models', 'Fixed-price or milestone builds'], ['Technologies', '/technologies', 'Our stack, by category'], ['Process', '/process', 'How every project runs'], ['Contact', '/contact', 'Chat, brief or email']];
-const res = [['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Cost calculator', '/calculator', 'Price and timeline in seconds'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample spec and launch checklist'], ['Pricing', '/pricing', 'Packages and estimator'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
+const res = [['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Pricing', '/pricing', 'Published package prices'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample spec and launch checklist'], ['Pricing', '/pricing', 'Packages and estimator'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
 const path = Astro.url.pathname;
 const year = new Date().getFullYear();
 ---
@@ -64,7 +64,7 @@ const year = new Date().getFullYear();
       <button class="curb tag !h-7 hover:!text-[var(--txt)] mr-1 cursor-pointer" aria-label="Switch prices between USD and PKR" title="Show prices in USD or PKR">USD</button>
       
       <a href="/portal" class="nl text-[14px] px-3 hidden md:inline">Client login</a>
-      <button class="btn btn-sm btn-ghost hidden md:inline-flex" data-ask=""><Icon name="MessageSquareText" size={14} />Chat</button><a href="/start" class="btn btn-sm btn-sig mag8 hidden sm:inline-flex">Start a project <Icon name="ArrowRight" size={14} class="arr" /></a>
+      <button class="btn btn-sm btn-ghost hidden md:inline-flex" data-ask=""><Icon name="MessageSquareText" size={14} />Quick question</button><a href="/start" class="btn btn-sm btn-sig mag8 hidden sm:inline-flex">Start a project <Icon name="ArrowRight" size={14} class="arr" /></a>
       <button id="menuBtn" class="burger w-9 h-9 grid place-items-center rounded-lg lg:hidden hover:bg-[var(--bg2)]" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="block"><span></span><span></span></span></button>
     </div>
   </div>
@@ -74,8 +74,8 @@ const year = new Date().getFullYear();
     <a href="/#build" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Solutions</a>
     <details class="acc"><summary>Company</summary><div>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
     <details class="acc"><summary>Resources</summary><div>{res.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    {[['Cost calculator', '/calculator'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
-    <button class="btn btn-sig mt-5" data-ask="">Chat about your project</button><a href="/start" class="btn mt-2">Send a project brief</a>
+    {[['Pricing', '/pricing'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
+    <a href="/start" class="btn btn-sig mt-5">Start a project</a><button class="btn mt-2" data-ask="">Quick question</button>
   </nav>
 </header>
 <main id="main"><slot /></main>
@@ -92,15 +92,15 @@ const year = new Date().getFullYear();
         <button class="btn btn-sm btn-sig shrink-0">Subscribe</button>
       </form>
       <p class="mut text-[12.5px] mt-2">Monthly notes on launching and buying software. Unsubscribe anytime.</p>
-      <div class="flex gap-2 mt-6"><span class="tag"><span class="live !w-1.5 !h-1.5"></span>All systems normal</span><span class="tag">Deployed on the host you choose</span></div>
+      <div class="flex gap-2 mt-6"><span class="tag">Deployed on the host you choose</span></div>
     </div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5"><li><a class="nl" href="/about">About</a></li><li><a class="nl" href="/#demos">Live demos</a></li><li><a class="nl" href="/industries">Industries</a></li><li><a class="nl" href="/technologies">Technologies</a></li><li><a class="nl" href="/engagement-models">Engagement models</a></li><li><a class="nl" href="/resources">Resources</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><a class="nl" href="/calculator">Cost calculator</a></li><li><button class="nl" data-ask="">Chat with us</button></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
   </div>
   <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">VeriShipped</div></div>
-  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} {contact.legalName}</span><span>{contact.hours}</span></div>
+  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} VeriShipped. {contact.tradingNote}</span><span>{contact.hours}</span></div>
 </footer>
 
 <!-- cookie consent (only analytics; essential cookies are for sign-in) -->
@@ -113,7 +113,7 @@ const year = new Date().getFullYear();
 <!-- chat launcher (the assistant loads on first interaction) -->
 <button id="chatBtn" class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141418e6;color:#fff;border:1px solid #ffffff24;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000,0 0 40px -12px #ff4f0099" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
   <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
-  <span>Ask VeriShipped</span>
+  <span>Quick question</span>
 </button>
 
 <div id="prog8" aria-hidden="true"></div>
@@ -122,7 +122,7 @@ const year = new Date().getFullYear();
   <button class="exit8-x" aria-label="Close" data-x>×</button>
   <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a new build? Get a price in 30 seconds.</h2>
   <p class="mut text-[14.5px] mt-2">Pick what you need and see a fixed-price range. No sign-up.</p>
-  <a href="/pricing#estimator" class="btn btn-sig mt-5 w-full justify-center" data-x>Estimate my project</a>
+  <a href="/start" class="btn btn-sig mt-5 w-full justify-center" data-x>Start a project</a>
   <form id="ex8f" class="flex gap-2 mt-4" novalidate><input name="email" type="email" required placeholder="you@company.com" aria-label="Email for newsletter" class="flex-1" /><input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><button class="btn btn-ghost">Subscribe</button></form>
   <p class="mut text-[12px] mt-2">One email a month. Unsubscribe anytime.</p>
 </dialog>}

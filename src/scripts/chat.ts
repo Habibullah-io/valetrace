@@ -112,7 +112,7 @@ function card(kind: string, arg: string): HTMLElement {
     c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Package</span><span class="vc-tag">${esc(p.timeline)}</span></div>
       <div class="vc-cn">${esc(p.name)}</div><div class="vc-price" data-min="${p.min}" data-max="${p.max}">${range(p.min, p.max)}</div><p class="vc-cd">${esc(p.short)}</p>
       <ul class="vc-inc">${p.includes.slice(0, 4).map((x) => `<li>${ic(I.ok, 13)}${esc(x)}</li>`).join('')}</ul>
-      <div class="vc-acts"><a class="vc-btn" href="/quote?pkg=${p.slug}">Get a fixed quote</a><a class="vc-btn vc-gh" href="/services/${p.slug}">Details</a></div>`;
+      <div class="vc-acts"><a class="vc-btn" href="/start?package=${p.slug}">Start a project</a><a class="vc-btn vc-gh" href="/services/${p.slug}">Details</a></div>`;
   } else if (kind === 'book' || kind === 'brief') briefCard(c);
   else if (kind === 'lead') leadCard(c);
   else estCard(c);
@@ -139,13 +139,13 @@ function estCard(c: HTMLElement) {
     <div class="vc-seg" role="radiogroup" aria-label="Project type">${T.map(([k, l], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-t="${k}">${l}</button>`).join('')}</div>
     <div class="vc-opts">${X.map(([k, l]) => `<label><input type="checkbox" value="${k}"> ${l}</label>`).join('')}</div>
     <div class="vc-res"><span>Estimated range</span><b class="vc-price"></b><span class="vc-cd vc-wk"></span></div>
-    <div class="vc-acts"><a class="vc-btn" href="/quote">Get it fixed in writing</a><a class="vc-btn vc-gh" href="/pricing#estimator">Full estimator</a></div>`;
+    <div class="vc-acts"><a class="vc-btn" href="/start">Start a project</a><a class="vc-btn vc-gh" href="/pricing">See pricing</a></div>`;
   let t = 'site'; const out = c.querySelector('.vc-res b') as HTMLElement, wk = c.querySelector('.vc-wk') as HTMLElement;
   const calc = () => { const b = T.find((x) => x[0] === t)!; let lo = b[2], hi = b[3];
     c.querySelectorAll<HTMLInputElement>('.vc-opts input:checked').forEach((i) => { const x = X.find((y) => y[0] === i.value)!; lo += t === 'app' || t === 'mobile' ? 0 : x[2]; hi += t === 'app' || t === 'mobile' ? Math.round(x[3] / 3) : x[3]; });
     out.textContent = range(lo, hi); out.dataset.min = String(lo); out.dataset.max = String(hi);
-    wk.textContent = { site: '7–10 days', app: '3–5 weeks', mobile: '5–8 weeks', shop: '2–4 weeks' }[t] + ' · confirmed in writing';
-    (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/quote?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`; };
+    wk.textContent = { site: '5–7 days', app: '3–6 weeks', mobile: '5–8 weeks', shop: '2–4 weeks' }[t] + ' · confirmed in writing';
+    (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/start?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`; };
   c.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) { t = b.dataset.t!; c.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); calc(); } });
   c.addEventListener('change', calc); calc();
 }

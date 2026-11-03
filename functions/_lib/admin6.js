@@ -72,7 +72,7 @@ async function seoAudit(env, origin) {
   let paths = [];
   if (smi) { const maps = [...smi.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname); for (const sm of maps.slice(0, 3)) { const x = await get(sm); if (x) paths.push(...[...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)); } }
   const inMap = new Set(paths);
-  ['/', '/pricing/', '/book/', '/quote/', '/contact/'].forEach((p) => { if (!paths.includes(p)) paths.push(p); });
+  ['/', '/pricing/', '/start/', '/contact/'].forEach((p) => { if (!paths.includes(p)) paths.push(p); });
   paths = [...new Set(paths)].slice(0, 45);
   const pages = await Promise.all(paths.map(async (p) => {
     const h = await get(p); if (!h) return { path: p, error: 'fetch failed', score: 0, issues: ['Page did not load'] };
@@ -104,7 +104,7 @@ async function v6data(env) {
     all(env, `SELECT day, SUM(kind='view') views, SUM(kind LIKE 'conv:%') conv, COUNT(DISTINCT sid) visitors FROM events WHERE day>=date('now','-29 day') GROUP BY day ORDER BY day`),
     all(env, `SELECT COALESCE(NULLIF(utm_source,''),NULLIF(ref,''),'direct') src, COUNT(*) n FROM events WHERE kind='view' AND day>=date('now','-29 day') GROUP BY 1 ORDER BY n DESC LIMIT 8`),
     all(env, `SELECT utm_campaign c, utm_source s, utm_medium m, SUM(kind='view') views, SUM(kind LIKE 'conv:%') conv, COUNT(DISTINCT sid) visitors FROM events WHERE COALESCE(utm_campaign,'')<>'' GROUP BY 1,2,3 ORDER BY views DESC LIMIT 20`),
-    one(env, `SELECT COUNT(DISTINCT sid) a, COUNT(DISTINCT CASE WHEN path LIKE '/pricing%' OR path LIKE '/services%' THEN sid END) b, COUNT(DISTINCT CASE WHEN path LIKE '/quote%' OR path LIKE '/book%' OR path LIKE '/contact%' THEN sid END) c, COUNT(DISTINCT CASE WHEN kind LIKE 'conv:%' THEN sid END) d FROM events WHERE day>=date('now','-29 day') AND sid IS NOT NULL`),
+    one(env, `SELECT COUNT(DISTINCT sid) a, COUNT(DISTINCT CASE WHEN path LIKE '/pricing%' OR path LIKE '/services%' THEN sid END) b, COUNT(DISTINCT CASE WHEN path LIKE '/start%' OR path LIKE '/contact%' THEN sid END) c, COUNT(DISTINCT CASE WHEN kind LIKE 'conv:%' THEN sid END) d FROM events WHERE day>=date('now','-29 day') AND sid IS NOT NULL`),
     all(env, `SELECT kind, COUNT(*) n FROM events WHERE kind LIKE 'conv:%' AND day>=date('now','-29 day') GROUP BY kind`),
     one(env, `SELECT COUNT(DISTINCT sid) n FROM events WHERE day>=date('now','-29 day')`),
     all(env, 'SELECT q, a, tools, created_at FROM ai_log ORDER BY id DESC LIMIT 8'),

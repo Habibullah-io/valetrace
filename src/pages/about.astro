@@ -2,24 +2,22 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
-import Trust from '../components/Trust.astro';
 import CTA from '../components/CTA.astro';
-import { services } from '../data/services';
+import { packages } from '../data/site';
 import { industries } from '../data/industries';
 const values = [['Target', 'Write it down', 'Scope, price and acceptance criteria agreed in writing before work starts.'], ['CircleCheck', 'Prove it works', 'Tests, scans and staging links, not promises.'], ['KeyRound', 'Hand it over', 'Your repo, your accounts, your docs. No lock-in.'], ['Handshake', 'Be straight', 'Published prices, honest recommendations, even when they mean less work for us.']];
-const timeline = [['Founded', 'VeriShipped started as a project-first studio focused on verified, fixed-price builds.'], ['Platform', 'Client portal, proposals, invoicing and project briefs built in-house and used on every project.'], ['AI & marketing tooling', 'AI assistant, SEO audit and marketing suite added to our own operations.'], ['Today', `Full builds across ${industries.length} industries, serving clients globally and in Pakistan.`]];
+const timeline = [['Founded', 'VeriShipped started as a project-first studio focused on verified, fixed-price builds.'], ['Platform', 'Client portal, proposals, invoicing and project briefs built in-house, so every client project runs in one place.'], ['AI assistant', 'A chat assistant added to answer quick questions about prices, timelines and what we build.'], ['Today', `Full builds across ${industries.length} industries, serving clients globally and in Pakistan.`]];
 ---
 <Base title="About us" description="VeriShipped's mission, values, standards and live demos.">
   <section class="hero7 !min-h-[620px]"><div class="bg"><Photo k="m13/portal-timeline" eager sizes="100vw" /></div>
     <div class="wrap relative pb-16 pt-24"><div class="eyebrow">About us</div><h1 class="h1 mt-5 max-w-[18ch]" style="font-size:clamp(38px,5.2vw,70px);color:#fff">Software, verified before it ships.</h1><p class="lead mt-5 max-w-[60ch]">VeriShipped is a software development company building web, mobile, cloud and AI products for businesses worldwide and in Pakistan, with a fixed-price, test-first way of working.</p></div></section>
   <section class="sec"><div class="wrap grid lg:grid-cols-2 gap-12 items-center">
     <div><div class="eyebrow">Mission</div><h2 class="h2 mt-3">Make buying software predictable.</h2><p class="lead mt-5 !text-[17px]">Too many businesses pay for software that looks finished in a demo and fails with real users. Our mission is to replace that uncertainty with written specs, published prices, automated tests and complete handoffs.</p>
-      <div class="grid grid-cols-2 gap-4 mt-8"><div class="card"><div class="num">Service lines</div><div class="text-[34px] font-semibold mt-1">{services.length}</div></div><div class="card"><div class="num">Industries</div><div class="text-[34px] font-semibold mt-1">{industries.length}</div></div></div></div>
+      <div class="grid grid-cols-2 gap-4 mt-8"><div class="card"><div class="num">Fixed-price packages</div><div class="text-[34px] font-semibold mt-1">{packages.length}</div></div><div class="card"><div class="num">Industries</div><div class="text-[34px] font-semibold mt-1">{industries.length}</div></div></div></div>
     <div class="ph7 aspect-[4/3]"><Photo k="v9/code" sizes="50vw" /></div></div></section>
   <section class="sec"><div class="wrap"><div class="eyebrow">Values</div><h2 class="h2 mt-3">How we work</h2><div class="grid md:grid-cols-4 gap-4 mt-10">{values.map(([i, t, d]) => <div class="card"><span class="mic"><Icon name={i} size={16} /></span><h3 class="h3 mt-4">{t}</h3><p class="mut mt-2 text-[14.5px]">{d}</p></div>)}</div></div></section>
-  <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-10"><div class="lg:col-span-4"><div class="eyebrow">Our story</div><h2 class="h2 mt-3">Timeline</h2><p class="mut mt-3 text-[14.5px]">Milestones are described without dates or figures we can't verify yet.</p></div>
+  <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-10"><div class="lg:col-span-4"><div class="eyebrow">Our story</div><h2 class="h2 mt-3">Timeline</h2></div>
     <div class="lg:col-span-8 tline">{timeline.map(([t, d]) => <div><div class="font-semibold text-[17px]">{t}</div><p class="mut mt-1">{d}</p></div>)}</div></div></section>
-  <section class="sec !pt-0"><div class="wrap"><div class="eyebrow">Proof</div><h2 class="h2 mt-3">Working software, not a client list.</h2><p class="mut mt-3 max-w-[60ch]">We are a new studio, so we don't show logos or case studies we can't back up. Instead, try the working demos: the client portal and studio admin every build comes with, plus three small sample apps.</p><div class="flex flex-wrap gap-3 mt-6"><a href="/#demos" class="btn">See the live demos</a><a href="/portal?demo=client" class="btn btn-ghost">Open the client portal demo</a></div></div></section>
-  <section class="wrap"><Trust /></section>
+  <section class="sec !pt-0"><div class="wrap"><div class="eyebrow">Proof</div><h2 class="h2 mt-3">Working software, not a client list.</h2><p class="mut mt-3 max-w-[60ch]">The founder works on every project directly, there is no legacy codebase or account-management layer to pay for, and that lower overhead is why prices start at $299. Try the working demos: the client portal every client gets, plus three small sample apps.</p><div class="flex flex-wrap gap-3 mt-6"><a href="/#demos" class="btn">See the live demos</a><a href="/portal?demo=client" class="btn btn-ghost">Open the client portal demo</a></div></div></section>
   <CTA />
 </Base>

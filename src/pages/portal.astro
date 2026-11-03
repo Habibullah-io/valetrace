@@ -10,14 +10,14 @@ import Base from '../layouts/Base.astro';
     <div id="login" class="hidden mt-10 grid md:grid-cols-12 gap-8">
       <div class="md:col-span-5 md:col-start-1 card !p-7">
         <h2 class="h3">Sign in</h2>
-        <p class="mut text-[15px] mt-2">No password needed. Enter the email you use with us and we'll send a one-time sign-in link, valid for 30 minutes.</p>
+        <p id="devnote" class="hidden text-[13px] mt-3 rounded-[10px] px-3 py-2" style="background:#ff6a1f14;border:1px solid #ff6a1f55;color:#ffb58a" role="note"><b>Development sign-in.</b> Enter any email to open its portal. No link is sent.</p><p id="lintro" class="mut text-[15px] mt-2">No password needed. Enter the email you use with us and we'll send a one-time sign-in link, valid for 30 minutes.</p>
         <form id="lf" class="grid gap-3 mt-6" novalidate><label for="le" class="font-medium text-[14.5px]">Email</label><input id="le" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button class="btn btn-sig">Email me a sign-in link</button><div class="demo-or"><span>or</span></div><button type="button" id="cdemo" class="btn btn-ghost">Enter client demo</button><p class="mut text-[12.5px] -mt-1">See the project room with a fictional sample project. Read-only, no sign-up.</p>
           <p id="lerr" role="alert" class="text-[14px]" style="color:var(--bad)"></p>
           <div id="sent" class="hidden rounded-[var(--r)] p-4 text-[14.5px]" style="background:var(--bg2)" role="status"><b class="font-medium">Check your inbox.</b> <span class="mut">If that email has a project or proposal with us, a sign-in link is on its way. Look in spam if you don't see it within a minute.</span></div></form>
       </div>
       <div class="md:col-span-7 grid sm:grid-cols-2 gap-3 content-start">
         {[['Proposals', 'Review the spec and price, then accept online.'], ['Timeline & approvals', 'Follow milestones and approve deliverables in one click.'], ['Files & threads', 'Share files both ways and keep threaded conversations.'], ['Invoices', 'Pay securely by card or bank transfer.']].map(([t, d]) => <div class="card"><div class="font-medium">{t}</div><p class="mut text-[14px] mt-1">{d}</p></div>)}
-        <p class="mut text-[13.5px] sm:col-span-2 mt-2">Not a client yet? <a href="/quote" class="underline">Request a quote</a> and you'll get access with your proposal.</p>
+        <p class="mut text-[13.5px] sm:col-span-2 mt-2">Not a client yet? <a href="/start" class="underline">Start a project</a> and you'll get access with your proposal.</p>
       </div>
     </div>
 
@@ -47,13 +47,15 @@ import Base from '../layouts/Base.astro';
   const DEMO = () => sessionStorage.getItem('vs_demo') === 'client';
   const B = (u: string) => DEMO() ? u.replace('/api/', '/api/demo/') : u;
   const post = async (u: string, b?: any, form?: FormData) => { const r = await fetch(B(u), { method: 'POST', headers: form ? { 'x-csrf': csrf } : { 'content-type': 'application/json', 'x-csrf': csrf }, body: form || JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed. Please try again.'); return j; };
+  let DEVL = false; fetch('/api/auth/config').then((r) => r.json()).then((j) => { if (j.devEmail) { DEVL = true; $('devnote').classList.remove('hidden'); $('lintro').textContent = 'Enter your email to open your client portal.'; (document.querySelector('#lf .btn-sig') as HTMLElement).textContent = 'Sign in'; } }).catch(() => {});
   const q = new URLSearchParams(location.search);
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment received, thank you. It can take a moment to show as paid.');
   $('lf').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('le') as HTMLInputElement; $('lerr').textContent = '';
     if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); $('lerr').textContent = 'Enter a valid email address.'; em.focus(); return; } em.removeAttribute('aria-invalid');
     const btn = (e.target as HTMLFormElement).querySelector('button')!; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
-    try { const r = await fetch('/api/auth/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({}));
+    try { if (DEVL) { const r = await fetch('/api/auth/dev', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); location.href = '/portal'; return; }
+      const r = await fetch('/api/auth/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); $('sent').classList.remove('hidden'); }
     catch (er: any) { $('lerr').textContent = er.message; } btn.disabled = false; btn.removeAttribute('aria-busy'); });
   $('out').addEventListener('click', async () => { if (DEMO()) { await fetch('/api/demo/end', { method: 'POST' }).catch(() => {}); sessionStorage.removeItem('vs_demo'); } else await post('/api/auth/logout').catch(() => {}); location.href = '/portal'; });

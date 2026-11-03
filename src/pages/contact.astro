@@ -4,46 +4,20 @@ import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import { contact } from '../data/site';
 ---
-<Base title="Contact" description="Message VeriShipped by AI chat, project brief, client portal or email. Text-only, written replies within one business day.">
-  <PageHead eyebrow="Contact" title="Message us, in writing." dim="Text-only. Replies within one business day." />
-  <section class="sec" id="channels"><div class="wrap grid lg:grid-cols-12 gap-8">
-    <div class="lg:col-span-5 grid gap-3 content-start">
-      <button data-ask="" class="card card-h no-underline flex gap-4 items-start text-left w-full ch9"><span class="mic !w-9 !h-9 shrink-0"><Icon name="MessageSquareText" size={16} /></span><div><div class="font-medium">Chat now</div><div class="mut text-[14.5px]">Ask the AI assistant anything; leave a message for a written reply</div></div></button>
-      <a href="/start" class="card card-h no-underline flex gap-4 items-start text-left w-full"><span class="mic !w-9 !h-9 shrink-0"><Icon name="ClipboardList" size={16} /></span><div><div class="font-medium">Send a project brief</div><div class="mut text-[14.5px]">5 steps, instant estimate, attach files</div></div></a>
-      <a href="/portal" class="card card-h no-underline flex gap-4 items-start text-left w-full"><span class="mic !w-9 !h-9 shrink-0"><Icon name="FolderKanban" size={16} /></span><div><div class="font-medium">Client portal messages</div><div class="mut text-[14.5px]">Threaded messages and files for active projects</div></div></a>
-      <a href={`mailto:${contact.email}`} class="card card-h no-underline flex gap-4 items-start text-left w-full"><span class="mic !w-9 !h-9 shrink-0"><Icon name="AtSign" size={16} /></span><div><div class="font-medium">Email</div><div class="mut text-[14.5px]">{contact.email}</div></div></a>
-      <div class="card !py-4 text-[14px] flex gap-3 items-start" role="note"><Icon name="Info" size={16} class="mt-0.5 shrink-0" /><p class="mut">We work text-only by design: no phone, voice or video calls. Every question, decision and approval is written down, so nothing gets lost.</p></div>
-      <div class="card text-[14.5px] grid gap-2"><div><span class="mut">Hours:</span> {contact.hours}</div><div><span class="mut">Location:</span> {contact.location}</div></div>
+<Base title="Contact" description="Start a project with VeriShipped, ask a quick question in chat, or email us. Written replies within one business day.">
+  <PageHead eyebrow="Contact" title="Start a project, in writing." dim="Written replies within one business day." />
+  <section class="sec" id="channels"><div class="wrap max-w-[880px]">
+    <a href="/start" class="card card-h no-underline flex flex-wrap gap-5 items-center !p-7 md:!p-8" style="border-color:#ff6a1f66;background:#ff6a1f0d"><span class="mic !w-11 !h-11 shrink-0"><Icon name="ClipboardList" size={20} /></span><div class="flex-1 min-w-[220px]"><div class="font-semibold text-[19px]">Start a project</div><div class="mut text-[14.5px] mt-1">Five short steps with a live cost and timeline estimate. Attach files if you have them. You get a written fixed quote within one business day.</div></div><span class="btn btn-sig">Start a project <Icon name="ArrowRight" size={15} /></span></a>
+    <div class="grid sm:grid-cols-2 gap-4 mt-4">
+      <button data-ask="" class="card card-h no-underline flex gap-4 items-start text-left w-full ch9"><span class="mic !w-9 !h-9 shrink-0"><Icon name="MessageSquareText" size={16} /></span><div><div class="font-medium">Quick question</div><div class="mut text-[14.5px]">Ask the chat assistant about prices, timelines or what we build.</div></div></button>
+      <a href={`mailto:${contact.email}`} class="card card-h no-underline flex gap-4 items-start text-left w-full"><span class="mic !w-9 !h-9 shrink-0"><Icon name="AtSign" size={16} /></span><div><div class="font-medium">Email</div><div class="mut text-[14.5px] break-all">{contact.email}</div></div></a>
     </div>
-    <div class="lg:col-span-7">
-      <form id="cf" class="card !p-6 md:!p-8 grid gap-5" novalidate>
-        <h2 class="h3">Send a message</h2>
-        <div class="grid sm:grid-cols-2 gap-5"><div><label for="cn" class="font-medium block mb-2">Name</label><input id="cn" name="name" required autocomplete="name" maxlength="120" /></div><div><label for="ce" class="font-medium block mb-2">Email</label><input id="ce" name="email" type="email" required autocomplete="email" maxlength="200" /></div></div>
-        <div><label for="cm" class="font-medium block mb-2">Message</label><textarea id="cm" name="note" rows="6" required minlength="10" maxlength="2000"></textarea></div>
-        <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <div class="flex flex-wrap justify-between items-center gap-4"><p class="text-[13px] mut">We reply from {contact.email}. <a href="/privacy" class="underline">Privacy</a></p><button class="btn btn-sig">Send message</button></div>
-        <div id="catt"></div>
-        <p id="cerr" role="alert" class="text-[14px]" style="color:var(--bad)"></p>
-      </form>
-      <div id="cdone" class="card !p-10 text-center hidden" tabindex="-1"><h2 class="h3">Message sent.</h2><p class="mut mt-2">Thanks. We'll reply within one business day.</p></div>
+    <div class="card !py-5 mt-4 text-[14.5px] flex gap-3 items-start" role="note"><Icon name="MessagesSquare" size={17} class="mt-0.5 shrink-0 text-[#ff8a4c]" /><p class="mut">We work in writing so every decision is on record: your brief, the signed spec, approvals and messages all live in your client portal and email. There are no phone or video calls, so nothing agreed gets lost or misremembered.</p></div>
+    <div class="grid sm:grid-cols-3 gap-4 mt-4 text-[14.5px]">
+      <div class="card"><div class="num">Hours</div><div class="mt-2">{contact.hours}</div></div>
+      <div class="card"><div class="num">Based in</div><div class="mt-2">{contact.location}</div></div>
+      <div class="card"><div class="num">Clients</div><div class="mt-2">Remote, worldwide. USD or PKR invoices.</div></div>
     </div>
+    <p class="mut text-[13.5px] mt-6">Existing clients: message us from your <a class="underline" href="/portal">client portal</a>.</p>
   </div></section>
-  <section class="sec !pt-0"><div class="wrap"><div class="eyebrow">Locations</div><h2 class="h2 mt-3">Where we work</h2>
-    <div class="grid md:grid-cols-3 gap-4 mt-8">
-      <div class="card"><div class="num">Global</div><div class="h3 mt-2">Remote delivery</div><p class="mut mt-2 text-[14.5px]">Clients in North America, Europe and the Gulf. Billing in USD.</p></div>
-      <div class="card"><div class="num">Pakistan</div><div class="h3 mt-2">Engineering base</div><p class="mut mt-2 text-[14.5px]">Local clients billed in PKR. Office address to be published.</p></div>
-      <div class="slot"><span class="tag self-start">Placeholder</span><div class="font-medium">Office location</div><p class="mut text-[14px]">Reserved for a registered office address once confirmed.</p></div>
-    </div></div></section>
 </Base>
-<script>
-  import { mountAttach } from '../scripts/attach';
-  const catt = mountAttach(document.getElementById('catt')!, { compact: true });
-  import { postJSON, busy } from '../scripts/fx';
-  const f = document.getElementById('cf') as HTMLFormElement;
-  f.addEventListener('submit', async (e) => { e.preventDefault(); const err = document.getElementById('cerr')!; err.textContent = '';
-    const inv = [...f.querySelectorAll<HTMLInputElement>('[required]')].filter((el) => { const b = !el.checkValidity(); el.setAttribute('aria-invalid', String(b)); return b; });
-    if (inv.length) { err.textContent = 'Please complete the highlighted fields.'; inv[0].focus(); return; }
-    const b = f.querySelector('button')!; busy(b, true); const d = Object.fromEntries(new FormData(f)) as any;
-    try { if (d._gotcha) throw new Error('Blocked'); await postJSON('/api/lead', { ...d, source: 'contact', attachments: catt.tokens() }); (window as any).vsConv?.('lead'); f.classList.add('hidden'); const dn = document.getElementById('cdone')!; dn.classList.remove('hidden'); dn.focus(); }
-    catch (er: any) { err.textContent = er.message; busy(b, false); } });
-</script>

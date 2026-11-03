@@ -47,9 +47,13 @@ export const addons = [
 ];
 export const faqs: [string, string][] = [
   ['Where will my site or app be hosted?', 'Wherever you prefer: Vercel, Netlify, AWS, Cloudflare, a shared host or VPS you already pay for, or the App Store and Play Store for mobile apps. We recommend an option for your budget and set it up in your name, so there is no lock-in.'],
-  ['After launch, can you make small changes?', 'Yes. Small changes after handover are $20/hour, always quoted in writing before we start. Larger features are quoted as a fixed-price phase.'],
+  ['After launch, can you make small changes?', 'Yes. Small changes after handover are $35/hour, always quoted in writing before we start. Larger features are quoted as a fixed-price phase.'],
   ['How can you deliver so quickly at these prices?', 'We build on proven, reusable components and a modern toolchain — including AI-assisted development for repetitive work. That removes busywork, not care: every release still passes automated tests, security scans and an experienced engineer’s review.'],
   ['Do you offer maintenance?', 'Yes, but only for products we built. After your free bug-fix warranty you can choose an optional monthly care plan (from $29/month) for updates, security patches, monitoring and small changes. We do not maintain, audit or fix software built by others.'],
+  ['What if I don\'t like the design direction?', 'Design is approved before any build work starts. Each package includes revision rounds on the design (two on sites, three on apps and MVPs), and we only move on once you approve it in writing in your portal.'],
+  ['What happens if I want to cancel mid-project?', 'You can cancel at any milestone. You pay only for milestones already completed, any unused part of your deposit is refunded, and you keep all the work, code and files produced so far.'],
+  ['What if the scope grows after the spec is signed?', 'Nothing changes silently. New requests become a written change request with its own fixed price and timeline, and work on it starts only after you approve it.'],
+  ['Why do you work in writing only?', 'We work in writing so every decision is on record: the brief, the spec, approvals and messages all live in your portal and email. There are no calls, so nothing agreed gets lost or misremembered.'],
   ['What counts as a warranty bug?', 'Anything that does not work as described in the signed spec. New features or changes are quoted separately at a fixed price.'],
   ['Who owns the code and accounts?', 'You do, from the first commit. Everything is deployed to your own repository, hosting and payment accounts, on the platform you choose: Vercel, Netlify, AWS, Cloudflare, your own server or VPS, and the App Store / Play Store for mobile.'],
   ['How does payment work?', '50% deposit to start, 50% after you approve the work on a staging site — before it goes live.'],
@@ -57,12 +61,12 @@ export const faqs: [string, string][] = [
   ['How do we communicate?', 'Everything is in writing: the AI chat, your project brief, threaded messages in your client portal, and email. We do not do phone or video calls, so every decision is documented and searchable.'],
 ];
 export const steps = [
-  { t: 'Day 0', title: 'Written scoping Q&A', d: 'Send a brief or chat. We reply in writing within 1 business day with questions and a fixed price range.' },
-  { t: 'Day 1–2', title: 'Written spec & fixed quote', d: 'A clear spec with acceptance criteria. Sign it, pay the 50% deposit, and we start.' },
-  { t: 'Build', title: 'Build with daily progress', d: 'Built on proven foundations. You get a private staging link and progress updates.' },
-  { t: 'Verify', title: 'Tests, scans & review', d: 'Automated tests, security scans and a line-by-line review of auth, data and payments.' },
-  { t: 'Approve', title: 'You test on staging', d: 'You check everything against the acceptance list. Balance is due only when you approve.' },
-  { t: 'Launch', title: 'Deploy & handoff', d: 'Deployed to your accounts with docs and a walkthrough video. Your warranty starts.' },
+  { t: 'Brief · day 0', title: 'Written scoping Q&A', d: 'Send a brief or chat. We reply in writing within 1 business day with questions and a fixed price range.' },
+  { t: 'Spec · days 1–2', title: 'Written spec & fixed quote', d: 'A clear spec with acceptance criteria. Sign it, pay the 50% deposit, and we start.' },
+  { t: 'Build · 1–6 weeks', title: 'Build with daily progress', d: 'Built on proven foundations. You get a private staging link and progress updates.' },
+  { t: 'Verify · 2–4 days', title: 'Tests, scans & review', d: 'Automated tests, security scans and a line-by-line review of auth, data and payments.' },
+  { t: 'Approve · 1–3 days', title: 'You test on staging', d: 'You check everything against the acceptance list. Balance is due only when you approve.' },
+  { t: 'Launch · 1 day', title: 'Deploy & handoff', d: 'Deployed to your accounts with docs and a walkthrough video. Your warranty starts.' },
 ];
 export const guarantees = [
   { title: 'Fixed price, in writing', d: 'The price on your signed spec is the price you pay. Changes are quoted before any work.' },
@@ -91,7 +95,7 @@ export const contact = {
   email: 'hello@verishipped.com',
   hours: 'Mon–Fri, 9:00–17:00 Pacific · replies within 1 business day',
   location: 'Remote studio · clients in North America, Europe, the Gulf and Pakistan',
-  legalName: 'VeriShipped (trading name of Hameed Ullah)', // replace with registered entity when incorporated
+  legalName: 'Hameed Ullah, trading as VeriShipped', tradingNote: 'VeriShipped is a trading name of Hameed Ullah.', // replace with registered entity when incorporated
 };
 export type Case = { cat: string; ind: string; status: 'Live concept demo' | 'Concept design'; mobile: string; svcs: string[]; screens: [string, string][]; arch: [string, string][]; outcome: string; slug: string; name: string; kind: string; demo?: string; img: string; url: string; summary: string; problem: string; approach: string[]; built: string[]; stack: string[]; measured: [string, string][]; pkg: string; timeline: string };
 export const cases: Case[] = [

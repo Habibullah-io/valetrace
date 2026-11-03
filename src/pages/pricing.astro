@@ -5,7 +5,7 @@ import Care from '../components/Care.astro';
 const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
 const cmp = [
   ['Price agreed before work', 'Rarely', 'Usually, after weeks of discovery', 'Yes, in a written spec'],
-  ['Typical timeline', 'Varies', '2–4 months', 'Days to 5 weeks'],
+  ['Typical timeline', 'Varies', '2–4 months', '5 days to 8 weeks'],
   ['Automated tests & security check', 'Rarely', 'Sometimes, extra cost', 'Included'],
   ['You own code & accounts', 'Depends', 'Often after final payment', 'From day one'],
   ['Client portal for files, invoices, approvals', 'No', 'Sometimes', 'Included'],
@@ -27,9 +27,9 @@ const cmp = [
           <p class="mut text-[14.5px] mt-1.5 min-h-[44px]">{p.short}</p>
           <div class="text-[30px] font-semibold tracking-[-.03em] mt-5 tabular-nums" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
           <div class="text-[13px] mut mt-1">{p.timeline}{p.warranty !== '—' && ` · ${p.warranty} warranty`}</div>
-          <a href={`/quote?package=${p.slug}`} class={`btn mt-6 w-full ${i === 3 ? 'btn-sig' : 'btn-ghost'}`}>Get a quote</a>
+          <a href={`/start?package=${p.slug}`} class={`btn mt-6 w-full ${i === 3 ? 'btn-sig' : 'btn-ghost'}`}>Start a project</a>
           <ul class="mt-6 grid gap-2.5 text-[14px] border-t pt-6" style="border-color:var(--line)">{p.includes.map((x) => <li class="check">{x}</li>)}</ul>
-          <a href={`/services/${p.slug}`} class="mt-6 text-[14px] font-medium nl">Full details →</a>
+          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', mvp: 'saas-mvp', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class="mt-6 text-[14px] font-medium nl">Full details →</a>
         </div>
       ))}
     </div>
@@ -58,8 +58,8 @@ const cmp = [
           <div id="outMeta" class="mut text-[14px] mt-1"></div>
           <div class="h-1 rounded-full mt-6 overflow-hidden" style="background:var(--bg2)"><div id="bar" class="h-full rounded-full transition-[width] duration-500" style="background:var(--sig);width:0"></div></div>
           <ul id="outList" class="mt-5 grid gap-1.5 text-[14px] mut list-disc pl-5"></ul>
-          <a id="toQuote" href="/quote" class="btn btn-sig w-full mt-7">Turn this into a fixed quote</a>
-          <button class="btn btn-ghost w-full mt-2" data-ask="">Or ask in the chat</button>
+          <a id="toQuote" href="/start" class="btn btn-sig w-full mt-7">Start a project with this estimate</a>
+          <button class="btn btn-ghost w-full mt-2" data-ask="">Quick question</button>
           <p class="text-[12.5px] mut mt-4">Indicative only. Not an offer until confirmed in a written spec.</p>
         </div></aside>
       </form>
@@ -69,7 +69,8 @@ const cmp = [
   <section class="sec !pt-0">
     <div class="wrap">
       <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">How we compare.</h2><p class="mut mt-3">General patterns, not claims about any specific company.</p></div>
-      <div class="mt-10 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)">
+      <div class="md:hidden mt-8 grid gap-3">{cmp.map(([a, b, c, d]) => <div class="card !p-4"><div class="font-medium text-[15px]">{a}</div><dl class="grid gap-2 mt-3 text-[13.5px]"><div class="rounded-lg p-2.5" style="background:#ff6a1f14;border:1px solid #ff6a1f44"><dt class="mut text-[11.5px]">VeriShipped</dt><dd class="font-semibold">{d}</dd></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><dt class="mut text-[11.5px]">Freelancer</dt><dd>{b}</dd></div><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><dt class="mut text-[11.5px]">Agency</dt><dd>{c}</dd></div></div></dl></div>)}</div>
+      <div class="hidden md:block mt-10 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)">
         <table class="w-full text-[14.5px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4 font-medium w-[34%]"></th><th class="p-4 font-medium mut">Typical freelancer</th><th class="p-4 font-medium mut">Typical agency</th><th class="p-4 font-semibold">VeriShipped</th></tr></thead>
         <tbody>{cmp.map(([a, b, c, d]) => <tr class="border-t" style="border-color:var(--line)"><td class="p-4">{a}</td><td class="p-4 mut">{b}</td><td class="p-4 mut">{c}</td><td class="p-4 font-medium"><span class="check">{d}</span></td></tr>)}</tbody></table>
       </div>
@@ -85,7 +86,7 @@ const cmp = [
 <script>
   const $ = (s: string) => document.querySelector(s) as HTMLInputElement;
   const fmt = (n: number) => document.documentElement.dataset.cur === 'PKR' ? 'Rs ' + (Math.round(n * 280 / 5000) * 5000).toLocaleString('en-PK') : '$' + (Math.round(n / 50) * 50).toLocaleString();
-  const meta: Record<string, string> = { 'launch-site': '7–10 days · 14-day warranty', 'business-site': '2–3 weeks · 30-day warranty', mvp: '3–5 weeks · 30-day warranty', 'mobile-app': '5–8 weeks · 30-day warranty' };
+  const meta: Record<string, string> = { 'launch-site': '5–7 days · 14-day warranty', 'business-site': '2–3 weeks · 30-day warranty', mvp: '3–6 weeks · 30-day warranty', 'mobile-app': '5–8 weeks · 30-day warranty' };
   const out = document.getElementById('out')!;
   function calc() {
     const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const type = t.value; const min = +t.dataset.min!, max = +t.dataset.max!;
@@ -102,7 +103,7 @@ const cmp = [
     document.getElementById('outMeta')!.textContent = t.nextElementSibling!.firstChild!.textContent + ' · ' + meta[type];
     document.getElementById('outList')!.innerHTML = items.map((i) => `<li>${i}</li>`).join('');
     const q = new URLSearchParams({ package: type, estimate: `${fmt(lo)}-${fmt(hi)}`, size: String(size), features: items.join(', ') });
-    (document.getElementById('toQuote') as HTMLAnchorElement).href = '/quote?' + q.toString();
+    (document.getElementById('toQuote') as HTMLAnchorElement).href = '/start?' + q.toString();
   }
   document.getElementById('est')!.addEventListener('input', calc); document.addEventListener('vs:cur', calc); calc();
 </script>

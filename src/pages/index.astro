@@ -29,14 +29,16 @@ const pkIcons = ['Globe', 'Building2', 'Rocket', 'Smartphone'];
 const gIcons = ['BadgeDollarSign', 'FlaskConical', 'ShieldCheck', 'LifeBuoy', 'KeyRound', 'BookOpen'];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const story = [
-  ['MessageSquareText', 'Day 0', 'Send a brief or chat', 'Describe the project in the brief wizard or the AI chat. You get an instant estimate range and a written reply within 1 business day.'],
-  ['FileSignature', 'Day 1–2', 'Written spec. One fixed price.', 'Every screen, every acceptance test and one price, signed before work starts. Changes get quoted first, always.'],
-  ['Hammer', 'Build', 'Progress on a private staging link', 'You watch it come together in your client portal: milestones, files and messages in one place.'],
-  ['FlaskConical', 'Verify', 'Tested before you ever see it', 'Automated end-to-end tests on the flows that make you money, plus security and performance checks.'],
-  ['Rocket', 'Launch', 'Deployed to your accounts', 'Code, domain and keys in your name, with docs, a recorded walkthrough and a bug-fix warranty.'],
-  ['LifeBuoy', 'After', 'Optional care plan', 'Keep it updated and monitored month to month, only for products we built. Or take it in-house.'],
+  ['MessageSquareText', 'Brief · day 0', 'Send a brief or chat', 'Describe the project in the brief wizard or the AI chat. You get an instant estimate range and a written reply within 1 business day.'],
+  ['FileSignature', 'Spec · days 1–2', 'Written spec. One fixed price.', 'Every screen, every acceptance test and one price, signed before work starts. Changes get quoted first, always.'],
+  ['Hammer', 'Build · 1–6 weeks', 'Progress on a private staging link', 'You watch it come together in your client portal: milestones, files and messages in one place.'],
+  ['FlaskConical', 'Verify · 2–4 days', 'Tested before you ever see it', 'Automated end-to-end tests on the flows that make you money, plus security and performance checks.'],
+  ['Rocket', 'Launch · 1 day', 'Deployed to your accounts', 'Code, domain and keys in your name, with docs, a recorded walkthrough and a bug-fix warranty.'],
+  ['LifeBuoy', 'After · monthly, optional', 'Optional care plan', 'Keep it updated and monitored month to month, only for products we built. Or take it in-house.'],
 ];
-const buildCount = services.filter((s) => s.pillar !== 'care').length;
+const cmpRows: [string, any, any, any][] = [['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$299', 'varies', '$5k+']];
+const cv = (v: any) => typeof v === 'string' ? v : v === 1 ? 'Yes' : v === 2 ? 'Sometimes' : 'No';
+const buildCount = build.length;
 const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Custom software', 'AI features'];
 ---
 <Base schema={faqSchema} title="Software development company: full web, mobile & software builds" description="VeriShipped designs, builds and launches complete websites, mobile apps, web apps and MVPs for 10 industries, at a fixed price with a written spec, automated tests and full ownership.">
@@ -45,11 +47,10 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
     <div class="mesh13" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid13" aria-hidden="true"></div>
     <div class="wrap relative z-[1] grid lg:grid-cols-12 gap-10 items-center pt-14 md:pt-20 pb-8">
       <div class="lg:col-span-5">
-        <span class="pillx"><b>New studio</b>Full builds only, fixed price</span>
+        <span class="pillx"><b>New studio</b>Founder-built, full builds only, fixed price</span>
         <h1 class="h1 mt-6" style="font-size:clamp(40px,5.4vw,76px)"><Split mode="load" text="Products," /> <span class="grad13"><Split mode="load" start={1} text="designed, built" /></span> <Split mode="load" start={3} text="and shipped." /></h1>
         <p class="lead mt-6 max-w-[52ch]">We design and build complete websites, mobile apps and software for 10 industries. Scoped in writing at one fixed price, tested before launch and handed over in full.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><button class="btn btn-sig btn-lg mag8 shine13" data-ask=""><Icon name="MessageSquareText" size={17} />Chat about your project</button><a href="/start" class="btn btn-ghost btn-lg">Send a project brief <Icon name="ArrowRight" size={16} /></a></div>
-        <p class="mut text-[13.5px] mt-5 flex items-center gap-2"><Icon name="MessagesSquare" size={15} />Text-only by design: chat, brief, portal messages and email.</p>
+        <div class="mt-8 flex flex-wrap gap-3"><a href="/start" class="btn btn-sig btn-lg mag8 shine13">Start a project <Icon name="ArrowRight" size={16} /></a><button class="btn btn-ghost btn-lg" data-ask=""><Icon name="MessageSquareText" size={17} />Quick question</button></div>
       </div>
       <div class="lg:col-span-7 relative">
         <div class="orb13 hidden md:block" style="width:120%;aspect-ratio:1;left:-10%;top:-30%" aria-hidden="true"></div>
@@ -62,12 +63,12 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
         <div class="fl13 hide-sm" style="right:8%;bottom:-6%;--fd:-4.5s" aria-hidden="true"><span class="ic"><Icon name="Link" size={15} /></span><div><b>Staging link ready</b><br /><span class="mut">Review before launch</span></div></div>
       </div>
     </div>
-    <div class="wrap relative z-[1] pb-4"><form id="brief" class="brief max-w-[920px] mx-auto text-left" action="/quote" aria-label="Describe your project">
+    <div class="wrap relative z-[1] pb-4"><form id="brief" class="brief max-w-[920px] mx-auto text-left" action="/start" aria-label="Describe your project">
         <label for="bd" class="sr-only">What do you want to build?</label>
         <textarea id="bd" name="d" rows="2" class="max-sm:!min-h-[96px] !border-0 !bg-transparent !shadow-none resize-none !text-[16px] !px-3 !pt-2.5" placeholder="Describe what you want to build, e.g. a booking site for my clinic…"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-0.5">
           <div class="flex flex-wrap gap-1.5">{chips.map(([i, l, c]) => <button type="button" class="chip chipq !bg-transparent" data-c={c}><Icon name={i} size={14} />{l}</button>)}</div>
-          <button class="btn btn-sig">Get a written quote <Icon name="ArrowRight" size={16} class="arr" /></button>
+          <button class="btn btn-sig">Start a project <Icon name="ArrowRight" size={16} class="arr" /></button>
         </div>
       </form></div>
   </section>
@@ -79,7 +80,7 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
   <section class="sec13" id="build"><div class="wrap">
     <div class="hd13"><span class="eyebrow">What we build</span><h2 class="h2 mt-4"><Split text="Full builds, start to launch." /> <span class="dim">Nothing half-done.</span></h2><p class="lead mt-3">Every project is a complete new build, designed and built by us from a written spec, at a fixed price. We do not audit or patch apps built by others.</p></div>
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">{build.map(([ic, t, d, items, href], k) => <a href={href} class="card no-underline lift13 grid gap-3 content-start reveal" style={`--d:${(k % 3) * 70}ms`}><span class="ic12"><Icon name={ic} size={20} /></span><h3 class="text-[19px] font-semibold">{t}</h3><p class="mut text-[14.5px]">{d}</p><ul class="grid gap-2 text-[14px] mt-1">{(items as string[]).map((x) => <li class="check">{x}</li>)}</ul><span class="text-[14px] font-medium inline-flex items-center gap-1.5 mt-1">Details <Icon name="ArrowRight" size={14} /></span></a>)}</div>
-    <p class="mut text-[14px] mt-8 text-center">We are a new studio, so we show working software instead of a client list: <a class="underline" href="#demos">try the live demos</a>.</p>
+    <p class="mut text-[14px] mt-8 text-center">The founder designs and builds every project directly, with no account managers in between. <a class="underline" href="#demos">Try the live demos</a>.</p>
   </div></section>
 
   <!-- ============ INDUSTRIES ============ -->
@@ -87,9 +88,8 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
     <div class="dots13" aria-hidden="true"></div>
     <div class="wrap relative">
       <div class="hd13"><span class="eyebrow">Industries</span><h2 class="h2 mt-4">Built for <span class="ol13">10 industries.</span></h2><p class="lead mt-3">Each one has a concept build with sample data, so you can see the kind of product we make before you brief us.</p></div>
-      <ul class="indg13 mt-10">{industries.map((x, k) => <li class="reveal" style={`--d:${(k % 5) * 50}ms`}><a href={`/industries/${x.slug}`} class="it13 h-full"><span class="it13i"><Icon name={x.icon} size={22} /></span><b>{x.name}</b><small class="mut text-[12px] leading-snug hidden md:block">{x.tagline}</small></a></li>)}</ul>
-      <div class="grid md:grid-cols-3 gap-4 mt-6">{industries.slice(0, 3).map((x, k) => <a href={`/industries/${x.slug}`} class="frame13 lift13 no-underline block reveal" style={`--d:${k * 80}ms`}><Pic k={`ind-${x.slug}`} alt={`${x.name} concept build with sample data`} sizes="(max-width:768px) 100vw, 33vw" /><div class="p-4 flex items-center justify-between"><b class="text-[15px]">{x.name}</b><span class="tag">Concept build</span></div></a>)}</div>
-      <div class="flex justify-center mt-8"><a href="/industries" class="btn btn-ghost">All 10 industries <Icon name="ArrowRight" size={15} /></a></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-10">{industries.map((x, k) => <a href={`/industries/${x.slug}`} class="frame13 lift13 no-underline block reveal" style={`--d:${(k % 5) * 60}ms`}><Pic k={`ind-${x.slug}`} alt={`${x.name} concept build with sample data`} sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 20vw" /><div class="p-4 grid gap-1"><span class="flex items-center gap-2"><Icon name={x.icon} size={16} class="text-[#ff8a4c]" /><b class="text-[15px]">{x.name}</b></span><small class="mut text-[12.5px] leading-snug">{x.tagline}</small></div></a>)}</div>
+      <div class="flex justify-center mt-8"><a href="/industries" class="btn btn-ghost">Explore industry pages <Icon name="ArrowRight" size={15} /></a></div>
     </div>
   </section>
 
@@ -134,8 +134,8 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
       <div class="hd13"><span class="eyebrow">Fixed-price packages</span><h2 class="h2 mt-4">Four packages. <span class="grad13">Published prices.</span></h2><p class="lead mt-3">Honest ranges. Your exact figure is fixed in a written spec before any work starts.</p></div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
         {packages.map((p, i) => (
-          <a href={`/services/${p.slug}`} class={`pk spot lift13 reveal ${i === 3 ? 'feat conic' : ''}`} style={`--d:${i * 70}ms`}>
-            <div class="flex justify-between items-center"><span class={`ico ${['b', '', 'v', ''][i]}`}><Icon name={pkIcons[i]} size={19} /></span>{i === 3 ? <span class="tag tag-sig">Most complete</span> : <span class="tag">{p.timeline}</span>}</div>
+          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', mvp: 'saas-mvp', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class={`pk spot lift13 reveal ${i === 3 ? 'feat conic' : ''}`} style={`--d:${i * 70}ms`}>
+            <div class="flex justify-between items-center"><span class={`ico ${['b', '', 'v', ''][i]}`}><Icon name={pkIcons[i]} size={19} /></span><span class="flex gap-1.5 flex-wrap justify-end">{i === 3 && <span class="tag tag-sig">Most complete</span>}<span class="tag">{p.timeline}</span></span></div>
             <div class="font-semibold text-[18px] mt-6">{p.name}</div>
             <div class="price mt-2" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
             <p class="mut text-[14.5px] mt-2 flex-1">{p.short}</p>
@@ -154,10 +154,11 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
   <section class="sec13">
     <div class="wrap">
       <div class="hd13"><span class="eyebrow">Why VeriShipped</span><h2 class="h2 mt-5">Agency standards. <span class="dim">Freelancer pricing.</span></h2></div>
-      <div class="mt-12 rounded-[22px] border border-[var(--line2)] overflow-x-auto bg-[#ffffff03] reveal">
+      <div class="cmpm md:hidden mt-10 grid gap-3">{cmpRows.map(([l, a, b, c]) => <div class="card !p-4"><div class="font-medium text-[15px]">{l}</div><dl class="grid grid-cols-3 gap-2 mt-3 text-[13px]"><div class="rounded-lg p-2" style="background:#ff6a1f14;border:1px solid #ff6a1f44"><dt class="mut text-[11.5px]">VeriShipped</dt><dd class="font-semibold text-[#ff8a4c]">{cv(a)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Freelancer</dt><dd>{cv(b)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Agency</dt><dd>{cv(c)}</dd></div></dl></div>)}</div>
+      <div class="hidden md:block mt-12 rounded-[22px] border border-[var(--line2)] overflow-x-auto bg-[#ffffff03] reveal">
         <table class="cmp min-w-[640px]">
           <thead><tr><th></th><th class="us"><span class="inline-flex items-center gap-2"><span class="w-5 h-5 rounded-md grid place-items-center" style="background:linear-gradient(135deg,#ff6a1f,#c2410c)"><Icon name="Check" size={12} sw={3.4} class="text-white" /></span>VeriShipped</span></th><th class="mut">Typical freelancer</th><th class="mut">Agency</th></tr></thead>
-          <tbody>{[['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$299', 'varies', '$5k+']].map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
+          <tbody>{cmpRows.map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
@@ -196,7 +197,7 @@ const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Cust
       <canvas id="gl2" aria-hidden="true"></canvas><div class="noise" aria-hidden="true"></div>
       <span class="eyebrow">Start this week</span>
       <h2 class="h2 mt-6 max-w-[18ch] mx-auto">Tell us what you're building. <span class="grad">Get a price in writing.</span></h2>
-      <div class="flex flex-wrap justify-center gap-3 mt-10"><button class="btn btn-sig btn-lg" data-ask=""><Icon name="MessageSquareText" size={17} />Chat about your project</button><a href="/start" class="btn btn-ghost btn-lg"><Icon name="ClipboardList" size={17} />Send a project brief</a></div>
+      <div class="flex flex-wrap justify-center gap-3 mt-10"><a href="/start" class="btn btn-sig btn-lg"><Icon name="ClipboardList" size={17} />Start a project</a><button class="btn btn-ghost btn-lg" data-ask=""><Icon name="MessageSquareText" size={17} />Quick question</button></div>
     </div>
   </section>
 </Base>

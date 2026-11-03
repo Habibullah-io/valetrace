@@ -5,3 +5,4 @@ dist
 .admin-password
 .dev.vars
 .wrangler
+.dev-credentials.txt

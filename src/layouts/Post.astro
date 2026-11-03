@@ -10,6 +10,6 @@ const schema = { '@context': 'https://schema.org', '@type': 'BlogPosting', headl
     <h1 class="h1 mt-3" style="font-size:clamp(32px,4.4vw,48px)">{frontmatter.title}</h1>
     <p class="lead mt-4">{frontmatter.description}</p>
     <div class="prose mt-10 border-t pt-10" style="border-color:var(--line)"><slot /></div>
-    <aside class="card mt-14 !p-7"><h2 class="h3">Want this done for you?</h2><p class="mut mt-1">Fixed price, tested, and launched on your own accounts.</p><div class="flex gap-2 flex-wrap mt-5"><a href="/quote" class="btn btn-sig">Get a fixed quote</a><a href="/pricing#estimator" class="btn btn-ghost">Estimate the price</a></div></aside>
+    <aside class="card mt-14 !p-7"><h2 class="h3">Want this done for you?</h2><p class="mut mt-1">Fixed price, tested, and launched on your own accounts.</p><div class="flex gap-2 flex-wrap mt-5"><a href="/start" class="btn btn-sig">Start a project</a><button class="btn btn-ghost" data-ask="">Quick question</button></div></aside>
   </article>
 </Base>

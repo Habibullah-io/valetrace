@@ -70,6 +70,17 @@ async function handle({ request: req, env, params }) {
       if (u) await magicLink(env, origin, email, 'Your VeriShipped sign-in link', 'Here is your sign-in link for the VeriShipped client portal.');
       return json({ ok: true, mode: env.RESEND_API_KEY ? 'email' : 'dev' }); // same answer whether or not the account exists
     }
+    if (p === 'auth/config' && m === 'GET') return json({ ok: true, devEmail: env.DEV_EMAIL_LOGIN === '1' });
+    if (p === 'auth/dev' && m === 'POST') {
+      // Development sign-in: email only, no link. Enabled ONLY when DEV_EMAIL_LOGIN=1; turn the flag off to disable.
+      if (env.DEV_EMAIL_LOGIN !== '1') return bad('Not found', 404);
+      const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
+      if (!isEmail(email)) return bad('Enter a valid email');
+      if (!(await rateLimit(env, `authd:${ip}`, 20, 900))) return bad('Too many requests, try again in 15 minutes', 429);
+      const u = await upsertUser(env, email), st = rand(32), csrf = rand(16);
+      await env.DB.prepare('INSERT INTO sessions (hash,user_id,csrf,exp) VALUES (?,?,?,?)').bind(await sha(st), u.id, csrf, now() + 7 * 86400).run();
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'set-cookie': `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${7 * 86400}` } });
+    }
     if (p === 'auth/verify' && m === 'GET') {
       const t = url.searchParams.get('t') || '', h = await sha(t);
       const r = await env.DB.prepare('SELECT * FROM magic WHERE hash=?').bind(h).first();
