@@ -5,7 +5,7 @@ import { public8, admin8, portal8 } from '../_lib/v8.js';
 import { onRequestGet as adminData } from './admin/data.js';
 import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR } from '../_lib/util.js';
 import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
-import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch, audit } from '../_lib/phases.js';
+import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch, audit, projectVisible, reviseProposal } from '../_lib/phases.js';
 import { milestonesFor, packageKey, LEAD_STAGES } from '../_lib/workflow.js';
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -36,10 +36,7 @@ async function hmac(secret, msg) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-async function ownsProject(env, uid, pid) {
-  if (await env.DB.prepare('SELECT 1 FROM projects WHERE id=? AND user_id=?').bind(pid, uid).first()) return true;
-  try { return !!(await env.DB.prepare('SELECT 1 FROM project_members WHERE project_id=? AND user_id=?').bind(pid, uid).first()); } catch { return false; }
-}
+async function ownsProject(env, uid, pid) { return projectVisible(env, uid, pid); }
 async function saveFile(env, pid, f, by, milestoneId = 0) {
   if (!f || typeof f === 'string') throw new Error('No file');
   const lim = env.FILES ? 25 * 1024 * 1024 : MAX_FILE; if (f.size > lim) throw new Error(`File too large (max ${Math.round(lim / 1048576 * 10) / 10}MB)`);
@@ -70,7 +67,9 @@ async function sendFile(env, id) {
 }
 async function portalData(env, uid) {
   const q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
-  const proposals = await q('SELECT * FROM proposals WHERE user_id=? ORDER BY id DESC', uid);
+  let proposals;
+  try { proposals = await q('SELECT * FROM proposals WHERE user_id=? OR id IN (SELECT j.proposal_id FROM projects j JOIN project_members m ON m.project_id=j.id WHERE m.user_id=?) ORDER BY id DESC', uid, uid); }
+  catch { proposals = await q('SELECT * FROM proposals WHERE user_id=? ORDER BY id DESC', uid); }
   let projects;
   try { projects = await q('SELECT * FROM projects WHERE user_id=? OR id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY id DESC', uid, uid); }
   catch { projects = await q('SELECT * FROM projects WHERE user_id=? ORDER BY id DESC', uid); }
@@ -290,7 +289,11 @@ async function handle({ request: req, env, params }) {
         let deployments = [], typing = [];
         try { deployments = await q('SELECT * FROM deployments ORDER BY id DESC LIMIT 50'); } catch { /* migration 0008 */ }
         try { typing = await q("SELECT project_id, actor FROM typing WHERE until > datetime('now')"); } catch { /* migration 0008 */ }
-        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, deployments, typing, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET, deploy: !!env.DEPLOY_WEBHOOK_SECRET } }, 200, { 'cache-control': 'no-store' });
+        let auditLog = [], payments = [], versions = [];
+        try { auditLog = await q('SELECT * FROM audit_events ORDER BY id DESC LIMIT 200'); } catch { /* migration 0009 */ }
+        try { payments = await q('SELECT * FROM payments ORDER BY id DESC LIMIT 200'); } catch { /* migration 0009 */ }
+        try { versions = await q('SELECT * FROM proposal_versions ORDER BY proposal_id, version'); } catch { /* migration 0009 */ }
+        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, deployments, typing, audit: auditLog, payments, versions, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET, deploy: !!env.DEPLOY_WEBHOOK_SECRET } }, 200, { 'cache-control': 'no-store' });
       }
       if (m !== 'POST') return bad('Method', 405);
       if (seg[1] === 'files') { await saveFile(env, int(seg[2]), (await req.formData()).get('file'), 'studio'); return json({ ok: true }); }
@@ -298,6 +301,10 @@ async function handle({ request: req, env, params }) {
       if (a === 'uptime') return json(await checkUptime(env));
       if (seg[1] === 'typing') return json(await saveTyping(env, int(seg[2]), 'studio'));
       if (seg[1] === 'lead') { if (!STAGES.includes(d.stage)) return bad('Bad stage'); await env.DB.prepare('UPDATE leads SET stage=?, value=COALESCE(?,value) WHERE id=?').bind(d.stage, d.value == null ? null : int(d.value), int(seg[2])).run(); await audit(env, 'admin', 'lead.stage', 'lead:' + int(seg[2]), d.stage); return json({ ok: true }); }
+      if (a === 'proposal' && d.revises) {
+        const revised = await reviseProposal(env, int(d.revises), { title: clip(d.title, 160), scope: clip(d.scope, 6000), amount: int(d.amount), deposit_pct: Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), timeline: clip(d.timeline, 80) });
+        return revised.error ? bad(revised.error, revised.status) : json(revised);
+      }
       if (a === 'proposal') {
         const email = clip(d.email, 200).trim().toLowerCase(); if (!isEmail(email) || !d.title || !(int(d.amount) > 0)) return bad('Email, title and amount are required');
         const u = await upsertUser(env, email, clip(d.name, 120), clip(d.company, 120));
@@ -310,7 +317,7 @@ async function handle({ request: req, env, params }) {
           if (!/no such column/i.test(String(e && e.message || e))) throw e;
           r = await env.DB.prepare('INSERT INTO proposals (user_id,quote_id,title,scope,amount,deposit_pct,timeline) VALUES (?,?,?,?,?,?,?) RETURNING id').bind(u.id, d.quote_id ? int(d.quote_id) : null, clip(d.title, 160), clip(d.scope, 6000), int(d.amount), Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), clip(d.timeline, 80)).first();
         }
-        await env.DB.prepare("UPDATE leads SET stage='proposal', value=? WHERE email=? AND stage NOT IN ('won','lost')").bind(int(d.amount), email).run();
+        await env.DB.prepare("UPDATE leads SET stage='proposal_sent', value=? WHERE email=? AND stage!='lost'").bind(int(d.amount), email).run();
         if (d.quote_id) await env.DB.prepare("UPDATE quotes SET status='proposal' WHERE id=?").bind(int(d.quote_id)).run();
         const sent = await magicLink(env, origin, email, `Your proposal from VeriShipped: ${clip(d.title, 100)}`, `Hi${d.name ? ' ' + d.name : ''},\n\nYour proposal "${d.title}" ($${int(d.amount).toLocaleString('en-US')}) is ready to review and accept in your client portal. An accepted version cannot be edited; a change becomes a new version.`);
         try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(r.id, 1, clip(d.title, 160), clip(d.scope, 6000), int(d.amount), Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), clip(d.timeline, 80), 'sent').run(); } catch { /* migration 0009 */ }

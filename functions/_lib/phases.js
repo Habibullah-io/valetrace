@@ -406,13 +406,40 @@ export async function savePrefs(env, userId, flags) {
   return { ok: true };
 }
 
+export async function projectVisible(env, userId, projectId) {
+  const owner = await env.DB.prepare('SELECT user_id FROM projects WHERE id=?').bind(projectId).first();
+  if (!owner) return false;
+  if (Number(owner.user_id) === Number(userId)) return true;
+  try { return !!(await env.DB.prepare('SELECT 1 FROM project_members WHERE project_id=? AND user_id=?').bind(projectId, userId).first()); }
+  catch { return false; }
+}
+
+export async function reviseProposal(env, oldId, fields) {
+  const old = await env.DB.prepare('SELECT * FROM proposals WHERE id=?').bind(oldId).first();
+  if (!old) return { error: 'Not found', status: 404 };
+  if (old.status !== 'accepted' && !old.locked) return { error: 'Only an accepted proposal is copied into a new version', status: 400 };
+  const version = (Number(old.version) || 1) + 1;
+  let row;
+  try {
+    row = await env.DB.prepare("INSERT INTO proposals (user_id,quote_id,title,scope,amount,deposit_pct,timeline,status,version) VALUES (?,?,?,?,?,?,?,'sent',?) RETURNING id").bind(old.user_id, old.quote_id || null, fields.title, fields.scope, fields.amount, fields.deposit_pct, fields.timeline, version).first();
+  } catch (e) {
+    if (/no such column/i.test(String(e && e.message || e))) return { error: 'Proposal versions need migration 0009', status: 501 };
+    throw e;
+  }
+  try { await env.DB.prepare("INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,'sent')").bind(row.id, version, fields.title, fields.scope, fields.amount, fields.deposit_pct, fields.timeline).run(); } catch { /* table optional until migration */ }
+  await audit(env, 'admin', 'proposal.revise', 'proposal:' + old.id, 'version ' + version);
+  return { ok: true, id: row.id, version, previous_id: old.id };
+}
+
 export async function portalExtras(env, userId) {
-  const out = { deployments: [], aiCredits: null, typing: [], prefs: [], uptime: [] };
+  const out = { deployments: [], aiCredits: null, typing: [], prefs: [], uptime: [], versions: [], ledger: [] };
   try { out.deployments = (await env.DB.prepare('SELECT d.* FROM deployments d JOIN projects p ON p.id=d.project_id WHERE p.user_id=? ORDER BY d.id DESC LIMIT 20').bind(userId).all()).results; } catch { /* migration pending */ }
   try { out.aiCredits = await env.DB.prepare('SELECT client_id, daily_limit, used_today, reset_at FROM ai_credits WHERE client_id=?').bind(userId).first(); } catch { /* migration pending */ }
   try { out.typing = (await env.DB.prepare("SELECT t.project_id, t.actor FROM typing t JOIN projects p ON p.id=t.project_id WHERE p.user_id=? AND t.until > datetime('now')").bind(userId).all()).results; } catch { /* migration pending */ }
   try { out.prefs = (await env.DB.prepare('SELECT category, email_enabled FROM notification_prefs WHERE client_id=?').bind(userId).all()).results; } catch { /* migration pending */ }
   try { out.uptime = (await env.DB.prepare('SELECT u.project_id, u.status, u.response_ms, u.checked_at FROM uptime_checks u JOIN projects p ON p.id=u.project_id WHERE p.user_id=? AND u.id IN (SELECT MAX(id) FROM uptime_checks GROUP BY project_id)').bind(userId).all()).results; } catch { /* migration pending */ }
+  try { out.versions = (await env.DB.prepare('SELECT v.* FROM proposal_versions v JOIN proposals p ON p.id=v.proposal_id WHERE p.user_id=? OR p.id IN (SELECT j.proposal_id FROM projects j JOIN project_members m ON m.project_id=j.id WHERE m.user_id=?) ORDER BY v.proposal_id, v.version').bind(userId, userId).all()).results; } catch { out.versions = []; }
+  try { out.ledger = (await env.DB.prepare('SELECT pay.* FROM payments pay JOIN invoices i ON i.id=pay.invoice_id WHERE i.user_id=? OR i.project_id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY pay.id').bind(userId, userId).all()).results; } catch { out.ledger = []; }
   return out;
 }
 
