@@ -75,12 +75,15 @@ export const estimateAddons: { id: string; name: string; amount: number; weeks: 
   { id: 'seo', name: 'SEO setup & analytics', amount: 100, weeks: 0.5 },
   { id: 'chat', name: 'Live chat / messaging', amount: 300, weeks: 1 },
 ];
-export const serviceGroups = [
-  { id: 'websites', name: 'Websites', summary: 'Launch sites and full business websites on your hosting.', href: '/services/web-development', icon: 'Globe', packageId: 'launch-site' },
-  { id: 'shops', name: 'E-commerce', summary: 'Stores with checkout, on the platform you choose.', href: '/services/ecommerce', icon: 'ShoppingBag', packageId: 'ecommerce' },
-  { id: 'products', name: 'Web apps & MVPs', summary: 'Accounts, payments and an admin, launched as a product.', href: '/services/saas-mvp', icon: 'AppWindow', packageId: 'mvp' },
-  { id: 'mobile', name: 'Mobile apps', summary: 'iOS and Android from one codebase, in your store accounts.', href: '/services/mobile-apps', icon: 'Smartphone', packageId: 'mobile-app' },
+export const serviceGroups: { id: string; name: string; summary: string; href: string; icon: string; packageId: string; points: string[] }[] = [
+  { id: 'websites', name: 'Business websites', summary: 'Fast, mobile-first sites that bring in enquiries.', href: '/services/web-development', icon: 'Globe', packageId: 'launch-site', points: ['Custom-designed pages', 'Contact, quote and booking forms', 'SEO basics, analytics, speed tuning', 'Deployed to your hosting and domain'] },
+  { id: 'products', name: 'Web apps & MVPs', summary: 'Logins, dashboards, payments, the product itself.', href: '/services/saas-mvp', icon: 'AppWindow', packageId: 'mvp', points: ['Written proposal with acceptance tests', 'Auth, roles, database, admin panel', 'Card or local payment gateways', 'Automated end-to-end tests'] },
+  { id: 'mobile', name: 'Mobile apps', summary: 'iOS and Android from one codebase.', href: '/services/mobile-apps', icon: 'Smartphone', packageId: 'mobile-app', points: ['React Native / Expo build', 'Push notifications and offline basics', 'API and admin back end', 'App Store and Play Store submission'] },
+  { id: 'shops', name: 'E-commerce stores', summary: 'A storefront on the platform you choose.', href: '/services/ecommerce', icon: 'ShoppingBag', packageId: 'ecommerce', points: ['Catalogue, cart, checkout', 'Payments, shipping and tax set-up', 'Product import and training', 'Order emails and analytics'] },
+  { id: 'custom', name: 'Custom software & portals', summary: 'Booking systems, CRMs and internal tools.', href: '/services/custom-software', icon: 'LayoutDashboard', packageId: 'mvp', points: ['Role-based access', 'Files, messages, approvals', 'Reports and exports', 'Integrations with your tools'] },
+  { id: 'ai', name: 'AI features, built in', summary: 'Assistants and automation inside a new product.', href: '/services/ai-integration', icon: 'Sparkles', packageId: 'ai-product', points: ['Assistants on your own content', 'Smart search and summaries', 'Document and form automation', 'Usage limits and a human fallback'] },
 ];
+export const flagshipIds = ['launch-site', 'business-site', 'mvp', 'mobile-app'];
 export const receives: { stage: string; item: string }[] = [
   { stage: 'Brief', item: 'Written summary' },
   { stage: 'Scope', item: 'Versioned proposal' },
