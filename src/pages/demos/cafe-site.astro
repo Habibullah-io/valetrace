@@ -14,7 +14,7 @@ const menu = [
 .hc-k{display:inline-flex;gap:8px;align-items:center;font-size:13px;background:#fff;padding:6px 12px;border-radius:99px;color:#7a5d48}.hc-k i{width:7px;height:7px;border-radius:50%;background:#16a34a}
 .hc-art{aspect-ratio:4/3.3;border-radius:28px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#f3c98b 0,#d98e48 38%,#8a4a22 72%,#3b2415 100%)}
 .hc-art::before{content:'';position:absolute;width:62%;aspect-ratio:1;left:19%;top:18%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#f5e6d0 0 30%,#c69465 31% 36%,#6b3d1f 37% 55%,#f8efe3 56% 66%,#e9dccb 67% 100%);box-shadow:0 30px 60px -20px #0007}
-.hc-art::after{content:'Flat white · $4.20';position:absolute;left:18px;bottom:18px;background:#fffffff0;color:#2b1d14;font-size:13px;padding:8px 12px;border-radius:12px}
+.hc-art::after{content:'Flat white · \24 4.20';position:absolute;left:18px;bottom:18px;background:#fffffff0;color:#2b1d14;font-size:13px;padding:8px 12px;border-radius:12px}
 .hc-cta{display:flex;gap:10px;margin-top:26px}.hc-b{border:0;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:500;text-decoration:none;display:inline-block}.hc-b1{background:#2b1d14;color:#f6efe6}.hc-b2{background:transparent;color:#2b1d14;border:1.5px solid #2b1d1430}
 .hc-strip{max-width:1160px;margin:42px auto 0;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px 36px;font-size:14px;color:#7a5d48;border-top:1px solid #2b1d1418;border-bottom:1px solid #2b1d1418}.hc-strip b{color:#2b1d14;font-weight:500}
 .hc-w{max-width:1160px;margin:auto;padding:44px 20px 80px;display:grid;grid-template-columns:1fr 340px;gap:32px}
@@ -49,11 +49,11 @@ const menu = [
 <div class="hc-strip" id="visit"><span><b>Hours</b> Mon–Sun · 7am–4pm</span><span><b>Address</b> 12 Mill Lane (fictional)</span><span><b>Pickup</b> ready in 15 minutes</span><span><b>0% commission</b>, no delivery-app markup</span></div>
 <div class="hc-w" id="menu">
   <div><h2>Menu</h2><div class="hc-f" id="f" role="group" aria-label="Filter menu"><button class="on" data-c="All">All</button><button data-c="Coffee">Coffee</button><button data-c="Bakery">Bakery</button><button data-c="Brunch">Brunch</button></div><div id="m" class="hc-g"></div></div>
-  <aside class="hc-cart" id="cart" aria-live="polite"><h2>Your order</h2><div id="ci"></div><div class="hc-tot"><span>Total</span><span id="tot">$0.00</span></div><div class="hc-sub">Pay at pickup or by card. Prices include tax.</div>
+  <aside class="hc-cart" id="cart" aria-live="polite"><h2>Your order</h2><div id="ci"></div><div class="hc-tot"><span>Total</span><span id="tot">0.00</span></div><div class="hc-sub">Pay at pickup or by card. Prices include tax.</div>
     <select id="pt" aria-label="Pickup time"><option>Ready in 15 min</option><option>Ready in 30 min</option><option>Ready in 45 min</option></select><button class="hc-go" id="go" disabled>Place order</button>
     <p class="hc-ok" id="done">✓ Order placed (demo). In a real build this goes straight to the kitchen screen and texts you when it's ready.</p></aside>
 </div>
-<a href="#cart" class="hc-mbar" id="mbar" hidden><span id="mbc">0 items</span><span id="mbt">View order · $0.00</span></a>
+<a href="#cart" class="hc-mbar" id="mbar" hidden><span id="mbc">0 items</span><span id="mbt">View order</span></a>
 <script define:vars={{ menu }}>
 const cart={};let cat='All';const m=document.getElementById('m');const $=(i)=>document.getElementById(i);
 function render(){m.innerHTML=menu.filter(x=>cat==='All'||x[0]===cat).map(([c,n,p,d,col,t])=>`<article class="hc-it"><div class="hc-ph" style="--c:${col};background:linear-gradient(135deg,${col}33,${col}66)">${t?`<span class="hc-tag">${t}</span>`:''}</div><div><h3>${n}</h3><p>${d}</p></div><div class="hc-row"><b>$${p.toFixed(2)}</b><button class="hc-add" aria-label="Add ${n} to order" data-n="${n}">Add</button></div></article>`).join('');

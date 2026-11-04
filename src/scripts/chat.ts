@@ -16,9 +16,9 @@ const STARTERS = [['What does an MVP cost?', 'What would an MVP for my startup c
 
 // ---------- markdown (safe subset) ----------
 function inline(s: string) {
-  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+  return esc(s).replace(/`([^`]+)`/g, (_m, a) => '<code>' + a + '</code>').replace(/\*\*([^*]+)\*\*/g, (_m, a) => '<strong>' + a + '</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g, (_m, a, b) => a + '<em>' + b + '</em>')
     .replace(/\[([^\]]+)\]\(((?:\/|https?:\/\/|mailto:)[^)\s]+)\)/g, (_m, t, u) => `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
-    .replace(/(^|\s)(\/(?:services\/[\w-]+|pricing(?:#\w+)?|quote|book|process|work|about|guarantee|contact|portal))(?=[\s.,;!?)]|$)/g, '$1<a href="$2">$2</a>');
+    .replace(/(^|\s)(\/(?:services\/[\w-]+|pricing(?:#\w+)?|quote|book|process|work|about|guarantee|contact|portal))(?=[\s.,;!?)]|$)/g, (_m, a, b) => a + '<a href="' + b + '">' + b + '</a>');
 }
 function md(src: string) {
   const out: string[] = []; let list: string | null = null;

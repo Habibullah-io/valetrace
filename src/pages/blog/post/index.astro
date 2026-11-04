@@ -9,7 +9,7 @@ import Base from '../../../layouts/Base.astro';
 </Base>
 <script>
   import { esc } from '../../../scripts/fx';
-  const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+  const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, (_m, a) => '<strong>' + a + '</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (_m, text, href) => '<a href="' + href + '">' + text + '</a>');
   const md = (src: string) => src.split(/\n{2,}/).map((blk) => { const b = blk.trim(); if (!b) return '';
     if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`; if (b.startsWith('### ')) return `<h3>${inline(b.slice(4))}</h3>`;
     if (/^[-*] /.test(b)) return '<ul>' + b.split('\n').map((l) => `<li>${inline(l.replace(/^[-*] /, ''))}</li>`).join('') + '</ul>';

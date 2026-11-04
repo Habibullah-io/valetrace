@@ -20,7 +20,7 @@ export async function turnstile(env, token, ip) {
 const escH = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Branded, accessible HTML email; plain text is always sent alongside.
 export function emailHtml(subject, text, cta) {
-  const body = escH(text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#d13f00">$1</a>').split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px;line-height:1.6">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  const body = escH(text).replace(/(https?:\/\/[^\s<]+)/g, (_m, url) => '<a href="' + url + '" style="color:#d13f00">' + url + '</a>').split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px;line-height:1.6">${p.replace(/\n/g, '<br>')}</p>`).join('');
   const btn = cta ? `<p style="margin:24px 0"><a href="${escH(cta.url)}" style="background:#0b0b0c;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block">${escH(cta.label)}</a></p>` : '';
   return `<!doctype html><html><body style="margin:0;background:#f3f3f0;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0b0b0c"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:16px;border:1px solid #e7e7e3"><tr><td style="padding:28px 32px 8px"><span style="display:inline-block;width:22px;height:22px;border-radius:6px;background:#0b0b0c;color:#ff4f00;text-align:center;font-weight:700;line-height:22px;font-size:13px">&#10003;</span> <b style="font-size:15px;vertical-align:3px">VeriShipped</b></td></tr>

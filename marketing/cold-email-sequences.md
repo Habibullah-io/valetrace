@@ -11,16 +11,16 @@ No worries if the timing's off. If a rebuild is on the list this year, our prici
 
 ## B: Founders with an MVP idea / pre-seed
 **E1** Subject: {{product}} MVP
-Hi {{first}}, saw {{signal: launch post / pre-seed / job post for a dev}}. We build production-ready MVPs at a fixed price, fully tested and deployed, and you own all the code. Worth a 15-minute scoping call?
+Hi {{first}}, saw {{signal: launch post / pre-seed / job post for a dev}}. We build production-ready MVPs at a fixed price, fully tested and deployed, and you own all the code. If you want a range, the pricing page lists every package: verishipped.com/pricing
 **E2 (Day 3)** Subject: re: {{product}} MVP
 Most MVP budgets go over because of hourly billing and unclear scope. We write the scope first and fix the price. Here's how: verishipped.com/process
 **E3 (Day 8)** Subject: one last thing
 If you'd like, reply "scope" and I'll send a one-page scope + price range for {{product}}, no call needed.
 
-## C: Stalled / "almost done" projects
-**E1** Subject: finishing {{project}}?
-Hi {{first}}, if {{project}} is stuck at "almost done", that's what we fix: audit the code, finish the last mile, test, launch, at a fixed price. Open to a free audit call?
-**E2 (Day 4)** Subject: re: finishing {{project}}
-Our Audit ($500–900) gives you a written report of what's broken and what it'll cost to finish, whether or not you hire us.
+## C: A new product, not a takeover
+**E1** Subject: a new build for {{product}}
+Hi {{first}}, we only take full new builds: a written scope, a fixed price from the published packages, then design, build, verify and launch. We don't sell an audit or a rescue sprint. If {{product}} needs to be built properly from a spec, the ranges are here: verishipped.com/pricing
+**E2 (Day 4)** Subject: re: {{product}}
+The six packages cover a launch site, a business site, a shop, an MVP, an AI product and a mobile app. Reply "scope" and I'll send a one-page outline. Nothing is billed until you accept a proposal.
 **E3 (Day 9)** Subject: closing the loop
-I'll stop here. If it's ever useful: verishipped.com/services/rescue. — Hameed
+I'll stop here. The brief form is at verishipped.com/start. — Hameed
