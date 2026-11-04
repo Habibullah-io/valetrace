@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import {
-  acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, savePresale,
+  acceptProposal, applyLaunch, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, savePresale,
 } from '../functions/_lib/phases.js';
 import {
   adminIntent, adminWriteRefusal, clampFunnel, clientApprove, creditLimit, declinePriceText, dollarSet,
@@ -113,13 +113,15 @@ test('staging approval bills the unpaid balance, and launch sets the warranty on
   assert.notEqual(final.amount, 500);
   const started = await advanceMilestone(env, launch.id, true);
   assert.equal(started.state, 'client_review');
-  const before = mails();
   const live = await clientApproveMilestone(env, 7, launch.id);
   assert.equal(live.state, 'approved');
+  assert.notEqual(db.prepare('SELECT status FROM projects WHERE id=?').get(accepted.project_id).status, 'launched');
+  const before = mails();
+  await applyLaunch(env, accepted.project_id);
   const project = db.prepare('SELECT status, warranty_expires_at FROM projects WHERE id=?').get(accepted.project_id);
   assert.equal(project.status, 'launched');
   assert.ok(project.warranty_expires_at);
-  await clientApproveMilestone(env, 7, launch.id);
+  await applyLaunch(env, accepted.project_id);
   assert.equal(mails(), before + 1);
 });
 
@@ -171,7 +173,8 @@ test('price, funnel, credit, and file-link rules', async () => {
   assert.equal(isCustomPriceAsk('Can you quote me a custom price for this portal?'), true);
   assert.equal(isCustomPriceAsk("What's included in Launch Site?"), false);
   assert.equal(publicAnswerPlan('quote me an exact price'), 'decline');
-  assert.match(declinePriceText(), /\$299–\$499/);
+  assert.match(declinePriceText(), /\/pricing/);
+  assert.equal(/\$\d/.test(declinePriceText()), false);
   const allowed = dollarSet([299, 499, 35]);
   assert.equal(guardPublicPrices('Launch Site is $299–$499.', allowed).ok, true);
   assert.equal(guardPublicPrices('Your build is $12,345.', allowed).ok, false);

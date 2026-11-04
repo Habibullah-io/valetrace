@@ -1,11 +1,11 @@
 // VeriShipped assistant v5 — lazy-loaded. Markdown, streaming, rich cards, persistence, a11y.
 import '../styles/chat.css';
-import { packages } from '../data/site';
+import { estimateAddons, packages, pkg, rates } from '../data/site';
 type Msg = { role: 'user' | 'assistant'; content: string; t: number; err?: boolean };
 const KEY = 'vs_chat_v5', esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
 const st: { session: string; msgs: Msg[] } = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '') } catch { return { session: crypto.randomUUID(), msgs: [] } } })();
 const save = () => localStorage.setItem(KEY, JSON.stringify({ session: st.session, msgs: st.msgs.slice(-40) }));
-const RATE = 280, cur = () => document.documentElement.dataset.cur || 'USD';
+const RATE = rates.pkrPerUsd, cur = () => document.documentElement.dataset.cur || 'USD';
 const money = (n: number) => (cur() === 'PKR' ? 'Rs ' + (Math.round((n * RATE) / 1000) * 1000).toLocaleString('en-PK') : '$' + n.toLocaleString('en-US'));
 const range = (a: number, b: number) => `${money(a)} – ${money(b)}`;
 const tm = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -134,8 +134,8 @@ function leadCard(c: HTMLElement) {
     } catch (er: any) { (f as any)._sending = false; b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@verishipped.com.'; } });
 }
 function estCard(c: HTMLElement) {
-  const T = [['site', 'Website', 299, 1200], ['app', 'Web app / MVP', 1500, 4000], ['mobile', 'Mobile app', 2000, 5000], ['shop', 'Online store', 800, 2000]] as const;
-  const X = [['pay', 'Payments', 600, 1200], ['auth', 'User accounts', 500, 1000], ['admin', 'Admin panel', 700, 1500], ['int', 'Integrations', 400, 900]] as const;
+  const T = [['site', pkg('business-site').name, pkg('launch-site').min, pkg('business-site').max], ['app', pkg('mvp').name, pkg('mvp').min, pkg('mvp').max], ['mobile', pkg('mobile-app').name, pkg('mobile-app').min, pkg('mobile-app').max], ['shop', pkg('ecommerce').name, pkg('ecommerce').min, pkg('ecommerce').max]] as const;
+  const X = estimateAddons.filter((a) => ['payments', 'auth', 'dashboard', 'integrations'].includes(a.id)).map((a) => [a.id, a.name, a.amount, a.amount * 2] as const);
   c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Quick estimate</span><span class="vc-tag">Indicative</span></div>
     <div class="vc-seg" role="radiogroup" aria-label="Project type">${T.map(([k, l], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-t="${k}">${l}</button>`).join('')}</div>
     <div class="vc-opts">${X.map(([k, l]) => `<label><input type="checkbox" value="${k}"> ${l}</label>`).join('')}</div>
@@ -145,7 +145,7 @@ function estCard(c: HTMLElement) {
   const calc = () => { const b = T.find((x) => x[0] === t)!; let lo = b[2], hi = b[3];
     c.querySelectorAll<HTMLInputElement>('.vc-opts input:checked').forEach((i) => { const x = X.find((y) => y[0] === i.value)!; lo += t === 'app' || t === 'mobile' ? 0 : x[2]; hi += t === 'app' || t === 'mobile' ? Math.round(x[3] / 3) : x[3]; });
     out.textContent = range(lo, hi); out.dataset.min = String(lo); out.dataset.max = String(hi);
-    wk.textContent = { site: '5–7 days', app: '3–6 weeks', mobile: '5–8 weeks', shop: '2–4 weeks' }[t] + ' · confirmed in writing';
+    wk.textContent = { site: pkg('launch-site').timeline, app: pkg('mvp').timeline, mobile: pkg('mobile-app').timeline, shop: pkg('ecommerce').timeline }[t] + ' · confirmed in a proposal';
     (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/start?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`;
     clearTimeout((c as any)._pre); (c as any)._pre = setTimeout(() => { fetch('/api/presale', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: t }) }).catch(() => {}); }, 500); };
   c.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) { t = b.dataset.t!; c.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); calc(); } });

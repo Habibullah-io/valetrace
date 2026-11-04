@@ -1,4 +1,6 @@
-// v7 service catalog. Prices are "from" figures consistent with the fixed-price packages.
+// v7 service catalog. Starting prices are the matching package in src/data/site.ts.
+import { carePlans, pkg } from './site';
+const fromPkg = (id: string) => pkg(id).min;
 export type Svc = { slug: string; name: string; pillar: string; icon: string; photo: string; tagline: string; overview: string[]; outcomes: string[]; process: [string, string][]; stack: string[]; deliverables: string[]; from: number; unit: string; timeline: string; fit: string[]; faq: [string, string][] };
 export const pillars = [
   { key: 'build', name: 'Websites & apps', d: 'Complete websites, web apps and mobile apps, designed, built and launched' },
@@ -14,7 +16,7 @@ export const services: Svc[] = [
     process: P('We map your pages, audience and goals into a written spec with a fixed price.', 'Wireframes and a visual design for key pages, approved before build.', 'A staging link from week one, updated as each page lands.', 'Cross-browser QA, accessibility and performance checks, then launch on your domain.'),
     stack: ['Astro', 'Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'WordPress', 'Vercel', 'Netlify'],
     deliverables: ['Live site on your domain with SSL', 'CMS login and editing guide', 'Source code in your GitHub', 'Lighthouse and QA report', 'Recorded walkthrough'],
-    from: 299, unit: 'fixed price', timeline: '1–3 weeks', fit: ['Service businesses and clinics', 'Startups needing a credible site', 'Teams outgrowing a template builder'],
+    from: fromPkg('launch-site'), unit: 'fixed price', timeline: '1–3 weeks', fit: ['Service businesses and clinics', 'Startups needing a credible site', 'Teams outgrowing a template builder'],
     faq: [['Can I edit the site myself?', 'Yes. We set up a CMS or simple editor and hand over a written guide.'], ['Do you write the copy?', 'Light editing is included. Full copywriting is an add-on.'], ['Where is it hosted?', 'On the platform you choose (Vercel, Netlify, AWS, Cloudflare, your own server or shared host), in your name. You hold the keys.']] },
   { slug: 'mobile-apps', name: 'Mobile App Development', pillar: 'build', icon: 'Smartphone', photo: 'm13/ind-travel', tagline: 'iOS and Android apps from one cross-platform codebase.',
     overview: ['We build cross-platform mobile apps with React Native (Expo) or Flutter, so one codebase serves iOS and Android.', 'Accounts, push notifications, payments, offline storage and an admin panel are standard building blocks, not surprises.'],
@@ -22,7 +24,7 @@ export const services: Svc[] = [
     process: P('User flows, screens and store requirements captured in a written spec.', 'Clickable prototype in Figma, tested on real devices.', 'TestFlight and Play internal builds every week.', 'Device QA, store submission support and handoff.'),
     stack: ['React Native', 'Expo', 'Flutter', 'TypeScript', 'Firebase', 'Supabase', 'Swift', 'Kotlin'],
     deliverables: ['iOS and Android builds', 'Store listing assets', 'Admin dashboard', 'Source code and build pipeline', 'Handoff docs and video'],
-    from: 2000, unit: 'fixed price', timeline: '5–8 weeks', fit: ['Consumer apps validating demand', 'Businesses adding a customer app', 'Field teams needing an internal app'],
+    from: fromPkg('mobile-app'), unit: 'fixed price', timeline: '5–8 weeks', fit: ['Consumer apps validating demand', 'Businesses adding a customer app', 'Field teams needing an internal app'],
     faq: [['Native or cross-platform?', 'Cross-platform covers most products at lower cost. We recommend native only when a feature genuinely needs it.'], ['Do you publish to the stores?', 'We prepare builds and listings and guide submission under your developer accounts. Store fees are yours.']] },
   { slug: 'custom-software', name: 'Custom Software Development', pillar: 'product', icon: 'Code', photo: 'm13/ind-construction', tagline: 'Internal tools, portals and workflow systems built around how you work.',
     overview: ['Replace spreadsheets, email chains and disconnected tools with one system designed around your process.', 'We build role-based portals, dashboards, integrations and automations with clean, documented code your future team can maintain.'],
@@ -30,7 +32,7 @@ export const services: Svc[] = [
     process: P('We shadow the current process and write it down as a spec with acceptance tests.', 'Data model, permissions and screen designs approved up front.', 'Milestone builds on staging with weekly demos.', 'Data migration, user training and launch.'),
     stack: ['TypeScript', 'Node.js', 'Python', 'PostgreSQL', 'React', 'Docker', 'AWS', 'Google Cloud'],
     deliverables: ['Production system on your infrastructure', 'Admin and role management', 'API documentation', 'Test suite and security report', 'Training session recording'],
-    from: 1500, unit: 'fixed price per phase', timeline: '4–10 weeks', fit: ['Operations-heavy businesses', 'Companies replacing legacy tools', 'Teams with complex approvals'],
+    from: fromPkg('mvp'), unit: 'fixed price per phase', timeline: '4–10 weeks', fit: ['Operations-heavy businesses', 'Companies replacing legacy tools', 'Teams with complex approvals'],
     faq: [['Can you integrate with our existing systems?', 'Usually, yes, through their APIs. We confirm each integration during discovery.'], ['How is a large project priced?', 'In fixed-price phases, each with its own written spec.']] },
   { slug: 'saas-mvp', name: 'SaaS & MVP Development', pillar: 'product', icon: 'Rocket', photo: 'm13/ind-saas-tech', tagline: 'Your product, built and launched in weeks.',
     overview: ['A complete web or mobile MVP with accounts, payments, an admin area and analytics, built on a proven stack and launched on your infrastructure.', 'We scope ruthlessly to the features that prove your idea, then ship a staging link in week one.'],
@@ -38,7 +40,7 @@ export const services: Svc[] = [
     process: P('Product scoping workshop and written spec with a fixed price.', 'UX flows and UI for core screens.', 'Staging link in week one, iteration every two days.', 'Automated tests on sign-up, billing and core actions, then launch.'),
     stack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Supabase', 'Stripe', 'Vercel / AWS', 'GitHub Actions'],
     deliverables: ['Written spec and clickable design', 'Production app on your accounts', 'Admin dashboard', 'Test suite and security report', '30-day bug-fix warranty'],
-    from: 1500, unit: 'fixed price', timeline: '3–6 weeks', fit: ['Non-technical founders', 'Businesses digitising a service', 'Teams needing a demo for investors'],
+    from: fromPkg('mvp'), unit: 'fixed price', timeline: '3–6 weeks', fit: ['Non-technical founders', 'Businesses digitising a service', 'Teams needing a demo for investors'],
     faq: [['What happens after launch?', 'A 30-day warranty and full handoff. Further features are a fixed-price Phase 2.'], ['Can you take equity instead?', 'No. We work at fixed prices so you keep full ownership.']] },
   { slug: 'ecommerce', name: 'E-commerce & Shopify', pillar: 'build', icon: 'ShoppingCart', photo: 'm13/ind-ecommerce', tagline: 'Online stores that are fast, findable and easy to run.',
     overview: ['Shopify themes and custom storefronts, product catalogues, payments, shipping rules and marketing integrations.', 'We migrate products and customers from other platforms and set up analytics so you can see what sells.'],
@@ -46,7 +48,7 @@ export const services: Svc[] = [
     process: P('Catalogue, payments, shipping and markets defined in a spec.', 'Theme design or custom storefront design approved.', 'Store built on a staging/dev store with your products.', 'Test orders, analytics checks and launch.'),
     stack: ['Shopify', 'WooCommerce', 'Next.js', 'Stripe', 'Tailwind CSS', 'PayPal / local gateways'],
     deliverables: ['Live store on your domain', 'Product import and migration', 'Payment, shipping and tax setup', 'Analytics and conversion tracking', 'Store owner guide'],
-    from: 800, unit: 'fixed price', timeline: '2–4 weeks', fit: ['Brands moving off marketplaces', 'Retailers adding online sales', 'D2C startups'],
+    from: fromPkg('ecommerce'), unit: 'fixed price', timeline: '2–4 weeks', fit: ['Brands moving off marketplaces', 'Retailers adding online sales', 'D2C startups'],
     faq: [['Shopify or custom?', 'Shopify suits most stores. Custom (headless) makes sense for unusual catalogues or very high traffic.'], ['Do you support PKR payment gateways?', 'Yes, where the gateway offers an API or plugin. We confirm during discovery.']] },
   { slug: 'ui-ux-design', name: 'UI/UX Design', pillar: 'design', icon: 'PenTool', photo: 'm13/ind-healthcare', tagline: 'Research-led product design, delivered as part of your build.',
     overview: ['User flows, wireframes, high-fidelity UI and design systems for web and mobile products.', 'Designs are delivered as organised Figma files with components, states and handoff notes developers can build from directly.'],
@@ -54,7 +56,7 @@ export const services: Svc[] = [
     process: P('Goals, users and constraints written up; existing product reviewed.', 'Flows and wireframes, then visual direction.', 'High-fidelity screens and clickable prototype.', 'Usability review, design system and developer handoff.'),
     stack: ['Figma', 'Tailwind CSS', 'React'],
     deliverables: ['Figma file with all screens', 'Component library / design system', 'Clickable prototype', 'Developer handoff notes'],
-    from: 199, unit: 'fixed price', timeline: '1–3 weeks', fit: ['Products before a build', 'Apps with poor usability', 'Teams needing a design system'],
+    from: fromPkg('launch-site'), unit: 'included in a full build', timeline: '1–3 weeks', fit: ['Products before a build', 'Apps with poor usability', 'Teams needing a design system'],
     faq: [['Do you only design, or also build?', 'Both. Design-only projects include a developer-ready handoff.'], ['Do I own the files?', 'Yes, the Figma files are transferred to your account.']] },
   { slug: 'ai-integration', name: 'AI Integration', pillar: 'design', icon: 'Sparkles', photo: 'm13/ind-education', tagline: 'Useful AI features, such as assistants, search and automation, built into your product.',
     overview: ['We add AI where it saves time or makes money: support assistants trained on your content, smart search, document processing and workflow automation.', 'Every feature includes guardrails, logging and a fallback, with cost estimates up front. This site\'s own assistant and admin AI tools are examples.'],
@@ -62,7 +64,7 @@ export const services: Svc[] = [
     process: P('Use cases ranked by value and feasibility.', 'Model, data and guardrail design; cost estimate.', 'Prototype on real data, then production build.', 'Evaluation set, monitoring and handoff.'),
     stack: ['OpenAI', 'Anthropic', 'Open-source models', 'Hugging Face', 'LangChain', 'Python', 'PostgreSQL'],
     deliverables: ['Production AI feature', 'Evaluation set and results', 'Usage and cost dashboard', 'Prompt and guardrail docs'],
-    from: 299, unit: 'fixed price', timeline: '2–4 weeks', fit: ['Support teams with repeat questions', 'Businesses with document-heavy work', 'Products adding AI features'],
+    from: fromPkg('ai-product'), unit: 'fixed price', timeline: '2–4 weeks', fit: ['Support teams with repeat questions', 'Businesses with document-heavy work', 'Products adding AI features'],
     faq: [['Is our data used to train models?', 'We use providers and settings that do not train on your data, and explain the options.'], ['What does it cost to run?', 'We estimate per-request cost before building and add usage tracking.']] },
   { slug: 'care-plans', name: 'Care Plans (our builds only)', pillar: 'care', icon: 'LifeBuoy', photo: 'm13/portal-overview', tagline: 'Post-launch maintenance and support, only for projects we built.',
     overview: ['After launch, you can keep the product healthy with a monthly care plan: updates, security patches, uptime monitoring, backups checks and small changes, all handled in writing through your portal.', 'Care plans are offered only for products VeriShipped designed and built. We know every line of that code, so we can support it properly. We do not take over, audit or maintain software built by others.'],
@@ -70,7 +72,7 @@ export const services: Svc[] = [
     process: [['Launch & warranty', 'Your free bug-fix warranty (14–30 days) runs first.'], ['Choose a plan', 'Pick Essential, Growth or Priority, or none at all.'], ['Monthly care', 'Updates, patches, monitoring and backup checks, reported in your portal.'], ['Cancel anytime', 'Month to month. The code, accounts and docs stay yours.']],
     stack: ['Uptime monitoring', 'Error tracking', 'Dependency updates', 'Backups', 'Security patches'],
     deliverables: ['Monthly care report in your portal', 'Patched, updated dependencies', 'Uptime and error monitoring', 'Small changes within plan hours'],
-    from: 29, unit: 'per month · our builds only', timeline: 'Monthly, cancel anytime', fit: ['Clients whose product we built', 'Teams without an in-house developer', 'Products with paying customers'],
+    from: carePlans[0].min, unit: 'per month · our builds only', timeline: 'Monthly, cancel anytime', fit: ['Clients whose product we built', 'Teams without an in-house developer', 'Products with paying customers'],
     faq: [['Can you maintain a site someone else built?', 'No. Care plans are only for products we designed and built, so we can stand behind them.'], ['Do I have to buy a care plan?', 'No. Every build is handed over in full with docs, so any developer can maintain it. Care plans are optional.']] },
 ];
 export const legacy: Record<string, string> = { 'launch-site': 'web-development', mvp: 'saas-mvp', 'business-site': 'web-development', 'mobile-app': 'mobile-apps', 'dedicated-teams': 'custom-software' };

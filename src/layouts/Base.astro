@@ -6,7 +6,7 @@ import '../styles/v6.css';
 import '../styles/v11.css';
 import '../styles/v13.css';
 import '../styles/v15.css';
-import { site, contact } from '../data/site';
+import { site, contact, priceSpan } from '../data/site';
 import { services, pillars } from '../data/services';
 import { industries } from '../data/industries';
 import Icon from '../components/Icon.astro';
@@ -16,12 +16,8 @@ const { title, description = site.description, schema, noindex = false } = Astro
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — Websites and apps, built, tested and shipped at a fixed price`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
-const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: '$299–$5,000', areaServed: 'Worldwide' };
-const nav = [['Services', '/services'], ['Industries', '/industries'], ['Demos', '/#demos'], ['Company', '/about'], ['Resources', '/resources']];
-const company = [['About us', '/about', 'Mission, values and standards'], ['Live demos', '/#demos', 'Working builds you can click through'], ['Engagement models', '/engagement-models', 'Fixed-price or milestone builds'], ['Technologies', '/technologies', 'Our stack, by category'], ['Process', '/process', 'How every project runs'], ['Contact', '/contact', 'Chat, brief or email']];
-const res = [['Live demo: client portal', '/portal?demo=client', 'Sample project room, read-only'], ['Pricing', '/pricing', 'Published package prices'], ['Blog', '/blog', 'Notes on building software'], ['Guides & samples', '/resources', 'Sample spec and launch checklist'], ['Care plans', '/services/care-plans', 'Hosting, updates and support after launch'], ['Guarantee', '/guarantee', 'Warranty and ownership terms']];
+const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
-const solutions = [['Globe', 'Business websites', 'Sites that bring in enquiries', '/services/web-development'], ['AppWindow', 'Web apps & MVPs', 'Logins, dashboards, payments', '/services/saas-mvp'], ['Smartphone', 'Mobile apps', 'iOS and Android, one codebase', '/services/mobile-apps'], ['ShoppingBag', 'E-commerce stores', 'Shopify, WooCommerce or custom', '/services/ecommerce'], ['LayoutDashboard', 'Custom software & portals', 'Booking systems, CRMs, tools', '/services/custom-software'], ['Sparkles', 'AI features, built in', 'Assistants and automation', '/services/ai-integration']];
 const year = new Date().getFullYear();
 ---
 <!doctype html>
@@ -53,15 +49,13 @@ const year = new Date().getFullYear();
       <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={13} /></a>
         <div class="mp mp-xl" role="menu"><div class="grid grid-cols-4 gap-6">
           {pillars.map((pl) => <div><div class="num mb-3">{pl.name}</div><ul class="grid gap-1">{services.filter((x) => x.pillar === pl.key).map((x) => <li><a href={`/services/${x.slug}`} class="ml"><span class="mic"><Icon name={x.icon} size={16} /></span><span><b>{x.name}</b><small>{x.tagline}</small></span></a></li>)}</ul></div>)}
-        </div><div class="mfoot"><span class="mut">Fixed prices, published. Every service from a written spec.</span><a href="/services" class="nl">All services →</a><a href="/engagement-models" class="nl">Engagement models →</a></div></div></div>
-      <div class="mi"><a href="/industries" aria-haspopup="true" aria-current={path.startsWith('/industries') ? 'page' : undefined}>Industries <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp mp-ind" role="menu"><div class="num mb-3">Industries we build for</div><ul class="ind13">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="it13"><span class="it13i"><Icon name={x.icon} size={20} /></span><b>{x.name}</b></a></li>)}</ul><div class="mfoot"><span class="mut">Concept builds with sample data for every industry.</span><a href="/industries" class="nl">All industries →</a></div></div></div>
-      <div class="mi"><a href="/#build" aria-haspopup="true">Solutions <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp" role="menu"><div class="num mb-3">What we build</div><ul class="grid grid-cols-2 gap-1 w-[560px]">{solutions.map(([ic, l, d, h]) => <li><a href={h} class="ml"><span class="mic"><Icon name={ic} size={16} /></span><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul><div class="mfoot"><span class="mut">Full builds only, from a written spec.</span><a href="/#build" class="nl">Compare all →</a></div></div></div>
-      <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/process'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[520px]">{company.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
-      <div class="mi"><a href="/resources" aria-haspopup="true" aria-current={['/resources', '/blog', '/credits'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Resources <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp mp-r" role="menu"><ul class="grid gap-1 w-[300px]">{res.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
+        </div><div class="mfoot"><span class="mut">Full new builds only. Prices are published.</span><a href="/services" class="nl">All services →</a></div></div></div>
+      <a href="/#demos" class="px-3" aria-current={path === '/' ? undefined : undefined}>Work</a>
+      <a href="/process" class="px-3" aria-current={path.startsWith('/process') ? 'page' : undefined}>Process</a>
+      <a href="/pricing" class="px-3" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
+      <a href="/about" class="px-3" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+      <div class="mi"><a href="/industries" aria-haspopup="true" aria-current={path.startsWith('/industries') ? 'page' : undefined}>Solutions <Icon name="ChevronDown" size={13} /></a>
+        <div class="mp mp-ind" role="menu"><div class="num mb-3">Solutions by industry</div><ul class="ind13">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="it13"><span class="it13i"><Icon name={x.icon} size={20} /></span><b>{x.name}</b></a></li>)}</ul><div class="mfoot"><span class="mut">Concept builds with sample data. Not client work.</span><a href="/industries" class="nl">All solutions →</a></div></div></div>
     </nav>
     <div class="flex items-center gap-1">
       <button class="curw tag !h-7 hover:!text-[var(--txt)] mr-1 cursor-pointer inline-flex items-center gap-1" aria-label="Currency: switch prices between USD and PKR" title="Show prices in USD or PKR"><span class="sr-only">Currency: </span><span class="curb">USD</span><Icon name="ChevronsUpDown" size={12} /></button>
@@ -73,11 +67,11 @@ const year = new Date().getFullYear();
   </div>
   <nav id="mnav" aria-label="Mobile" class="lg:hidden border-t px-6 pb-6 pt-2 gap-0" style="border-color:var(--line);background:var(--bg)">
     <details class="acc"><summary>Services</summary><div>{services.map((x) => <a href={`/services/${x.slug}`}>{x.name}</a>)}<a href="/services">All services</a></div></details>
-    <details class="acc"><summary>Industries</summary><div>{industries.map((x) => <a href={`/industries/${x.slug}`}>{x.name}</a>)}</div></details>
-    <a href="/#build" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Solutions</a>
-    <details class="acc"><summary>Company</summary><div>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    <details class="acc"><summary>Resources</summary><div>{res.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    {[['Pricing', '/pricing'], ['Live demo', '/portal?demo=client'], ['Client login', '/portal']].map(([l, h]) => <a href={h} data-login={l === 'Client login' ? '' : undefined} class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">{l}</a>)}
+    <a href="/#demos" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Work</a>
+    <a href="/process" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Process</a>
+    <a href="/pricing" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">Pricing</a>
+    <a href="/about" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)">About</a>
+    <details class="acc"><summary>Solutions</summary><div>{industries.map((x) => <a href={`/industries/${x.slug}`}>{x.name}</a>)}<a href="/industries">All solutions</a></div></details>
     <a href="/start" class="btn btn-sig mt-5">Start a project</a><button class="btn mt-2" data-ask="">Quick question</button>
   </nav>
 </header>
@@ -98,8 +92,8 @@ const year = new Date().getFullYear();
       <div class="flex gap-2 mt-6"><span class="tag">Deployed on the host you choose</span></div>
     </div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5"><li><a class="nl" href="/about">About</a></li><li><a class="nl" href="/#demos">Live demos</a></li><li><a class="nl" href="/industries">Industries</a></li><li><a class="nl" href="/technologies">Technologies</a></li><li><a class="nl" href="/engagement-models">Engagement models</a></li><li><a class="nl" href="/resources">Resources</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5"><li><a class="nl" href="/about">About</a></li><li><a class="nl" href="/#demos">Work</a></li><li><a class="nl" href="/process">Process</a></li><li><a class="nl" href="/process#receive">What you receive</a></li><li><a class="nl" href="/industries">Solutions</a></li><li><a class="nl" href="/pricing">Pricing</a></li><li><a class="nl" href="/resources">Resources</a></li></ul></div>
+    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/terms">Terms</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
   </div>
   <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">VeriShipped</div></div>

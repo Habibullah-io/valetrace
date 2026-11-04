@@ -1,5 +1,6 @@
 // v15: client profile + name validation, admin login with optional TOTP 2FA, business time zone, clients, care plans, admin actions
 import { json, clip, isEmail, rateLimit, rand, sha, session, cleanName, NAME_ERR, setting, putSetting, bizTz, tzOffsetMin, localDay, b32enc, totpOk } from './util.js';
+import { audit, recordPayment } from './phases.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const all = (env, s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
@@ -99,7 +100,15 @@ export async function admin15(a, seg, m, req, env, body) {
     await run(env, "INSERT INTO leads (name,email,source,note,message,stage,value) VALUES (?,?,?,?,?,'new',?)", name, email, clip(d.source || 'manual', 40), note, note, d.value ? int(d.value) : null); return json({ ok: true });
   }
   if (seg[1] === 'proposal') { await run(env, "UPDATE proposals SET status='withdrawn' WHERE id=? AND status='sent'", int(seg[2])); return json({ ok: true }); }
-  if (seg[1] === 'invoice') { await run(env, "UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND status='open'", int(seg[2])); return json({ ok: true }); }
+  if (seg[1] === 'invoice') {
+    const id = int(seg[2]);
+    const inv = await one(env, "SELECT * FROM invoices WHERE id=? AND status='open'", id);
+    if (!inv) return json({ ok: true });
+    await run(env, "UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND status='open'", id);
+    await recordPayment(env, id, inv.amount, 'studio', '');
+    await audit(env, 'admin', 'invoice.paid', 'invoice:' + id, inv.label || '');
+    return json({ ok: true });
+  }
   if (seg[1] === 'milestone' && seg[3] === 'delete') { const ms = await one(env, 'SELECT project_id FROM milestones WHERE id=?', int(seg[2])); await run(env, 'DELETE FROM milestones WHERE id=?', int(seg[2])); if (ms) await run(env, 'UPDATE projects SET progress=COALESCE((SELECT CAST(100.0*SUM(done)/COUNT(*) AS INT) FROM milestones WHERE project_id=?),0) WHERE id=?', ms.project_id, ms.project_id); return json({ ok: true }); }
   if (seg[1] === 'milestone' && seg[3] === 'due') { const due = clip(d.due, 10); if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return bad('Use a date'); await run(env, 'UPDATE milestones SET due=? WHERE id=?', due || null, int(seg[2])); return json({ ok: true }); }
   if (seg[1] === 'quote') { await run(env, "UPDATE quotes SET status='archived' WHERE id=?", int(seg[2])); return json({ ok: true }); }

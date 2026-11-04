@@ -12,11 +12,11 @@ If you've asked three people what a website costs, you've probably heard three w
 
 **1. Do it yourself with a site builder.** Tools like Wix or Squarespace typically cost a few hundred dollars a year. The catch is your time — often 40–80 hours — and a site that looks like many others.
 
-**2. A freelancer.** Published 2026 benchmarks put a five-page freelance site at roughly $1,500–$5,000, with wide variation in quality, communication and reliability.
+**2. A freelancer.** Published benchmarks put a five-page freelance site in a wide band, with wide variation in quality, communication and reliability.
 
-**3. A small agency.** Agency pricing varies widely; [Clutch's pricing guide](https://clutch.co/web-developers/pricing) shows most reviewed projects under $10,000, with US agencies typically billing $100–149/hour, plus monthly fees. You get strategy and polish, but timelines are often measured in months.
+**3. A small agency.** Agency pricing varies widely. [Clutch's pricing guide](https://clutch.co/web-developers/pricing) is one public survey. You get strategy and polish, but timelines are often measured in months.
 
-**4. A fixed-price studio.** Productized studios like ours sit in between: agency-level process at closer to freelancer pricing, with a fixed scope and a fixed date. Our Launch Site package is $299–499 (a full 6–12 page business site is $600–1,200) and ships in 5–7 days.
+**4. A fixed-price studio.** Productized studios like ours sit in between: a written proposal, a fixed scope and a delivery range. Our current Launch Site and Business Website ranges are on the [pricing page](/pricing), and they are the only numbers we stand behind.
 
 ## What actually drives the price
 

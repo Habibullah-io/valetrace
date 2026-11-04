@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { steps, docs } from '../data/site';
+import { steps, docs, receives, pkg, rangeText } from '../data/site';
 const detail = [
   ['You get', 'A price range in writing, and an honest recommendation even if it is a smaller package.'],
   ['You get', 'A spec listing every screen, acceptance tests, milestones and one fixed price. You sign it in the portal.'],
@@ -12,7 +12,7 @@ const detail = [
 ];
 ---
 <Base title="Process" description="How a VeriShipped project runs: brief, written spec, build on staging, tests, approval and handover. Download sample documents.">
-  <PageHead eyebrow="Process" title="Six steps, all in writing." dim="You always know what's next and what it costs." lead="The same process for a $299 launch site and a $5,000 mobile app. It exists to remove surprises: on price, on scope, and on what you receive at the end." />
+  <PageHead eyebrow="Process" title="Six steps, all in writing." dim="You always know what's next and what it costs." lead={`The same process from a Launch Site (${rangeText(pkg('launch-site').min, pkg('launch-site').max)}) to a mobile app (${rangeText(pkg('mobile-app').min, pkg('mobile-app').max)}). The estimate is a range. The proposal is the price.`} />
   <section class="sec"><div class="wrap">
     <ol class="grid gap-px rounded-[var(--r2)] overflow-hidden border" style="border-color:var(--line);background:var(--line)">
       {steps.map((s, i) => <li class="grid md:grid-cols-12 gap-4 p-6 md:p-8" style="background:var(--panel)">
@@ -21,6 +21,10 @@ const detail = [
         <div class="md:col-span-4 text-[14.5px]"><span class="tag">{detail[i]?.[0]}</span><p class="mt-2" style="color:var(--txt2)">{detail[i]?.[1]}</p></div>
       </li>)}
     </ol>
+  </div></section>
+  <section id="receive" class="sec !pt-0"><div class="wrap">
+    <div class="max-w-[640px]"><div class="eyebrow">What you receive</div><h2 class="h2 mt-3">Every step leaves something you can keep.</h2><p class="mut mt-3">The same list is linked from the home page. An approval stores who approved it, which version, and when.</p></div>
+    <div class="mt-8 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)"><table class="w-full text-[15px] min-w-[520px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4">Step</th><th class="p-4">You receive</th></tr></thead><tbody>{receives.map((r) => <tr class="border-t" style="border-color:var(--line)"><td class="p-4 font-medium">{r.stage}</td><td class="p-4">{r.item}</td></tr>)}</tbody></table></div>
   </div></section>
   <section id="documents" class="sec !pt-0"><div class="wrap">
     <div class="max-w-[640px]"><div class="eyebrow">Documents</div><h2 class="h2 mt-3">See exactly what you'll receive.</h2><p class="mut mt-3">Real templates with fictional client details. These are the documents every project runs on.</p></div>

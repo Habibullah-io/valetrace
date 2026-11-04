@@ -2,214 +2,65 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Pic from '../components/Pic.astro';
-import Split from '../components/Split.astro';
-import Care from '../components/Care.astro';
-import { packages, faqs, guarantees } from '../data/site';
-import { services } from '../data/services';
-import { industries } from '../data/industries';
-import { techGroups, logo } from '../data/tech';
-import Trust from '../components/Trust.astro';
-const chips = [['Globe', 'Website', 'A new website for my business'], ['AppWindow', 'Web app', 'A web app / MVP for my startup'], ['Smartphone', 'Mobile app', 'A mobile app for iOS and Android'], ['ShoppingBag', 'Online store', 'An online store for my products']];
-const build = [
-  ['Globe', 'Business websites', 'Fast, mobile-first sites that bring in enquiries.', ['5–12 custom-designed pages', 'Contact, quote and booking forms', 'SEO basics, analytics, speed tuning', 'Deployed to your hosting and domain'], '/services/web-development'],
-  ['AppWindow', 'Web apps & MVPs', 'Logins, dashboards, payments, the product itself.', ['Written spec with acceptance tests', 'Auth, roles, database, admin panel', 'Stripe or local payment gateways', 'Automated end-to-end tests'], '/services/saas-mvp'],
-  ['Smartphone', 'Mobile apps', 'iOS and Android from one codebase.', ['React Native / Expo build', 'Push notifications, offline basics', 'API and admin back end', 'App Store and Play Store submission'], '/services/mobile-apps'],
-  ['ShoppingBag', 'E-commerce stores', 'Shopify, WooCommerce or custom storefronts.', ['Catalogue, cart, checkout', 'Payments, shipping and tax set-up', 'Product import and training', 'Order emails and analytics'], '/services/ecommerce'],
-  ['LayoutDashboard', 'Custom software & portals', 'Booking systems, CRMs, internal tools.', ['Role-based access', 'Files, messages, approvals', 'Reports and exports', 'Integrations with your tools'], '/services/custom-software'],
-  ['Sparkles', 'AI features, built in', 'Assistants and automation inside your new product.', ['Chat assistants on your own content', 'Smart search and summaries', 'Document and form automation', 'Usage limits and cost controls'], '/services/ai-integration'],
-];
-const portal = [['portal-overview', 'LayoutDashboard', 'Overview', 'Your project at a glance: progress, next milestone and what needs your approval.'], ['portal-timeline', 'GanttChart', 'Timeline', 'Every milestone from signed spec to launch, with dates agreed in writing.'], ['portal-deliverables', 'BadgeCheck', 'Approvals', 'Review designs and builds on staging, then approve or request changes.'], ['portal-files', 'FolderOpen', 'Files', 'Specs, designs, invoices and handover docs, all in one place.'], ['portal-messages', 'MessagesSquare', 'Messages', 'Threaded written messages, so every decision is documented.']];
+import { homeFaqs, packages, pkg, receives, serviceGroups, steps, usd } from '../data/site';
 const demos = [
-  ['portal-messages', 'Client portal', 'Milestones, approvals, files and messages. Sign in to the demo in one click.', '/portal?demo=client'],
-  ['ind-healthcare', 'Clinic booking', 'Pick a service, day and slot, then confirm. Fictional clinic.', '/demos/clinic-booking'],
-  ['ind-saas-tech', 'SaaS dashboard', 'KPIs, an interactive chart and a sortable table. Fictional company.', '/demos/saas-dashboard'],
-  ['ind-restaurants', 'Cafe order-ahead', 'Menu filters, cart and pickup order. Fictional cafe.', '/demos/cafe-site'],
+  ['portal-messages', 'Client portal', 'Our demo of the project room: milestones, approvals, files and messages. The data is fictional.', '/portal?demo=client'],
+  ['ind-healthcare', 'Clinic booking', 'Our demo. A fictional clinic: pick a service, a day and a slot.', '/demos/clinic-booking'],
+  ['ind-saas-tech', 'SaaS dashboard', 'Our demo. A fictional company: KPIs, a chart and a sortable table.', '/demos/saas-dashboard'],
+  ['ind-restaurants', 'Cafe order-ahead', 'Our demo. A fictional cafe: menu, cart and pickup.', '/demos/cafe-site'],
 ];
-const pkIcons = ['Globe', 'Building2', 'Rocket', 'Smartphone'];
-const gIcons = ['BadgeDollarSign', 'FlaskConical', 'ShieldCheck', 'LifeBuoy', 'KeyRound', 'BookOpen'];
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-const story = [
-  ['MessageSquareText', 'Brief · day 0', 'Send a brief or chat', 'Describe the project in the brief wizard or the AI chat. You get an instant estimate range and a written reply within 1 business day.'],
-  ['FileSignature', 'Spec · days 1–2', 'Written spec. One fixed price.', 'Every screen, every acceptance test and one price, signed before work starts. Changes get quoted first, always.'],
-  ['Hammer', 'Build · 1–6 weeks', 'Progress on a private staging link', 'You watch it come together in your client portal: milestones, files and messages in one place.'],
-  ['FlaskConical', 'Verify · 2–4 days', 'Tested before you ever see it', 'Automated end-to-end tests on the flows that make you money, plus security and performance checks.'],
-  ['Rocket', 'Launch · 1 day', 'Deployed to your accounts', 'Code, domain and keys in your name, with docs, a recorded walkthrough and a bug-fix warranty.'],
-  ['LifeBuoy', 'After · monthly, optional', 'Optional care plan', 'Keep it updated and monitored month to month, only for products we built. Or take it in-house.'],
-];
-const cmpRows: [string, any, any, any][] = [['Fixed price, in writing', 1, 0, 1], ['Written spec + acceptance tests', 1, 0, 1], ['Automated tests on every deploy', 1, 0, 2], ['Client portal: milestones, files, invoices', 1, 0, 2], ['You own code, domain & accounts', 1, 2, 0], ['Bug-fix warranty', 1, 0, 1], ['Prices published up front', 1, 2, 0], ['Starts at', '$299', 'varies', '$5k+']];
-const cv = (v: any) => typeof v === 'string' ? v : v === 1 ? 'Yes' : v === 2 ? 'Sometimes' : 'No';
-const buildCount = build.length;
-const band = ['Websites', 'Web apps', 'Mobile apps', 'SaaS', 'E-commerce', 'Custom software', 'AI features'];
+const trust = ['Fixed scope', 'Test evidence', 'Client-owned code', 'Documented handover'];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: homeFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const serviceHref: Record<string, string> = { 'launch-site': 'web-development', 'business-site': 'web-development', ecommerce: 'ecommerce', mvp: 'saas-mvp', 'ai-product': 'ai-integration', 'mobile-app': 'mobile-apps' };
 ---
-<Base schema={faqSchema} title="Software development company: full web, mobile & software builds" description="VeriShipped designs, builds and launches complete websites, mobile apps, web apps and MVPs for 10 industries, at a fixed price with a written spec, automated tests and full ownership.">
-  <!-- ============ HERO ============ -->
+<Base schema={faqSchema} title="Software built right. Verified before it ships." description="VeriShipped designs and builds websites, stores, web apps and mobile apps at a published fixed price. You own the code. Hosting stays on your accounts.">
   <section class="hero9 relative overflow-hidden" id="hero">
     <div class="mesh13" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid13" aria-hidden="true"></div>
-    <div class="wrap relative z-[1] grid lg:grid-cols-12 gap-10 items-center pt-14 md:pt-20 pb-8">
-      <div class="lg:col-span-5">
-        <span class="pillx"><b>New studio</b>Founder-built, full builds only, fixed price</span>
-        <h1 class="h1 mt-6" style="font-size:clamp(40px,5.4vw,76px)"><Split mode="load" text="Products," /> <span class="grad13"><Split mode="load" start={1} text="designed, built" /></span> <Split mode="load" start={3} text="and shipped." /></h1>
-        <p class="lead mt-6 max-w-[52ch]">We design and build complete websites, mobile apps and software for 10 industries. Scoped in writing at one fixed price, tested before launch and handed over in full.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><a href="/start" class="btn btn-sig btn-lg mag8 shine13">Start a project <Icon name="ArrowRight" size={16} /></a><button class="btn btn-ghost btn-lg" data-ask=""><Icon name="MessageSquareText" size={17} />Quick question</button></div>
-      </div>
-      <div class="lg:col-span-7 relative">
-        <div class="orb13 hidden md:block" style="width:120%;aspect-ratio:1;left:-10%;top:-30%" aria-hidden="true"></div>
-        <a href="/portal?demo=client" class="frame13 tilt13 block no-underline relative z-[2]" aria-label="Open the live client portal demo">
-          
-          <Pic k="portal-overview" alt="Client portal overview: project progress, next milestone and items awaiting your approval (sample data)" sizes="(max-width:1024px) 100vw, 56vw" eager />
-        </a>
-        <div class="fl13" style="left:-4%;top:14%;--r:-2deg" aria-hidden="true"><span class="ic"><Icon name="FileSignature" size={15} /></span><div><b>Spec signed</b><br /><span class="mut">One fixed price</span></div></div>
-        <div class="fl13" style="right:-3%;top:-5%;--fd:-2.5s;--r:2deg" aria-hidden="true"><span class="ic"><Icon name="BadgeCheck" size={15} /></span><div><b>Design approved</b><br /><span class="mut">Milestone 2 of 4</span></div></div>
-        <div class="fl13 hide-sm" style="right:8%;bottom:-6%;--fd:-4.5s" aria-hidden="true"><span class="ic"><Icon name="Link" size={15} /></span><div><b>Staging link ready</b><br /><span class="mut">Review before launch</span></div></div>
-      </div>
+    <div class="wrap relative z-[1] pt-16 md:pt-24 pb-12 max-w-[860px]">
+      <span class="pillx"><b>New studio</b>Full builds only · written scope · your accounts</span>
+      <h1 class="h1 mt-6" style="font-size:clamp(40px,5.6vw,76px)">Software built right. <span class="grad13">Verified before it ships.</span></h1>
+      <p class="lead mt-6 max-w-[54ch]">Websites, stores, web apps and mobile apps. The brief shows an estimate range. The proposal is one fixed price. You approve the work, then it launches on hosting you own.</p>
+      <div class="mt-8 flex flex-wrap gap-3"><a href="/start" class="btn btn-sig btn-lg">Start a project <Icon name="ArrowRight" size={16} /></a><button class="btn btn-ghost btn-lg" data-ask=""><Icon name="MessageSquareText" size={17} />Quick question</button></div>
     </div>
-    <div class="wrap relative z-[1] pb-4"><form id="brief" class="brief max-w-[920px] mx-auto text-left" action="/start" aria-label="Describe your project">
-        <label for="bd" class="sr-only">What do you want to build?</label>
-        <textarea id="bd" name="d" rows="2" class="max-sm:!min-h-[96px] !border-0 !bg-transparent !shadow-none resize-none !text-[16px] !px-3 !pt-2.5" placeholder="Describe what you want to build, e.g. a booking site for my clinic…"></textarea>
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-0.5">
-          <div class="flex flex-wrap gap-1.5">{chips.map(([i, l, c]) => <button type="button" class="chip chipq !bg-transparent" data-c={c}><Icon name={i} size={14} />{l}</button>)}</div>
-          <button class="btn btn-sig">Start a project <Icon name="ArrowRight" size={16} class="arr" /></button>
-        </div>
-      </form></div>
   </section>
-  <section class="wrap pt-8"><Trust /></section>
 
-  <div class="band13 mt-12" aria-hidden="true"><div class="t">{[...band, ...band].map((w, i) => <><span class={i % 2 ? 'o' : ''}>{w}</span><span class="s">✦</span></>)}</div></div>
+  <section class="wrap pb-4" aria-label="How a project is run">
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 text-[14.5px] font-medium">{trust.map((t) => <li class="flex items-center gap-2"><Icon name="CircleCheck" size={16} class="text-[#c93c00]" />{t}</li>)}</ul>
+  </section>
 
-  <!-- ============ WHAT WE BUILD ============ -->
   <section class="sec13" id="build"><div class="wrap">
-    <div class="hd13"><span class="eyebrow">What we build</span><h2 class="h2 mt-4"><Split text="Full builds, start to launch." /> <span class="dim">Nothing half-done.</span></h2><p class="lead mt-3">Every project is a complete new build, designed and built by us from a written spec, at a fixed price. We do not audit or patch apps built by others.</p></div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">{build.map(([ic, t, d, items, href], k) => <a href={href} class="card no-underline lift13 grid gap-3 content-start reveal" style={`--d:${(k % 3) * 70}ms`}><span class="ic12"><Icon name={ic} size={20} /></span><h3 class="text-[19px] font-semibold">{t}</h3><p class="mut text-[14.5px]">{d}</p><ul class="grid gap-2 text-[14px] mt-1">{(items as string[]).map((x) => <li class="check">{x}</li>)}</ul><span class="text-[14px] font-medium inline-flex items-center gap-1.5 mt-1">Details <Icon name="ArrowRight" size={14} /></span></a>)}</div>
-    <p class="mut text-[14px] mt-8 text-center">The founder designs and builds every project directly, with no account managers in between. <a class="underline" href="#demos">Try the live demos</a>.</p>
+    <div class="hd13"><span class="eyebrow">Services</span><h2 class="h2 mt-4">Four ways to start. <span class="dim">Published prices.</span></h2><p class="lead mt-3">Each figure is the start of that package’s range. The proposal names the exact price.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">{serviceGroups.map((g) => { const p = pkg(g.packageId); return <a href={g.href} class="card no-underline lift13 grid gap-3 content-start"><span class="ic12"><Icon name={g.icon} size={20} /></span><h3 class="text-[19px] font-semibold">{g.name}</h3><p class="mut text-[14.5px]">{g.summary}</p><p class="font-semibold tabular-nums">From {usd(p.min)}</p><span class="text-[14px] font-medium inline-flex items-center gap-1.5">See the package <Icon name="ArrowRight" size={14} /></span></a>; })}</div>
   </div></section>
 
-  <!-- ============ INDUSTRIES ============ -->
-  <section class="sec13 relative overflow-hidden" id="industries">
-    <div class="dots13" aria-hidden="true"></div>
-    <div class="wrap relative">
-      <div class="hd13"><span class="eyebrow">Industries</span><h2 class="h2 mt-4">Built for <span class="ol13">10 industries.</span></h2><p class="lead mt-3">Each one has a concept build with sample data, so you can see the kind of product we make before you brief us.</p></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-10">{industries.map((x, k) => <a href={`/industries/${x.slug}`} class="frame13 lift13 no-underline block reveal" style={`--d:${(k % 5) * 60}ms`}><Pic k={`ind-${x.slug}`} alt={`${x.name} concept build with sample data`} sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 20vw" /><div class="p-4 grid gap-1"><span class="flex items-center gap-2"><Icon name={x.icon} size={16} class="text-[#ff8a4c]" /><b class="text-[15px]">{x.name}</b></span><small class="mut text-[12.5px] leading-snug">{x.tagline}</small></div></a>)}</div>
-      <div class="flex justify-center mt-8"><a href="/industries" class="btn btn-ghost">Explore industry pages <Icon name="ArrowRight" size={15} /></a></div>
-    </div>
-  </section>
-
-  <!-- ============ CLIENT PORTAL ============ -->
-  <section class="sec13 relative overflow-hidden" id="product">
-    <div class="mesh13 opacity-60" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="wrap relative">
-      <div class="hd13"><span class="eyebrow">Your project portal</span><h2 class="h2 mt-4"><Split text="Watch your product come together." /></h2><p class="lead mt-3">Every client gets a private portal. These are the screens you see: progress, approvals, files and written messages.</p></div>
-      <div class="tabs6 mt-8 flex justify-center flex-wrap" role="tablist" id="sh">
-        {portal.map(([s, i, l], k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-shot={s} data-d={portal[k][3]}><Icon name={i} size={15} />{l}</button>)}
-      </div>
-      <p id="shd" class="mut text-center text-[14.5px] mt-4 min-h-[22px]">{portal[0][3]}</p>
-      <div class="relative max-w-[1100px] mx-auto mt-6">
-        <div class="frame13" data-zoom>
-          <div class="relative" style="aspect-ratio:16/10">{portal.map(([s, , l], k) => <div class={`absolute inset-0 transition-opacity duration-500 ${k ? 'opacity-0' : ''}`} data-pane={s}><Pic k={s} alt={`Client portal: ${l} (sample data)`} sizes="(max-width:1100px) 100vw, 1100px" /></div>)}</div>
-        </div>
-        <div class="fl13 hidden md:flex" style="left:-3%;top:20%;--r:-2deg" aria-hidden="true"><span class="ic"><Icon name="Bell" size={15} /></span><div><b>New deliverable</b><br /><span class="mut">Ready for your review</span></div></div>
-        <div class="fl13 hidden md:flex" style="right:-3%;bottom:14%;--fd:-3s;--r:2deg" aria-hidden="true"><span class="ic"><Icon name="KeyRound" size={15} /></span><div><b>You own the repo</b><br /><span class="mut">From the first commit</span></div></div>
-      </div>
-      <div class="flex flex-wrap justify-center gap-3 mt-8"><a href="/portal?demo=client" class="btn btn-ghost"><Icon name="LogIn" size={16} />Try the client portal demo</a><a href="/start" class="btn btn-ghost"><Icon name="ClipboardList" size={16} />Try the project brief</a></div>
-    </div>
-  </section>
-
-  <!-- ============ PROCESS (pinned) ============ -->
-  <section class="sec13" id="how">
-    <div class="wrap"><div class="hd13"><span class="eyebrow">How it works</span><h2 class="h2 mt-4">Six steps, <span class="ol13">all in writing.</span></h2></div></div>
-    <div class="pin13 mt-10 overflow-hidden"><div class="pin13-track wrap">
-      {story.map(([ic, t, h, d], k) => <div class="card lift13 grid gap-3 content-start min-h-[220px] reveal" style={`--d:${k * 60}ms`}><div class="flex items-center justify-between"><span class="ic12"><Icon name={ic} size={20} /></span><span class="num">{String(k + 1).padStart(2, '0')} · {t}</span></div><h3 class="text-[19px] font-semibold">{h}</h3><p class="mut text-[14.5px]">{d}</p></div>)}
-    </div></div>
-  </section>
-
-  <!-- ============ REAL NUMBERS ============ -->
-  <section class="wrap py-6"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    {[[industries.length, '', 'industries with a concept build', 'LayoutGrid'], [buildCount, '', 'kinds of full build, one process', 'Hammer'], [30, '-day', 'bug-fix warranty on apps and MVPs', 'ShieldCheck'], [50, '%', 'paid only after you approve on staging', 'BadgeDollarSign']].map(([n, suf, l, i], k) => (
-      <div class="stat6 reveal" style={`--d:${k * 70}ms`}><Icon name={i as string} size={20} class="text-[#ff8a4c]" /><div class="n mt-4"><span data-count13={n}>{n}</span>{suf}</div><p class="mut text-[14px] mt-2 max-w-[26ch]">{l}</p></div>
-    ))}
+  <section class="sec13" id="demos"><div class="wrap">
+    <div class="hd13"><span class="eyebrow">Work</span><h2 class="h2 mt-4">Work that proves it.</h2><p class="lead mt-3">These are our demos, with fictional sample data. They are not client projects and not testimonials.</p></div>
+    <div class="grid md:grid-cols-2 gap-5 mt-10">{demos.map(([img, t, d, href]) => <a href={href} class="group no-underline block rounded-[22px] p-3 border border-[var(--line2)] bg-[#ffffff04] hover:border-[#c93c00]"><div class="rounded-[14px] overflow-hidden border border-[var(--line)]"><Pic k={img} alt={`${t}: our demo, fictional sample data`} sizes="(max-width:768px) 100vw, 50vw" /></div><div class="p-3 pt-4 flex items-start justify-between gap-4"><div><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14px] mt-1">{d}</p></div><span class="tag tag-sig shrink-0">Our demo</span></div></a>)}</div>
   </div></section>
 
-  <!-- ============ PACKAGES ============ -->
-  <section class="sec13" id="services">
-    <div class="wrap">
-      <div class="hd13"><span class="eyebrow">Fixed-price packages</span><h2 class="h2 mt-4">Four packages. <span class="grad13">Published prices.</span></h2><p class="lead mt-3">Honest ranges. Your exact figure is fixed in a written spec before any work starts.</p></div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
-        {packages.map((p, i) => (
-          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', mvp: 'saas-mvp', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class={`pk spot lift13 reveal ${i === 3 ? 'feat conic' : ''}`} style={`--d:${i * 70}ms`}>
-            <div class="flex justify-between items-center"><span class={`ico ${['b', '', 'v', ''][i]}`}><Icon name={pkIcons[i]} size={19} /></span><span class="flex gap-1.5 flex-wrap justify-end">{i === 3 && <span class="tag tag-sig">Most complete</span>}<span class="tag">{p.timeline}</span></span></div>
-            <div class="font-semibold text-[18px] mt-6">{p.name}</div>
-            <div class="price mt-2" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
-            <p class="mut text-[14.5px] mt-2 flex-1">{p.short}</p>
-            <div class="divider my-5"></div>
-            <ul class="grid gap-2.5 text-[14px]">{p.includes.slice(0, 4).map((x) => <li class="flex gap-2.5"><Icon name="CircleCheck" size={16} class="text-[#ff8a4c] flex-none mt-0.5" /><span class="text-[var(--txt2)]">{x}</span></li>)}</ul>
-            <span class="mt-6 text-[14px] font-medium inline-flex items-center gap-1.5">See what's included <Icon name="ArrowRight" size={15} /></span>
-          </a>
-        ))}
-      </div>
+  <section class="sec13" id="how"><div class="wrap">
+    <div class="hd13"><span class="eyebrow">Process</span><h2 class="h2 mt-4">Brief to launch, in writing.</h2><p class="lead mt-3"><a class="underline" href="/process#receive">What you receive</a> at each step is listed on the process page.</p></div>
+    <ol class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">{steps.map((s, i) => <li class="card grid gap-2"><span class="num">0{i + 1} · {s.title}</span><p class="mut text-[14.5px]">{s.d}</p></li>)}</ol>
+  </div></section>
+
+  <section class="sec13" id="pricing"><div class="wrap">
+    <div class="hd13"><span class="eyebrow">Pricing</span><h2 class="h2 mt-4">The proposal is the price.</h2><p class="lead mt-3">Packages below are estimate ranges. Your proposal locks one number.</p></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">{packages.map((p) => <a href={`/services/${serviceHref[p.slug] || p.slug}`} class="card no-underline grid gap-2"><div class="font-semibold">{p.name}</div><div class="text-[28px] font-semibold tabular-nums" data-usd={p.min} data-max={p.max}>{usd(p.min)}–{usd(p.max)}</div><p class="mut text-[14px]">{p.timeline} · {p.warranty} warranty · {p.revisions}</p><p class="text-[13.5px]">{p.payments}</p></a>)}</div>
+    <div class="mt-12 grid lg:grid-cols-[1fr_1.4fr] gap-10">
+      <div><h2 class="h3">Questions</h2><p class="mut mt-3">Cost, timeline, invoices, ownership, international clients and care plans.</p></div>
+      <div class="grid gap-3">{homeFaqs.map(([q, a]) => <details class="card !p-0"><summary class="font-medium p-5 cursor-pointer">{q}</summary><p class="mut px-5 pb-5">{a}</p></details>)}</div>
     </div>
-  </section>
+  </div></section>
 
-  <Care />
+  <section class="wrap pb-8" id="receive"><div class="card !p-6 overflow-x-auto"><div class="flex flex-wrap justify-between gap-3 items-end"><h2 class="h3">What you receive</h2><a class="underline text-[14px]" href="/process#receive">Full table on the process page</a></div>
+    <table class="w-full text-[14.5px] mt-4 min-w-[520px]"><thead><tr class="text-left"><th class="py-2">Step</th><th class="py-2">You receive</th></tr></thead><tbody>{receives.map((r) => <tr class="border-t" style="border-color:var(--line)"><td class="py-2 font-medium">{r.stage}</td><td class="py-2 mut">{r.item}</td></tr>)}</tbody></table>
+  </div></section>
 
-  <!-- ============ COMPARISON ============ -->
-  <section class="sec13">
-    <div class="wrap">
-      <div class="hd13"><span class="eyebrow">Why VeriShipped</span><h2 class="h2 mt-5">Agency standards. <span class="dim">Freelancer pricing.</span></h2></div>
-      <div class="cmpm md:hidden mt-10 grid gap-3">{cmpRows.map(([l, a, b, c]) => <div class="card !p-4"><div class="font-medium text-[15px]">{l}</div><dl class="grid grid-cols-3 gap-2 mt-3 text-[13px]"><div class="rounded-lg p-2" style="background:#ff6a1f14;border:1px solid #ff6a1f44"><dt class="mut text-[11.5px]">VeriShipped</dt><dd class="font-semibold text-[#ff8a4c]">{cv(a)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Freelancer</dt><dd>{cv(b)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Agency</dt><dd>{cv(c)}</dd></div></dl></div>)}</div>
-      <div class="hidden md:block mt-12 rounded-[22px] border border-[var(--line2)] overflow-x-auto bg-[#ffffff03] reveal">
-        <table class="cmp min-w-[640px]">
-          <thead><tr><th></th><th class="us"><span class="inline-flex items-center gap-2"><span class="w-5 h-5 rounded-md grid place-items-center" style="background:linear-gradient(135deg,#ff6a1f,#c2410c)"><Icon name="Check" size={12} sw={3.4} class="text-white" /></span>VeriShipped</span></th><th class="mut">Typical freelancer</th><th class="mut">Agency</th></tr></thead>
-          <tbody>{cmpRows.map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-        {guarantees.map((g, i) => <div class={`card spot reveal d${(i % 3) + 1} !p-6`}><span class={`ico ${['', 'g', 'b', 'v', '', 'g'][i]}`}><Icon name={gIcons[i]} size={18} /></span><h3 class="font-semibold text-[17px] mt-4">{g.title}</h3><p class="mut text-[14.5px] mt-1.5">{g.d}</p></div>)}
-      </div>
-    </div>
-  </section>
-
-
-  <!-- ============ LIVE DEMOS ============ -->
-  <section class="sec13" id="demos">
-    <div class="wrap">
-      <div class="hd13"><span class="eyebrow">Working demos</span><h2 class="h2 mt-4">Click through <span class="ol13">the real thing.</span></h2><p class="lead mt-3">Working builds with sample data. The businesses in them are fictional.</p></div>
-      <div class="grid md:grid-cols-2 gap-5 mt-10">
-        {demos.map(([img, t, d, href], i) => <a href={href} class="group no-underline reveal block rounded-[22px] p-3 border border-[var(--line2)] bg-[#ffffff04] hover:border-[#ff4f0060] transition-colors lift13" style={`--d:${(i % 2) * 80}ms`}><div class="rounded-[14px] overflow-hidden border border-[var(--line)]"><Pic k={img} alt={`${t} demo screen with sample data`} sizes="(max-width:768px) 100vw, 50vw" class="transition-transform duration-700 group-hover:scale-[1.03]" /></div><div class="p-3 pt-4 flex items-start justify-between gap-4"><div><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14px] mt-1">{d}</p></div><span class="tag tag-sig shrink-0">Open demo</span></div></a>)}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ TECH ============ -->
-  <section class="sec13"><div class="wrap"><div class="hd13"><span class="eyebrow">Technologies</span><h2 class="h2 mt-4">Mainstream, <span class="ol13">proven stack.</span></h2><a href="/technologies" class="btn btn-ghost mt-2">All technologies</a></div>
-    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-10">{techGroups.flatMap(([, x]) => x).filter(([, k]) => k).slice(0, 24).map(([n, k]) => { const l = logo(n, k); return <div class="logo7"><span style={`color:${l.hex}`} set:html={l.svg} /><span>{n}</span></div>; })}</div></div></section>
-  <!-- ============ FAQ ============ -->
-  <section class="sec13">
-    <div class="wrap grid lg:grid-cols-[1fr_1.5fr] gap-12">
-      <div><span class="eyebrow">Questions</span><h2 class="h2 mt-5">Frequently asked</h2><p class="mut mt-4">Something else? <button class="underline" data-ask="">Ask a quick question</button> or <a href="/contact" class="underline">message us</a>.</p></div>
-      <div class="grid gap-3">
-        {faqs.slice(0, 6).map(([q, a]) => <details class="card !p-0 group"><summary class="flex justify-between items-center gap-6 font-medium text-[16.5px] p-5">{q}<span class="pm w-7 h-7 rounded-lg grid place-items-center bg-[#ffffff0a] flex-none" aria-hidden="true"><Icon name="Plus" size={15} /></span></summary><p class="mut px-5 pb-5 -mt-1 max-w-[62ch]">{a}</p></details>)}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CTA ============ -->
-  <section class="wrap pt-10">
-    <div class="hero rounded-[32px] border border-[#ffffff1f] px-8 py-20 md:p-24 text-center glow-o" id="cta">
-      <canvas id="gl2" aria-hidden="true"></canvas><div class="noise" aria-hidden="true"></div>
-      <span class="eyebrow">Start this week</span>
-      <h2 class="h2 mt-6 max-w-[18ch] mx-auto">Tell us what you're building. <span class="grad">Get a price in writing.</span></h2>
-      <div class="flex flex-wrap justify-center gap-3 mt-10"><a href="/start" class="btn btn-sig btn-lg"><Icon name="ClipboardList" size={17} />Start a project</a><button class="btn btn-ghost btn-lg" data-ask=""><Icon name="MessageSquareText" size={17} />Quick question</button></div>
+  <section class="wrap pt-6 pb-16">
+    <div class="rounded-[28px] border px-8 py-16 text-center" style="border-color:var(--line)">
+      <h2 class="h2">Have a product in mind?</h2>
+      <p class="mut mt-3">Send a brief. You will see an estimate range immediately, and a proposal after we reply.</p>
+      <div class="flex flex-wrap justify-center gap-3 mt-8"><a href="/start" class="btn btn-sig btn-lg">Start a project</a><button class="btn btn-ghost btn-lg" data-ask="">Quick question</button></div>
     </div>
   </section>
 </Base>
-
-<script>
-  import { initGL } from '../scripts/gl6';
-  const boot = () => { const b = document.getElementById('gl2') as HTMLCanvasElement; if (b) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { initGL(b); o.disconnect(); } }, { rootMargin: '200px' }).observe(b); };
-  const go = () => setTimeout(() => ('requestIdleCallback' in window) ? (window as any).requestIdleCallback(boot, { timeout: 1500 }) : boot(), 2500); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
-  // portal tabs
-  const panes = document.querySelectorAll<HTMLElement>('[data-pane]'), shd = document.getElementById('shd')!;
-  document.querySelectorAll<HTMLButtonElement>('#sh [data-shot]').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('#sh [data-shot]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    panes.forEach((p) => p.classList.toggle('opacity-0', p.dataset.pane !== b.dataset.shot)); shd.textContent = b.dataset.d || '';
-  }));
-</script>

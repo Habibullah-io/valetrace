@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { packages, addons, faqs } from '../data/site';
+import { packages, addons, faqs, paymentTerms, rates } from '../data/site';
 import Care from '../components/Care.astro';
 const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
 const cmp = [
@@ -16,7 +16,7 @@ const cmp = [
   <div class="phx -mt-[68px] pt-[68px] pb-10 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
   <section class="wrap relative pt-16 md:pt-24">
     <div class="max-w-[760px]"><div class="eyebrow">Pricing</div><h1 class="h1 grad mt-4" style="font-size:clamp(38px,5vw,64px)">Fixed prices, published openly. <span class="dim">No hourly billing on builds.</span></h1>
-    <p class="lead mt-5">Each package has a range because no two projects are identical. After a written Q&A on your brief you get one fixed figure in a written spec, and that's what you pay. 50% to start, 50% when you approve it on staging.</p></div>
+    <p class="lead mt-5">Each package is an estimate range. After a written brief you get one price in a proposal, and that is what you pay. {paymentTerms}.</p></div>
   </section></div>
 
   <section class="wrap mt-14">
@@ -29,11 +29,11 @@ const cmp = [
           <div class="text-[13px] mut mt-1">{p.timeline}{p.warranty !== '—' && ` · ${p.warranty} warranty`}</div>
           <a href={`/start?package=${p.slug}`} class={`btn mt-6 w-full ${i === 3 ? 'btn-sig' : 'btn-ghost'}`}>Start a project</a>
           <ul class="mt-6 grid gap-2.5 text-[14px] border-t pt-6" style="border-color:var(--line)">{p.includes.map((x) => <li class="check">{x}</li>)}</ul>
-          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', mvp: 'saas-mvp', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class="mt-6 text-[14px] font-medium nl">Full details →</a>
+          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', ecommerce: 'ecommerce', mvp: 'saas-mvp', 'ai-product': 'ai-integration', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class="mt-6 text-[14px] font-medium nl">Full details →</a>
         </div>
       ))}
     </div>
-    <p class="text-[13px] mut mt-4">Prices in USD. Switch to PKR in the header; PKR figures are indicative at Rs 280 per USD, and we invoice in either currency. Taxes, if any, are shown on the invoice.</p>
+    <p class="text-[13px] mut mt-4">Prices in USD. Switch to PKR in the header; PKR figures are indicative at Rs {rates.pkrPerUsd} per USD, and we invoice in either currency. Taxes, if any, are shown on the invoice.</p>
   </section>
 
   <Care />
@@ -41,11 +41,11 @@ const cmp = [
   <section id="estimator" class="sec">
     <div class="wrap">
       <div class="max-w-[640px]"><div class="eyebrow">Estimator</div><h2 class="h2 mt-3">Get a ballpark in 30 seconds.</h2><p class="mut mt-3">The same logic we use for first-brief estimates. Your fixed price is confirmed in writing after a written Q&A.</p></div>
-      <form id="est" class="grid lg:grid-cols-12 gap-4 mt-10" onsubmit="return false">
+      <form id="est" class="grid lg:grid-cols-12 gap-4 mt-10" data-pkr={rates.pkrPerUsd} onsubmit="return false">
         <div class="lg:col-span-7 card grid gap-8">
           <fieldset><legend class="font-medium mb-3">What do you need?</legend>
             <div class="grid sm:grid-cols-2 gap-2">{packages.map((p, i) => (
-              <label class="opt"><input type="radio" name="type" value={p.slug} data-min={p.min} data-max={p.max} checked={i === 1} class="sr-only peer" /><span class="block rounded-[var(--r)] border p-3.5 cursor-pointer transition peer-checked:border-[var(--txt)] peer-checked:bg-[var(--bg2)] peer-focus-visible:ring-2 ring-[var(--sig)]" style="border-color:var(--line2)"><span class="font-medium block text-[15px]">{p.name}</span><span class="mut text-[13px]">{p.short}</span></span></label>))}</div>
+              <label class="opt"><input type="radio" name="type" value={p.slug} data-min={p.min} data-max={p.max} data-meta={`${p.timeline} · ${p.warranty} warranty`} checked={i === 1} class="sr-only peer" /><span class="block rounded-[var(--r)] border p-3.5 cursor-pointer transition peer-checked:border-[var(--txt)] peer-checked:bg-[var(--bg2)] peer-focus-visible:ring-2 ring-[var(--sig)]" style="border-color:var(--line2)"><span class="font-medium block text-[15px]">{p.name}</span><span class="mut text-[13px]">{p.short}</span></span></label>))}</div>
           </fieldset>
           <div id="sizeRow"><label for="size" class="font-medium flex justify-between">Size <span id="sizeLbl" class="mut font-normal">6 pages / screens</span></label><input id="size" type="range" min="1" max="20" value="6" class="range mt-3 !p-0 !border-0" /></div>
           <fieldset id="featRow"><legend class="font-medium mb-3">Features</legend><div class="grid sm:grid-cols-2 gap-2.5">{feats.map(([l, w]) => <label class="flex gap-2.5 items-center text-[15px] cursor-pointer"><input type="checkbox" name="feat" data-w={w} class="!w-4 !h-4 !p-0 accent-[var(--sig)]" />{l}</label>)}</div></fieldset>
@@ -85,11 +85,11 @@ const cmp = [
 <style>.range{appearance:none;height:4px;border-radius:9px;background:linear-gradient(to right,var(--sig) var(--v,25%),var(--bg2) var(--v,25%))}.range::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh)}.range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line2)}</style>
 <script>
   const $ = (s: string) => document.querySelector(s) as HTMLInputElement;
-  const fmt = (n: number) => document.documentElement.dataset.cur === 'PKR' ? 'Rs ' + (Math.round(n * 280 / 5000) * 5000).toLocaleString('en-PK') : '$' + (Math.round(n / 50) * 50).toLocaleString();
-  const meta: Record<string, string> = { 'launch-site': '5–7 days · 14-day warranty', 'business-site': '2–3 weeks · 30-day warranty', mvp: '3–6 weeks · 30-day warranty', 'mobile-app': '5–8 weeks · 30-day warranty' };
+  const pkr = +(document.getElementById('est') as HTMLElement).dataset.pkr! || 280;
+  const fmt = (n: number) => document.documentElement.dataset.cur === 'PKR' ? 'Rs ' + (Math.round(n * pkr / 5000) * 5000).toLocaleString('en-PK') : '$' + (Math.round(n / 50) * 50).toLocaleString();
   const out = document.getElementById('out')!;
   function calc() {
-    const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const type = t.value; const min = +t.dataset.min!, max = +t.dataset.max!;
+    const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const min = +t.dataset.min!, max = +t.dataset.max!;
     const size = +$('#size').value; $('#size').style.setProperty('--v', ((size - 1) / 19) * 100 + '%'); const isAudit = false;
     document.getElementById('sizeRow')!.style.display = isAudit ? 'none' : ''; document.getElementById('featRow')!.style.display = isAudit ? 'none' : '';
     document.getElementById('sizeLbl')!.textContent = `${size} page${size > 1 ? 's' : ''} / screens`;
@@ -100,7 +100,7 @@ const cmp = [
     if ($('#rush').checked) { lo *= 1.2; hi *= 1.2; items.push('Rush delivery'); }
     if (hi < lo) hi = lo;
     out.textContent = `${fmt(lo)} – ${fmt(hi)}`; (document.getElementById('bar') as HTMLElement).style.width = Math.min(100, (hi / 16000) * 100) + '%';
-    document.getElementById('outMeta')!.textContent = t.nextElementSibling!.firstChild!.textContent + ' · ' + meta[type];
+    document.getElementById('outMeta')!.textContent = t.dataset.meta || '';
     document.getElementById('outList')!.innerHTML = items.map((i) => `<li>${i}</li>`).join('');
     const q = new URLSearchParams({ package: type, estimate: `${fmt(lo)}-${fmt(hi)}`, size: String(size), features: items.join(', ') });
     (document.getElementById('toQuote') as HTMLAnchorElement).href = '/start?' + q.toString();

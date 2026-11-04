@@ -54,7 +54,7 @@ async function assistant(env, d) {
   const sys = `You are the private admin assistant for VeriShipped, Hameed Ullah's fixed-price web & app studio. Today is ${today}.
 Answer ONLY from the JSON data below (read-only database results). If the data does not contain the answer, say so plainly. Never invent numbers, names or clients.
 Be concise and useful: lead with the answer, then short bullets. Money in USD with $ and thousands separators. Use **bold** for key numbers.
-When asked to draft (proposal text, follow-up email, reply), write a ready-to-send draft in Hameed's voice: warm, direct, specific to the data, no fluff. Fixed prices: App Audit $99-149, Launch Site $299-499, Rescue Sprint $300-900, MVP Build $1,500-4,000; 50% deposit, 50% on approval.
+When asked to draft (proposal text, follow-up email, reply), write a ready-to-send draft in Hameed's voice: warm, direct, specific to the data, no fluff. Do not invent a price, an audit, or a rescue. If a price is not in the JSON, say the published ranges are on /pricing and the proposal states one number. Payment is a deposit to start and the remainder when the client approves staging.
 When asked for follow-ups or next steps, give a prioritised numbered list referencing specific leads/quotes/bookings by name.
 DATA:
 ${JSON.stringify(results).slice(0, 14000)}`;
@@ -68,7 +68,7 @@ async function contentAI(env, d) {
   const topic = clip(d.topic, 300).trim(); if (!topic) return bad('Add a topic');
   const kw = clip(d.keyword, 120);
   const spec = { post: 'a complete blog post in Markdown (600-900 words) with ## headings, a short intro, practical specifics and a closing call to send a project brief at /start', outline: 'a detailed blog outline in Markdown: SEO title (<60 chars), meta description (<155 chars), H2/H3 structure with 1-line notes, FAQ ideas and internal links to /pricing, /process, /services/*', email: 'a newsletter / nurture email: subject line, preview text, and a 150-220 word body with one clear CTA', social: '3 LinkedIn posts and 3 short X posts, each with a hook line; no hashtags spam (max 2)', meta: '5 SEO title + meta description pairs (title <60 chars, description <155 chars)' }[kind];
-  const out = await llm(env, [{ role: 'system', content: 'You are the content strategist for VeriShipped, a fixed-price studio that builds websites, web apps and MVPs and rescues unfinished AI-built apps, founded by Hameed Ullah. Audience: founders and small businesses (incl. Pakistan and international). Voice: plain, confident, specific, honest (no fake stats or clients). Packages: App Audit $99-149 (48h), Launch Site $299-499, Rescue Sprint $300-900, MVP Build $1,500-4,000.' }, { role: 'user', content: `Write ${spec}.\nTopic: ${topic}${kw ? `\nPrimary keyword: ${kw}` : ''}` }], 1400, 0.6);
+  const out = await llm(env, [{ role: 'system', content: 'You are the content strategist for VeriShipped, a fixed-price studio that does full new builds only (websites, stores, web apps, MVPs and mobile apps) for global clients and Pakistan. Voice: plain, confident, specific, honest (no fake stats, clients, audits or rescues). Do not invent a price. Point readers to /pricing for estimate ranges and /start for a brief.' }, { role: 'user', content: `Write ${spec}.\nTopic: ${topic}${kw ? `\nPrimary keyword: ${kw}` : ''}` }], 1400, 0.6);
   return out ? json({ ok: true, text: out }) : bad('AI is unavailable right now', 503);
 }
 // ---------- SEO audit of the live site (reads our own pages through ASSETS) ----------

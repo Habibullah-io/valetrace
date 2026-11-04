@@ -6,6 +6,22 @@ import {
   scrubClientAnswer, CLIENT_MAX_TOKENS, cleanUrl, deploymentFromHook, signFile, verifyFile, publicAnswerPlan,
 } from './workflow.js';
 
+export async function audit(env, actor, action, target, detail) {
+  try {
+    await env.DB.prepare('INSERT INTO audit_events (actor, action, target, detail) VALUES (?,?,?,?)').bind(String(actor || 'system').slice(0, 120), String(action).slice(0, 80), String(target || '').slice(0, 120), String(detail || '').slice(0, 2000)).run();
+  } catch { /* migration 0009 */ }
+}
+export async function recordApproval(env, row) {
+  try {
+    await env.DB.prepare('INSERT INTO approvals (project_id, proposal_id, version, what, user_id, actor) VALUES (?,?,?,?,?,?)').bind(row.project_id || null, row.proposal_id || null, row.version || 1, String(row.what || '').slice(0, 200), row.user_id || null, String(row.actor || '').slice(0, 200)).run();
+  } catch { /* migration 0009 */ }
+}
+export async function recordPayment(env, invoiceId, amount, provider, externalId) {
+  try {
+    await env.DB.prepare('INSERT INTO payments (invoice_id, amount, provider, external_id, status) VALUES (?,?,?,?,?)').bind(invoiceId, amount || 0, provider || 'stripe', externalId || '', 'paid').run();
+  } catch { /* migration 0009 */ }
+}
+
 async function sendMail(env, subject, text, to) {
   if (typeof env.notify === 'function') return env.notify(env, subject, text, to);
   return notify(env, subject, text, to);
@@ -86,7 +102,12 @@ export async function acceptProposal(env, { userId, email, proposalId }) {
     await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(userId, pj.id, label, dep).run();
   }
   await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pj.id, 'VeriShipped', 'Thanks for accepting the proposal. Your deposit invoice is ready. Once it is paid we start the written spec.').run();
-  try { await env.DB.prepare("UPDATE leads SET stage='won', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, email).run(); } catch { /* leads table is unchanged */ }
+  try { await env.DB.prepare("UPDATE leads SET stage='accepted', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, email).run(); } catch { /* leads table is unchanged */ }
+  try { await env.DB.prepare('UPDATE proposals SET locked=1 WHERE id=?').bind(pr.id).run(); } catch { /* column arrives with migration 0009 */ }
+  try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(pr.id, pr.version || 1, pr.title, pr.scope || '', pr.amount, pr.deposit_pct, pr.timeline || '', 'accepted').run(); } catch { /* table arrives with migration 0009 */ }
+  try { await env.DB.prepare('INSERT INTO project_members (project_id, user_id, role) VALUES (?,?,?)').bind(pj.id, userId, 'owner').run(); } catch { /* table arrives with migration 0009 */ }
+  await recordApproval(env, { project_id: pj.id, proposal_id: pr.id, version: pr.version || 1, what: 'proposal accepted', user_id: userId, actor: email });
+  await audit(env, email, 'proposal.accept', 'proposal:' + pr.id, pr.title);
   await notifyOnce(env, `accept:${pr.id}`, `Proposal accepted: ${pr.title}`, `${email} accepted "${pr.title}" ($${pr.amount}).`);
   await notifyUser(env, userId, 'Project started', pr.title, '#/timeline/' + pj.id, `accept-note:${pr.id}`);
   return { ok: true, project_id: pj.id };
@@ -95,7 +116,15 @@ export async function acceptProposal(env, { userId, email, proposalId }) {
 export async function markInvoicePaid(env, { invoiceId, sessionId }) {
   if (!invoiceId || !sessionId) return false;
   const r = await env.DB.prepare("UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND status!='paid' AND stripe_session=?").bind(invoiceId, sessionId).run();
-  return changed(r);
+  if (!changed(r)) return false;
+  const inv = await env.DB.prepare('SELECT amount, kind, label, user_id FROM invoices WHERE id=?').bind(invoiceId).first();
+  await recordPayment(env, invoiceId, inv?.amount || 0, 'stripe', sessionId);
+  await audit(env, 'stripe', 'invoice.paid', 'invoice:' + invoiceId, sessionId);
+  if (inv) {
+    const stage = (inv.kind === 'final' || /final/i.test(inv.label || '')) ? 'final_paid' : 'deposit_paid';
+    try { await env.DB.prepare("UPDATE leads SET stage=? WHERE email=(SELECT email FROM users WHERE id=?) AND stage!='lost'").bind(stage, inv.user_id).run(); } catch { /* stage names are unconstrained */ }
+  }
+  return true;
 }
 
 async function activateCare(env, obj) {
@@ -200,12 +229,14 @@ export async function applyLaunch(env, projectId) {
   }
 }
 
-async function afterApproved(env, ms) {
+async function afterApproved(env, ms, byAdmin, actor) {
+  await recordApproval(env, { project_id: ms.project_id, version: 1, what: ms.title, actor: actor || (byAdmin ? 'studio' : 'client') });
   if (isStagingReview(ms.title)) {
     await unlockLaunch(env, ms.project_id);
     await createFinalInvoice(env, ms.project_id);
   }
-  if (isLaunchMilestone(ms.title)) await applyLaunch(env, ms.project_id);
+  // A client approval never marks the project complete. Only the studio can launch it.
+  if (byAdmin && isLaunchMilestone(ms.title)) await applyLaunch(env, ms.project_id);
 }
 
 export async function advanceMilestone(env, id, done) {
@@ -222,7 +253,7 @@ export async function advanceMilestone(env, id, done) {
     await env.DB.prepare('UPDATE milestones SET done=? WHERE id=?').bind(next.state === 'approved' ? 1 : 0, id).run();
   }
   await refreshProgress(env, ms.project_id);
-  if (next.state === 'approved') await afterApproved(env, ms);
+  if (next.state === 'approved') await afterApproved(env, ms, true, 'studio');
   const note = next.state === 'client_review' ? 'Sent to the client for review. They approve it in the portal.' : next.state === 'in_progress' ? 'Milestone started.' : 'Milestone updated';
   return { ok: true, state: next.state, note };
 }
@@ -243,7 +274,7 @@ export async function clientApproveMilestone(env, userId, id) {
   }
   if (!changed(r)) return { ok: true, duplicate: true, state: 'approved' };
   await refreshProgress(env, ms.project_id);
-  await afterApproved(env, ms);
+  await afterApproved(env, ms, false, 'client');
   return { ok: true, state: 'approved' };
 }
 

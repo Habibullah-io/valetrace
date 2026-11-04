@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import CTA from '../components/CTA.astro';
-import { packages } from '../data/site';
+import { packages, pkg, usd } from '../data/site';
 import { industries } from '../data/industries';
 const values = [['Target', 'Write it down', 'Scope, price and acceptance criteria agreed in writing before work starts.'], ['CircleCheck', 'Prove it works', 'Tests, scans and staging links, not promises.'], ['KeyRound', 'Hand it over', 'Your repo, your accounts, your docs. No lock-in.'], ['Handshake', 'Be straight', 'Published prices, honest recommendations, even when they mean less work for us.']];
 const timeline = [['Founded', 'VeriShipped started as a project-first studio focused on verified, fixed-price builds.'], ['Platform', 'Client portal, proposals, invoicing and project briefs built in-house, so every client project runs in one place.'], ['AI assistant', 'A chat assistant added to answer quick questions about prices, timelines and what we build.'], ['Today', `Full builds across ${industries.length} industries, serving clients globally and in Pakistan.`]];
@@ -18,6 +18,6 @@ const timeline = [['Founded', 'VeriShipped started as a project-first studio foc
   <section class="sec"><div class="wrap"><div class="eyebrow">Values</div><h2 class="h2 mt-3">How we work</h2><div class="grid md:grid-cols-4 gap-4 mt-10">{values.map(([i, t, d]) => <div class="card"><span class="mic"><Icon name={i} size={16} /></span><h3 class="h3 mt-4">{t}</h3><p class="mut mt-2 text-[14.5px]">{d}</p></div>)}</div></div></section>
   <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-10"><div class="lg:col-span-4"><div class="eyebrow">Our story</div><h2 class="h2 mt-3">Timeline</h2></div>
     <div class="lg:col-span-8 tline">{timeline.map(([t, d]) => <div><div class="font-semibold text-[17px]">{t}</div><p class="mut mt-1">{d}</p></div>)}</div></div></section>
-  <section class="sec !pt-0"><div class="wrap"><div class="eyebrow">Proof</div><h2 class="h2 mt-3">Working software, not a client list.</h2><p class="mut mt-3 max-w-[60ch]">The founder works on every project directly, there is no legacy codebase or account-management layer to pay for, and that lower overhead is why prices start at $299. Try the working demos: the client portal every client gets, plus three small sample apps.</p><div class="flex flex-wrap gap-3 mt-6"><a href="/#demos" class="btn">See the live demos</a><a href="/portal?demo=client" class="btn btn-ghost">Open the client portal demo</a></div></div></section>
+  <section class="sec !pt-0"><div class="wrap"><div class="eyebrow">Proof</div><h2 class="h2 mt-3">Working software, not a client list.</h2><p class="mut mt-3 max-w-[60ch]">The founder works on every project directly, there is no legacy codebase or account-management layer to pay for, and that lower overhead is why a Launch Site starts at {usd(pkg('launch-site').min)}. Try the working demos: the client portal every client gets, plus three small sample apps.</p><div class="flex flex-wrap gap-3 mt-6"><a href="/#demos" class="btn">See the live demos</a><a href="/portal?demo=client" class="btn btn-ghost">Open the client portal demo</a></div></div></section>
   <CTA />
 </Base>

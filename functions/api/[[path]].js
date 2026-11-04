@@ -5,14 +5,14 @@ import { public8, admin8, portal8 } from '../_lib/v8.js';
 import { onRequestGet as adminData } from './admin/data.js';
 import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR } from '../_lib/util.js';
 import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
-import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch } from '../_lib/phases.js';
-import { milestonesFor, packageKey } from '../_lib/workflow.js';
+import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch, audit } from '../_lib/phases.js';
+import { milestonesFor, packageKey, LEAD_STAGES } from '../_lib/workflow.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const MAX_FILE = 1.5 * 1024 * 1024; // D1 fallback cap; R2 (FILES binding) allows 25MB
-const STAGES = ['new', 'contacted', 'call', 'proposal', 'won', 'lost'];
+const STAGES = LEAD_STAGES;
 
 async function magicLink(env, origin, email, subject, intro) {
   const t = rand(32), h = await sha(t), link = `${origin}/api/auth/verify?t=${t}`;
@@ -36,7 +36,10 @@ async function hmac(secret, msg) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-async function ownsProject(env, uid, pid) { return !!(await env.DB.prepare('SELECT 1 FROM projects WHERE id=? AND user_id=?').bind(pid, uid).first()); }
+async function ownsProject(env, uid, pid) {
+  if (await env.DB.prepare('SELECT 1 FROM projects WHERE id=? AND user_id=?').bind(pid, uid).first()) return true;
+  try { return !!(await env.DB.prepare('SELECT 1 FROM project_members WHERE project_id=? AND user_id=?').bind(pid, uid).first()); } catch { return false; }
+}
 async function saveFile(env, pid, f, by, milestoneId = 0) {
   if (!f || typeof f === 'string') throw new Error('No file');
   const lim = env.FILES ? 25 * 1024 * 1024 : MAX_FILE; if (f.size > lim) throw new Error(`File too large (max ${Math.round(lim / 1048576 * 10) / 10}MB)`);
@@ -67,7 +70,10 @@ async function sendFile(env, id) {
 }
 async function portalData(env, uid) {
   const q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
-  const [proposals, projects] = await Promise.all([q('SELECT * FROM proposals WHERE user_id=? ORDER BY id DESC', uid), q('SELECT * FROM projects WHERE user_id=? ORDER BY id DESC', uid)]);
+  const proposals = await q('SELECT * FROM proposals WHERE user_id=? ORDER BY id DESC', uid);
+  let projects;
+  try { projects = await q('SELECT * FROM projects WHERE user_id=? OR id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY id DESC', uid, uid); }
+  catch { projects = await q('SELECT * FROM projects WHERE user_id=? ORDER BY id DESC', uid); }
   let invoices;
   try { invoices = await q('SELECT id,project_id,label,amount,status,paid_at,created_at,kind FROM invoices WHERE user_id=? ORDER BY id DESC', uid); }
   catch { invoices = await q('SELECT id,project_id,label,amount,status,paid_at,created_at FROM invoices WHERE user_id=? ORDER BY id DESC', uid); }
@@ -96,7 +102,8 @@ async function handle({ request: req, env, params }) {
     }
     if (p === 'auth/config' && m === 'GET') return json({ ok: true, devEmail: env.DEV_EMAIL_LOGIN === '1' });
     if (p === 'auth/dev' && m === 'POST') {
-      // Development sign-in: email only, no link. Enabled ONLY when DEV_EMAIL_LOGIN=1; turn the flag off to disable.
+      // DEV_EMAIL_LOGIN=1 keeps email-only sign-in for local development.
+      // When the flag is off this route is hidden and /api/auth/request sends a one-time link (30 minutes, single use) through Resend.
       if (env.DEV_EMAIL_LOGIN !== '1') return bad('Not found', 404);
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
       if (!isEmail(email)) return bad('Enter a valid email');
@@ -290,7 +297,7 @@ async function handle({ request: req, env, params }) {
       const d = await body(req);
       if (a === 'uptime') return json(await checkUptime(env));
       if (seg[1] === 'typing') return json(await saveTyping(env, int(seg[2]), 'studio'));
-      if (seg[1] === 'lead') { if (!STAGES.includes(d.stage)) return bad('Bad stage'); await env.DB.prepare('UPDATE leads SET stage=?, value=COALESCE(?,value) WHERE id=?').bind(d.stage, d.value == null ? null : int(d.value), int(seg[2])).run(); return json({ ok: true }); }
+      if (seg[1] === 'lead') { if (!STAGES.includes(d.stage)) return bad('Bad stage'); await env.DB.prepare('UPDATE leads SET stage=?, value=COALESCE(?,value) WHERE id=?').bind(d.stage, d.value == null ? null : int(d.value), int(seg[2])).run(); await audit(env, 'admin', 'lead.stage', 'lead:' + int(seg[2]), d.stage); return json({ ok: true }); }
       if (a === 'proposal') {
         const email = clip(d.email, 200).trim().toLowerCase(); if (!isEmail(email) || !d.title || !(int(d.amount) > 0)) return bad('Email, title and amount are required');
         const u = await upsertUser(env, email, clip(d.name, 120), clip(d.company, 120));
@@ -305,7 +312,9 @@ async function handle({ request: req, env, params }) {
         }
         await env.DB.prepare("UPDATE leads SET stage='proposal', value=? WHERE email=? AND stage NOT IN ('won','lost')").bind(int(d.amount), email).run();
         if (d.quote_id) await env.DB.prepare("UPDATE quotes SET status='proposal' WHERE id=?").bind(int(d.quote_id)).run();
-        const sent = await magicLink(env, origin, email, `Your proposal from VeriShipped: ${clip(d.title, 100)}`, `Hi${d.name ? ' ' + d.name : ''},\n\nYour fixed-price proposal "${d.title}" ($${int(d.amount).toLocaleString('en-US')}) is ready to review and accept in your client portal.`);
+        const sent = await magicLink(env, origin, email, `Your proposal from VeriShipped: ${clip(d.title, 100)}`, `Hi${d.name ? ' ' + d.name : ''},\n\nYour proposal "${d.title}" ($${int(d.amount).toLocaleString('en-US')}) is ready to review and accept in your client portal. An accepted version cannot be edited; a change becomes a new version.`);
+        try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(r.id, 1, clip(d.title, 160), clip(d.scope, 6000), int(d.amount), Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), clip(d.timeline, 80), 'sent').run(); } catch { /* migration 0009 */ }
+        await audit(env, 'admin', 'proposal.sent', 'proposal:' + r.id, clip(d.title, 160));
         return json({ ok: true, id: r.id, email: sent });
       }
       if (seg[1] === 'project') {
@@ -313,6 +322,7 @@ async function handle({ request: req, env, params }) {
         await env.DB.prepare('UPDATE projects SET status=COALESCE(?,status), progress=COALESCE(?,progress), staging_url=COALESCE(?,staging_url) WHERE id=?').bind(d.status ? clip(d.status, 40) : null, d.progress == null ? null : Math.min(100, Math.max(0, int(d.progress))), d.staging_url ? clip(d.staging_url, 300) : null, id).run();
         if (d.staging_url) await recordDeployment(env, { project_id: id, preview_url: d.staging_url, commit_message: 'Staging link updated', status: 'awaiting' });
         if (d.status === 'launched') await applyLaunch(env, id);
+        await audit(env, 'admin', 'project.update', 'project:' + id, d.status || '');
         return json({ ok: true });
       }
       if (seg[1] === 'milestone') {

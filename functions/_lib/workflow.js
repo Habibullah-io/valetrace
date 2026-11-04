@@ -23,6 +23,7 @@ const RANGES = {
 };
 
 export const CLIENT_MAX_TOKENS = 350;
+export const LEAD_STAGES = ['new', 'qualified', 'proposal_sent', 'accepted', 'deposit_paid', 'design', 'build', 'verify', 'accepted_final', 'final_paid', 'launched', 'handover', 'warranty', 'care', 'lost'];
 
 export function changed(result) {
   return Number(result?.meta?.changes ?? result?.changes ?? 0) > 0;
@@ -121,7 +122,7 @@ export function publicAnswerPlan(text) {
 }
 
 export function declinePriceText() {
-  return 'I can’t give a custom or exact price. Published packages are ranges only: Launch Site $299–$499, Business Website $600–$1,200, MVP $1,500–$4,000, Mobile App $2,000–$5,000. Share your name and email and we reply within 1 business day.\n[[card:lead]]\n[[s:What\'s included in Launch Site?]] [[s:Show me the package ranges]]';
+  return 'I can’t give a custom or exact price. Published packages are ranges only, on /pricing. Share your name and email and we reply within 1 business day.\n[[card:lead]]\n[[s:What\'s included in Launch Site?]] [[s:Show me the package ranges]]';
 }
 
 export function dollarSet(nums) {

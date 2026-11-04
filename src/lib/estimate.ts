@@ -1,16 +1,16 @@
-// Transparent estimate model (USD). Ranges only — the fixed price comes in the written spec.
+// Ranges only. Every base figure comes from src/data/site.ts.
+import { estimateAddons, pkg, rates } from '../data/site';
+
 export const SERVICES: Record<string, { label: string; base: [number, number]; weeks: number; perPage: number }> = {
-  website: { label: 'Business website', base: [600, 1200], weeks: 2, perPage: 40 },
-  ecommerce: { label: 'E-commerce store', base: [800, 2000], weeks: 4, perPage: 40 },
-  webapp: { label: 'Web app / SaaS MVP', base: [1500, 4000], weeks: 6, perPage: 80 },
-  mobile: { label: 'Mobile app (iOS + Android)', base: [2000, 5000], weeks: 8, perPage: 100 },
-  ai: { label: 'AI-powered product build', base: [800, 2500], weeks: 4, perPage: 60 },
+  website: { label: pkg('business-site').name, base: [pkg('business-site').min, pkg('business-site').max], weeks: 2, perPage: rates.extraPage },
+  ecommerce: { label: pkg('ecommerce').name, base: [pkg('ecommerce').min, pkg('ecommerce').max], weeks: 4, perPage: rates.extraPage },
+  webapp: { label: pkg('mvp').name, base: [pkg('mvp').min, pkg('mvp').max], weeks: 6, perPage: 80 },
+  mobile: { label: pkg('mobile-app').name, base: [pkg('mobile-app').min, pkg('mobile-app').max], weeks: 8, perPage: 100 },
+  ai: { label: pkg('ai-product').name, base: [pkg('ai-product').min, pkg('ai-product').max], weeks: 4, perPage: 60 },
 };
-export const FEATURES: Record<string, [string, number, number]> = {
-  auth: ['User accounts & login', 250, 1], payments: ['Online payments', 300, 1], cms: ['Editable content (CMS)', 150, 0.5],
-  booking: ['Booking / scheduling', 300, 1], dashboard: ['Admin dashboard', 450, 1.5], ai: ['AI assistant / automation', 500, 1.5],
-  i18n: ['Multiple languages', 150, 0.5], integrations: ['Third-party integrations', 250, 1], seo: ['SEO setup & analytics', 100, 0.5], chat: ['Live chat / messaging', 300, 1],
-};
+export const FEATURES: Record<string, [string, number, number]> = Object.fromEntries(
+  estimateAddons.map((a) => [a.id, [a.name, a.amount, a.weeks]]),
+) as Record<string, [string, number, number]>;
 export const SPEED: Record<string, [string, number, number]> = { flexible: ['Flexible', 0.95, 1.15], standard: ['Standard', 1, 1], rush: ['Rush (priority slot)', 1.25, 0.7] };
 export function estimate(service: string, feats: string[], pages: number, speed = 'standard') {
   const s = SERVICES[service] || SERVICES.website, sp = SPEED[speed] || SPEED.standard;

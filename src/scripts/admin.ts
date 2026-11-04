@@ -1,4 +1,5 @@
 
+import { pkg, rangeText } from '../data/site';
 const $ = (i: string) => document.getElementById(i)!;
 const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
 const leadDetail = (l: any) => { const meta = [l.build_type, l.budget_range].filter(Boolean).map(esc).join(' · '); const body = l.message || l.note || ''; return `<p class="mut text-sm">${esc(l.email)}${l.phone ? ' · ' + esc(l.phone) : ''} · ${esc(l.source || '')} · ${dt(l.created_at)}</p>${meta ? `<p class="text-sm">${meta}</p>` : ''}<p class="text-sm whitespace-pre-wrap max-h-60 overflow-auto">${esc(body)}</p>`; };
@@ -53,7 +54,8 @@ function area(series: { v: number[]; c: string; name: string }[], labels: string
   const W = 640, H = h, P = 26, n = Math.max(2, labels.length), max = Math.max(1, ...series.flatMap((s) => s.v)) * 1.15;
   const x = (i: number) => P + (i * (W - P * 2)) / (n - 1), y = (v: number) => H - P - (v / max) * (H - P * 2);
   const path = (v: number[]) => v.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join('');
-  const grid = [0, .25, .5, .75, 1].map((g) => `<line x1="${P}" x2="${W - P}" y1="${y(max / 1.15 * g)}" y2="${y(max / 1.15 * g)}" class="gl"/><text x="${P - 6}" y="${y(max / 1.15 * g) + 3}" class="ax" text-anchor="end">${Math.round(max / 1.15 * g)}</text>`).join('');
+  const seen = new Set<number>();
+  const grid = [0, .25, .5, .75, 1].map((g) => { const label = Math.round((max / 1.15) * g); const yy = y((max / 1.15) * g); const text = seen.has(label) ? '' : `<text x="${P - 6}" y="${yy + 3}" class="ax" text-anchor="end">${label}</text>`; seen.add(label); return `<line x1="${P}" x2="${W - P}" y1="${yy}" y2="${yy}" class="gl"/>${text}`; }).join('');
   const lab = labels.map((l, i) => (i % Math.ceil(n / 6) === 0 || i === n - 1) ? `<text x="${x(i)}" y="${H - 6}" class="ax" text-anchor="middle">${esc(l)}</text>` : '').join('');
   const id = 'g' + Math.random().toString(36).slice(2, 7);
   return `<svg viewBox="0 0 ${W} ${H}" class="chart" preserveAspectRatio="none">${grid}${series.map((s, k) => `<defs><linearGradient id="${id}${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${s.c}" stop-opacity=".35"/><stop offset="1" stop-color="${s.c}" stop-opacity="0"/></linearGradient></defs><path d="${path(s.v)}L${x(n - 1)},${H - P}L${x(0)},${H - P}Z" fill="url(#${id}${k})"/><path d="${path(s.v)}" fill="none" stroke="${s.c}" stroke-width="2.2" class="ln" stroke-linejoin="round"/>${s.v.map((p, i) => `<circle cx="${x(i)}" cy="${y(p)}" r="3" fill="${s.c}" class="dot"><title>${esc(labels[i])} · ${s.name}: ${p}</title></circle>`).join('')}`).join('')}${lab}</svg>`;
@@ -75,14 +77,16 @@ const panel = (title: string, body: string, right = '', cls = '') => `<section c
 const last = (n: number) => { const t = Q.today ? Date.parse(Q.today + 'T12:00:00Z') : Date.now(); return Array.from({ length: n }, (_, i) => new Date(t - (n - 1 - i) * 864e5).toISOString().slice(0, 10)); };
 const md = (t: string) => esc(t).replace(/^### (.*)$/gm, '<h4>$1</h4>').replace(/^## (.*)$/gm, '<h4>$1</h4>').replace(/^# (.*)$/gm, '<h4>$1</h4>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^\s*[-*+] (.*)$/gm, '<li>$1</li>').replace(/^\s*(\d+)\. (.*)$/gm, '<li class="ol"><em>$1.</em> $2</li>').replace(/(<li[\s\S]*?<\/li>)(?!\s*<li)/g, '$1</ul>').replace(/(^|\n)(<li)/g, '$1<ul>$2').replace(/<\/ul>\s*<ul>/g, '').replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
 const copyBtn = (text: string, label = 'Copy') => `<button class="sb cp" data-copy="${esc(text)}">${ic('Copy', 13)} ${label}</button>`;
-const STAGE_C: Record<string, string> = { new: '#60a5fa', contacted: '#a78bfa', call: '#f472b6', proposal: '#fbbf24', won: '#22c55e', lost: '#52525b' };
+const STAGE_C: Record<string, string> = { new: '#60a5fa', qualified: '#a78bfa', proposal_sent: '#fbbf24', accepted: '#22c55e', deposit_paid: '#34d399', design: '#38bdf8', build: '#818cf8', verify: '#f472b6', accepted_final: '#fb7185', final_paid: '#22c55e', launched: '#4ade80', handover: '#a3e635', warranty: '#facc15', care: '#2dd4bf', lost: '#52525b', contacted: '#a78bfa', call: '#f472b6', proposal: '#fbbf24', won: '#22c55e' };
+const STAGE_ALIAS: Record<string, string> = { contacted: 'qualified', call: 'qualified', proposal: 'proposal_sent', won: 'accepted' };
 
 const V: any = {
   pipeline() {
-    const won = D.leads.filter((l: any) => l.stage === 'won').reduce((a: number, l: any) => a + (l.value || 0), 0);
-    const open = D.leads.filter((l: any) => !['won', 'lost'].includes(l.stage)).reduce((a: number, l: any) => a + (l.value || 0), 0);
+    const wonStages = ['accepted', 'deposit_paid', 'design', 'build', 'verify', 'accepted_final', 'final_paid', 'launched', 'handover', 'warranty', 'care', 'won'];
+    const won = D.leads.filter((l: any) => wonStages.includes(STAGE_ALIAS[l.stage] || l.stage)).reduce((a: number, l: any) => a + (l.value || 0), 0);
+    const open = D.leads.filter((l: any) => !wonStages.includes(STAGE_ALIAS[l.stage] || l.stage) && (STAGE_ALIAS[l.stage] || l.stage) !== 'lost').reduce((a: number, l: any) => a + (l.value || 0), 0);
     return head('Pipeline', 'CRM — drag cards between stages', `<div class="flex gap-6"><div><div class="num">Open value</div><div class="text-2xl font-semibold">${usd(open)}</div></div><div><div class="num">Won</div><div class="text-2xl font-semibold" style="color:var(--sig)">${usd(won)}</div></div></div>`) +
-      `<div class="grid grid-flow-col auto-cols-[minmax(220px,1fr)] gap-2 overflow-x-auto pb-4">${D.stages.map((s: string) => { const ls = D.leads.filter((l: any) => (l.stage || 'new') === s);
+      `<div class="grid grid-flow-col auto-cols-[minmax(220px,1fr)] gap-2 overflow-x-auto pb-4">${D.stages.map((s: string) => { const ls = D.leads.filter((l: any) => (STAGE_ALIAS[l.stage] || l.stage || 'new') === s);
         return `<div class="kcol p-2" data-stage="${s}"><div class="flex justify-between num px-1 py-2"><span>${s}</span><span>${ls.length}</span></div><div class="grid gap-2">${ls.map((l: any) => `<div class="kc" draggable="true" data-lead="${l.id}"><div class="font-medium">${esc(l.name || l.email)}</div><div class="mut text-xs truncate">${esc(l.email)}</div>${l.build_type ? `<div class="mut text-xs mt-1 truncate">${esc(l.build_type)}</div>` : ''}<div class="flex justify-between mt-2 num"><span>${esc(l.source)}</span><span>${usd(l.value)}</span></div>${l.note ? `<div class="mut text-xs mt-2 line-clamp-2">${esc(l.note)}</div>` : ''}</div>`).join('')}</div></div>`; }).join('')}</div>`;
   },
   quotes() {
@@ -198,7 +202,7 @@ function events() {
 }
 const LIB: [string, string, string][] = [
   ['Bio', 'Profile bio', `Founder of VeriShipped. I design, build and launch complete websites, mobile apps and web apps at a fixed price, tested, documented and fully yours. Optional care plans for products we build. verishipped.pages.dev`],
-  ['LinkedIn', 'Launch post', `I build websites and web apps at a fixed price, with the price agreed in writing before any work starts.\n\nWhat that means for you:\n→ A written spec listing every screen and acceptance test\n→ Automated tests on the flows that make you money\n→ Code, domain and accounts in your name from day one\n\nPackages start at $750 for a 72-hour app audit. Free 30-minute scoping call: https://verishipped.pages.dev/book`],
+  ['LinkedIn', 'Launch post', `I build websites and web apps at a fixed price, agreed in a written proposal before any work starts.\n\nWhat that means for you:\n→ A proposal listing every screen and acceptance test\n→ Automated tests on the flows that make you money\n→ Code, domain and accounts in your name from day one\n\nA Launch Site starts at ${rangeText(pkg('launch-site').min, pkg('launch-site').max)}. Send a brief: https://verishipped.com/start`],
   ['LinkedIn', 'Behind the process', `How a fixed-price project actually runs:\n\n1. Project brief + written Q&A → we learn the goal\n2. Written spec + one price (no hourly surprises)\n3. 50% deposit → weekly demos on a staging link\n4. Automated tests + security & speed checks\n5. Launch, handover, and a bug-fix warranty\n\nYou see everything in a client portal: milestones, files, messages, invoices.`],
   ['X / Twitter', 'Short hook', `Fixed price. Written spec. Tested before you see it. Yours to keep.\n\nWebsites & web apps for founders → verishipped.pages.dev`],
   ['X / Twitter', 'Proof', `This site scores 100 on Lighthouse and runs 22 automated end-to-end checks before every deploy. Same standard for client work. verishipped.pages.dev`],
@@ -227,7 +231,7 @@ function LAUNCH() {
     it('Legal', 'contract', 'Contract & SOW template reviewed', 'Proposals act as SOW; have a lawyer review the terms once.'),
     it('Payments', 'stripeact', 'Stripe account activated (or Payoneer / Wise)', 'Stripe needs a supported entity; Payoneer/Wise work well from Pakistan.'),
     it('Payments', 'payout', 'Bank payout account added', 'Add the account that receives payouts and verify a micro-deposit.'),
-    it('Payments', 'testpay', 'Test payment end-to-end', 'Create a $1 invoice for yourself in Projects and pay it in test mode.'),
+    it('Payments', 'testpay', 'Test payment end-to-end', 'Create a small test invoice for yourself in Projects and pay it in test mode. The invoice is paid only when the provider confirms it.'),
     it('Brand & growth', 'gbp', 'Google Business Profile', 'Free local visibility; add services, photos and the booking link.'),
     it('Brand & growth', 'socials', 'LinkedIn page + profile updated', 'Use the Marketing → Library posts to launch.'),
     it('Brand & growth', 'cases', 'Replace sample case studies with real projects', 'Edit src/data/site.ts → cases. Real client results convert best.'),

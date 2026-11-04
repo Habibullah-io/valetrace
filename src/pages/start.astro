@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
 import { industries } from '../data/industries';
-const budgets = ['Under $500', '$500–1,500', '$1,500–3,000', '$3,000–5,000', '$5,000+', 'Not sure yet'];
+import { budgetBands } from '../data/site';
+const budgets = budgetBands;
+const STEP_NAMES = ['Build', 'Features', 'Scope', 'Files', 'You', 'Review'];
 const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking demo', 'saas-dashboard': 'the SaaS dashboard demo', 'cafe-site': 'the cafe order-ahead demo' };
 ---
-<Base title="Start a project — brief wizard with instant estimate" description="Answer five quick steps, attach your files, and see an instant cost and timeline range before you talk to anyone.">
+<Base title="Start a project — brief wizard with instant estimate" description="Answer six steps, attach your files, and see an estimate range before anyone writes a proposal.">
   <div class="phx -mt-[68px] pt-[68px] pb-6 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
   <section class="wrap relative pt-12 md:pt-16">
     <div class="eyebrow">Project brief · about 3 minutes</div>
@@ -13,9 +15,9 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
     <p class="mut text-[14.5px] mt-3">Short on time? <a class="underline" href="/quote">Send a quote request</a> instead.</p>
     <div class="grid lg:grid-cols-12 gap-8 mt-10 items-start">
       <form id="wz" class="capture lg:col-span-8 card !p-6 md:!p-8 wz8" novalidate>
-        <ol class="wz8-steps" aria-label="Steps">{['Build', 'Features', 'Scope', 'Files', 'You', 'Review'].map((t, i) => <li data-s={i}><button type="button" class="wz11-go" data-go={i} aria-label={`Step ${i + 1}: ${t}`}><span>{i + 1}</span>{t}</button></li>)}</ol>
-        <div class="wz8-bar"><b></b></div>
-        <div class="wz11-st"><span id="wsl" aria-live="polite">Step 1 of 5 · Service & estimate</span><span id="wsv" class="mut"></span></div>
+        <ol class="wz8-steps" aria-label="Steps">{STEP_NAMES.map((t, i) => <li data-s={i} class={i === 0 ? 'on' : ''}><button type="button" class="wz11-go" data-go={i} aria-label={`Step ${i + 1}: ${t}`} aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span>{t}</button></li>)}</ol>
+        <div class="wz8-bar" aria-hidden="true"><b style="width:16.666%"></b></div>
+        <div class="wz11-st"><span id="wsl" aria-live="polite">Step 1 of 6 · Build</span><span id="wsv" class="mut"></span></div>
         <div id="wrs" class="wz11-rs hidden" role="status">Welcome back — we restored your draft. <button type="button" class="nl" id="wrsx">Start over</button></div>
         <section data-step="0"><h2 class="h3">What are we building?</h2><p class="mut text-[14.5px] mt-1">Pick a build type to see a live cost and timeline estimate. It updates as you answer each step.</p><div class="grid sm:grid-cols-2 gap-2 mt-5">{Object.entries(SERVICES).map(([k, s], i) => <label class="opt8"><input type="radio" name="service" value={k} checked={i === 0} /><span><b>{s.label}</b><em>from ${s.base[0].toLocaleString('en-US')}</em></span></label>)}</div>
           <label class="block mt-6 font-medium" for="wind">Industry <span class="mut font-normal">(optional)</span></label><select id="wind" name="industry" class="mt-2 w-full"><option value="">Choose your industry (optional)</option>{industries.map((x) => <option value={x.name}>{x.name}</option>)}<option value="Other">Other</option></select></section>

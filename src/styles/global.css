@@ -15,7 +15,7 @@
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
 body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility;overflow-x:clip}
 ::selection{background:var(--sig);color:#fff}
-:focus-visible{outline:2px solid var(--sig);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:2px solid #c93c00;outline-offset:3px;border-radius:4px}
 @layer base{
   a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
   h1,h2,h3,h4{text-wrap:balance}p{text-wrap:pretty}
