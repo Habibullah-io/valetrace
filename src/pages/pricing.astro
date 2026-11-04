@@ -20,7 +20,7 @@ const cmp = [
   </section></div>
 
   <section class="wrap mt-14">
-    <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
       {packages.map((p, i) => (
         <div class={`card flex flex-col ${i === 3 ? 'ring-1 ring-[var(--sig)]' : ''}`}>
           <div class="flex justify-between items-center"><h2 class="font-medium text-[17px]">{p.name}</h2>{i === 3 && <span class="tag tag-sig">Most complete</span>}</div>
