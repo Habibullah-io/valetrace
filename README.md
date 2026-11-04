@@ -1,5 +1,23 @@
 # VeriShipped website (Astro + Tailwind)
 
+## Current state
+
+Astro on Cloudflare Pages, with Pages Functions in `functions/`, D1 binding `DB`, optional demo binding `DEMO_DB`, KV, Workers AI, and optional R2 binding `FILES`. Do not rewrite this to Next.js.
+
+Money is whole US dollars from `src/data/site.ts` (`packages`, `rates`, `usd()`, `rangeText()`, `pkg()`, `paymentTerms`). Six packages: launch site, business site, ecommerce, MVP, AI product, mobile app. The homepage, mega-menu and pricing grid all read that list.
+
+Lead stages are `new`, `qualified`, `proposal_sent`, `accepted`, `deposit_paid`, `design`, `build`, `verify`, `accepted_final`, `final_paid`, `launched`, `handover`, `warranty`, `care`, `lost`. Older values (`contacted`, `call`, `proposal`, `won`) are display aliases until migration `migrations/0009_v17.sql` remaps them.
+
+That migration also adds `proposals.version`, `proposals.locked`, and the tables `project_members`, `proposal_versions`, `approvals`, `audit_events` and `payments`. The portal shows locked proposal versions and a payment row per invoice. A project member can open the project; someone who is not a member cannot. Admin has readable pipeline labels, an audit log and a payments ledger. Apply it with `npx wrangler d1 migrations apply verishipped-db --remote` when you are ready to change production. The code still runs if those tables are missing.
+
+Public forms trim text on the server. Names go through `cleanName`. One submit creates one `leads` row; a retry with the same `idem_key` does not insert again or send a second admin email. Admin AI is read-only. The public assistant may create a lead and must not invent a price, timeline or guarantee.
+
+Contact is written: `/start`, `/quote`, and the assistant. There is no phone, WhatsApp or booking calendar. Buttons stay `#c93c00`. The theme is dark.
+
+`npm test` runs `tests/name.test.mjs`, `tests/leadCapture.test.mjs` and `tests/phases.test.mjs`. `npm run build` writes `dist/`. Production is whatever is on `main` through the GitHub–Cloudflare connection. Ship on a feature branch. Do not merge until a preview pass of the real site is clean.
+
+The sections below are the older build log. Where they disagree with this section, this section is the one to trust.
+
 Static site, 17 pages: home, pricing (live estimator), quote (3-step form), process, guarantee, work, about, legal, 4 service pages, blog + 3 posts, 404. Includes dark/light theme, sitemap, robots, OG image, JSON-LD schema, and a chat placeholder.
 
 ## Local
