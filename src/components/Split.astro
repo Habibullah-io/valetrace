@@ -4,4 +4,4 @@ interface Props { text: string; mode?: 'load' | 'io'; class?: string; start?: nu
 const { text, mode = 'io', class: cls = '', start = 0 } = Astro.props;
 const words = text.split(' ');
 ---
-<span class={`sp13 ${mode === 'io' ? 'sp13-io' : ''} ${cls}`} aria-label={text}>{words.map((w, i) => <><span class="w" aria-hidden="true"><span style={`--i:${i + start}`}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>)}</span>
+<span class={`sp13 ${mode === 'io' ? 'sp13-io' : ''} ${cls}`}>{words.map((w, i) => <><span class="w"><span style={`--i:${i + start}`}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>)}</span>
