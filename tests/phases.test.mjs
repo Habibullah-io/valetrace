@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import {
-  acceptProposal, applyLaunch, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, savePresale,
+  acceptProposal, applyLaunch, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, projectVisible, recordApproval, recordPayment, reviseProposal, savePresale,
 } from '../functions/_lib/phases.js';
 import {
-  adminIntent, adminWriteRefusal, clampFunnel, clientApprove, creditLimit, declinePriceText, dollarSet,
+  LEAD_STAGES, adminIntent, adminWriteRefusal, clampFunnel, clientApprove, creditLimit, declinePriceText, dollarSet,
   estimateRange, finalDue, guardPublicPrices, isCustomPriceAsk, publicAnswerPlan, signFile, spendCredit, verifyFile,
 } from '../functions/_lib/workflow.js';
 
@@ -208,4 +208,68 @@ test('price, funnel, credit, and file-link rules', async () => {
   const pay = api.slice(api.indexOf("seg[2] === 'pay'"), api.indexOf("p === 'stripe/webhook'"));
   assert.equal(/status='paid'/.test(pay), false);
   assert.match(api, /p\.user_id=\?/);
+});
+
+test('lead stages are the live pipeline and old names stay aliases', () => {
+  assert.deepEqual(LEAD_STAGES, ['new', 'qualified', 'proposal_sent', 'accepted', 'deposit_paid', 'design', 'build', 'verify', 'accepted_final', 'final_paid', 'launched', 'handover', 'warranty', 'care', 'lost']);
+  const admin = readFileSync(new URL('../src/scripts/admin.ts', import.meta.url), 'utf8');
+  assert.match(admin, /contacted: 'qualified'/);
+  assert.match(admin, /call: 'qualified'/);
+  assert.match(admin, /proposal: 'proposal_sent'/);
+  assert.match(admin, /won: 'accepted'/);
+  assert.equal(LEAD_STAGES.includes('won'), false);
+});
+
+function withTrustTables(db) {
+  db.exec(`
+    ALTER TABLE proposals ADD COLUMN version INTEGER DEFAULT 1;
+    ALTER TABLE proposals ADD COLUMN locked INTEGER DEFAULT 0;
+    CREATE TABLE project_members (id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL, user_id INTEGER NOT NULL, role TEXT, UNIQUE(project_id, user_id));
+    CREATE TABLE proposal_versions (id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL, version INTEGER NOT NULL, title TEXT, scope TEXT, amount INTEGER, deposit_pct INTEGER, timeline TEXT, status TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(proposal_id, version));
+    CREATE TABLE approvals (id INTEGER PRIMARY KEY, project_id INTEGER, proposal_id INTEGER, version INTEGER, what TEXT, user_id INTEGER, actor TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE audit_events (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, detail TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE payments (id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL, amount INTEGER NOT NULL, provider TEXT, external_id TEXT, status TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+  `);
+}
+
+test('accepting locks the proposal and a change becomes a new version', async () => {
+  const { db, env } = makeEnv();
+  withTrustTables(db);
+  db.prepare("INSERT INTO proposals (id, user_id, title, amount, deposit_pct, status, scope, timeline, version) VALUES (1, 7, 'Launch', 1000, 50, 'sent', 'Five pages', '14 days', 1)").run();
+  const accepted = await acceptProposal(env, { userId: 7, email: 'ada@example.com', proposalId: 1 });
+  assert.equal(accepted.ok, true);
+  assert.equal(Number(db.prepare('SELECT locked FROM proposals WHERE id=1').get().locked), 1);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM proposal_versions').get().n), 1);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM approvals').get().n), 1);
+  assert.equal(Number(db.prepare("SELECT COUNT(*) n FROM audit_events WHERE action='proposal.accept'").get().n), 1);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM project_members WHERE user_id=7').get().n), 1);
+  const revised = await reviseProposal(env, 1, { title: 'Launch plus', scope: 'Six pages', amount: 1200, deposit_pct: 50, timeline: '21 days' });
+  assert.equal(revised.version, 2);
+  assert.equal(Number(db.prepare('SELECT amount FROM proposals WHERE id=1').get().amount), 1000);
+  assert.equal(Number(db.prepare('SELECT amount FROM proposals WHERE id=?').get(revised.id).amount), 1200);
+  const blocked = await reviseProposal(env, revised.id, { title: 'Nope', scope: 'x', amount: 1, deposit_pct: 50, timeline: '1 day' });
+  assert.equal(blocked.status, 400);
+});
+
+test('a project member can see the project and a stranger cannot', async () => {
+  const { db, env } = makeEnv();
+  withTrustTables(db);
+  db.prepare("INSERT INTO projects (id, user_id, name) VALUES (4, 7, 'Site')").run();
+  db.prepare("INSERT INTO project_members (project_id, user_id, role) VALUES (4, 9, 'client')").run();
+  assert.equal(await projectVisible(env, 7, 4), true);
+  assert.equal(await projectVisible(env, 9, 4), true);
+  assert.equal(await projectVisible(env, 3, 4), false);
+});
+
+test('approvals and payments are recorded', async () => {
+  const { db, env } = makeEnv();
+  withTrustTables(db);
+  await recordApproval(env, { project_id: 4, proposal_id: 1, version: 1, what: 'staging', user_id: 7, actor: 'ada@example.com' });
+  await recordPayment(env, 8, 500, 'stripe', 'cs_test');
+  assert.equal(db.prepare('SELECT what FROM approvals').get().what, 'staging');
+  const pay = db.prepare('SELECT amount, provider, external_id, status FROM payments').get();
+  assert.equal(Number(pay.amount), 500);
+  assert.equal(pay.provider, 'stripe');
+  assert.equal(pay.external_id, 'cs_test');
+  assert.equal(pay.status, 'paid');
 });
