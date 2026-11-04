@@ -10,9 +10,10 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
   <section class="wrap relative pt-12 md:pt-16">
     <div class="eyebrow">Project brief · about 3 minutes</div>
     <h1 class="h1 mt-4" style="font-size:clamp(34px,4.4vw,56px)"><span class="grad">Start your project.</span> <span class="dim">See a price range instantly.</span></h1>
+    <p class="mut text-[14.5px] mt-3">Short on time? <a class="underline" href="/quote">Send a quote request</a> instead.</p>
     <div class="grid lg:grid-cols-12 gap-8 mt-10 items-start">
-      <form id="wz" class="lg:col-span-8 card !p-6 md:!p-8 wz8" novalidate>
-        <ol class="wz8-steps" aria-label="Steps">{['Service & estimate', 'Features', 'Scope', 'Files', 'You'].map((t, i) => <li data-s={i}><button type="button" class="wz11-go" data-go={i} aria-label={`Step ${i + 1}: ${t}`}><span>{i + 1}</span>{t}</button></li>)}</ol>
+      <form id="wz" class="capture lg:col-span-8 card !p-6 md:!p-8 wz8" novalidate>
+        <ol class="wz8-steps" aria-label="Steps">{['Build', 'Features', 'Scope', 'Files', 'You', 'Review'].map((t, i) => <li data-s={i}><button type="button" class="wz11-go" data-go={i} aria-label={`Step ${i + 1}: ${t}`}><span>{i + 1}</span>{t}</button></li>)}</ol>
         <div class="wz8-bar"><b></b></div>
         <div class="wz11-st"><span id="wsl" aria-live="polite">Step 1 of 5 · Service & estimate</span><span id="wsv" class="mut"></span></div>
         <div id="wrs" class="wz11-rs hidden" role="status">Welcome back — we restored your draft. <button type="button" class="nl" id="wrsx">Start over</button></div>
@@ -29,11 +30,13 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
         <section data-step="4" hidden><h2 class="h3">Where should we send the fixed quote?</h2>
           <div class="grid sm:grid-cols-2 gap-4 mt-5"><div><label class="font-medium block mb-2" for="wn">Name *</label><input id="wn" name="name" required autocomplete="name" maxlength="120" aria-describedby="wne" /><p id="wne" class="fe11" aria-live="polite"></p></div><div><label class="font-medium block mb-2" for="we">Email *</label><input id="we" name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby="wee" /><p id="wee" class="fe11" aria-live="polite"></p></div></div>
           <label class="font-medium block mt-4 mb-2" for="wc">Company (optional)</label><input id="wc" name="company" autocomplete="organization" maxlength="120" />
+          <label class="font-medium block mt-4 mb-2" for="wp">Phone (optional)</label><input id="wp" name="phone" type="tel" autocomplete="tel" maxlength="40" inputmode="tel" />
           <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /></section>
+        <section data-step="5" hidden><h2 class="h3">Review and send</h2><p class="mut text-[14.5px] mt-1">Check this before we save it. We reply within 1 business day. Nothing is billed until you accept a written proposal.</p><dl id="wrev" class="mt-4"></dl></section>
         <p id="werr" role="alert" class="text-[14px] mt-4" style="color:var(--bad)"></p>
         <div class="flex justify-between mt-6 pt-5 border-t" style="border-color:var(--line)"><button type="button" class="btn btn-ghost" id="wb" disabled>Back</button><button type="button" class="btn btn-sig mag8" id="wf">Continue</button></div>
       </form>
-      <div id="wdone" class="lg:col-span-8 card !p-8 hidden" role="status"><div class="text-[40px]">🎉</div><h2 class="h3 mt-2">Brief received.</h2><p class="mut mt-2">We will reply in writing within one business day with questions and a fixed price. A copy of your estimate is below.</p><div class="flex gap-2 mt-6"><a class="btn btn-sig" href="/portal">Open the client portal</a><button class="btn btn-ghost" data-ask="">Quick question</button><a class="btn btn-ghost" href="/">Back home</a></div></div>
+      <div id="wdone" class="lg:col-span-8 card !p-8 hidden" role="status"><div class="text-[40px]">🎉</div><h2 class="h3 mt-2">Brief received.</h2><p class="mut mt-2">We reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal. Your estimate stays on this page.</p><div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/portal">Open the client portal</a><button class="btn btn-ghost" data-ask="">Quick question</button><a class="btn btn-ghost" href="/">Back home</a></div></div>
       <aside class="lg:col-span-4 lg:sticky lg:top-24 card !p-6 est8" aria-live="polite"><div class="ptab">Instant estimate</div>
         <div class="text-[34px] font-semibold tracking-tight tabular-nums mt-2" id="eamt">—</div><div class="mut text-[14px]" id="ewk"></div>
         <div class="est8-bar mt-5"><b id="ebar"></b></div><ul class="mt-5 grid gap-1.5 text-[14px]" id="elines"></ul>
@@ -46,7 +49,7 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
   import { mountAttach } from '../scripts/attach';
   import { toast } from '../scripts/fx';
   const f = document.getElementById('wz') as HTMLFormElement, steps = [...f.querySelectorAll<HTMLElement>('[data-step]')], dots = [...f.querySelectorAll<HTMLElement>('.wz8-steps li')];
-  const att = mountAttach(document.getElementById('watt')!); let i = 0, last = { low: 0, high: 0, weeks: 0 };
+  const att = mountAttach(document.getElementById('watt')!); let i = 0, last = { low: 0, high: 0, weeks: 0 }, sending = false;
   const usd = (n: number) => '$' + n.toLocaleString('en-US');
   const val = () => { const d = new FormData(f); return { service: String(d.get('service')), features: d.getAll('features').map(String), pages: +(d.get('pages') || 6), speed: String(d.get('speed') || 'standard') }; };
   function calc() { const v = val(); last = estimate(v.service, v.features, v.pages, v.speed);
@@ -54,36 +57,51 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
     el.textContent = `${usd(last.low)} – ${usd(last.high)}`; document.getElementById('ewk')!.textContent = `≈ ${last.weeks} weeks to launch`; document.getElementById('pgo')!.textContent = String(v.pages);
     (document.getElementById('ebar') as HTMLElement).style.width = Math.min(100, last.high / 400) + '%';
     document.getElementById('elines')!.innerHTML = [`<li class="flex justify-between"><span>${SERVICES[v.service].label}</span><span class="mut">base</span></li>`, ...v.features.map((k) => `<li class="flex justify-between"><span>${FEATURES[k][0]}</span><span class="mut">+${usd(FEATURES[k][1])}</span></li>`)].join(''); }
+  const escH = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  function fillReview() {
+    const d = new FormData(f), g = (k: string) => String(d.get(k) || '').trim(), v = val();
+    const feats = v.features.map((k) => FEATURES[k]?.[0]).filter(Boolean);
+    const speed = v.speed === 'rush' ? 'Rush' : v.speed === 'flexible' ? 'Flexible' : 'Standard';
+    const rows: [string, string][] = [['Build', SERVICES[v.service]?.label || ''], ['Features', feats.join(', ') || 'None added'], ['Pages', String(v.pages)], ['Timeline', speed], ['Budget', g('budget') || '—'], ['Goal', g('goal') || '—'], ['Details', g('description') || '—'], ['Existing site', g('existing') || '—'], ['Name', g('name')], ['Email', g('email')], ['Phone', g('phone') || '—'], ['Company', g('company') || '—'], ['Estimate', document.getElementById('eamt')?.textContent || '—']];
+    document.getElementById('wrev')!.innerHTML = rows.map(([k, val]) => `<div class="flex justify-between gap-4 py-2 border-b" style="border-color:var(--line)"><dt class="mut shrink-0">${escH(k)}</dt><dd class="text-right min-w-0 break-words">${escH(val)}</dd></div>`).join('');
+  }
   function show(n: number) { i = n; steps.forEach((s, k) => (s.hidden = k !== n)); dots.forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
     (f.querySelector('.wz8-bar b') as HTMLElement).style.width = ((n + 1) / steps.length) * 100 + '%'; (document.getElementById('wb') as HTMLButtonElement).disabled = n === 0;
     document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true });
-    document.getElementById('wsl')!.textContent = `Step ${n + 1} of ${steps.length} · ${NAMES[n]}`; dots.forEach((d, k) => d.querySelector('button')!.setAttribute('aria-current', k === n ? 'step' : 'false')); persist(); }
-  const NAMES = ['Service & estimate', 'Features', 'Scope', 'Files', 'You'], DK = 'vs_brief_draft';
+    document.getElementById('wsl')!.textContent = `Step ${n + 1} of ${steps.length} · ${NAMES[n]}`; dots.forEach((d, k) => { const b = d.querySelector('button')!; if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); if (n === steps.length - 1) fillReview(); persist(); }
+  const NAMES = ['Build', 'Features', 'Scope', 'Files', 'You', 'Review'], DK = 'vs_brief_draft';
   let sent = false; const persist = () => { if (sent) return; try { const d = new FormData(f); const o: any = { step: i, v: {} as any }; for (const [k, v] of d.entries()) { if (k === '_gotcha' || typeof v !== 'string') continue; (o.v[k] ||= []).push(v); } localStorage.setItem(DK, JSON.stringify(o)); const sv = document.getElementById('wsv')!; sv.textContent = 'Draft saved'; } catch {} };
   const restore = () => { { const sp = new URLSearchParams(location.search); if (['like', 'package', 'pkg', 'd', 'industry', 'service', 'estimate'].some((k) => sp.has(k))) return 0; } try { const o = JSON.parse(localStorage.getItem(DK) || 'null'); if (!o) return 0;
     f.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((x) => (x.checked = (o.v[x.name] || []).includes(x.value)));
     Object.entries(o.v as Record<string, string[]>).forEach(([k, vs]) => { f.querySelectorAll<HTMLInputElement>(`[name="${k}"]`).forEach((el) => { if (el.type === 'radio') el.checked = vs.includes(el.value); else if (el.type !== 'checkbox' && el.type !== 'file') el.value = vs[0]; }); });
     document.getElementById('wrs')!.classList.remove('hidden'); return Math.min(+o.step || 0, steps.length - 1); } catch { return 0; } };
-  const fe = (inp: HTMLInputElement, out: string, msg: string) => { const bad = inp.type === 'email' ? !inp.value.trim() || !inp.checkValidity() : !inp.value.trim(); inp.setAttribute('aria-invalid', String(bad)); document.getElementById(out)!.textContent = bad ? msg : ''; return !bad; };
+  const badName = (v: string) => { const n = v.replace(/\s+/g, ' ').trim(); const letters = n.match(/\p{L}/gu) || []; return n.length < 2 || letters.length < 2 || letters.every((c) => c.toLowerCase() === letters[0].toLowerCase()) || !/^[\p{L}][\p{L}\p{M}' .\-]*$/u.test(n) || (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)); };
+  const fe = (inp: HTMLInputElement, out: string, msg: string) => { const bad = inp.type === 'email' ? !inp.value.trim() || !inp.checkValidity() : badName(inp.value); inp.setAttribute('aria-invalid', String(bad)); document.getElementById(out)!.textContent = bad ? msg : ''; return !bad; };
   const wn = document.getElementById('wn') as HTMLInputElement, we = document.getElementById('we') as HTMLInputElement;
-  wn.addEventListener('blur', () => fe(wn, 'wne', 'Please add your name.')); we.addEventListener('blur', () => fe(we, 'wee', 'Enter a valid email, like you@company.com.'));
-  [wn, we].forEach((x) => x.addEventListener('input', () => x.getAttribute('aria-invalid') === 'true' && fe(x, x === wn ? 'wne' : 'wee', x === wn ? 'Please add your name.' : 'Enter a valid email, like you@company.com.')));
+  wn.addEventListener('blur', () => fe(wn, 'wne', 'Enter your name, at least 2 letters.')); we.addEventListener('blur', () => fe(we, 'wee', 'Enter a valid email, like you@company.com.'));
+  [wn, we].forEach((x) => x.addEventListener('input', () => x.getAttribute('aria-invalid') === 'true' && fe(x, x === wn ? 'wne' : 'wee', x === wn ? 'Enter your name, at least 2 letters.' : 'Enter a valid email, like you@company.com.')));
   let pt = 0; f.addEventListener('input', () => { calc(); clearTimeout(pt); pt = window.setTimeout(persist, 250); });
-  f.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => show(+b.dataset.go!)));
+  f.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { if (sending) return; show(+b.dataset.go!); }));
   f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'checkbox') { e.preventDefault(); document.getElementById('wf')!.click(); } });
   document.getElementById('wrsx')!.onclick = () => { localStorage.removeItem(DK); f.reset(); document.getElementById('wrs')!.classList.add('hidden'); calc(); show(0); };
   const st0 = restore(); calc(); show(st0);
-  document.getElementById('wb')!.onclick = () => show(Math.max(0, i - 1));
+  const idem = () => { const k = 'vs_lead_idem_start'; let v = sessionStorage.getItem(k); if (!v) { v = (crypto.randomUUID?.() || (Date.now().toString(16) + Math.random().toString(16).slice(2))).replace(/-/g, ''); sessionStorage.setItem(k, v); } return v; };
+  document.getElementById('wb')!.onclick = () => { if (!sending) show(Math.max(0, i - 1)); };
   document.getElementById('wf')!.onclick = async () => {
+    if (sending) return;
     const err = document.getElementById('werr')!; err.textContent = '';
+    const contactAt = steps.findIndex((s) => s.querySelector('#wn'));
+    if (i === contactAt || i === steps.length - 1) {
+      const okN = fe(wn, 'wne', 'Enter your name, at least 2 letters.'), okE = fe(we, 'wee', 'Enter a valid email, like you@company.com.');
+      if (!okN || !okE) { if (i !== contactAt) show(contactAt); err.textContent = 'Please fix the highlighted fields.'; (okN ? we : wn).focus(); return; }
+    }
     if (i < steps.length - 1) return show(i + 1);
     const d = new FormData(f), b = document.getElementById('wf') as HTMLButtonElement;
-    const okN = fe(wn, 'wne', 'Please add your name.'), okE = fe(we, 'wee', 'Enter a valid email, like you@company.com.'); if (!okN || !okE) { err.textContent = 'Please fix the highlighted fields.'; (okN ? we : wn).focus(); return; }
-    b.disabled = true; b.setAttribute('aria-busy', 'true'); const v = val();
-    try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(d), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, timeline: v.speed, estimate: last, attachments: att.tokens(), call: !!d.get('call') }) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send'); (window as any).vsConv?.('brief');
-      sent = true; clearTimeout(pt); localStorage.removeItem(DK); f.classList.add('hidden'); const dn = document.getElementById('wdone')!; dn.classList.remove('hidden'); dn.setAttribute('tabindex', '-1'); dn.focus(); toast('Brief sent'); }
-    catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@verishipped.com.'; } b.disabled = false; b.removeAttribute('aria-busy'); };
+    sending = true; b.disabled = true; b.setAttribute('aria-busy', 'true'); const v = val();
+    try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries([...d].filter(([k, val]) => k !== '_gotcha' && typeof val === 'string')), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, build_type: SERVICES[v.service].label, budget_range: String(d.get('budget') || ''), message: String(d.get('description') || ''), phone: String(d.get('phone') || ''), timeline: v.speed, estimate: last, attachments: att.tokens(), idem_key: idem(), source: 'start' }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Could not send'); (window as any).vsConv?.('brief');
+      sent = true; clearTimeout(pt); localStorage.removeItem(DK); sessionStorage.removeItem('vs_lead_idem_start'); f.classList.add('hidden'); const dn = document.getElementById('wdone')!; dn.classList.remove('hidden'); dn.setAttribute('tabindex', '-1'); dn.focus(); toast('Brief sent'); }
+    catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@verishipped.com.'; sending = false; b.disabled = false; b.removeAttribute('aria-busy'); } };
 </script>
 <script is:inline define:vars={{ likeMap }}>
   (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like ${likeMap[k]}: `; })();

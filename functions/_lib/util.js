@@ -70,6 +70,7 @@ export function cleanName(v) {
   if (n.length < 2 || n.length > 80) return null;
   if (!/^[\p{L}][\p{L}\p{M}' .\-]*$/u.test(n)) return null;
   const letters = n.match(/\p{L}/gu) || []; if (letters.length < 2) return null;
+  if (letters.every((c) => c.toLowerCase() === letters[0].toLowerCase())) return null;
   if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return null;
   return n;
 }

@@ -1,5 +1,6 @@
 import { json, ipOf, rateLimit, turnstile, clip } from '../_lib/util.js';
 import { linkAtt } from '../_lib/v8.js';
+import { declinePriceText, dollarSet, guardPublicPrices, publicAnswerPlan } from '../_lib/workflow.js';
 import { site, packages, addons, faqs, steps, guarantees, carePlans, careNote } from '../../src/data/site.ts';
 import { industries } from '../../src/data/industries.ts';
 
@@ -16,10 +17,12 @@ const KB = [
   'GUARANTEES: ' + guarantees.map((g) => `${g.title}: ${g.d}`).join(' | '),
   'FAQ: ' + faqs.map(([q, a]) => `Q: ${q} A: ${a}`).join(' | '),
 ].join('\n');
+const ALLOWED = dollarSet([...packages.flatMap((p) => [p.min, p.max]), ...addons.flatMap((a) => [a.min, a.max]), ...carePlans.map((c) => c.min), 35, 40, 99, 149, 300, 900]);
+const sse = (text, session) => new Response(`data: ${JSON.stringify({ response: text })}\n\ndata: [DONE]\n\n`, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', 'x-session': session } });
 
 const SYSTEM = `You are the VeriShipped assistant on verishipped.com. VeriShipped is a new, solo-run software studio (Pakistan + international clients) that does full builds at a fixed price: websites, web apps and MVPs, e-commerce stores, mobile apps, custom software and portals, for 10 industries. We ONLY do complete new builds that we design and build ourselves. We do NOT audit, fix, take over, finish or maintain apps or sites built by others; if asked, say so politely and offer a full rebuild quote. Maintenance is offered only as optional care plans for products we built.
 STYLE: friendly, direct, like a senior consultant. Keep it short: 2-4 sentences, or a short bullet list (max 4 bullets). Use **bold** for prices and package names. Light markdown only. No headings, no emojis, no sign-offs. Speak as "we". Never claim anyone said, confirmed, or reviewed anything. Never mention people, team members or founders.
-FACTS: use only the facts below. Never invent prices, clients, reviews, numbers or case results. We have no client case studies yet; never claim past clients. Point to the working demos at /#demos (client portal /portal?demo=client, clinic booking, SaaS dashboard, cafe order-ahead), which use fictional sample data.
+FACTS: use only the facts below. Never invent prices, clients, reviews, numbers or case results. If someone asks for a custom, exact, or guaranteed price, refuse and end with [[card:lead]]. Only mention dollar amounts that appear below, and only as a range. We have no client case studies yet; never claim past clients. Point to the working demos at /#demos (client portal /portal?demo=client, clinic booking, SaaS dashboard, cafe order-ahead), which use fictional sample data.
 HOSTING: we are not tied to any provider. We deploy to the client's choice: Vercel, Netlify, AWS, Google Cloud, Cloudflare, a shared host or VPS they already have, and the App Store / Play Store for mobile. Payments via Stripe, PayPal or local gateways. Everything is set up in the client's name.
 SMALL CHANGES after handover: $35/hour, quoted in writing first. A full 6-12 page business website is $600-1,200; e-commerce $800-2,000; mobile apps $2,000-5,000. If unsure, say we confirm it in writing after they send a project brief at /start. We do NOT do phone, voice or video calls or meetings: all communication is text (this chat, the project brief, portal messages, email).
 CARDS: you can show ONE interactive card by writing a marker on its own line at the end. Use it when it helps:
@@ -43,10 +46,22 @@ export async function onRequestPost({ request, env }) {
   if (!last || last.role !== 'user' || !last.content.trim()) return json({ error: 'Empty message' }, 400);
   if (!(await rateLimit(env, `c:${ip}`, 30, 3600)) || !(await rateLimit(env, `cm:${ip}`, 6, 60))) return json({ error: 'You are sending messages too quickly. Please wait a moment, or email ' + site.email }, 429);
   if (msgs.length <= 1 && !(await turnstile(env, d.token, ip))) return json({ error: 'Verification failed' }, 403);
-  if (!env.AI) return json({ error: 'AI binding not configured' }, 503);
-
   try { await linkAtt(env, d.attachments, 'chat', session); } catch {}
   await env.DB.prepare('INSERT INTO chats (session, role, content, ip) VALUES (?,?,?,?)').bind(session, 'user', last.content, ip).run();
+  const plan = publicAnswerPlan(last.content);
+  if (plan === 'decline' || (plan === 'buffer' && !env.AI)) {
+    const text = declinePriceText();
+    await env.DB.prepare('INSERT INTO chats (session, role, content, ip) VALUES (?,?,?,?)').bind(session, 'assistant', text, ip).run();
+    return sse(text, session);
+  }
+  if (!env.AI) return json({ error: 'AI binding not configured' }, 503);
+  if (plan === 'buffer') {
+    const r = await env.AI.run(MODEL, { messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: false, max_tokens: 380, temperature: 0.2 });
+    const raw = (r && (r.response ?? r.result?.response)) || '';
+    const text = guardPublicPrices(String(raw), ALLOWED).text || declinePriceText();
+    await env.DB.prepare('INSERT INTO chats (session, role, content, ip) VALUES (?,?,?,?)').bind(session, 'assistant', text, ip).run();
+    return sse(text, session);
+  }
   const stream = await env.AI.run(MODEL, { messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: true, max_tokens: 380, temperature: 0.3 });
 
   // pass SSE through to the client while collecting the full reply for D1
@@ -58,7 +73,7 @@ export async function onRequestPost({ request, env }) {
       const lines = buf.split('\n'); buf = lines.pop();
       for (const l of lines) { if (l.startsWith('data: ') && !l.includes('[DONE]')) { try { const r = JSON.parse(l.slice(6)).response; if (r != null) full += String(r); } catch {} } }
     },
-    async flush() { if (full) await env.DB.prepare('INSERT INTO chats (session, role, content, ip) VALUES (?,?,?,?)').bind(session, 'assistant', full, ip).run(); },
+    async flush() { const text = guardPublicPrices(full, ALLOWED).text; if (text) await env.DB.prepare('INSERT INTO chats (session, role, content, ip) VALUES (?,?,?,?)').bind(session, 'assistant', text, ip).run(); },
   });
   return new Response(stream.pipeThrough(ts), { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', 'x-session': session } });
 }

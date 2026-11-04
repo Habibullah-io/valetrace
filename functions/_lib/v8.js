@@ -1,5 +1,7 @@
 // v8: attachments, brief wizard, availability-driven booking, portal approvals/threads/notifications/reviews
-import { json, clip, isEmail, rateLimit, notify, rand, session, cleanName, NAME_ERR } from './util.js';
+import { json, clip, isEmail, rateLimit, notify, rand, session } from './util.js';
+import { createLead } from './leadCapture.js';
+import { urgentSms } from './phases.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const MAXF = 1.5 * 1024 * 1024;
@@ -75,18 +77,23 @@ export async function public8(p, m, req, env, ip, body) {
   }
   if (p === 'brief' && m === 'POST') {
     const d = await body(req, 30000); if (d._gotcha) return json({ ok: true });
-    const email = clip(d.email, 200).trim().toLowerCase(), name = cleanName(d.name);
-    if (!name) return bad(NAME_ERR); if (!isEmail(email)) return bad('Enter a valid email');
-    if (!(await rateLimit(env, `brief:${ip}`, 5, 3600))) return bad('Too many requests, try later', 429);
     const feats = (Array.isArray(d.features) ? d.features : []).slice(0, 30).map((x) => clip(x, 60)), e = d.estimate || {};
     const est = e.low ? `$${int(e.low).toLocaleString('en-US')}–$${int(e.high).toLocaleString('en-US')} · ~${int(e.weeks)} weeks` : '';
-    const desc = [d.industry ? 'Industry: ' + clip(d.industry, 60) : '', clip(d.description, 5000), feats.length ? 'Features: ' + feats.join(', ') : '', d.pages ? 'Pages/screens: ' + int(d.pages) : '', d.goal ? 'Goal: ' + clip(d.goal, 200) : ''].filter(Boolean).join('\n');
-    const q = await one(env, 'INSERT INTO quotes (name,email,company,package,budget,timeline,description,existing,estimate,ip) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id', name, email, clip(d.company, 120), clip(d.service, 80), clip(d.budget, 40), clip(d.timeline, 40), desc, clip(d.existing, 300), est, ip);
-    await run(env, "INSERT INTO leads (name,email,source,note,stage,ref) VALUES (?,?,'brief',?,'new',?)", name, email, `${clip(d.service, 60)} · ${est} · ${desc.slice(0, 250)}`, 'q:' + q.id);
+    const build = clip(d.build_type || d.service, 80);
+    const budget = clip(d.budget_range || d.budget, 40);
+    const desc = [d.industry ? 'Industry: ' + clip(d.industry, 60) : '', clip(d.message || d.description, 5000), feats.length ? 'Features: ' + feats.join(', ') : '', d.pages ? 'Pages/screens: ' + int(d.pages) : '', d.goal ? 'Goal: ' + clip(d.goal, 200) : ''].filter(Boolean).join('\n');
+    const made = await createLead(env, {
+      name: d.name, email: d.email, phone: d.phone, source: 'start', build_type: build, budget_range: budget,
+      message: desc, note: `${build} · ${budget} · ${est} · ${desc.slice(0, 240)}`, idem_key: d.idem_key,
+    }, { rate: { key: `brief:${ip}`, limit: 5, window: 3600 } });
+    if (made.error) return bad(made.error, made.status);
+    if (made.duplicate) return json({ ok: true, id: made.id, duplicate: true });
+    const q = await one(env, 'INSERT INTO quotes (name,email,company,package,budget,timeline,description,existing,estimate,ip) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id', made.lead.name, made.lead.email, clip(d.company, 120), build, budget, clip(d.timeline, 40), desc, clip(d.existing, 300), est, ip);
+    await run(env, 'UPDATE leads SET ref=? WHERE id=?', 'q:' + q.id, made.id);
     const n = await linkAtt(env, d.attachments, 'quote', String(q.id));
-    await notify(env, `New project brief: ${name} (${clip(d.service, 60)})`, `${name} <${email}> ${d.company || ''}\nService: ${d.service}\nBudget: ${d.budget}\nTimeline: ${d.timeline}\nEstimate shown: ${est}\nAttachments: ${n}\n\n${desc}`);
-    await notify(env, 'We received your project brief', `Hi ${name},\n\nThanks — your brief is in. The instant estimate you saw was ${est || 'not calculated'}; it is a range, not a quote. We will reply in writing within one business day with questions and a fixed price.\n\n— VeriShipped`, email);
-    return json({ ok: true, id: q.id, attachments: n });
+    const mail = await notify(env, `New project brief: ${made.lead.name} (${build})`, `${made.lead.name} <${made.lead.email}> ${d.company || ''}\nPhone: ${made.lead.phone || '—'}\nService: ${build}\nBudget: ${budget}\nTimeline: ${d.timeline}\nEstimate shown: ${est}\nAttachments: ${n}\n\n${desc}`);
+    await notify(env, 'We received your project brief', `Hi ${made.lead.name},\n\nThanks — your brief is in. The instant estimate you saw was ${est || 'not calculated'}; it is a range, not a quote. We will reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.\n\n— VeriShipped`, made.lead.email);
+    return json({ ok: true, id: made.id, quote_id: q.id, attachments: n, email: mail });
   }
   // ---- portal (client session) ----
   if (seg[0] === 'projects' && seg[2] === 'thread' && m === 'POST') {
@@ -97,7 +104,10 @@ export async function public8(p, m, req, env, ip, body) {
     if (!b && !(f && typeof f !== 'string' && f.size)) return bad('Write a message or attach a file');
     let fid = null; try { if (f && typeof f !== 'string' && f.size) fid = await putProjectFile(env, pid, f, 'client'); } catch (e) { return bad(e.message); }
     await run(env, 'INSERT INTO messages (project_id,author,body,parent_id,file_id) VALUES (?,?,?,?,?)', pid, s.name || s.email, b || '(attached a file)', par || null, fid);
-    await notify(env, 'New client message', `${s.email} on project ${pid}:\n\n${b}${fid ? '\n[file attached]' : ''}`); return json({ ok: true });
+    const urgent = fd.get('urgent');
+    await notify(env, urgent ? 'Urgent client message' : 'New client message', `${s.email} on project ${pid}:\n\n${b}${fid ? '\n[file attached]' : ''}`);
+    if (urgent) await urgentSms(env, `Urgent message from ${s.email} on project ${pid}: ${b || 'file attached'}`);
+    return json({ ok: true });
   }
   if (seg[0] === 'deliverables' && seg[2] === 'decide' && m === 'POST') {
     const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);

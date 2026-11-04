@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+const builds = ['Business website', 'E-commerce store', 'Web app / SaaS MVP', 'Mobile app (iOS + Android)', 'AI-powered product', 'Not sure yet'];
+const budgets = ['Under $500', '$500–1,500', '$1,500–3,000', '$3,000–5,000', '$5,000+', 'Not sure yet'];
+---
+<Base title="Request a quote" description="Send a short project quote request. VeriShipped replies within 1 business day with a fixed price. Nothing is billed until you accept a written proposal.">
+  <div class="phx -mt-[68px] pt-[68px] pb-16 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
+  <section class="wrap relative pt-12 md:pt-16 max-w-[720px]">
+    <div class="eyebrow">Quote request · about 2 minutes</div>
+    <h1 class="h1 mt-4" style="font-size:clamp(34px,4.4vw,56px)"><span class="grad">Request a quote.</span> <span class="dim">We reply within 1 business day.</span></h1>
+    <p class="mut text-[14.5px] mt-3">Want a live cost range first? <a class="underline" href="/start">Use the project brief</a>.</p>
+    <form id="qz" class="capture card !p-6 md:!p-8 mt-8 grid gap-4" novalidate>
+      <div><label for="qb">What are we building?</label><select id="qb" name="build_type">{builds.map((b) => <option>{b}</option>)}</select></div>
+      <div><label for="qbud">Budget range</label><select id="qbud" name="budget">{budgets.map((b) => <option>{b}</option>)}</select></div>
+      <div><label for="qm">Project details *</label><textarea id="qm" name="message" required rows="5" maxlength="5000" placeholder="Who it is for, what it should do, and any deadline." aria-describedby="qme"></textarea><p id="qme" class="fe11" aria-live="polite"></p></div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label for="qn">Name *</label><input id="qn" name="name" required autocomplete="name" maxlength="80" aria-describedby="qne" /><p id="qne" class="fe11" aria-live="polite"></p></div>
+        <div><label for="qe">Email *</label><input id="qe" name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby="qee" /><p id="qee" class="fe11" aria-live="polite"></p></div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label for="qp">Phone (optional)</label><input id="qp" name="phone" type="tel" autocomplete="tel" maxlength="40" inputmode="tel" /></div>
+        <div><label for="qc">Company (optional)</label><input id="qc" name="company" autocomplete="organization" maxlength="120" /></div>
+      </div>
+      <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p id="qerr" role="alert" class="text-[14px]" style="color:var(--bad)"></p>
+      <button type="submit" class="btn btn-sig w-full sm:w-auto" id="qs">Send quote request</button>
+    </form>
+    <div id="qdone" class="card !p-8 mt-8 hidden" role="status" tabindex="-1">
+      <h2 class="h3">Quote request received.</h2>
+      <p class="mut mt-2">We reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.</p>
+      <div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/">Back home</a><a class="btn btn-ghost" href="/start">See the full brief</a></div>
+    </div>
+  </section></div>
+</Base>
+<script>
+  const f = document.getElementById('qz') as HTMLFormElement;
+  const err = document.getElementById('qerr')!;
+  const name = document.getElementById('qn') as HTMLInputElement;
+  const email = document.getElementById('qe') as HTMLInputElement;
+  const message = document.getElementById('qm') as HTMLTextAreaElement;
+  const field = (el: HTMLInputElement | HTMLTextAreaElement, out: string, bad: boolean, msg: string) => { el.setAttribute('aria-invalid', String(bad)); document.getElementById(out)!.textContent = bad ? msg : ''; return !bad; };
+  const idem = () => { const k = 'vs_lead_idem_quote'; let v = sessionStorage.getItem(k); if (!v) { v = (crypto.randomUUID?.() || (Date.now().toString(16) + Math.random().toString(16).slice(2))).replace(/-/g, ''); sessionStorage.setItem(k, v); } return v; };
+  let sending = false;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    err.textContent = '';
+    const n = name.value.replace(/\s+/g, ' ').trim(), letters = n.match(/\p{L}/gu) || [];
+    const nameBad = n.length < 2 || letters.length < 2 || letters.every((c) => c.toLowerCase() === letters[0].toLowerCase()) || !/^[\p{L}][\p{L}\p{M}' .\-]*$/u.test(n) || (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n));
+    const okM = field(message, 'qme', message.value.trim().length < 10, 'Add a few sentences about the project.');
+    const okN = field(name, 'qne', nameBad, 'Enter your name, at least 2 letters.');
+    const okE = field(email, 'qee', !email.value.trim() || !email.checkValidity(), 'Enter a valid email, like you@company.com.');
+    if (!okM || !okN || !okE) { (okM ? (okN ? email : name) : message).focus(); return; }
+    const b = document.getElementById('qs') as HTMLButtonElement;
+    sending = true; b.disabled = true; b.setAttribute('aria-busy', 'true');
+    const d = new FormData(f);
+    const body = Object.fromEntries([...d].filter(([k, v]) => k !== '_gotcha' && typeof v === 'string'));
+    try {
+      const r = await fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, budget_range: body.budget, idem_key: idem(), source: 'quote' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Could not send');
+      sessionStorage.removeItem('vs_lead_idem_quote');
+      f.classList.add('hidden');
+      const done = document.getElementById('qdone')!;
+      done.classList.remove('hidden');
+      done.focus();
+    } catch (ex: any) {
+      err.textContent = (ex.message || 'Could not send') + '. Try again, or email hello@verishipped.com.';
+      sending = false; b.disabled = false; b.removeAttribute('aria-busy');
+    }
+  });
+</script>

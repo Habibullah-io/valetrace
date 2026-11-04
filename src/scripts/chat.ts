@@ -125,12 +125,13 @@ function leadCard(c: HTMLElement) {
   c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Get a written reply</span><span class="vc-tag">1 business day</span></div>
     <form class="vc-mini"><input name="name" required placeholder="Your name" autocomplete="name" aria-label="Your name"><input name="email" type="email" required placeholder="Email" autocomplete="email" aria-label="Email"><textarea name="note" rows="2" placeholder="Anything else? (optional)" aria-label="Notes"></textarea><button class="vc-btn">Send message</button><p class="vc-tz">We'll only use this to reply. No newsletter unless you ask.</p></form>`;
   const f = c.querySelector('form')!;
-  f.addEventListener('submit', async (e) => { e.preventDefault(); if (!f.checkValidity()) { f.reportValidity(); return; } const b = f.querySelector('button')!; b.setAttribute('aria-busy', 'true'); b.disabled = true;
+  f.addEventListener('submit', async (e) => { e.preventDefault(); if ((f as any)._sending) return; if (!f.checkValidity()) { f.reportValidity(); return; } const b = f.querySelector('button')!; b.setAttribute('aria-busy', 'true'); b.disabled = true; (f as any)._sending = true;
     const fd = Object.fromEntries(new FormData(f)) as any; const ctx = st.msgs.filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' | ');
-    try { const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...fd, note: `${fd.note || ''}\n\nChat: ${ctx}`.trim(), source: 'chat', session: st.session }) });
+    if (!(f as any)._idem) (f as any)._idem = (crypto.randomUUID?.() || (Date.now().toString(16) + Math.random().toString(16).slice(2))).replace(/-/g, '');
+    try { const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...fd, note: `${fd.note || ''}\n\nChat: ${ctx}`.trim(), source: 'chat', session: st.session, idem_key: (f as any)._idem }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Could not send');
       c.innerHTML = `<div class="vc-done">${ic(I.ok, 18)}<div><b>Thanks, ${esc(fd.name.split(' ')[0])}.</b><span>We will email ${esc(fd.email)} within one business day.</span></div></div>`;
-    } catch (er: any) { b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@verishipped.com.'; } });
+    } catch (er: any) { (f as any)._sending = false; b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@verishipped.com.'; } });
 }
 function estCard(c: HTMLElement) {
   const T = [['site', 'Website', 299, 1200], ['app', 'Web app / MVP', 1500, 4000], ['mobile', 'Mobile app', 2000, 5000], ['shop', 'Online store', 800, 2000]] as const;
@@ -145,7 +146,8 @@ function estCard(c: HTMLElement) {
     c.querySelectorAll<HTMLInputElement>('.vc-opts input:checked').forEach((i) => { const x = X.find((y) => y[0] === i.value)!; lo += t === 'app' || t === 'mobile' ? 0 : x[2]; hi += t === 'app' || t === 'mobile' ? Math.round(x[3] / 3) : x[3]; });
     out.textContent = range(lo, hi); out.dataset.min = String(lo); out.dataset.max = String(hi);
     wk.textContent = { site: '5–7 days', app: '3–6 weeks', mobile: '5–8 weeks', shop: '2–4 weeks' }[t] + ' · confirmed in writing';
-    (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/start?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`; };
+    (c.querySelector('.vc-acts a') as HTMLAnchorElement).href = `/start?d=${encodeURIComponent(`Estimate from chat: ${b[1]} — ${out.textContent}`)}`;
+    clearTimeout((c as any)._pre); (c as any)._pre = setTimeout(() => { fetch('/api/presale', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: t }) }).catch(() => {}); }, 500); };
   c.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) { t = b.dataset.t!; c.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); calc(); } });
   c.addEventListener('change', calc); calc();
 }

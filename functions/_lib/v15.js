@@ -91,8 +91,12 @@ export async function admin15(a, seg, m, req, env, body) {
     await run(env, 'DELETE FROM sessions WHERE user_id=?', id); await run(env, 'DELETE FROM notifications WHERE user_id=?', id); await run(env, 'DELETE FROM users WHERE id=?', id); return json({ ok: true });
   }
   if (a === 'lead-new') {
-    const email = clip(d.email, 200).trim().toLowerCase(), name = clip(d.name, 120).trim(); if (!name && !isEmail(email)) return bad('Add a name or a valid email');
-    await run(env, "INSERT INTO leads (name,email,source,note,stage,value) VALUES (?,?,?,?,'new',?)", name, email, clip(d.source || 'manual', 40), clip(d.note, 2000), d.value ? int(d.value) : null); return json({ ok: true });
+    const email = clip(d.email, 200).trim().toLowerCase(), raw = clip(d.name, 120).trim(), name = raw ? cleanName(raw) : '';
+    if (raw && !name) return bad(NAME_ERR);
+    if (!name && !isEmail(email)) return bad('Add a name or a valid email');
+    if (email && !isEmail(email)) return bad('Enter a valid email');
+    const note = clip(d.note, 2000);
+    await run(env, "INSERT INTO leads (name,email,source,note,message,stage,value) VALUES (?,?,?,?,?,'new',?)", name, email, clip(d.source || 'manual', 40), note, note, d.value ? int(d.value) : null); return json({ ok: true });
   }
   if (seg[1] === 'proposal') { await run(env, "UPDATE proposals SET status='withdrawn' WHERE id=? AND status='sent'", int(seg[2])); return json({ ok: true }); }
   if (seg[1] === 'invoice') { await run(env, "UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND status='open'", int(seg[2])); return json({ ok: true }); }
@@ -103,7 +107,7 @@ export async function admin15(a, seg, m, req, env, body) {
     const pj = await one(env, 'SELECT * FROM projects WHERE id=?', int(d.project_id)); if (!pj) return bad('Pick a project we built');
     if (!CARE.includes(d.plan)) return bad('Pick a plan'); const cs = await careSettings(env);
     const act = (await one(env, "SELECT COUNT(*) n FROM care_plans WHERE status='active'")).n; if (!cs.open || act >= cs.slots) return bad('Care plans are full. Raise the slots in Care plans → Availability first.');
-    await run(env, 'INSERT INTO care_plans (user_id,project_id,plan,price,notes) VALUES (?,?,?,?,?)', pj.user_id, pj.id, d.plan, Math.max(0, int(d.price)), clip(d.notes, 500));
+    await run(env, 'INSERT INTO care_plans (user_id,project_id,plan,price,notes,status) VALUES (?,?,?,?,?,?)', pj.user_id, pj.id, d.plan, Math.max(0, int(d.price)), clip(d.notes, 500), env.STRIPE_SECRET_KEY ? 'offered' : 'active');
     await run(env, 'INSERT INTO notifications (user_id,title,body,href) VALUES (?,?,?,?)', pj.user_id, `Care plan started: ${d.plan}`, pj.name, '#invoices'); return json({ ok: true });
   }
   if (seg[1] === 'care' && seg[2]) { const st = ['active', 'paused', 'cancelled'].includes(d.status) ? d.status : null; if (!st) return bad('Bad status'); await run(env, 'UPDATE care_plans SET status=? WHERE id=?', st, int(seg[2])); return json({ ok: true }); }

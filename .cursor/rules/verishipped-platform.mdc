@@ -1,0 +1,17 @@
+---
+description: VeriShipped platform constraints from the system design
+alwaysApply: true
+---
+
+# VeriShipped
+
+This repo is the live studio platform: Astro on Cloudflare Pages, Pages Functions in `functions/`, D1 (`DB`), R2 when bound as `FILES`. Do not rewrite it to Next.js. The system design's data model and workflow still apply; flag any new top-level route or table before adding it.
+
+Work one phase at a time (Capture, Sell, Deliver, Grow, Complete). Do not start a later phase in the same change.
+
+- Public forms validate and trim free text on the server before it is stored or rendered. Names use `cleanName` (reject empty, under 2 letters, symbols, gibberish, and repeated characters).
+- A form submit creates one `leads` row. Retries reuse `idem_key` and must not insert a second row or send a second admin email.
+- Money already stored on proposals, invoices, and care plans is whole USD integers. Do not switch those columns to cents without a migration that updates every reader.
+- Lead pipeline values stay in `leads.stage` (`new`, `contacted`, `call`, `proposal`, `won`, `lost`). Do not rename them in passing.
+- Admin AI stays read-only. The public assistant may create a lead and must not invent a price, timeline, or guarantee.
+- Ship on a feature branch. Production is whatever is on `main` via the GitHub–Cloudflare connection.

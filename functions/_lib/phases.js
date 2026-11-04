@@ -1,0 +1,435 @@
+// Database workflows for phases 2–5. New columns are optional until migration 0008 is applied.
+import { notify, clip } from './util.js';
+import {
+  changed, milestonesFor, warrantyDays, depositAmount, finalDue, adminIntent, clientApprove,
+  isStagingReview, isLaunchMilestone, launchLocked, estimateRange, creditLimit, clientReply,
+  scrubClientAnswer, CLIENT_MAX_TOKENS, cleanUrl, deploymentFromHook, signFile, verifyFile, publicAnswerPlan,
+} from './workflow.js';
+
+async function sendMail(env, subject, text, to) {
+  if (typeof env.notify === 'function') return env.notify(env, subject, text, to);
+  return notify(env, subject, text, to);
+}
+
+export async function notifyOnce(env, key, subject, text, to) {
+  try {
+    await env.DB.prepare('INSERT INTO event_log (idem_key) VALUES (?)').bind(key).run();
+  } catch (e) {
+    if (/UNIQUE/i.test(String(e && e.message || e))) return false;
+  }
+  await sendMail(env, subject, text, to);
+  return true;
+}
+
+export async function notifyUser(env, userId, title, body, href, key) {
+  try {
+    await env.DB.prepare('INSERT INTO notifications (user_id,title,body,href,idem_key) VALUES (?,?,?,?,?)').bind(userId, title, body || '', href || '', key).run();
+    return true;
+  } catch (e) {
+    if (/UNIQUE/i.test(String(e && e.message || e))) return false;
+    try { await env.DB.prepare('INSERT INTO notifications (user_id,title,body,href) VALUES (?,?,?,?)').bind(userId, title, body || '', href || '').run(); } catch { /* table or column missing */ }
+    return false;
+  }
+}
+
+async function wantsEmail(env, userId, category) {
+  try {
+    const r = await env.DB.prepare('SELECT email_enabled FROM notification_prefs WHERE client_id=? AND category=?').bind(userId, category).first();
+    if (!r) return true;
+    return !!r.email_enabled;
+  } catch { return true; }
+}
+
+async function emailClient(env, userId, category, key, subject, text, to) {
+  if (!(await wantsEmail(env, userId, category))) return false;
+  return notifyOnce(env, key, subject, text, to);
+}
+
+export async function acceptProposal(env, { userId, email, proposalId }) {
+  const pr = await env.DB.prepare('SELECT * FROM proposals WHERE id=? AND user_id=?').bind(proposalId, userId).first();
+  if (!pr) return { error: 'Not found', status: 404 };
+  const existing = await env.DB.prepare('SELECT id FROM projects WHERE proposal_id=?').bind(pr.id).first();
+  if (existing) return { ok: true, project_id: existing.id, duplicate: true };
+  const upd = await env.DB.prepare("UPDATE proposals SET status='accepted', accepted_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='sent'").bind(pr.id, userId).run();
+  if (!changed(upd)) {
+    const again = await env.DB.prepare('SELECT id FROM projects WHERE proposal_id=?').bind(pr.id).first();
+    if (again) return { ok: true, project_id: again.id, duplicate: true };
+    const cur = await env.DB.prepare('SELECT status FROM proposals WHERE id=?').bind(pr.id).first();
+    if (cur?.status === 'accepted') return { ok: true, duplicate: true };
+    return { error: 'Already ' + (cur?.status || 'decided'), status: 400 };
+  }
+  const titles = milestonesFor(pr.package_type, pr.milestones_json);
+  const days = pr.warranty_days || warrantyDays(pr.package_type);
+  let pj;
+  try {
+    pj = await env.DB.prepare('INSERT INTO projects (user_id,proposal_id,name,package_type,warranty_days) VALUES (?,?,?,?,?) RETURNING id').bind(userId, pr.id, pr.title, pr.package_type || null, days).first();
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    pj = await env.DB.prepare('INSERT INTO projects (user_id,proposal_id,name) VALUES (?,?,?) RETURNING id').bind(userId, pr.id, pr.title).first();
+  }
+  const rich = titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done,state) VALUES (?,?,?,0,?)').bind(pj.id, t, i, 'pending'));
+  try {
+    if (env.DB.batch) await env.DB.batch(rich);
+    else for (const s of rich) await s.run();
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    const plain = titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done) VALUES (?,?,?,0)').bind(pj.id, t, i));
+    if (env.DB.batch) await env.DB.batch(plain);
+    else for (const s of plain) await s.run();
+  }
+  const dep = depositAmount(pr.amount, pr.deposit_pct);
+  const label = `Deposit (${pr.deposit_pct || 50}%) — ${pr.title}`;
+  try {
+    await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount,kind) VALUES (?,?,?,?,?)').bind(userId, pj.id, label, dep, 'deposit').run();
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(userId, pj.id, label, dep).run();
+  }
+  await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pj.id, 'VeriShipped', 'Thanks for accepting the proposal. Your deposit invoice is ready. Once it is paid we start the written spec.').run();
+  try { await env.DB.prepare("UPDATE leads SET stage='won', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, email).run(); } catch { /* leads table is unchanged */ }
+  await notifyOnce(env, `accept:${pr.id}`, `Proposal accepted: ${pr.title}`, `${email} accepted "${pr.title}" ($${pr.amount}).`);
+  await notifyUser(env, userId, 'Project started', pr.title, '#/timeline/' + pj.id, `accept-note:${pr.id}`);
+  return { ok: true, project_id: pj.id };
+}
+
+export async function markInvoicePaid(env, { invoiceId, sessionId }) {
+  if (!invoiceId || !sessionId) return false;
+  const r = await env.DB.prepare("UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND status!='paid' AND stripe_session=?").bind(invoiceId, sessionId).run();
+  return changed(r);
+}
+
+async function activateCare(env, obj) {
+  const careId = parseInt(obj.metadata?.care_id, 10) || 0;
+  if (!careId) return false;
+  const sub = obj.subscription || '';
+  try {
+    const r = await env.DB.prepare("UPDATE care_plans SET status='active', stripe_sub=? WHERE id=? AND status!='active'").bind(sub, careId).run();
+    return changed(r);
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    const r = await env.DB.prepare("UPDATE care_plans SET status='active' WHERE id=? AND status!='active'").bind(careId).run();
+    return changed(r);
+  }
+}
+
+export async function applyStripeEvent(env, ev) {
+  if (!ev || ev.type === 'checkout.session.completed') {
+    const obj = ev?.data?.object || {};
+    if (obj.payment_status !== 'paid') return { ok: true, paid: false };
+    if (obj.mode === 'subscription' || obj.metadata?.care_id) {
+      const changedRow = await activateCare(env, obj);
+      if (changedRow) await notifyOnce(env, `care:${ev.id || obj.id}`, 'Care plan subscription active', `Care plan #${obj.metadata?.care_id} is active.`);
+      return { ok: true, care: true, paid: changedRow };
+    }
+    const id = parseInt(obj.metadata?.invoice_id, 10) || 0;
+    const paid = await markInvoicePaid(env, { invoiceId: id, sessionId: obj.id });
+    if (paid) await notifyOnce(env, `stripe:${ev.id || obj.id}`, `Invoice #${id} paid`, `Stripe confirmed session ${obj.id}. The portal did not mark this paid on its own.`);
+    return { ok: true, paid };
+  }
+  if (ev.type === 'customer.subscription.deleted') {
+    try { await env.DB.prepare("UPDATE care_plans SET status='cancelled' WHERE stripe_sub=?").bind(ev.data?.object?.id || '').run(); } catch { /* column missing */ }
+    return { ok: true };
+  }
+  return { ok: true, ignored: true };
+}
+
+async function refreshProgress(env, projectId) {
+  await env.DB.prepare('UPDATE projects SET progress=(SELECT CAST(100.0*SUM(done)/COUNT(*) AS INT) FROM milestones WHERE project_id=?) WHERE id=?').bind(projectId, projectId).run();
+}
+
+async function siblingsOf(env, projectId) {
+  try {
+    return (await env.DB.prepare('SELECT id, title, state, done FROM milestones WHERE project_id=?').bind(projectId).all()).results;
+  } catch {
+    return (await env.DB.prepare('SELECT id, title, done FROM milestones WHERE project_id=?').bind(projectId).all()).results;
+  }
+}
+
+async function unlockLaunch(env, projectId) {
+  try {
+    await env.DB.prepare("UPDATE milestones SET state='in_progress', done=0 WHERE project_id=? AND COALESCE(state,'pending')='pending' AND title LIKE 'Launch%'").bind(projectId).run();
+  } catch { /* state column missing */ }
+}
+
+export async function createFinalInvoice(env, projectId) {
+  const proj = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(projectId).first();
+  if (!proj?.proposal_id) return null;
+  const pr = await env.DB.prepare('SELECT * FROM proposals WHERE id=?').bind(proj.proposal_id).first();
+  if (!pr) return null;
+  let existing = null;
+  try {
+    existing = await env.DB.prepare("SELECT id FROM invoices WHERE project_id=? AND (kind='final' OR label LIKE 'Final — %')").bind(projectId).first();
+  } catch {
+    existing = await env.DB.prepare("SELECT id FROM invoices WHERE project_id=? AND label LIKE 'Final — %'").bind(projectId).first();
+  }
+  if (existing) return existing.id;
+  const paid = await env.DB.prepare("SELECT COALESCE(SUM(amount),0) s FROM invoices WHERE project_id=? AND status='paid'").bind(projectId).first();
+  const due = finalDue(pr.amount, paid?.s || 0);
+  if (due <= 0) return null;
+  const label = `Final — ${pr.title}`;
+  let row;
+  try {
+    row = await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount,kind) VALUES (?,?,?,?,?) RETURNING id').bind(proj.user_id, projectId, label, due, 'final').first();
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    row = await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?) RETURNING id').bind(proj.user_id, projectId, label, due).first();
+  }
+  await notifyUser(env, proj.user_id, 'Final invoice ready', `${label}: $${due}`, '#/invoices', `final-note:${projectId}`);
+  let user = null;
+  try { user = await env.DB.prepare('SELECT email FROM users WHERE id=?').bind(proj.user_id).first(); } catch { /* no users */ }
+  if (user?.email) await emailClient(env, proj.user_id, 'invoice', `final-mail:${projectId}`, 'Your final invoice is ready', `The balance of $${due} is the project price minus what you have already paid. It is in your portal.`, user.email);
+  return row?.id || null;
+}
+
+export async function applyLaunch(env, projectId) {
+  const proj = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(projectId).first();
+  if (!proj) return { error: 'Not found', status: 404 };
+  const days = proj.warranty_days || warrantyDays(proj.package_type);
+  try {
+    const r = await env.DB.prepare("UPDATE projects SET status='launched', launched_at=COALESCE(launched_at, CURRENT_TIMESTAMP), warranty_expires_at=datetime('now', ?) WHERE id=? AND warranty_expires_at IS NULL").bind(`+${Number(days) || 30} days`, projectId).run();
+    if (changed(r)) {
+      await notifyOnce(env, `launch:${projectId}`, `Launched: ${proj.name}`, `${proj.name} is live. The bug-fix warranty runs ${days} days from today.`);
+      if (proj.staging_url) await recordDeployment(env, { project_id: projectId, preview_url: proj.staging_url, commit_message: 'Launched', status: 'live' });
+    }
+    return { ok: true, warranty_days: days };
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    const r = await env.DB.prepare("UPDATE projects SET status='launched' WHERE id=? AND status!='launched'").bind(projectId).run();
+    if (changed(r)) await notifyOnce(env, `launch:${projectId}`, `Launched: ${proj.name}`, `${proj.name} is live.`);
+    return { ok: true, warranty_days: days };
+  }
+}
+
+async function afterApproved(env, ms) {
+  if (isStagingReview(ms.title)) {
+    await unlockLaunch(env, ms.project_id);
+    await createFinalInvoice(env, ms.project_id);
+  }
+  if (isLaunchMilestone(ms.title)) await applyLaunch(env, ms.project_id);
+}
+
+export async function advanceMilestone(env, id, done) {
+  const ms = await env.DB.prepare('SELECT * FROM milestones WHERE id=?').bind(id).first();
+  if (!ms) return { error: 'Not found', status: 404 };
+  const siblings = await siblingsOf(env, ms.project_id);
+  if (done && isLaunchMilestone(ms.title) && launchLocked(siblings)) return { error: 'Launch stays locked until the client approves staging', status: 400 };
+  const next = adminIntent(ms.state || (ms.done ? 'approved' : 'pending'), !!done, ms.title);
+  if (next.error) return { error: next.error, status: 400 };
+  try {
+    await env.DB.prepare('UPDATE milestones SET done=?, state=? WHERE id=?').bind(next.done, next.state, id).run();
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message || e))) throw e;
+    await env.DB.prepare('UPDATE milestones SET done=? WHERE id=?').bind(next.state === 'approved' ? 1 : 0, id).run();
+  }
+  await refreshProgress(env, ms.project_id);
+  if (next.state === 'approved') await afterApproved(env, ms);
+  const note = next.state === 'client_review' ? 'Sent to the client for review. They approve it in the portal.' : next.state === 'in_progress' ? 'Milestone started.' : 'Milestone updated';
+  return { ok: true, state: next.state, note };
+}
+
+export async function clientApproveMilestone(env, userId, id) {
+  const ms = await env.DB.prepare('SELECT m.* FROM milestones m JOIN projects p ON p.id=m.project_id WHERE m.id=? AND p.user_id=?').bind(id, userId).first();
+  if (!ms) return { error: 'Not found', status: 404 };
+  const siblings = await siblingsOf(env, ms.project_id);
+  if (isLaunchMilestone(ms.title) && launchLocked(siblings)) return { error: 'Launch stays locked until staging is approved', status: 400 };
+  const next = clientApprove(ms.state || 'pending', ms.title);
+  if (next.error) return ms.state === 'approved' || ms.done ? { ok: true, duplicate: true, state: 'approved' } : { error: next.error, status: 400 };
+  let r;
+  try {
+    r = await env.DB.prepare("UPDATE milestones SET done=1, state='approved' WHERE id=? AND state='client_review'").bind(id).run();
+  } catch (e) {
+    if (/no such column/i.test(String(e && e.message || e))) return { error: 'Milestone review is not available until the database migration is applied', status: 501 };
+    throw e;
+  }
+  if (!changed(r)) return { ok: true, duplicate: true, state: 'approved' };
+  await refreshProgress(env, ms.project_id);
+  await afterApproved(env, ms);
+  return { ok: true, state: 'approved' };
+}
+
+export async function recordDeployment(env, body) {
+  const row = {
+    project_id: Number(body.project_id) || 0,
+    preview_url: cleanUrl(body.preview_url),
+    commit_message: clip(body.commit_message, 200),
+    status: clip(body.status || 'live', 20),
+  };
+  if (!row.project_id) return { error: 'project_id is required', status: 400 };
+  try {
+    const last = await env.DB.prepare('SELECT preview_url, status FROM deployments WHERE project_id=? ORDER BY id DESC LIMIT 1').bind(row.project_id).first();
+    if (last && last.preview_url === row.preview_url && last.status === row.status) return { ok: true, duplicate: true };
+    await env.DB.prepare('INSERT INTO deployments (project_id, preview_url, commit_message, status) VALUES (?,?,?,?)').bind(row.project_id, row.preview_url || null, row.commit_message, row.status).run();
+    return { ok: true };
+  } catch (e) {
+    if (/no such table/i.test(String(e && e.message || e))) return { ok: true, skipped: true };
+    throw e;
+  }
+}
+
+export async function handleDeployHook(env, body, token) {
+  if (!env.DEPLOY_WEBHOOK_SECRET || token !== env.DEPLOY_WEBHOOK_SECRET) return { error: 'Unauthorized', status: 401 };
+  return recordDeployment(env, deploymentFromHook(body || {}));
+}
+
+export async function checkUptime(env) {
+  let projects = [];
+  try {
+    projects = (await env.DB.prepare("SELECT id, staging_url FROM projects WHERE staging_url IS NOT NULL AND staging_url != '' LIMIT 10").all()).results;
+  } catch { return { ok: true, checks: [] }; }
+  const checks = [];
+  for (const p of projects) {
+    const url = cleanUrl(p.staging_url);
+    if (!url) continue;
+    const t0 = Date.now();
+    let status = 'down';
+    try { const r = await fetch(url, { method: 'GET', redirect: 'follow' }); status = r.ok ? 'up' : 'down'; } catch { status = 'down'; }
+    const ms = Date.now() - t0;
+    try { await env.DB.prepare('INSERT INTO uptime_checks (project_id, status, response_ms) VALUES (?,?,?)').bind(p.id, status, ms).run(); } catch { /* table missing */ }
+    checks.push({ project_id: p.id, status, response_ms: ms });
+  }
+  return { ok: true, checks };
+}
+
+export async function savePresale(env, body) {
+  const estimate = estimateRange(body.kind || body.build_type || 'site');
+  try {
+    await env.DB.prepare('INSERT INTO presale_chats (lead_id, transcript_json, estimate_low, estimate_high) VALUES (?,?,?,?)').bind(body.lead_id || null, JSON.stringify(body.transcript || []).slice(0, 8000), estimate.low, estimate.high).run();
+  } catch { /* table missing: the range is still returned */ }
+  return { ok: true, estimate };
+}
+
+export async function takeCredit(env, userId, limit, today) {
+  const lim = Math.max(1, Number(limit) || 1);
+  try {
+    const row = await env.DB.prepare('SELECT * FROM ai_credits WHERE client_id=?').bind(userId).first();
+    if (!row) {
+      await env.DB.prepare('INSERT INTO ai_credits (client_id, daily_limit, used_today, reset_at) VALUES (?,?,1,?)').bind(userId, lim, today).run();
+      return { allowed: true, used: 1, limit: lim, reset_at: today };
+    }
+    if (row.reset_at !== today) {
+      const r = await env.DB.prepare('UPDATE ai_credits SET used_today=1, daily_limit=?, reset_at=? WHERE client_id=? AND reset_at<>?').bind(lim, today, userId, today).run();
+      if (changed(r)) return { allowed: true, used: 1, limit: lim, reset_at: today };
+      const raced = await env.DB.prepare('SELECT * FROM ai_credits WHERE client_id=?').bind(userId).first();
+      if (raced && raced.reset_at === today && (Number(raced.used_today) || 0) < (Number(raced.daily_limit) || lim)) {
+        const r2 = await env.DB.prepare('UPDATE ai_credits SET used_today=used_today+1 WHERE client_id=? AND reset_at=? AND used_today<daily_limit').bind(userId, today).run();
+        if (changed(r2)) return { allowed: true, used: (Number(raced.used_today) || 0) + 1, limit: Number(raced.daily_limit) || lim, reset_at: today };
+      }
+    } else if ((Number(row.used_today) || 0) < (Number(row.daily_limit) || lim)) {
+      const r = await env.DB.prepare('UPDATE ai_credits SET used_today=used_today+1 WHERE client_id=? AND reset_at=? AND used_today<daily_limit').bind(userId, today).run();
+      if (changed(r)) return { allowed: true, used: (Number(row.used_today) || 0) + 1, limit: Number(row.daily_limit) || lim, reset_at: today };
+    }
+    const again = await env.DB.prepare('SELECT * FROM ai_credits WHERE client_id=?').bind(userId).first();
+    return { allowed: false, used: Number(again?.used_today) || 0, limit: Number(again?.daily_limit) || lim, reset_at: again?.reset_at || today };
+  } catch {
+    return { allowed: true, used: 0, limit: lim, reset_at: today, untracked: true };
+  }
+}
+
+export async function clientAsk(env, { userId, projectId, message }) {
+  const text = clip(message, 2000).trim();
+  if (!text) return { error: 'Write a question', status: 400 };
+  const project = await env.DB.prepare('SELECT * FROM projects WHERE id=? AND user_id=?').bind(projectId, userId).first();
+  if (!project) return { error: 'Not found', status: 404 };
+  let care = null;
+  try { care = await env.DB.prepare("SELECT plan FROM care_plans WHERE user_id=? AND status='active' ORDER BY id DESC LIMIT 1").bind(userId).first(); } catch { /* no care table */ }
+  const today = new Date().toISOString().slice(0, 10);
+  const gate = await takeCredit(env, userId, creditLimit(project.package_type, care?.plan), today);
+  if (!gate.allowed) return { error: 'Daily AI credits are used. This answer can finish, and the next message waits until tomorrow (UTC).', status: 429, credits: gate };
+  let milestones = [];
+  try { milestones = (await env.DB.prepare('SELECT title, done, state FROM milestones WHERE project_id=? ORDER BY ord, id').bind(projectId).all()).results; }
+  catch { try { milestones = (await env.DB.prepare('SELECT title, done FROM milestones WHERE project_id=? ORDER BY ord, id').bind(projectId).all()).results; } catch { /* none */ } }
+  let invoices = [];
+  try { invoices = (await env.DB.prepare('SELECT label, amount, status FROM invoices WHERE project_id=?').bind(projectId).all()).results; } catch { /* none */ }
+  const local = clientReply(text, project, invoices, milestones);
+  let answer = local.text;
+  if (!local.draft && env.AI && publicAnswerPlan(text) === 'stream') {
+    try {
+      const sys = `You are the client's project assistant for one VeriShipped project. Use only the JSON below. Never mention other clients. Never send email, charge a card, or change records. If you are unsure, say so. Keep it under 120 words.\n${JSON.stringify({ name: project.name, status: project.status, warranty_expires_at: project.warranty_expires_at || null, milestones, invoices }).slice(0, 6000)}`;
+      const r = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: CLIENT_MAX_TOKENS, temperature: 0.2 });
+      const t = (r && (r.response ?? r.result?.response)) || '';
+      if (t) answer = scrubClientAnswer(String(t), local.text);
+    } catch { answer = local.text; }
+  }
+  const stored = (local.draft ? `${local.text}\n${local.draft}` : answer).slice(0, 4000);
+  try {
+    await env.DB.prepare('INSERT INTO ai_messages (client_id, project_id, role, body) VALUES (?,?,?,?)').bind(userId, projectId, 'user', text).run();
+    await env.DB.prepare('INSERT INTO ai_messages (client_id, project_id, role, body) VALUES (?,?,?,?)').bind(userId, projectId, 'assistant', stored).run();
+  } catch { /* table missing */ }
+  return { ok: true, answer, draft: local.draft || null, sent: false, credits: gate };
+}
+
+export async function saveTyping(env, projectId, actor) {
+  const who = actor === 'studio' ? 'studio' : 'client';
+  try {
+    await env.DB.prepare("INSERT INTO typing (project_id, actor, until) VALUES (?,?,datetime('now','+8 seconds')) ON CONFLICT(project_id) DO UPDATE SET actor=excluded.actor, until=excluded.until").bind(projectId, who).run();
+    return { ok: true };
+  } catch { return { ok: true, skipped: true }; }
+}
+
+export async function savePrefs(env, userId, flags) {
+  for (const cat of ['invoice', 'message', 'milestone']) {
+    try {
+      await env.DB.prepare('INSERT INTO notification_prefs (client_id, category, email_enabled, in_app_enabled) VALUES (?,?,?,1) ON CONFLICT(client_id, category) DO UPDATE SET email_enabled=excluded.email_enabled').bind(userId, cat, flags[cat] ? 1 : 0).run();
+    } catch { return { error: 'Notification settings are not ready yet', status: 501 }; }
+  }
+  return { ok: true };
+}
+
+export async function portalExtras(env, userId) {
+  const out = { deployments: [], aiCredits: null, typing: [], prefs: [], uptime: [] };
+  try { out.deployments = (await env.DB.prepare('SELECT d.* FROM deployments d JOIN projects p ON p.id=d.project_id WHERE p.user_id=? ORDER BY d.id DESC LIMIT 20').bind(userId).all()).results; } catch { /* migration pending */ }
+  try { out.aiCredits = await env.DB.prepare('SELECT client_id, daily_limit, used_today, reset_at FROM ai_credits WHERE client_id=?').bind(userId).first(); } catch { /* migration pending */ }
+  try { out.typing = (await env.DB.prepare("SELECT t.project_id, t.actor FROM typing t JOIN projects p ON p.id=t.project_id WHERE p.user_id=? AND t.until > datetime('now')").bind(userId).all()).results; } catch { /* migration pending */ }
+  try { out.prefs = (await env.DB.prepare('SELECT category, email_enabled FROM notification_prefs WHERE client_id=?').bind(userId).all()).results; } catch { /* migration pending */ }
+  try { out.uptime = (await env.DB.prepare('SELECT u.project_id, u.status, u.response_ms, u.checked_at FROM uptime_checks u JOIN projects p ON p.id=u.project_id WHERE p.user_id=? AND u.id IN (SELECT MAX(id) FROM uptime_checks GROUP BY project_id)').bind(userId).all()).results; } catch { /* migration pending */ }
+  return out;
+}
+
+export async function notificationSnapshot(env, userId) {
+  try {
+    return (await env.DB.prepare('SELECT id, title, body, href, read, created_at FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 30').bind(userId).all()).results;
+  } catch { return []; }
+}
+
+export function fileSecret(env) {
+  return env.FILE_TOKEN_SECRET || env.ADMIN_PASSWORD || 'verishipped-file';
+}
+
+export async function fileLink(env, userId, fileId, origin, nowSec) {
+  const f = await env.DB.prepare('SELECT f.id FROM files f JOIN projects p ON p.id=f.project_id WHERE f.id=? AND p.user_id=?').bind(fileId, userId).first();
+  if (!f) return { error: 'Not found', status: 404 };
+  const exp = nowSec + 600;
+  const t = await signFile(fileSecret(env), fileId, exp);
+  return { ok: true, url: `${origin}/api/files/${fileId}?t=${encodeURIComponent(t)}`, expires_in: 600 };
+}
+
+export async function openFileToken(env, token, fileId, nowSec) {
+  const fid = await verifyFile(fileSecret(env), token, nowSec);
+  return fid === fileId ? fid : null;
+}
+
+export async function urgentSms(env, text) {
+  if (!env.TWILIO_ACCOUNT_SID || !env.TWILIO_AUTH_TOKEN || !env.TWILIO_FROM || !env.NOTIFY_SMS) return 'skipped';
+  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Messages.json`, {
+    method: 'POST',
+    headers: { authorization: 'Basic ' + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`), 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ To: env.NOTIFY_SMS, From: env.TWILIO_FROM, Body: String(text || '').slice(0, 300) }),
+  });
+  return r.ok ? 'sms' : 'failed';
+}
+
+export async function startCareCheckout(env, origin, user, careId) {
+  const c = await env.DB.prepare('SELECT * FROM care_plans WHERE id=? AND user_id=?').bind(careId, user.id).first();
+  if (!c) return { error: 'Not found', status: 404 };
+  if (c.status === 'active') return { error: 'Already active', status: 400 };
+  if (!env.STRIPE_SECRET_KEY) return { error: 'Online payments are not configured yet.', status: 501 };
+  const f = new URLSearchParams({
+    mode: 'subscription', customer_email: user.email, success_url: `${origin}/portal?care=${c.id}`, cancel_url: `${origin}/portal`,
+    'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(c.price * 100),
+    'line_items[0][price_data][recurring][interval]': 'month', 'line_items[0][price_data][product_data][name]': `Care plan: ${c.plan}`, 'metadata[care_id]': String(c.id),
+  });
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' }, body: f });
+  const j = await r.json();
+  if (!r.ok) return { error: 'Stripe error: ' + (j.error?.message || r.status), status: 502 };
+  return { ok: true, url: j.url };
+}

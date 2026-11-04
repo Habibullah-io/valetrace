@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/name.test.mjs tests/leadCapture.test.mjs tests/phases.test.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"
