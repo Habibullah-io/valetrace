@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import {
+  blueprintMilestoneTitles, blueprintToScope, checkKindFromName, ciFromConclusion, cleanCommitSummary,
+  groundedSuggestion, isMidPaymentMilestone, isMobilePlan, isNoiseCommit, isRefCode, maskEmail, newRefCode,
+  nextClientAction, normalizeBlueprint, paymentPlanFor, qaTemplateFor, splitAmounts, targetDays,
+} from '../functions/_lib/workflow.js';
 
 export const PLANS = { threshold: 3000, two: [50, 50], three: [40, 30, 30] };
 
@@ -113,4 +118,54 @@ test('migration 0010 is additive and does not create a blueprints table', () => 
   db.exec(SCHEMA);
   assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name='blueprints'").get(), undefined);
   assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name='build_log'").get());
+});
+
+test('blueprint text, payment splits, and client prompts are pure', () => {
+  const bp = normalizeBlueprint({
+    summary: '  A clinic app  ',
+    extra: 'drop me',
+    platforms: ['ios', 'WEB', 'desktop'],
+    features: [{ name: 'Book', priority: 'nope' }],
+    stack: { hosting: 'any VPS' },
+    milestones: [{ title: 'Spec signed', days: 2 }, { title: 'Build', days: 5 }],
+  });
+  assert.equal(bp.summary, 'A clinic app');
+  assert.equal(Object.hasOwn(bp, 'extra'), false);
+  assert.deepEqual(bp.platforms, ['ios', 'web']);
+  assert.equal(bp.features[0].priority, 'should');
+  assert.match(bp.stack.hosting, /^Client-owned: /);
+  const titles = blueprintMilestoneTitles(bp, 'mobile-app');
+  assert.equal(titles.at(-1), 'Launch');
+  assert.ok(titles.some((t) => /staging review/i.test(t)));
+  assert.ok(blueprintToScope(bp).length <= 6000);
+  assert.equal(targetDays(bp), 7);
+  assert.equal(paymentPlanFor(2999, PLANS).plan, 'two');
+  assert.equal(paymentPlanFor(3000, PLANS).plan, 'three');
+  const parts = paymentPlanFor(3000, PLANS).parts;
+  const amounts = splitAmounts(3000, parts);
+  assert.deepEqual(amounts, [1200, 900, 900]);
+  assert.equal(amounts.reduce((s, n) => s + n, 0), 3000);
+  assert.equal(splitAmounts(1000, paymentPlanFor(1000, PLANS).parts).reduce((s, n) => s + n, 0), 1000);
+  assert.equal(isMidPaymentMilestone('Build'), true);
+  assert.equal(isMidPaymentMilestone('Staging review'), false);
+  assert.equal(isMobilePlan('mobile-app', []), true);
+  assert.equal(isMobilePlan('launch-site', ['web']), false);
+  assert.ok(qaTemplateFor('mobile-app', ['ios']).some((i) => i.platform === 'mobile'));
+  assert.equal(isNoiseCommit('chore: bump deps'), true);
+  assert.equal(isNoiseCommit('Add the booking screen'), false);
+  assert.equal(cleanCommitSummary('"Add the login screen in app.js"'), '');
+  assert.equal(cleanCommitSummary('Add the login screen for clients'), 'Add the login screen for clients');
+  assert.equal(ciFromConclusion('success'), 'pass');
+  assert.equal(ciFromConclusion('timed_out'), 'fail');
+  assert.equal(checkKindFromName('Lighthouse mobile'), 'lighthouse');
+  assert.match(groundedSuggestion({ isMobile: true, milestones: [{ title: 'Staging review', state: 'client_review' }], mobile: {} }), /TestFlight/);
+  assert.equal(nextClientAction({ blueprints: [{ status: 'sent', client_approved_at: null }] }).id, 'blueprint');
+  assert.equal(nextClientAction({ invoices: [{ status: 'open', kind: 'deposit', label: 'Deposit' }] }).tab, 'invoices');
+  assert.match(nextClientAction({}).text, /Nothing needed/);
+  assert.equal(maskEmail('ada@example.com'), 'a***@example.com');
+  assert.equal(isRefCode('AB23CD'), true);
+  assert.equal(isRefCode('ab23cd'), false);
+  const code = newRefCode('aabbccddeeff0011');
+  assert.equal(isRefCode(code), true);
+  assert.equal(/[01OI]/.test(code), false);
 });

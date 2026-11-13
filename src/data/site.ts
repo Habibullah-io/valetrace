@@ -9,7 +9,10 @@ export const site = {
 export const rates = { currency: 'USD' as const, hourly: 35, extraPage: 40, depositPct: 50, pkrPerUsd: 280 };
 export const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
 export const rangeText = (min: number, max: number) => `${usd(min)}–${usd(max)}`;
-export const paymentTerms = `${rates.depositPct}% deposit to start, ${rates.depositPct}% when you approve the staging build`;
+/** Payment schedule. Under `threshold` = two parts; at or above = three parts. Percentages sum to 100. */
+export const paymentPlans = { threshold: 3000, two: [50, 50], three: [40, 30, 30] } as const; // VT-CONFIRM with Hameed
+export const referral = { creditUsd: 50, note: 'Credit applied to your next invoice or care plan once a referred project pays its deposit.' } as const; // VT-CONFIRM
+export const paymentTerms = `${paymentPlans.two[0]}% deposit to start, ${paymentPlans.two[1]}% when you approve the staging build. Projects of ${usd(paymentPlans.threshold)} or more: ${paymentPlans.three[0]}% deposit, ${paymentPlans.three[1]}% mid-build, ${paymentPlans.three[2]}% on staging approval.`;
 export type Pkg = {
   id: string; slug: string; name: string; short: string; currency: 'USD'; min: number; max: number;
   timeline: string; warranty: string; revisions: string; payments: string;
