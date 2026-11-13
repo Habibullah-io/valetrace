@@ -13,6 +13,8 @@ npx wrangler d1 execute verishipped-demo --remote --file migrations/0010_valetra
 
 The app still runs if 0010 is missing. Optional env vars: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `GITHUB_TOKEN`, `GITHUB_ORG`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, `GITHUB_INSTALLATION_ID`.
 
+GitHub sends push, check, and deploy events to `https://<domain>/api/vt/github/webhook`. Without those secrets, a new workspace still provisions and the admin sees `github_status = not_configured`. Manual build-log entries still show in the client room.
+
 Money is whole US dollars from `src/data/site.ts` (`packages`, `rates`, `paymentPlans`, `referral`, `usd()`, `rangeText()`, `pkg()`, `paymentTerms`). Six packages: launch site, business site, ecommerce, MVP, AI product, mobile app. The homepage, mega-menu and pricing grid all read that list.
 
 Lead stages are `new`, `qualified`, `proposal_sent`, `accepted`, `deposit_paid`, `design`, `build`, `verify`, `accepted_final`, `final_paid`, `launched`, `handover`, `warranty`, `care`, `lost`. Older values (`contacted`, `call`, `proposal`, `won`) are display aliases until migration `migrations/0009_v17.sql` remaps them.

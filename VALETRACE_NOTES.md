@@ -14,7 +14,11 @@ Baseline commit: `053db54` ("Phase H: fix the pricing estimator and the headline
 
 ## Phase 1
 
-Foundation is on `valetrace/phase-1`: brand, migration `0010`, blueprint lifecycle, `provisionWorkspace()`, admin blueprint drafting, and the portal discovery card. Legacy proposals still accept the old way. Phase 2 (build log, GitHub, QA gate, portal shell) and Phase 3 (concierge drafts, triage, capacity, referrals, homepage rebuild) are not in this branch yet.
+Foundation is on `valetrace/phase-1`: brand, migration `0010`, blueprint lifecycle, `provisionWorkspace()`, admin blueprint drafting, the portal discovery card, and the public rebrand. Legacy proposals still accept the old way.
+
+## Phase 2
+
+`valetrace/phase-2` adds the build log, the signed GitHub webhook, optional repo provisioning, and the staging approval gate. The portal app shell, approval room, and mobile readiness screens are still to come. Phase 3 (concierge drafts, triage, capacity, referrals, homepage rebuild) is not in this branch yet.
 
 ## Questions
 

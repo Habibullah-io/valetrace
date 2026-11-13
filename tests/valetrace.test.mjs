@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { aiText, llm } from '../functions/_lib/ai.js';
 import { adminLockBlueprint, clientApproveBlueprint, createBlueprint, reviseBlueprint, sendBlueprint } from '../functions/_lib/blueprint.js';
+import { addBuildEntry, handleGithubWebhook, listBuildLog, provisionRepo } from '../functions/_lib/buildlog.js';
 import { advanceMilestone, clientApproveMilestone, clientAsk, fileLink, portalExtras, provisionWorkspace } from '../functions/_lib/phases.js';
+import { launchReadiness, signQa } from '../functions/_lib/verify.js';
 import {
   blueprintMilestoneTitles, blueprintToScope, checkKindFromName, ciFromConclusion, cleanCommitSummary,
-  groundedSuggestion, isMidPaymentMilestone, isMobilePlan, isNoiseCommit, isRefCode, maskEmail, newRefCode,
+  groundedSuggestion, hmacHex, isMidPaymentMilestone, isMobilePlan, isNoiseCommit, isRefCode, maskEmail, newRefCode,
   nextClientAction, normalizeBlueprint, paymentPlanFor, qaTemplateFor, splitAmounts, targetDays,
 } from '../functions/_lib/workflow.js';
 
@@ -278,6 +280,10 @@ test('three-part projects bill a mid invoice once and a final for the remainder'
   await advanceMilestone(env, build.id, true);
   assert.equal(Number(db.prepare("SELECT COUNT(*) n FROM invoices WHERE kind='mid'").get().n), 1);
   assert.equal(Number(db.prepare("SELECT amount FROM invoices WHERE kind='mid'").get().amount), 900);
+  db.prepare('UPDATE qa_items SET done=1 WHERE project_id=?').run(project.id);
+  db.prepare("INSERT INTO approvals (project_id, what, actor) VALUES (?, 'qa_signed', 'studio')").run(project.id);
+  db.prepare("INSERT INTO check_results (project_id, kind, name, status, source) VALUES (?, 'tests', 'ci', 'pass', 'manual')").run(project.id);
+  db.prepare("UPDATE projects SET staging_url='https://staging.example' WHERE id=?").run(project.id);
   const staging = db.prepare("SELECT id FROM milestones WHERE title='Staging review'").get();
   await advanceMilestone(env, staging.id, true);
   await advanceMilestone(env, staging.id, true);
@@ -313,4 +319,70 @@ test('project members can open the room and strangers cannot', async () => {
   const stranger = await portalExtras(env, 3);
   assert.equal(member.deployments.length, 1);
   assert.equal(stranger.deployments.length, 0);
+});
+
+test('a signed GitHub push is translated once, and a bad signature is rejected', async () => {
+  const { db, env } = makeEnv();
+  env.GITHUB_WEBHOOK_SECRET = 's3cret';
+  env.AI = { run: async () => ({ response: 'The booking form now saves a name and email.' }) };
+  db.prepare("INSERT INTO projects (id, user_id, name, github_repo) VALUES (8, 1, 'Clinic', 'acme/app')").run();
+  const payload = JSON.stringify({
+    repository: { full_name: 'acme/app' },
+    commits: [
+      { id: 'abc123', message: 'Add the booking form', author: { name: 'Ada' }, url: 'https://github.com/acme/app/commit/abc123' },
+      { id: 'def456', message: 'chore: bump dependencies', author: { name: 'Ada' }, url: 'https://github.com/acme/app/commit/def456' },
+    ],
+  });
+  const sign = async (body) => ({ 'x-hub-signature-256': 'sha256=' + await hmacHex('s3cret', body), 'x-github-delivery': 'delivery-1', 'x-github-event': 'push', 'content-type': 'application/json' });
+  const jobs = [];
+  const first = await handleGithubWebhook(env, new Request('https://valetrace.com/api/vt/github/webhook', { method: 'POST', headers: await sign(payload), body: payload }), (p) => jobs.push(p));
+  assert.equal(first.ok, true);
+  await Promise.all(jobs);
+  const shown = await listBuildLog(env, 8, 0);
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].summary, 'The booking form now saves a name and email.');
+  assert.equal(shown[0].raw_message, undefined);
+  assert.equal(db.prepare("SELECT visible FROM build_log WHERE commit_sha='def456'").get().visible, 0);
+  const again = await handleGithubWebhook(env, new Request('https://valetrace.com/api/vt/github/webhook', { method: 'POST', headers: await sign(payload), body: payload }), () => {});
+  assert.equal(again.duplicate, true);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM build_log').get().n, 2);
+  const tampered = await handleGithubWebhook(env, new Request('https://valetrace.com/api/vt/github/webhook', { method: 'POST', headers: await sign(payload), body: payload + ' ' }), () => {});
+  assert.equal(tampered.status, 401);
+  delete env.GITHUB_WEBHOOK_SECRET;
+  const open = await handleGithubWebhook(env, new Request('https://valetrace.com/api/vt/github/webhook', { method: 'POST', headers: { 'x-github-delivery': 'delivery-2', 'x-github-event': 'push' }, body: payload }), () => {});
+  assert.equal(open.status, 501);
+  const manual = await addBuildEntry(env, { project_id: 8, summary: 'We published the staging link.', ci_status: 'pass', human_reviewed: 1 });
+  assert.equal(manual.ok, true);
+  const feed = await listBuildLog(env, 8, shown[0].id);
+  assert.equal(feed.length, 1);
+  assert.equal(feed[0].summary, 'We published the staging link.');
+});
+
+test('repo provisioning without GitHub secrets stays not configured', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO projects (id, user_id, name) VALUES (3, 1, 'Clinic site')").run();
+  const r = await provisionRepo(env, 3, 'https://valetrace.com');
+  assert.equal(r.status, 'not_configured');
+  assert.equal(db.prepare('SELECT github_status FROM projects WHERE id=3').get().github_status, 'not_configured');
+});
+
+test('a provisioned project cannot open staging review until QA, tests, and a preview exist', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO users (id, email) VALUES (1, 'ada@example.com')").run();
+  db.prepare("INSERT INTO projects (id, user_id, name, package_type, provisioned_at) VALUES (6, 1, 'Clinic', 'launch-site', CURRENT_TIMESTAMP)").run();
+  db.prepare("INSERT INTO milestones (id, project_id, title, state, ord) VALUES (11, 6, 'Staging review', 'pending', 1)").run();
+  const legacy = await launchReadiness(env, 6);
+  assert.equal(legacy.legacy, false);
+  await advanceMilestone(env, 11, true);
+  const blocked = await advanceMilestone(env, 11, true);
+  assert.equal(blocked.status, 409);
+  assert.match(blocked.error, /Approval room is locked/);
+  db.prepare('UPDATE qa_items SET done=1 WHERE project_id=6').run();
+  assert.equal((await signQa(env, 6)).ok, true);
+  db.prepare("INSERT INTO check_results (project_id, kind, name, status) VALUES (6, 'tests', 'ci', 'pass')").run();
+  db.prepare("UPDATE projects SET staging_url='https://staging.example' WHERE id=6").run();
+  const opened = await advanceMilestone(env, 11, true);
+  assert.equal(opened.state, 'client_review', opened.error);
+  db.prepare("INSERT INTO projects (id, user_id, name) VALUES (2, 1, 'Old')").run();
+  assert.equal((await launchReadiness(env, 2)).legacy, true);
 });

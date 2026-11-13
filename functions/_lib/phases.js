@@ -6,7 +6,7 @@ import {
   scrubClientAnswer, CLIENT_MAX_TOKENS, cleanUrl, deploymentFromHook, signFile, verifyFile, publicAnswerPlan,
   paymentPlanFor, splitAmounts, isMidPaymentMilestone, targetDays, isMobilePlan,
 } from './workflow.js';
-import { seedMobile, seedQa } from './verify.js';
+import { launchReadiness, seedMobile, seedQa } from './verify.js';
 import { convertReferral } from './growth.js';
 
 export async function audit(env, actor, action, target, detail) {
@@ -434,6 +434,10 @@ export async function advanceMilestone(env, id, done) {
   if (done && isLaunchMilestone(ms.title) && launchLocked(siblings)) return { error: 'Launch stays locked until the client approves staging', status: 400 };
   const next = adminIntent(ms.state || (ms.done ? 'approved' : 'pending'), !!done, ms.title);
   if (next.error) return { error: next.error, status: 400 };
+  if (next.state === 'client_review' && isStagingReview(ms.title)) {
+    const gate = await launchReadiness(env, ms.project_id);
+    if (!gate.legacy && !gate.ready) return { error: 'Approval room is locked: ' + gate.missing.join(', '), status: 409 };
+  }
   try {
     await env.DB.prepare('UPDATE milestones SET done=?, state=? WHERE id=?').bind(next.done, next.state, id).run();
   } catch (e) {
@@ -449,6 +453,10 @@ export async function advanceMilestone(env, id, done) {
 export async function clientApproveMilestone(env, userId, id) {
   const ms = await env.DB.prepare('SELECT * FROM milestones WHERE id=?').bind(id).first();
   if (!ms || !(await projectVisible(env, userId, ms.project_id))) return { error: 'Not found', status: 404 };
+  if (isStagingReview(ms.title)) {
+    const gate = await launchReadiness(env, ms.project_id);
+    if (!gate.legacy && !gate.ready) return { error: 'Approval room is locked: ' + gate.missing.join(', '), status: 409 };
+  }
   const siblings = await siblingsOf(env, ms.project_id);
   if (isLaunchMilestone(ms.title) && launchLocked(siblings)) return { error: 'Launch stays locked until staging is approved', status: 400 };
   const next = clientApprove(ms.state || 'pending', ms.title);

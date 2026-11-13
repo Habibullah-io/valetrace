@@ -2,8 +2,10 @@ import { paymentPlans, referral } from '../../src/data/site.ts';
 import { addBlueprintComment, adminLockBlueprint, clientApproveBlueprint, createBlueprint, reviseBlueprint, sendBlueprint, updateBlueprint } from './blueprint.js';
 import { blueprintCopilot } from './copilot.js';
 import { ensureRefCode } from './growth.js';
+import { addBuildEntry, githubAction, handleGithubWebhook, inviteCollaborator, listBuildLog, updateBuildEntry } from './buildlog.js';
+import { projectVisible } from './phases.js';
 import { json, putSetting, rateLimit, session, setting } from './util.js';
-import { launchReadiness } from './verify.js';
+import { addCheck, launchReadiness, saveMobile, setQaItem, signQa } from './verify.js';
 import { maskEmail } from './workflow.js';
 
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
@@ -157,6 +159,36 @@ export async function publicVT(p, seg, m, req, env, ip, body, origin, waitUntil)
     const r = await addBlueprintComment(env, { proposalId: int(seg[2]), userId: s.user_id, author: s.name || s.email, body: d.body });
     return r.error ? bad(r.error, r.status) : json(r);
   }
+  if (p === 'vt/github/webhook' && m === 'POST') {
+    const r = await handleGithubWebhook(env, req, waitUntil);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[1] === 'projects' && seg[3] === 'build-log' && m === 'GET') {
+    const s = await session(req, env, false); if (!s) return bad('Unauthorized', 401);
+    const id = int(seg[2]);
+    if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
+    const after = new URL(req.url).searchParams.get('after');
+    return json({ ok: true, rows: await listBuildLog(env, id, after) });
+  }
+  if (seg[1] === 'projects' && seg[3] === 'readiness' && m === 'GET') {
+    const s = await session(req, env, false); if (!s) return bad('Unauthorized', 401);
+    const id = int(seg[2]);
+    if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
+    return json({ ok: true, ...(await launchReadiness(env, id)) });
+  }
+  if (seg[1] === 'projects' && seg[3] === 'github' && m === 'POST') {
+    const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+    const id = int(seg[2]);
+    if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
+    const d = await body(req);
+    const name = String(d.username || '').trim();
+    if (!/^[A-Za-z0-9-]{1,39}$/.test(name)) return bad('Enter a GitHub username');
+    try { await env.DB.prepare('UPDATE projects SET client_github=? WHERE id=?').bind(name, id).run(); } catch { return bad('GitHub usernames need migration 0010', 501); }
+    const job = inviteCollaborator(env, id, name, 'pull').catch(() => {});
+    if (typeof waitUntil === 'function') waitUntil(job);
+    const row = await env.DB.prepare('SELECT github_status FROM projects WHERE id=?').bind(id).first();
+    return json({ ok: true, status: row?.github_status || 'pending' });
+  }
   if (p === 'vt/referrals/code' && m === 'POST') {
     const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
     const code = await ensureRefCode(env, s.user_id);
@@ -203,6 +235,40 @@ export async function adminVT(a, seg, m, req, env, origin, body, waitUntil) {
   }
   if (seg[2] === 'provision' && seg[3]) {
     const r = await (await import('./phases.js')).provisionWorkspace(env, int(seg[3]), { waitUntil, origin, plans: paymentPlans, actor: 'studio' });
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'build-log' && !seg[3]) {
+    const d = await body(req);
+    const r = await addBuildEntry(env, d);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'build-log' && seg[3]) {
+    const d = await body(req);
+    const r = await updateBuildEntry(env, int(seg[3]), d);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'checks') {
+    const d = await body(req);
+    const r = await addCheck(env, { ...d, project_id: int(d.project_id), source: 'manual' });
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'qa' && seg[3]) {
+    const d = await body(req);
+    const r = await setQaItem(env, int(seg[3]), d);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'qa-sign' && seg[3]) {
+    const r = await signQa(env, int(seg[3]));
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'mobile' && seg[3]) {
+    const d = await body(req);
+    const r = await saveMobile(env, int(seg[3]), d);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'github' && seg[3]) {
+    const d = await body(req);
+    const r = await githubAction(env, int(seg[3]), d, origin);
     return r.error ? bad(r.error, r.status) : json(r);
   }
   if (seg[2] === 'settings') {
