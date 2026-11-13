@@ -1,10 +1,11 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ============ VeriShipped v5 design system ============ */
+/* ============ Valetrace v5 design system ============ */
 :root{
-  --bg:#09090b;--bg2:#111114;--panel:#0f0f12;--panel-solid:#131317;--line:#ffffff10;--line2:#ffffff1f;
-  --txt:#f4f4f5;--txt2:#d4d4d8;--mut:#8b8b94;--acc:#ff6a2b;--sig:#ff4f00;--acc-bg:#f4f4f5;--acc-ink:#09090b;--soft:#ff4f0018;
+  --bg:#0d0f10;--bg2:#141719;--panel:#111416;--panel-solid:#15181a;--line:#ffffff10;--line2:#ffffff1f;
+  --txt:#f4f4f5;--txt2:#d4d4d8;--mut:#8b8b94;--acc:#ff6a2b;--sig:#c93c00;--ember:#ff4f00;--acc-bg:#f4f4f5;--acc-ink:#0d0f10;--soft:#c93c001f;
+  --glass:color-mix(in srgb,var(--bg) 72%,transparent);
   --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
   --sh:0 1px 0 #ffffff08 inset,0 8px 24px -12px #000c;--sh2:0 1px 0 #ffffff0d inset,0 30px 80px -30px #000;color-scheme:dark;
   --sans:"Geist Variable",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono Variable",ui-monospace,monospace;--serif:var(--sans);

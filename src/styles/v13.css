@@ -33,7 +33,7 @@ html.js .sp13-io:not(.in) .w>span{transform:translateY(105%);opacity:0}
 .mesh13{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .mesh13 i{position:absolute;width:46vw;height:46vw;max-width:680px;max-height:680px;border-radius:50%;filter:blur(80px);opacity:.38;will-change:transform}
 .mesh13 i:nth-child(1){background:#ff4f00;left:-8%;top:-18%;animation:m13a 22s ease-in-out infinite alternate}
-.mesh13 i:nth-child(2){background:#8b5cf6;right:-10%;top:10%;opacity:.22;animation:m13b 26s ease-in-out infinite alternate}
+.mesh13 i:nth-child(2){background:#c93c00;right:-10%;top:10%;opacity:.18;animation:m13b 26s ease-in-out infinite alternate}
 .mesh13 i:nth-child(3){background:#ff8a4c;left:30%;bottom:-30%;opacity:.2;animation:m13a 30s ease-in-out infinite alternate-reverse}
 @keyframes m13a{to{transform:translate(12%,10%) scale(1.15)}}@keyframes m13b{to{transform:translate(-14%,8%) scale(.9)}}
 .grid13{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000,transparent 75%)}

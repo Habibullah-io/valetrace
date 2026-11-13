@@ -26,13 +26,13 @@ function routeTools(q) {
   if (/pipeline|stage|deal|won|lost/.test(s)) t.add('pipeline');
   if (/quote|proposal|brief|draft/.test(s)) t.add('quotes');
   if (/revenue|invoice|paid|money|cash|income|outstanding/.test(s)) t.add('revenue');
-  if (/book|call|meeting|calendar|schedule/.test(s)) t.add('bookings');
+  if (/book|call|meeting|calendar|schedule/.test(s)) t.add('tasks');
   if (/chat|conversation|visitor.*ask|transcript/.test(s)) t.add('chats');
   if (/project|milestone|deliver|progress/.test(s)) t.add('projects');
   if (/traffic|visit|view|analytic|source|utm|conversion|seo|page/.test(s)) t.add('traffic');
   if (/task|to-?do|follow/.test(s)) { t.add('tasks'); t.add('leads'); }
   if (/subscriber|newsletter|keyword|content|campaign|marketing/.test(s)) t.add('marketing');
-  if (!t.size || /summar|overview|how.*(business|doing)|status|week/.test(s)) ['pipeline', 'leads', 'revenue', 'bookings', 'tasks'].forEach((x) => t.add(x));
+  if (!t.size || /summar|overview|how.*(business|doing)|status|week/.test(s)) ['pipeline', 'leads', 'revenue', 'tasks'].forEach((x) => t.add(x));
   return { tools: [...t].slice(0, 5), days: d };
 }
 async function assistant(env, d) {
@@ -45,7 +45,7 @@ async function assistant(env, d) {
   const { tools, days: dd } = routeTools(q);
   const results = {}; for (const name of tools) { try { results[name] = await TOOLS[name].run(env, { days: dd }); } catch (e) { results[name] = { error: 'unavailable' }; } }
   const today = new Date().toISOString().slice(0, 10);
-  const sys = `You are the private admin assistant for VeriShipped, Hameed Ullah's fixed-price web & app studio. Today is ${today}.
+  const sys = `You are the private admin assistant for Valetrace, Hameed Ullah's fixed-price web & app studio. Today is ${today}.
 Answer ONLY from the JSON data below (read-only database results). If the data does not contain the answer, say so plainly. Never invent numbers, names or clients.
 Be concise and useful: lead with the answer, then short bullets. Money in USD with $ and thousands separators. Use **bold** for key numbers.
 When asked to draft (proposal text, follow-up email, reply), write a ready-to-send draft in Hameed's voice: warm, direct, specific to the data, no fluff. Do not invent a price, an audit, or a rescue. If a price is not in the JSON, say the published ranges are on /pricing and the proposal states one number. Payment is a deposit to start and the remainder when the client approves staging.
@@ -62,7 +62,7 @@ async function contentAI(env, d) {
   const topic = clip(d.topic, 300).trim(); if (!topic) return bad('Add a topic');
   const kw = clip(d.keyword, 120);
   const spec = { post: 'a complete blog post in Markdown (600-900 words) with ## headings, a short intro, practical specifics and a closing call to send a project brief at /start', outline: 'a detailed blog outline in Markdown: SEO title (<60 chars), meta description (<155 chars), H2/H3 structure with 1-line notes, FAQ ideas and internal links to /pricing, /process, /services/*', email: 'a newsletter / nurture email: subject line, preview text, and a 150-220 word body with one clear CTA', social: '3 LinkedIn posts and 3 short X posts, each with a hook line; no hashtags spam (max 2)', meta: '5 SEO title + meta description pairs (title <60 chars, description <155 chars)' }[kind];
-  const out = await llm(env, [{ role: 'system', content: 'You are the content strategist for VeriShipped, a fixed-price studio that does full new builds only (websites, stores, web apps, MVPs and mobile apps) for global clients and Pakistan. Voice: plain, confident, specific, honest (no fake stats, clients, audits or rescues). Do not invent a price. Point readers to /pricing for estimate ranges and /start for a brief.' }, { role: 'user', content: `Write ${spec}.\nTopic: ${topic}${kw ? `\nPrimary keyword: ${kw}` : ''}` }], 1400, 0.6);
+  const out = await llm(env, [{ role: 'system', content: 'You are the content strategist for Valetrace, a fixed-price studio that does full new builds only (websites, stores, web apps, MVPs and mobile apps) for global clients and Pakistan. Voice: plain, confident, specific, honest (no fake stats, clients, audits or rescues). Do not invent a price. Point readers to /pricing for estimate ranges and /start for a brief.' }, { role: 'user', content: `Write ${spec}.\nTopic: ${topic}${kw ? `\nPrimary keyword: ${kw}` : ''}` }], 1400, 0.6);
   return out ? json({ ok: true, text: out }) : bad('AI is unavailable right now', 503);
 }
 // ---------- SEO audit of the live site (reads our own pages through ASSETS) ----------

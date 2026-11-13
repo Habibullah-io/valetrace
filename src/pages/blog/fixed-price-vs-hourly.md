@@ -34,4 +34,4 @@ Open-ended research, ongoing product development with a stable team, or projects
 
 ## Our approach
 
-Every VeriShipped project starts with a project brief and written Q&A and a written spec. You pay 50% to start and 50% only after you approve the finished work on a staging site.
+Every Valetrace project starts with a project brief and written Q&A and a written spec. You pay 50% to start and 50% only after you approve the finished work on a staging site.

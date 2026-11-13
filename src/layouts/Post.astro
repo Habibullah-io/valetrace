@@ -2,12 +2,12 @@
 import Base from './Base.astro';
 import { packages, usd } from '../data/site';
 const { frontmatter } = Astro.props;
-const schema = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, author: { '@type': 'Organization', name: 'VeriShipped' }, publisher: { '@type': 'Organization', name: 'VeriShipped' } };
+const schema = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, author: { '@type': 'Organization', name: 'Valetrace' }, publisher: { '@type': 'Organization', name: 'Valetrace' } };
 ---
 <Base title={frontmatter.title} description={frontmatter.description} schema={schema}>
   <article class="wrap-n pt-14 md:pt-20">
     <a href="/blog" class="nl text-[14px]">← Journal</a>
-    <div class="mut text-[14px] mt-8">{new Date(frontmatter.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · {frontmatter.read} min read · VeriShipped</div>
+    <div class="mut text-[14px] mt-8">{new Date(frontmatter.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · {frontmatter.read} min read · Valetrace</div>
     <h1 class="h1 mt-3" style="font-size:clamp(32px,4.4vw,48px)">{frontmatter.title}</h1>
     <p class="lead mt-4">{frontmatter.description}</p>
     <div class="prose mt-10 border-t pt-10" style="border-color:var(--line)"><slot /></div>

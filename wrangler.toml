@@ -16,8 +16,8 @@ binding = "KV"
 id = "4e62591dc97b48d79cad86d22b48d4b4"
 
 [vars]
-NOTIFY_TO = "hello@verishipped.com"
-NOTIFY_FROM = "VeriShipped <onboarding@resend.dev>"
+NOTIFY_TO = "hello@valetrace.com"
+NOTIFY_FROM = "Valetrace <onboarding@resend.dev>"
 
 [[d1_databases]]
 binding = "DEMO_DB"

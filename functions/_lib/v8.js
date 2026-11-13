@@ -72,7 +72,7 @@ export async function public8(p, m, req, env, ip, body) {
     await run(env, "INSERT INTO leads (name,email,source,note,stage) VALUES (?,?,'booking',?,'call')", name, email, `Call ${slot}: ${clip(d.topic, 60)} ${clip(d.notes, 300)}`);
     await linkAtt(env, d.attachments, 'booking', email);
     await notify(env, `New call booked ${slot}`, `${name} <${email}>\n${d.topic || ''}\n${d.notes || ''}`);
-    await notify(env, 'Your VeriShipped call is booked', `Hi ${name},\n\nYour call is confirmed for ${slot} (UTC). We'll send a video link before the call.\n\n— Hameed, VeriShipped`, email);
+    await notify(env, 'Your Valetrace call is booked', `Hi ${name},\n\nYour call is confirmed for ${slot} (UTC). We'll send a video link before the call.\n\n— Hameed, Valetrace`, email);
     return json({ ok: true, slot });
   }
   if (p === 'brief' && m === 'POST') {
@@ -92,7 +92,7 @@ export async function public8(p, m, req, env, ip, body) {
     await run(env, 'UPDATE leads SET ref=? WHERE id=?', 'q:' + q.id, made.id);
     const n = await linkAtt(env, d.attachments, 'quote', String(q.id));
     const mail = await notify(env, `New project brief: ${made.lead.name} (${build})`, `${made.lead.name} <${made.lead.email}> ${d.company || ''}\nPhone: ${made.lead.phone || '—'}\nService: ${build}\nBudget: ${budget}\nTimeline: ${d.timeline}\nEstimate shown: ${est}\nAttachments: ${n}\n\n${desc}`);
-    await notify(env, 'We received your project brief', `Hi ${made.lead.name},\n\nThanks — your brief is in. The instant estimate you saw was ${est || 'not calculated'}; it is a range, not a quote. We will reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.\n\n— VeriShipped`, made.lead.email);
+    await notify(env, 'We received your project brief', `Hi ${made.lead.name},\n\nThanks — your brief is in. The instant estimate you saw was ${est || 'not calculated'}; it is a range, not a quote. We will reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.\n\n— Valetrace`, made.lead.email);
     return json({ ok: true, id: made.id, quote_id: q.id, attachments: n, email: mail });
   }
   // ---- portal (client session) ----
@@ -157,7 +157,7 @@ export async function admin8(a, seg, m, req, env, body) {
     if (seg[1] === 'thread') {
       const b = clip(fd.get('body'), 4000).trim(); if (!b && !fid) return bad('Message or file required');
       await run(env, 'INSERT INTO messages (project_id,author,body,parent_id,file_id) VALUES (?,?,?,?,?)', pid, STUDIO, b || '(attached a file)', int(fd.get('parent_id')) || null, fid);
-      await run(env, 'INSERT INTO notifications (user_id,title,body,href) VALUES (?,?,?,?)', pj.user_id, 'New message from VeriShipped', b.slice(0, 140), '#p' + pid);
+      await run(env, 'INSERT INTO notifications (user_id,title,body,href) VALUES (?,?,?,?)', pj.user_id, 'New message from Valetrace', b.slice(0, 140), '#p' + pid);
     } else {
       const t = clip(fd.get('title'), 160).trim(); if (!t) return bad('Title required');
       const url = clip(fd.get('url'), 400).trim();

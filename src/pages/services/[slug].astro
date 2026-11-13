@@ -10,7 +10,7 @@ import { industries } from '../../data/industries';
 import { logo } from '../../data/tech';
 export function getStaticPaths() { return services.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
 const { s } = Astro.props;
-const schema = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, provider: { '@type': 'Organization', name: 'VeriShipped' }, description: s.tagline, offers: { '@type': 'Offer', priceCurrency: 'USD', price: s.from } };
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, provider: { '@type': 'Organization', name: 'Valetrace' }, description: s.tagline, offers: { '@type': 'Offer', priceCurrency: 'USD', price: s.from } };
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const inds = industries.filter((i) => i.services.includes(s.slug));
 const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).concat(services.filter((x) => x.pillar !== s.pillar)).slice(0, 3);

@@ -32,7 +32,6 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
         <section data-step="4" hidden><h2 class="h3">Where should we send the fixed quote?</h2>
           <div class="grid sm:grid-cols-2 gap-4 mt-5"><div><label class="font-medium block mb-2" for="wn">Name *</label><input id="wn" name="name" required autocomplete="name" maxlength="120" aria-describedby="wne" /><p id="wne" class="fe11" aria-live="polite"></p></div><div><label class="font-medium block mb-2" for="we">Email *</label><input id="we" name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby="wee" /><p id="wee" class="fe11" aria-live="polite"></p></div></div>
           <label class="font-medium block mt-4 mb-2" for="wc">Company (optional)</label><input id="wc" name="company" autocomplete="organization" maxlength="120" />
-          <label class="font-medium block mt-4 mb-2" for="wp">Phone (optional)</label><input id="wp" name="phone" type="tel" autocomplete="tel" maxlength="40" inputmode="tel" />
           <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /></section>
         <section data-step="5" hidden><h2 class="h3">Review and send</h2><p class="mut text-[14.5px] mt-1">Check this before we save it. We reply within 1 business day. Nothing is billed until you accept a written proposal.</p><dl id="wrev" class="mt-4"></dl></section>
         <p id="werr" role="alert" class="text-[14px] mt-4" style="color:var(--bad)"></p>
@@ -64,7 +63,7 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
     const d = new FormData(f), g = (k: string) => String(d.get(k) || '').trim(), v = val();
     const feats = v.features.map((k) => FEATURES[k]?.[0]).filter(Boolean);
     const speed = v.speed === 'rush' ? 'Rush' : v.speed === 'flexible' ? 'Flexible' : 'Standard';
-    const rows: [string, string][] = [['Build', SERVICES[v.service]?.label || ''], ['Features', feats.join(', ') || 'None added'], ['Pages', String(v.pages)], ['Timeline', speed], ['Budget', g('budget') || '—'], ['Goal', g('goal') || '—'], ['Details', g('description') || '—'], ['Existing site', g('existing') || '—'], ['Name', g('name')], ['Email', g('email')], ['Phone', g('phone') || '—'], ['Company', g('company') || '—'], ['Estimate', document.getElementById('eamt')?.textContent || '—']];
+    const rows: [string, string][] = [['Build', SERVICES[v.service]?.label || ''], ['Features', feats.join(', ') || 'None added'], ['Pages', String(v.pages)], ['Timeline', speed], ['Budget', g('budget') || '—'], ['Goal', g('goal') || '—'], ['Details', g('description') || '—'], ['Existing site', g('existing') || '—'], ['Name', g('name')], ['Email', g('email')], ['Company', g('company') || '—'], ['Estimate', document.getElementById('eamt')?.textContent || '—']];
     document.getElementById('wrev')!.innerHTML = rows.map(([k, val]) => `<div class="flex justify-between gap-4 py-2 border-b" style="border-color:var(--line)"><dt class="mut shrink-0">${escH(k)}</dt><dd class="text-right min-w-0 break-words">${escH(val)}</dd></div>`).join('');
   }
   function show(n: number) { i = n; steps.forEach((s, k) => (s.hidden = k !== n)); dots.forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
@@ -100,10 +99,10 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
     if (i < steps.length - 1) return show(i + 1);
     const d = new FormData(f), b = document.getElementById('wf') as HTMLButtonElement;
     sending = true; b.disabled = true; b.setAttribute('aria-busy', 'true'); const v = val();
-    try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries([...d].filter(([k, val]) => k !== '_gotcha' && typeof val === 'string')), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, build_type: SERVICES[v.service].label, budget_range: String(d.get('budget') || ''), message: String(d.get('description') || ''), phone: String(d.get('phone') || ''), timeline: v.speed, estimate: last, attachments: att.tokens(), idem_key: idem(), source: 'start' }) });
+    try { const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries([...d].filter(([k, val]) => k !== '_gotcha' && typeof val === 'string')), features: v.features.map((k) => FEATURES[k][0]), service: SERVICES[v.service].label, build_type: SERVICES[v.service].label, budget_range: String(d.get('budget') || ''), message: String(d.get('description') || ''), timeline: v.speed, estimate: last, attachments: att.tokens(), idem_key: idem(), source: 'start' }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Could not send'); (window as any).vsConv?.('brief');
       sent = true; clearTimeout(pt); localStorage.removeItem(DK); sessionStorage.removeItem('vs_lead_idem_start'); f.classList.add('hidden'); const dn = document.getElementById('wdone')!; dn.classList.remove('hidden'); dn.setAttribute('tabindex', '-1'); dn.focus(); toast('Brief sent'); }
-    catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@verishipped.com.'; sending = false; b.disabled = false; b.removeAttribute('aria-busy'); } };
+    catch (e: any) { err.textContent = (e.message || 'Could not send') + '. Your answers are saved — try again, or email hello@valetrace.com.'; sending = false; b.disabled = false; b.removeAttribute('aria-busy'); } };
 </script>
 <script is:inline define:vars={{ likeMap }}>
   (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like ${likeMap[k]}: `; })();

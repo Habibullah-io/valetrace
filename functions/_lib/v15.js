@@ -65,8 +65,8 @@ export async function admin15(a, seg, m, req, env, body) {
   if (a === '2fa/setup') {
     const tf = await setting(env, 'totp', null); if (tf?.enabled) return bad('2FA is already on. Turn it off first to set up a new device.');
     const secret = b32enc(crypto.getRandomValues(new Uint8Array(20))); await putSetting(env, 'totp', { secret, enabled: false });
-    const label = encodeURIComponent('VeriShipped Studio:' + (env.ADMIN_EMAIL || 'admin'));
-    return json({ ok: true, secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=VeriShipped&algorithm=SHA1&digits=6&period=30` });
+    const label = encodeURIComponent('Valetrace Studio:' + (env.ADMIN_EMAIL || 'admin'));
+    return json({ ok: true, secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Valetrace&algorithm=SHA1&digits=6&period=30` });
   }
   if (a === '2fa/enable') {
     const tf = await setting(env, 'totp', null); if (!tf?.secret) return bad('Start setup first');

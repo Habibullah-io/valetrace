@@ -564,7 +564,7 @@ export async function clientAsk(env, { userId, projectId, message }) {
   let answer = local.text;
   if (!local.draft && env.AI && publicAnswerPlan(text) === 'stream') {
     try {
-      const sys = `You are the client's project assistant for one VeriShipped project. Use only the JSON below. Never mention other clients. Never send email, charge a card, or change records. If you are unsure, say so. Keep it under 120 words.\n${JSON.stringify({ name: project.name, status: project.status, warranty_expires_at: project.warranty_expires_at || null, milestones, invoices }).slice(0, 6000)}`;
+      const sys = `You are the client's project assistant for one Valetrace project. Use only the JSON below. Never mention other clients. Never send email, charge a card, or change records. If you are unsure, say so. Keep it under 120 words.\n${JSON.stringify({ name: project.name, status: project.status, warranty_expires_at: project.warranty_expires_at || null, milestones, invoices }).slice(0, 6000)}`;
       const r = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: CLIENT_MAX_TOKENS, temperature: 0.2 });
       const t = (r && (r.response ?? r.result?.response)) || '';
       if (t) answer = scrubClientAnswer(String(t), local.text);
@@ -643,7 +643,7 @@ export async function notificationSnapshot(env, userId) {
 }
 
 export function fileSecret(env) {
-  return env.FILE_TOKEN_SECRET || env.ADMIN_PASSWORD || 'verishipped-file';
+  return env.FILE_TOKEN_SECRET || env.ADMIN_PASSWORD || 'valetrace-file';
 }
 
 export async function fileLink(env, userId, fileId, origin, nowSec) {

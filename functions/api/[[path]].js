@@ -1,4 +1,4 @@
-// VeriShipped platform API: auth, portal, proposals, invoices, files, booking, CMS, newsletter, analytics, admin CRM
+// Valetrace platform API: auth, portal, proposals, invoices, files, booking, CMS, newsletter, analytics, admin CRM
 import { admin6 } from '../_lib/admin6.js';
 import { public7, admin7 } from '../_lib/v7.js';
 import { public8, admin8, portal8 } from '../_lib/v8.js';
@@ -21,14 +21,6 @@ async function upsertUser(env, email, name = '', company = '') {
   return upsertUserRow(env, email, name, company);
 }
 const studioIn = STUDIO_AUTHORS.map((a) => `'${a}'`).join(',');
-function slotsFor(days = 14) {
-  const out = [], d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
-  for (let i = 1; i <= days; i++) {
-    const d = new Date(d0.getTime() + i * 86400000), wd = d.getUTCDay(); if (wd === 0 || wd === 6) continue;
-    for (let m = 16 * 60; m <= 23 * 60; m += 30) out.push(new Date(d.getTime() + m * 60000).toISOString().slice(0, 16) + 'Z'); // 9:00–16:00 PT (PDT)
-  }
-  return out;
-}
 async function hmac(secret, msg) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -96,7 +88,7 @@ async function handle(ctx) {
       if (!isEmail(email)) return bad('Enter a valid email');
       if (!(await rateLimit(env, `auth:${ip}`, 5, 900)) || !(await rateLimit(env, `authe:${email}`, 3, 900))) return bad('Too many requests, try again in 15 minutes', 429);
       const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
-      if (u) await magicLink(env, origin, email, 'Your VeriShipped sign-in link', 'Here is your sign-in link for the VeriShipped client portal.');
+      if (u) await magicLink(env, origin, email, 'Your Valetrace sign-in link', 'Here is your sign-in link for the Valetrace client portal.');
       return json({ ok: true, mode: env.RESEND_API_KEY ? 'email' : 'dev' }); // same answer whether or not the account exists
     }
     if (p === 'auth/config' && m === 'GET') return json({ ok: true, devEmail: env.DEV_EMAIL_LOGIN === '1' });
@@ -233,23 +225,6 @@ async function handle(ctx) {
       const ev = JSON.parse(raw);
       return json(await applyStripeEvent(env, ev));
     }
-    if (p === 'slots' && m === 'GET') {
-      const taken = new Set((await env.DB.prepare("SELECT slot FROM bookings WHERE status!='cancelled'").all()).results.map((r) => r.slot));
-      return json({ ok: true, slots: slotsFor().filter((s) => !taken.has(s)) }, 200, { 'cache-control': 'no-store' });
-    }
-    if (p === 'book' && m === 'POST') {
-      const d = await body(req); if (d._gotcha) return json({ ok: true });
-      const email = clip(d.email, 200).trim().toLowerCase(), name = clip(d.name, 120).trim(), slot = clip(d.slot, 20);
-      if (!name || !isEmail(email)) return bad('Name and a valid email are required');
-      if (!slotsFor().includes(slot)) return bad('That slot is not available');
-      if (!(await rateLimit(env, `book:${ip}`, 4, 3600))) return bad('Too many bookings', 429);
-      try { await env.DB.prepare('INSERT INTO bookings (slot,name,email,topic,notes) VALUES (?,?,?,?,?)').bind(slot, name, email, clip(d.topic, 60), clip(d.notes, 1500)).run(); }
-      catch { return bad('Sorry, that slot was just taken — pick another', 409); }
-      await env.DB.prepare("INSERT INTO leads (name,email,source,note,stage) VALUES (?,?,'booking',?,'call')").bind(name, email, `Call ${slot}: ${clip(d.topic, 60)} ${clip(d.notes, 300)}`).run();
-      await notify(env, `New call booked ${slot}`, `${name} <${email}>\n${d.topic || ''}\n${d.notes || ''}`);
-      await notify(env, 'Your VeriShipped call is booked', `Hi ${name},\n\nYour call is confirmed for ${slot} (UTC). We'll send a video link before the call.\n\n— Hameed, VeriShipped`, email);
-      return json({ ok: true, slot });
-    }
     { const r7 = await public7(p, m, req, env, ip, body); if (r7) return r7; }
     if (p === 'subscribe' && m === 'POST') {
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase(); if (d._gotcha) return json({ ok: true });
@@ -330,7 +305,7 @@ async function handle(ctx) {
         }
         await env.DB.prepare("UPDATE leads SET stage='proposal_sent', value=? WHERE email=? AND stage!='lost'").bind(int(d.amount), email).run();
         if (d.quote_id) await env.DB.prepare("UPDATE quotes SET status='proposal' WHERE id=?").bind(int(d.quote_id)).run();
-        const sent = await magicLink(env, origin, email, `Your proposal from VeriShipped: ${clip(d.title, 100)}`, `Hi${d.name ? ' ' + d.name : ''},\n\nYour proposal "${d.title}" ($${int(d.amount).toLocaleString('en-US')}) is ready to review and accept in your client portal. An accepted version cannot be edited; a change becomes a new version.`);
+        const sent = await magicLink(env, origin, email, `Your proposal from Valetrace: ${clip(d.title, 100)}`, `Hi${d.name ? ' ' + d.name : ''},\n\nYour proposal "${d.title}" ($${int(d.amount).toLocaleString('en-US')}) is ready to review and accept in your client portal. An accepted version cannot be edited; a change becomes a new version.`);
         try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(r.id, 1, clip(d.title, 160), clip(d.scope, 6000), int(d.amount), Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), clip(d.timeline, 80), 'sent').run(); } catch { /* migration 0009 */ }
         await audit(env, 'admin', 'proposal.sent', 'proposal:' + r.id, clip(d.title, 160));
         return json({ ok: true, id: r.id, email: sent });

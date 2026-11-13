@@ -8,7 +8,7 @@ const posts = Object.values(import.meta.glob('./blog/*.md', { eager: true })) as
 posts.sort((a, b) => +new Date(b.frontmatter.date) - +new Date(a.frontmatter.date));
 const guides = [['Fixed price vs hourly', '/blog/fixed-price-vs-hourly', 'How to choose a pricing model for your build.'], ['What a website costs in 2026', '/blog/website-cost-2026', 'Ranges, drivers and red flags.'], ['Launch checklist', '/blog/launch-checklist', 'What to check before you go live.']];
 ---
-<Base title="Resources" description="Blog posts, buying guides and sample deliverables from VeriShipped.">
+<Base title="Resources" description="Blog posts, buying guides and sample deliverables from Valetrace.">
   <PageHead eyebrow="Resources" title="Insights, guides and samples." lead="See exactly what you receive before you hire us: sample reports, specs and checklists, plus practical writing on buying software." />
   <section class="wrap"><div class="eyebrow">Sample deliverables</div><div class="grid md:grid-cols-3 gap-4 mt-5">{docs.map((d) => <a href={d.file} download class="svc"><span class="mic !w-10 !h-10"><Icon name="FileText" size={18} /></span><h2 class="h3">{d.title}</h2><p class="mut text-[14.5px]">{d.d}</p><span class="mt-auto text-[14px] font-medium flex gap-2 items-center"><Icon name="Download" size={14} /> Download {d.size}</span></a>)}</div></section>
   <section class="wrap mt-16"><div class="eyebrow">Guides</div><div class="grid md:grid-cols-3 gap-4 mt-5">{guides.map(([t, h, d]) => <a href={h} class="svc"><span class="mic"><Icon name="BookOpen" size={16} /></span><h2 class="h3">{t}</h2><p class="mut text-[14.5px]">{d}</p></a>)}</div></section>

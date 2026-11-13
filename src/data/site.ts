@@ -1,9 +1,8 @@
 export const site = {
-  name: 'VeriShipped',
-  tagline: 'Built. Tested. Launched.',
-  description: 'VeriShipped is a web and app development studio that designs, builds, tests and launches complete websites and apps at a fixed price — in days, not months. You own everything.',
-  email: 'hello@verishipped.com',
-  booking: (import.meta as any).env?.PUBLIC_BOOKING_URL || 'https://cal.com/your-handle/scoping-call',
+  name: 'Valetrace',
+  tagline: 'Built in the open. Shipped at a fixed price.',
+  description: 'Valetrace is a full-cycle software studio. Websites, web apps, Android and iOS apps, and custom software at a fixed price. You own the code, the hosting, and the accounts.',
+  email: 'hello@valetrace.com',
 };
 /** The only place package money is defined. Everything else imports these figures. */
 export const rates = { currency: 'USD' as const, hourly: 35, extraPage: 40, depositPct: 50, pkrPerUsd: 280 };
@@ -102,7 +101,7 @@ export const carePlans = [
   { id: 'growth', name: 'Growth', min: 69, desc: 'For businesses that change content and features.', items: ['Everything in Essential', 'Up to 2 hours of small changes a month', 'Error tracking and fixes for our code', 'Replies within 1 business day'] },
   { id: 'priority', name: 'Priority', min: 149, desc: 'For web apps with paying customers.', items: ['Everything in Growth', 'Up to 6 hours of changes a month', 'Same-day replies on business days', 'Quarterly performance and security review'] },
 ];
-export const careNote = 'Care plans are offered only for products VeriShipped designed and built. We do not audit, fix or maintain software built by others.';
+export const careNote = 'Care plans are offered only for products Valetrace designed and built. We do not audit, fix or maintain software built by others.';
 export const addons = [
   { id: 'handoff', name: 'Extra handoff walkthrough (written + recorded)', min: 49, max: 99, desc: 'Live walkthrough and training for you or your developer.' },
   { id: 'warranty', name: 'Extended warranty (+30 days)', min: 79, max: 149, desc: 'Bug fixes only, no new features.' },
@@ -165,10 +164,10 @@ export const marketRefs = [
 // ---------- v5 company data ----------
 // Fill these in to go live. Empty values render as clearly-marked placeholders.
 export const contact = {
-  email: 'hello@verishipped.com',
+  email: 'hello@valetrace.com',
   hours: 'Mon–Fri, 9:00–17:00 Pacific · replies within 1 business day',
   location: 'Remote studio · clients in North America, Europe, the Gulf and Pakistan',
-  legalName: 'Hameed Ullah, trading as VeriShipped', tradingNote: 'VeriShipped is a trading name of Hameed Ullah.', // replace with registered entity when incorporated
+  legalName: 'Hameed Ullah, trading as Valetrace', tradingNote: 'Valetrace is a trading name of Hameed Ullah.', // replace with registered entity when incorporated
 };
 export type Case = { cat: string; ind: string; status: 'Live concept demo' | 'Concept design'; mobile: string; svcs: string[]; screens: [string, string][]; arch: [string, string][]; outcome: string; slug: string; name: string; kind: string; demo?: string; img: string; url: string; summary: string; problem: string; approach: string[]; built: string[]; stack: string[]; measured: [string, string][]; pkg: string; timeline: string };
 export const cases: Case[] = [

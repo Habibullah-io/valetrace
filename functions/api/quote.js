@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare('UPDATE leads SET ref=? WHERE id=?').bind('q:' + q.id, made.id).run();
     try { await linkAtt(env, d.attachments, 'quote', String(q.id)); } catch {}
     const mail = await notify(env, `New quote: ${made.lead.name} (${made.lead.build_type || 'project'})`, `Name: ${made.lead.name}\nEmail: ${made.lead.email}\nPhone: ${made.lead.phone || '—'}\nCompany: ${clip(d.company, 120)}\nBuild: ${made.lead.build_type}\nBudget: ${made.lead.budget_range}\n\n${message}`);
-    await notify(env, 'We received your quote request', `Hi ${made.lead.name},\n\nThanks for the request. We will reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.\n\n— VeriShipped`, made.lead.email);
+    await notify(env, 'We received your quote request', `Hi ${made.lead.name},\n\nThanks for the request. We will reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.\n\n— Valetrace`, made.lead.email);
     return json({ ok: true, id: made.id, quote_id: q.id, email: mail });
   } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 500); }
 }

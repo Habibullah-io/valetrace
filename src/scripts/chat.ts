@@ -1,4 +1,4 @@
-// VeriShipped assistant v5 — lazy-loaded. Markdown, streaming, rich cards, persistence, a11y.
+// Valetrace assistant v5 — lazy-loaded. Markdown, streaming, rich cards, persistence, a11y.
 import '../styles/chat.css';
 import { estimateAddons, packages, pkg, rates } from '../data/site';
 type Msg = { role: 'user' | 'assistant'; content: string; t: number; err?: boolean };
@@ -82,7 +82,7 @@ form.addEventListener('submit', () => sessionStorage.removeItem('vs_chat_draft')
 function welcome() {
   log.innerHTML = `<div class="vc-wel">
     <div class="vc-av vc-av-l">${LOGO}</div>
-    <h2>Hi, I'm the VeriShipped assistant.</h2>
+    <h2>Hi, I'm the Valetrace assistant.</h2>
     <p>I can explain our packages, estimate a project, show you similar projects, or start your brief. Everything happens here in writing.</p>
     <div class="vc-starters">${STARTERS.map(([l, q]) => `<button type="button" class="vc-st" data-q="${esc(q)}"><span>${esc(l)}</span>${ic(I.send, 14)}</button>`).join('')}</div>
     <div class="vc-trust"><span>Fixed prices</span><span>You own the code</span><span>Bug-fix warranty</span></div>
@@ -131,7 +131,7 @@ function leadCard(c: HTMLElement) {
     try { const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...fd, note: `${fd.note || ''}\n\nChat: ${ctx}`.trim(), source: 'chat', session: st.session, idem_key: (f as any)._idem }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Could not send');
       c.innerHTML = `<div class="vc-done">${ic(I.ok, 18)}<div><b>Thanks, ${esc(fd.name.split(' ')[0])}.</b><span>We will email ${esc(fd.email)} within one business day.</span></div></div>`;
-    } catch (er: any) { (f as any)._sending = false; b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@verishipped.com.'; } });
+    } catch (er: any) { (f as any)._sending = false; b.removeAttribute('aria-busy'); b.disabled = false; let m = c.querySelector('.vc-ferr'); if (!m) { m = document.createElement('p'); m.className = 'vc-ferr'; f.append(m); } m.textContent = er.message + '. Try again, or email hello@valetrace.com.'; } });
 }
 function estCard(c: HTMLElement) {
   const T = [['site', pkg('business-site').name, pkg('launch-site').min, pkg('business-site').max], ['app', pkg('mvp').name, pkg('mvp').min, pkg('mvp').max], ['mobile', pkg('mobile-app').name, pkg('mobile-app').min, pkg('mobile-app').max], ['shop', pkg('ecommerce').name, pkg('ecommerce').min, pkg('ecommerce').max]] as const;

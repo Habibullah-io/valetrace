@@ -4,7 +4,7 @@ const builds = ['Business website', 'E-commerce store', 'Web app / SaaS MVP', 'M
 import { budgetBands } from '../data/site';
 const budgets = budgetBands;
 ---
-<Base title="Request a quote" description="Send a short project quote request. VeriShipped replies within 1 business day with a fixed price. Nothing is billed until you accept a written proposal.">
+<Base title="Request a quote" description="Send a short project quote request. Valetrace replies within 1 business day with a fixed price. Nothing is billed until you accept a written proposal.">
   <div class="phx -mt-[68px] pt-[68px] pb-16 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
   <section class="wrap relative pt-12 md:pt-16 max-w-[720px]">
     <div class="eyebrow">Quote request · about 2 minutes</div>
@@ -19,7 +19,6 @@ const budgets = budgetBands;
         <div><label for="qe">Email *</label><input id="qe" name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby="qee" /><p id="qee" class="fe11" aria-live="polite"></p></div>
       </div>
       <div class="grid sm:grid-cols-2 gap-4">
-        <div><label for="qp">Phone (optional)</label><input id="qp" name="phone" type="tel" autocomplete="tel" maxlength="40" inputmode="tel" /></div>
         <div><label for="qc">Company (optional)</label><input id="qc" name="company" autocomplete="organization" maxlength="120" /></div>
       </div>
       <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -66,7 +65,7 @@ const budgets = budgetBands;
       done.classList.remove('hidden');
       done.focus();
     } catch (ex: any) {
-      err.textContent = (ex.message || 'Could not send') + '. Try again, or email hello@verishipped.com.';
+      err.textContent = (ex.message || 'Could not send') + '. Try again, or email hello@valetrace.com.';
       sending = false; b.disabled = false; b.removeAttribute('aria-busy');
     }
   });

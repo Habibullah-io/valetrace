@@ -1,20 +1,29 @@
-# VeriShipped website (Astro + Tailwind)
+# Valetrace website (Astro + Tailwind)
 
 ## Current state
 
-Astro on Cloudflare Pages, with Pages Functions in `functions/`, D1 binding `DB`, optional demo binding `DEMO_DB`, KV, Workers AI, and optional R2 binding `FILES`. Do not rewrite this to Next.js.
+Astro on Cloudflare Pages, with Pages Functions in `functions/`, D1 binding `DB`, optional demo binding `DEMO_DB`, KV, Workers AI, and optional R2 binding `FILES`. Do not rewrite this to Next.js. The Pages project and database names stay `verishipped`.
 
-Money is whole US dollars from `src/data/site.ts` (`packages`, `rates`, `usd()`, `rangeText()`, `pkg()`, `paymentTerms`). Six packages: launch site, business site, ecommerce, MVP, AI product, mobile app. The homepage, mega-menu and pricing grid all read that list.
+A Blueprint is a `proposals` row with `kind = 'blueprint'`. Projects are created only by `provisionWorkspace()`. Apply `migrations/0010_valetrace.sql` by hand to both databases. Do not run `wrangler d1 migrations apply`.
+
+```bash
+npx wrangler d1 execute verishipped-db   --remote --file migrations/0010_valetrace.sql
+npx wrangler d1 execute verishipped-demo --remote --file migrations/0010_valetrace.sql
+```
+
+The app still runs if 0010 is missing. Optional env vars: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `GITHUB_TOKEN`, `GITHUB_ORG`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, `GITHUB_INSTALLATION_ID`.
+
+Money is whole US dollars from `src/data/site.ts` (`packages`, `rates`, `paymentPlans`, `referral`, `usd()`, `rangeText()`, `pkg()`, `paymentTerms`). Six packages: launch site, business site, ecommerce, MVP, AI product, mobile app. The homepage, mega-menu and pricing grid all read that list.
 
 Lead stages are `new`, `qualified`, `proposal_sent`, `accepted`, `deposit_paid`, `design`, `build`, `verify`, `accepted_final`, `final_paid`, `launched`, `handover`, `warranty`, `care`, `lost`. Older values (`contacted`, `call`, `proposal`, `won`) are display aliases until migration `migrations/0009_v17.sql` remaps them.
 
-That migration also adds `proposals.version`, `proposals.locked`, and the tables `project_members`, `proposal_versions`, `approvals`, `audit_events` and `payments`. The portal shows locked proposal versions and a payment row per invoice. A project member can open the project; someone who is not a member cannot. Admin has readable pipeline labels, an audit log and a payments ledger. Apply it with `npx wrangler d1 migrations apply verishipped-db --remote` when you are ready to change production. The code still runs if those tables are missing.
+Migration `0009` adds `proposals.version`, `proposals.locked`, and the tables `project_members`, `proposal_versions`, `approvals`, `audit_events` and `payments`. Apply it with `npx wrangler d1 execute verishipped-db --remote --file migrations/0009_v17.sql` if it is not already on the database. The code still runs if those tables are missing.
 
 Public forms trim text on the server. Names go through `cleanName`. One submit creates one `leads` row; a retry with the same `idem_key` does not insert again or send a second admin email. Admin AI is read-only. The public assistant may create a lead and must not invent a price, timeline or guarantee.
 
 Contact is written: `/start`, `/quote`, and the assistant. There is no phone, WhatsApp or booking calendar. Buttons stay `#c93c00`. The theme is dark.
 
-`npm test` runs `tests/name.test.mjs`, `tests/leadCapture.test.mjs` and `tests/phases.test.mjs`. `npm run build` writes `dist/`. Production is whatever is on `main` through the GitHub–Cloudflare connection. Ship on a feature branch. Do not merge until a preview pass of the real site is clean.
+`npm test` runs `tests/name.test.mjs`, `tests/leadCapture.test.mjs`, `tests/phases.test.mjs` and `tests/valetrace.test.mjs`. `npm run build` writes `dist/`. Production is whatever is on `main` through the GitHub–Cloudflare connection. Ship on a feature branch. Do not merge until a preview pass of the real site is clean.
 
 The sections below are the older build log. Where they disagree with this section, this section is the one to trust.
 
@@ -32,9 +41,8 @@ npm run preview
 ## Environment
 | Var | Purpose |
 |---|---|
-| `SITE_URL` | Canonical domain (default https://verishipped.com) |
+| `SITE_URL` | Canonical domain (default https://valetrace.com) |
 | `PUBLIC_FORMSPREE_ID` | If set, the quote form posts to Formspree |
-| `PUBLIC_BOOKING_URL` | Cal.com/Calendly link |
 | `FORM_FORWARD_URL` (Cloudflare secret) | If Formspree isn't used, `/api/quote` forwards JSON here (Make/Zapier/n8n webhook). Returns 503 until it's set. |
 
 ## Deploy: Cloudflare Pages (recommended)
@@ -49,7 +57,7 @@ Git option: connect the repo in Pages, use build command `npm run build` and out
 Vercel or Netlify: build `npm run build`, output `dist`. (On those hosts `/api/quote` won't exist, so use Formspree.)
 
 ## Custom domain
-Buy verishipped.com, then go to Pages → Custom domains → add it. If the DNS is on Cloudflare, records are created automatically. Rebuild with `SITE_URL` set.
+Buy valetrace.com, then go to Pages → Custom domains → add it. If the DNS is on Cloudflare, records are created automatically. Rebuild with `SITE_URL` set.
 
 ## Backend (v3): Cloudflare free tier
 Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
@@ -73,7 +81,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 - `TURNSTILE_SECRET` (optional): enforces Turnstile on the quote form and the first chat message. Add the site key to the forms when you enable it.
 
 **Commands**
-- Migrate: `CLOUDFLARE_ACCOUNT_ID=<id> npx wrangler d1 migrations apply verishipped-db --remote`
+- Migrate: `CLOUDFLARE_ACCOUNT_ID=<id> npx wrangler d1 execute verishipped-db --remote --file migrations/0010_valetrace.sql`
 - Deploy: `npm run build && CLOUDFLARE_ACCOUNT_ID=<id> npx wrangler pages deploy --project-name verishipped --branch main`
 
 **Free-tier limits** (Cloudflare docs; verify current values)
@@ -83,7 +91,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 - KV: 100k reads, 1k writes per day. The rate limiter writes once per request, so about 1k chat or quote requests a day is the practical cap. Switch to D1 counters if you exceed it.
 
 ## Images & concept work
-- Every image in `public/img/` is AI-generated for VeriShipped (editorial still lifes). There are no stock photos and no third-party licences.
+- Every image in `public/img/` is AI-generated for Valetrace (editorial still lifes). There are no stock photos and no third-party licences.
 - `/demos/*` are studio concept builds for fictional businesses. They are labelled as concepts on the site and excluded from the sitemap.
 
 ## Placeholders to replace before launch
@@ -118,7 +126,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 
 **Keys/actions you need to provide (Pages → Settings → Variables, as secrets):**
 - `STRIPE_SECRET_KEY` (start with `sk_test_…`) and `STRIPE_WEBHOOK_SECRET`, with the webhook pointed at `https://<domain>/api/stripe/webhook` for `checkout.session.completed`
-- `RESEND_API_KEY` + `NOTIFY_FROM` (e.g. `VeriShipped <hello@yourdomain>`) on a Resend-verified domain. Until then, sign-in links appear in Admin → Setup (dev mode)
+- `RESEND_API_KEY` + `NOTIFY_FROM` (e.g. `Valetrace <hello@yourdomain>`) on a Resend-verified domain. Until then, sign-in links appear in Admin → Setup (dev mode)
 - Enable R2 in the dashboard, create the bucket `verishipped-files`, and add `[[r2_buckets]] binding="FILES"`. Until then, files are stored in D1 (max 1.5MB)
 - Optional: `TURNSTILE_SECRET` and the site key; a custom domain
 

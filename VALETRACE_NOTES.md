@@ -12,6 +12,10 @@ Baseline commit: `053db54` ("Phase H: fix the pricing estimator and the headline
 - Paid model ids are not hard-coded. Anthropic and OpenAI run only when both the API key and the model env var are set. Otherwise Workers AI is used.
 - New SQL is wrapped so the app still runs before migration `0010` is applied. Do not run `wrangler d1 migrations apply`. Do not deploy from this repo session.
 
+## Phase 1
+
+Foundation is on `valetrace/phase-1`: brand, migration `0010`, blueprint lifecycle, `provisionWorkspace()`, admin blueprint drafting, and the portal discovery card. Legacy proposals still accept the old way. Phase 2 (build log, GitHub, QA gate, portal shell) and Phase 3 (concierge drafts, triage, capacity, referrals, homepage rebuild) are not in this branch yet.
+
 ## Questions
 
 None yet. Contradictions between this spec and the code will be marked `// VT-QUESTION:` here.

@@ -23,7 +23,7 @@ const res = [['Client portal demo', '/portal?demo=client', 'Sample project room,
 const year = new Date().getFullYear();
 ---
 <!doctype html>
-<html lang="en" class="dark" style="color-scheme:dark;background:#09090b">
+<html lang="en" class="dark" style="color-scheme:dark;background:#0d0f10">
 <head>
 <meta charset="utf-8" /><script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__fx)d.classList.add("rv-all")},2500)})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{fullTitle}</title>
@@ -32,7 +32,7 @@ const year = new Date().getFullYear();
 <link rel="canonical" href={canonical} />
 <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#09090b" /><meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0d0f10" /><meta name="color-scheme" content="dark" />
 <meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
 <meta name="twitter:card" content="summary_large_image" />
@@ -43,9 +43,9 @@ const year = new Date().getFullYear();
 <a href="#main" class="skip">Skip to content</a>
 <header id="hdr" class="sticky top-0 z-50 border-b border-transparent">
   <div class="wrap h-[68px] flex items-center justify-between gap-6">
-    <a href="/" class="flex items-center gap-2.5 font-semibold text-[16px] tracking-[-.02em] no-underline" aria-label="VeriShipped home">
-      <span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c);box-shadow:0 0 0 1px #ffffff2e inset,0 6px 20px -6px #ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      VeriShipped
+    <a href="/" class="flex items-center gap-2.5 font-semibold text-[16px] tracking-[-.02em] no-underline" aria-label="Valetrace home">
+      <span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c);box-shadow:0 0 0 1px #ffffff2e inset,0 6px 20px -6px #ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>
+      Valetrace
     </a>
     <nav aria-label="Main" class="hidden lg:flex navpill mm">
       <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={13} /></a>
@@ -81,7 +81,7 @@ const year = new Date().getFullYear();
   <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">
     <div class="md:col-span-4">
-      <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>VeriShipped</div>
+      <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>Valetrace</div>
       <p class="mut mt-3 max-w-xs">Complete websites, mobile apps and software, built to a written spec, tested, and handed over in full.</p>
       <form id="nlF" class="mt-6 flex gap-2 max-w-sm p-1.5 rounded-xl border" style="border-color:var(--line2);background:#ffffff06" aria-label="Newsletter" novalidate>
         <input name="email" type="email" required placeholder="you@company.com" aria-label="Email address for the newsletter" autocomplete="email" class="!border-0 !bg-transparent !shadow-none !py-2" />
@@ -96,8 +96,8 @@ const year = new Date().getFullYear();
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li><li><a class="nl" href="/terms">Terms</a></li></ul></div>
     <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
   </div>
-  <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">VeriShipped</div></div>
-  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} VeriShipped. {contact.tradingNote}</span><span>{contact.hours}</span></div>
+  <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">Valetrace</div></div>
+  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} Valetrace. {contact.tradingNote}</span><span>{contact.hours}</span></div>
 </footer>
 
 <!-- cookie consent (only analytics; essential cookies are for sign-in) -->
@@ -109,7 +109,7 @@ const year = new Date().getFullYear();
 
 <!-- chat launcher (the assistant loads on first interaction) -->
 <button id="chatBtn" class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141418e6;color:#fff;border:1px solid #ffffff24;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000,0 0 40px -12px #ff4f0099" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
-  <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
+  <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
   <span>Quick question</span>
 </button>
 

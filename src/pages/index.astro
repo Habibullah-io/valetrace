@@ -38,7 +38,7 @@ const cv = (v: any) => typeof v === 'string' ? v : v === 1 ? 'Yes' : v === 2 ? '
 const warrantyDays = parseInt(pkg('mvp').warranty, 10);
 const band = serviceGroups.map((g) => g.name);
 ---
-<Base schema={faqSchema} title="Software built right. Verified before it ships." description="VeriShipped designs and builds websites, stores, web apps and mobile apps at a published fixed price. You own the code. Hosting stays on your accounts.">
+<Base schema={faqSchema} title="Software built right. Verified before it ships." description="Valetrace designs and builds websites, stores, web apps and mobile apps at a published fixed price. You own the code. Hosting stays on your accounts.">
   <section class="hero9 relative overflow-hidden" id="hero">
     <div class="mesh13" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid13" aria-hidden="true"></div>
     <div class="wrap relative z-[1] grid lg:grid-cols-12 gap-10 items-center pt-14 md:pt-20 pb-8">
@@ -140,11 +140,11 @@ const band = serviceGroups.map((g) => g.name);
 
   <section class="sec13">
     <div class="wrap">
-      <div class="hd13"><span class="eyebrow">Why VeriShipped</span><h2 class="h2 mt-5">Agency standards. <span class="dim">A published range.</span></h2></div>
-      <div class="cmpm md:hidden mt-10 grid gap-3">{cmpRows.map(([l, a, b, c]) => <div class="card !p-4"><div class="font-medium text-[15px]">{l}</div><dl class="grid grid-cols-3 gap-2 mt-3 text-[13px]"><div class="rounded-lg p-2" style="background:#ff6a1f14;border:1px solid #ff6a1f44"><dt class="mut text-[11.5px]">VeriShipped</dt><dd class="font-semibold text-[#ff8a4c]">{cv(a)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Freelancer</dt><dd>{cv(b)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Agency</dt><dd>{cv(c)}</dd></div></dl></div>)}</div>
+      <div class="hd13"><span class="eyebrow">Why Valetrace</span><h2 class="h2 mt-5">Agency standards. <span class="dim">A published range.</span></h2></div>
+      <div class="cmpm md:hidden mt-10 grid gap-3">{cmpRows.map(([l, a, b, c]) => <div class="card !p-4"><div class="font-medium text-[15px]">{l}</div><dl class="grid grid-cols-3 gap-2 mt-3 text-[13px]"><div class="rounded-lg p-2" style="background:#ff6a1f14;border:1px solid #ff6a1f44"><dt class="mut text-[11.5px]">Valetrace</dt><dd class="font-semibold text-[#ff8a4c]">{cv(a)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Freelancer</dt><dd>{cv(b)}</dd></div><div class="rounded-lg p-2 border border-[var(--line2)]"><dt class="mut text-[11.5px]">Agency</dt><dd>{cv(c)}</dd></div></dl></div>)}</div>
       <div class="hidden md:block mt-12 rounded-[22px] border border-[var(--line2)] overflow-x-auto bg-[#ffffff03] reveal">
         <table class="cmp min-w-[640px]">
-          <thead><tr><th></th><th class="us"><span class="inline-flex items-center gap-2"><span class="w-5 h-5 rounded-md grid place-items-center" style="background:#c93c00"><Icon name="Check" size={12} sw={3.4} class="text-white" /></span>VeriShipped</span></th><th class="mut">Typical freelancer</th><th class="mut">Agency</th></tr></thead>
+          <thead><tr><th></th><th class="us"><span class="inline-flex items-center gap-2"><span class="w-5 h-5 rounded-md grid place-items-center" style="background:#c93c00"><Icon name="Check" size={12} sw={3.4} class="text-white" /></span>Valetrace</span></th><th class="mut">Typical freelancer</th><th class="mut">Agency</th></tr></thead>
           <tbody>{cmpRows.map(([l, a, b, c]) => <tr><td class="text-[var(--txt2)]">{l}</td>{[a, b, c].map((v, k) => <td class={k === 0 ? 'us' : ''}>{typeof v === 'string' ? <b class={k === 0 ? 'text-[#ff8a4c]' : 'mut font-normal'}>{v}</b> : v === 1 ? <Icon name="CircleCheck" size={19} class={k === 0 ? 'text-[#ff7a3d]' : 'text-[#71717a]'} /> : v === 2 ? <span class="mut text-[13px]">Sometimes</span> : <Icon name="X" size={17} class="text-[#52525b]" />}</td>)}</tr>)}</tbody>
         </table>
       </div>
