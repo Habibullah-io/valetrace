@@ -6,13 +6,14 @@ import '../styles/v6.css';
 import '../styles/v11.css';
 import '../styles/v13.css';
 import '../styles/v15.css';
+import '../styles/vt.css';
 import { site, contact, priceSpan, serviceGroups } from '../data/site';
 import { services } from '../data/services';
 import { industries } from '../data/industries';
 import Icon from '../components/Icon.astro';
 import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean }
-const { title, description = site.description, schema, noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean; app?: boolean }
+const { title, description = site.description, schema, noindex = false, app = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — Websites and apps, built, tested and shipped at a fixed price`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
@@ -39,7 +40,7 @@ const year = new Date().getFullYear();
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body>
+<body data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
 <header id="hdr" class="sticky top-0 z-50 border-b border-transparent">
   <div class="wrap h-[68px] flex items-center justify-between gap-6">
@@ -76,8 +77,8 @@ const year = new Date().getFullYear();
   </nav>
 </header>
 <main id="main"><slot /></main>
-<nav class="tb11" aria-label="Quick actions"><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
-<footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)">
+<nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
+<footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)" hidden={app}>
   <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">
     <div class="md:col-span-4">
@@ -107,8 +108,7 @@ const year = new Date().getFullYear();
   <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
 </div>
 
-<!-- chat launcher (the assistant loads on first interaction) -->
-<button id="chatBtn" class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141418e6;color:#fff;border:1px solid #ffffff24;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000,0 0 40px -12px #ff4f0099" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+<button id="chatBtn" hidden={app} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141418e6;color:#fff;border:1px solid #ffffff24;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000,0 0 40px -12px #ff4f0099" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
   <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
   <span>Quick question</span>
 </button>
@@ -159,8 +159,8 @@ const year = new Date().getFullYear();
   let cur = localStorage.getItem('cur') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PKR' : 'USD'); applyCur(cur);
   cbs.forEach((b) => (b.closest('button') || b).addEventListener('click', () => { cur = cur === 'USD' ? 'PKR' : 'USD'; localStorage.setItem('cur', cur); applyCur(cur); document.dispatchEvent(new Event('vs:cur')); }));
   // newsletter
-  const nl = document.getElementById('nlF') as HTMLFormElement;
-  nl.addEventListener('submit', async (e) => { e.preventDefault(); const em = nl.email as unknown as HTMLInputElement; const b = nl.querySelector('button')!;
+  const nl = document.getElementById('nlF') as HTMLFormElement | null;
+  nl?.addEventListener('submit', async (e) => { e.preventDefault(); const em = nl.email as unknown as HTMLInputElement; const b = nl.querySelector('button')!;
     if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); toast('Enter a valid email address', 'err'); em.focus(); return; } em.removeAttribute('aria-invalid');
     b.setAttribute('aria-busy', 'true'); try { await postJSON('/api/subscribe', { email: em.value, _gotcha: (nl as any)._gotcha.value, source: location.pathname }); (window as any).vsConv?.('subscribe'); nl.reset(); toast("You're subscribed. First note arrives next month."); } catch (er: any) { toast(er.message, 'err'); } b.removeAttribute('aria-busy'); });
   // consent + analytics
@@ -172,17 +172,19 @@ const year = new Date().getFullYear();
   if (!consent) setTimeout(() => cc.classList.remove('hidden'), 1200); else if (consent === 'yes') track();
   document.addEventListener('vs:conv', (e: any) => beacon('conv:' + e.detail));
   cc.querySelectorAll<HTMLElement>('[data-cc]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('consent', b.dataset.cc!); cc.classList.add('hidden'); if (b.dataset.cc === 'yes') track(); }));
-  document.getElementById('ccOpen')!.addEventListener('click', () => cc.classList.remove('hidden'));
+  document.getElementById('ccOpen')?.addEventListener('click', () => cc.classList.remove('hidden'));
   // hero brief chips
   document.querySelectorAll<HTMLElement>('.chipq').forEach((b) => b.addEventListener('click', () => { const t = b.closest('form')!.querySelector('textarea')!; t.value = b.dataset.c + ': '; t.focus(); }));
   // chat: lazy-load the assistant on first intent
-  const cbtn = document.getElementById('chatBtn')!; let chat: any = null;
-  const openChat = async (q?: string) => { if (!chat) { cbtn.setAttribute('aria-busy', 'true'); chat = await import('../scripts/chat'); cbtn.removeAttribute('aria-busy'); } chat.open(q); };
-  cbtn.addEventListener('click', () => openChat());
-  cbtn.addEventListener('pointerenter', () => import('../scripts/chat'), { once: true });
-  addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openChat(); } });
-  document.addEventListener('click', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-ask]'); if (t) { e.preventDefault(); openChat(t.dataset.ask || undefined); } });
-  if (localStorage.getItem('vs_chat_open') === '1') openChat();
+  const cbtn = document.getElementById('chatBtn'); let chat: any = null;
+  const openChat = async (q?: string) => { if (!cbtn || cbtn.hidden) return; if (!chat) { cbtn.setAttribute('aria-busy', 'true'); chat = await import('../scripts/chat'); cbtn.removeAttribute('aria-busy'); } chat.open(q); };
+  if (cbtn && !cbtn.hidden) {
+    cbtn.addEventListener('click', () => openChat());
+    cbtn.addEventListener('pointerenter', () => import('../scripts/chat'), { once: true });
+    addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openChat(); } });
+    document.addEventListener('click', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-ask]'); if (t) { e.preventDefault(); openChat(t.dataset.ask || undefined); } });
+    if (localStorage.getItem('vs_chat_open') === '1') openChat();
+  }
 </script>
 </body>
 </html>

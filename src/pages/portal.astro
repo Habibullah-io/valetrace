@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Client portal" description="Sign in to your Valetrace client portal with a magic link." noindex>
+<Base title="Client portal" description="Sign in to your Valetrace client portal with a magic link." noindex app>
   <section class="wrap pt-12 md:pt-16 min-h-[70vh]">
     <div class="flex flex-wrap justify-between items-end gap-4"><div><div class="eyebrow">Client portal</div><h1 class="h2 mt-3" id="hi">Your project room</h1></div><button id="out" class="btn btn-ghost btn-sm hidden">Sign out</button></div>
 
@@ -60,6 +60,7 @@ import Base from '../layouts/Base.astro';
 </style>
 <script>
   import { toast, esc } from '../scripts/fx';
+  import { buildLogView } from '../scripts/portalvt';
   const $ = (i: string) => document.getElementById(i)!;
   const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
   let csrf = '';
@@ -71,7 +72,7 @@ import Base from '../layouts/Base.astro';
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment submitted. It shows as paid here only after Stripe confirms it.');
   if (q.get('care')) toast('Subscription submitted. It shows as active only after Stripe confirms it.');
-  if (q.get('tab') && ['overview', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'assistant'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
+  if (q.get('tab') && ['overview', 'command', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'build', 'assistant'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
   $('lf').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('le') as HTMLInputElement; $('lerr').textContent = '';
     if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); $('lerr').textContent = 'Enter a valid email address.'; em.focus(); return; } em.removeAttribute('aria-invalid');
     const btn = (e.target as HTMLFormElement).querySelector('button')!; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
@@ -86,12 +87,12 @@ import Base from '../layouts/Base.astro';
   const pill = (s: string) => `<span class="pst ${cls[s] || 'pst-warn'}">${esc(s)}</span>`;
   const ago = (t: string) => { const s = (Date.now() - Date.parse(t.replace(' ', 'T') + 'Z')) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
   let D: any = null, TAB = 'overview', PID = 0;
-  const TABS: [string, string, string][] = [['overview', 'Overview', '◎'], ['timeline', 'Timeline', '↗'], ['approvals', 'Approvals', '✓'], ['files', 'Files', '▤'], ['messages', 'Messages', '✉'], ['live', 'Live', '●'], ['assistant', 'Assistant', '✦'], ['invoices', 'Invoices', '$'], ['settings', 'Settings', '⚙']];
+  const TABS: [string, string, string][] = [['overview', 'Command', '◎'], ['timeline', 'Timeline', '↗'], ['approvals', 'Approvals', '✓'], ['files', 'Files', '▤'], ['messages', 'Messages', '✉'], ['build', 'Build log', '●'], ['assistant', 'Assistant', '✦'], ['invoices', 'Invoices', '$'], ['settings', 'Settings', '⚙']];
   const NAME_RE = /^[\p{L}][\p{L}\p{M}' .\-]*$/u;
   const validName = (v: string) => { const n = v.replace(/\s+/g, ' ').trim(); if (n.length < 2 || n.length > 80 || !NAME_RE.test(n) || (n.match(/\p{L}/gu) || []).length < 2) return ''; if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return ''; return n; };
   const firstName = () => (D.user.name ? D.user.name.split(' ')[0] : D.user.email.split('@')[0]);
   const proj = () => D.projects.find((p: any) => p.id === PID) || D.projects[0];
-  const route = () => { const pm = location.hash.match(/^#p(\d+)$/); if (pm) { history.replaceState(null, '', `#/approvals/${pm[1]}`); } const [t, p] = location.hash.replace(/^#\/?/, '').split('/'); TAB = TABS.some((x) => x[0] === t) ? t : 'overview'; PID = +p || D?.projects[0]?.id || 0; };
+  const route = () => { const pm = location.hash.match(/^#p(\d+)$/); if (pm) { history.replaceState(null, '', `#/approvals/${pm[1]}`); } let [t, p] = location.hash.replace(/^#\/?/, '').split('/'); if (t === 'live') t = 'build'; if (t === 'command') t = 'overview'; TAB = TABS.some((x) => x[0] === t) ? t : 'overview'; PID = +p || D?.projects[0]?.id || 0; };
   const go = (t: string, pid?: number) => { location.hash = `#/${t}${pid || PID ? '/' + (pid || PID) : ''}`; };
   window.addEventListener('hashchange', () => { if (D) { route(); render(); $('pv').focus({ preventScroll: true }); } });
   const empty = (t: string, d: string, cta = '') => `<div class="empty15"><b>${t}</b><p class="mut mt-1 text-[14.5px]">${d}</p>${cta}</div>`;
@@ -180,7 +181,7 @@ import Base from '../layouts/Base.astro';
     ${[['invoice', 'Invoices'], ['message', 'Messages'], ['milestone', 'Milestones']].map(([k, l]) => { const r = (D.prefs || []).find((p: any) => p.category === k); return `<label class="flex gap-2 items-center text-[14px]"><input type="checkbox" name="${k}" ${!r || r.email_enabled ? 'checked' : ''} ${DEMO() ? 'disabled' : ''}/> ${l}</label>`; }).join('')}
     ${DEMO() ? '' : '<button class="btn btn-ghost btn-sm mt-2 justify-self-start">Save email settings</button>'}</form>
     <section class="card !p-6 mt-4 max-w-xl"><h2 class="text-[17px] font-semibold">Session</h2><p class="mut text-[14px] mt-1">Signed in as ${esc(D.user.email)}.</p><button class="btn btn-ghost btn-sm mt-4" id="out2">Sign out</button></section>`;
-  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approvals', files: 'Files', messages: 'Messages', live: 'Live', assistant: 'Assistant' };
+  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approvals', files: 'Files', messages: 'Messages', build: 'Build log', assistant: 'Assistant' };
   function render() {
     const p = proj(), pend = D.projects.reduce((a: number, x: any) => a + pendingOf(x), 0), open = D.invoices.filter((i: any) => i.status === 'open').length;
     const badge: Record<string, number> = { approvals: pend, invoices: open };
@@ -197,11 +198,31 @@ import Base from '../layouts/Base.astro';
     else if (TAB === 'approvals') { const bits = msApprovals(p); const has = (p.deliverables || []).length; h = head('Approvals', 'Review what we shared and approve it, or ask for changes.') + (bits || has ? bits + (has ? delivs(p) : '') : empty('Nothing to approve', 'When a milestone is ready for you, or we share a design for sign-off, it shows up here.')); }
     else if (TAB === 'files') h = head('Files', 'Everything shared on this project, both ways.') + files(p);
     else if (TAB === 'messages') h = head('Messages', 'Threaded conversation with the studio. We reply within one business day.') + thread(p);
-    else if (TAB === 'live') h = head('Live', `${esc(p.name)} · deploy status and preview`) + liveView(p);
+    else if (TAB === 'build') h = head('Build log', `${esc(p.name)} · plain-English updates from the work in progress`) + buildLogView(p, D.vt, esc, ago) + `<h3 class="text-[17px] font-semibold mt-8 mb-3">Deploys</h3>` + liveView(p);
     else if (TAB === 'assistant') h = head('Assistant', `${esc(p.name)} · scoped to this project`) + aiView(p);
     else if (TAB === 'invoices') h = head('Invoices & payments', 'Deposits, milestone payments and your care plan.') + invoices();
     else h = head('Settings', 'Your profile and session.') + settings();
-    $('pv').innerHTML = h; bind();
+    $('pv').innerHTML = h; bind(); armPoll();
+  }
+  let poll = 0;
+  function armPoll() {
+    window.clearInterval(poll);
+    if (TAB !== 'build' || !PID) return;
+    poll = window.setInterval(async () => {
+      if (document.hidden || TAB !== 'build') return;
+      const rows = (D?.vt?.buildLog?.[PID] || []) as any[];
+      const after = rows.reduce((m: number, row: any) => Math.max(m, Number(row.id) || 0), 0);
+      try {
+        const r = await fetch(B(`/api/vt/projects/${PID}/build-log?after=${after}`), { cache: 'no-store' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (!j.rows?.length) return;
+        D.vt = D.vt || {};
+        D.vt.buildLog = D.vt.buildLog || {};
+        D.vt.buildLog[PID] = [...j.rows].reverse().concat(D.vt.buildLog[PID] || []);
+        render();
+      } catch { /* a missed poll just waits for the next one */ }
+    }, 30000);
   }
   function askName() { if (DEMO() || !D.user.needName) return; const dl = $('namedlg') as HTMLDialogElement; ($('nn') as HTMLInputElement).value = ''; ($('nc') as HTMLInputElement).value = D.user.company || ''; dl.showModal(); dl.addEventListener('cancel', (e) => e.preventDefault()); ($('nn') as HTMLInputElement).focus(); }
   async function saveName(name: string, company: string, errEl: HTMLElement) {
@@ -231,6 +252,11 @@ import Base from '../layouts/Base.astro';
   }
   const withBusy = (b: HTMLElement, fn: () => Promise<any>) => async () => { b.setAttribute('aria-busy', 'true'); (b as HTMLButtonElement).disabled = true; try { await fn(); } catch (e: any) { toast(e.message, 'err'); } b.removeAttribute('aria-busy'); (b as HTMLButtonElement).disabled = false; };
   function bind() {
+    document.querySelectorAll<HTMLElement>('[data-blf]').forEach((b) => (b.onclick = () => {
+      const want = b.dataset.blf || 'all';
+      document.querySelectorAll<HTMLElement>('[data-blf]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      document.querySelectorAll<HTMLElement>('.vt-feed-row').forEach((row) => { row.classList.toggle('hidden', want !== 'all' && row.dataset.ci !== want); });
+    }));
     document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go!, +(b.dataset.p || 0) || undefined)));
     document.querySelectorAll<HTMLElement>('[data-acc]').forEach((b) => (b.onclick = () => { if (!confirm('Accept this proposal? This starts the project and issues the deposit invoice.')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.acc}/accept`); toast('Proposal accepted. Welcome aboard.'); await load(); })(); }));
     document.querySelectorAll<HTMLElement>('[data-bpok]').forEach((b) => (b.onclick = () => { if (!confirm('Approve this Blueprint? Nothing is billed until Valetrace locks it too.')) return; withBusy(b, async () => { await post(`/api/vt/blueprints/${b.dataset.bpok}/approve`, { version: Number(b.dataset.ver) }); toast('Blueprint approved.'); await load(); })(); }));
