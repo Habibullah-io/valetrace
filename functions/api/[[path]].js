@@ -130,7 +130,10 @@ async function handle(ctx) {
     }
     if (p === 'me' && m === 'GET') {
       const s = await session(req, env); if (!s) return json({ ok: false, error: 'Signed out' }, 401, { 'set-cookie': hintCookie('', 0) });
-      if (!env.DEMO) { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author IN (${studioIn}) AND read_at IS NULL AND project_id IN (SELECT id FROM projects WHERE user_id=?)`).bind(s.user_id).run(); } catch { /* read_at arrives with migration 0008 */ } }
+      if (!env.DEMO) {
+        try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author IN (${studioIn}) AND read_at IS NULL AND project_id IN (SELECT id FROM projects WHERE user_id=? OR id IN (SELECT project_id FROM project_members WHERE user_id=?))`).bind(s.user_id, s.user_id).run(); }
+        catch { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author IN (${studioIn}) AND read_at IS NULL AND project_id IN (SELECT id FROM projects WHERE user_id=?)`).bind(s.user_id).run(); } catch { /* read_at arrives with migration 0008 */ } }
+      }
       const vn = cleanName(s.name);
       const data = await portal8(env, s.user_id, await portalData(env, s.user_id));
       try { await portalVT(env, s.user_id, data); } catch { data.vt = { blueprints: [], draftPending: false, buildLog: {}, checks: {}, qa: {}, qaItems: {}, mobile: {}, readiness: {}, changeRequests: {}, referrals: [], github: {}, refCode: null }; }
@@ -207,7 +210,9 @@ async function handle(ctx) {
       if (token) return (await openFileToken(env, token, id, now())) ? sendFile(env, id) : bad('This link has expired', 401);
       if (await authed(req, env)) return sendFile(env, id);
       const s = await session(req, env); if (!s) return bad('Unauthorized', 401);
-      const f = await env.DB.prepare('SELECT f.id FROM files f JOIN projects p ON p.id=f.project_id WHERE f.id=? AND p.user_id=?').bind(id, s.user_id).first();
+      let f = null;
+      try { f = await env.DB.prepare('SELECT f.id FROM files f JOIN projects p ON p.id=f.project_id WHERE f.id=? AND (p.user_id=? OR p.id IN (SELECT project_id FROM project_members WHERE user_id=?))').bind(id, s.user_id, s.user_id).first(); }
+      catch { f = await env.DB.prepare('SELECT f.id FROM files f JOIN projects p ON p.id=f.project_id WHERE f.id=? AND p.user_id=?').bind(id, s.user_id).first(); }
       return f ? sendFile(env, id) : bad('Not found', 404);
     }
     if (seg[0] === 'invoices' && seg[2] === 'pay' && m === 'POST') {

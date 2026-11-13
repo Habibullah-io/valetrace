@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { aiText, llm } from '../functions/_lib/ai.js';
 import { adminLockBlueprint, clientApproveBlueprint, createBlueprint, reviseBlueprint, sendBlueprint } from '../functions/_lib/blueprint.js';
-import { acceptProposal, advanceMilestone, clientApproveMilestone, provisionWorkspace } from '../functions/_lib/phases.js';
+import { advanceMilestone, clientApproveMilestone, clientAsk, fileLink, portalExtras, provisionWorkspace } from '../functions/_lib/phases.js';
 import {
   blueprintMilestoneTitles, blueprintToScope, checkKindFromName, ciFromConclusion, cleanCommitSummary,
   groundedSuggestion, isMidPaymentMilestone, isMobilePlan, isNoiseCommit, isRefCode, maskEmail, newRefCode,
@@ -293,4 +293,24 @@ test('a draft blueprint does not notify, and sending it does', () => {
   assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM notifications').get().n), 0);
   db.prepare("UPDATE proposals SET status='sent' WHERE status='draft'").run();
   assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM notifications').get().n), 1);
+});
+
+test('project members can open the room and strangers cannot', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada Lovelace'), (9, 'mem@example.com', 'Mina Member')").run();
+  db.prepare("INSERT INTO projects (id, user_id, name, package_type) VALUES (4, 7, 'Site', 'launch-site')").run();
+  db.prepare("INSERT INTO project_members (project_id, user_id, role) VALUES (4, 9, 'client')").run();
+  db.prepare("INSERT INTO milestones (id, project_id, title, state) VALUES (1, 4, 'Staging review', 'client_review')").run();
+  db.prepare("INSERT INTO files (id, project_id, name) VALUES (2, 4, 'spec.pdf')").run();
+  db.prepare("INSERT INTO deployments (project_id, preview_url, status) VALUES (4, 'https://staging.example', 'live')").run();
+  assert.equal((await clientAsk(env, { userId: 3, projectId: 4, message: 'hello' })).status, 404);
+  assert.equal((await clientAsk(env, { userId: 9, projectId: 4, message: 'What is the status?' })).ok, true);
+  assert.equal((await clientApproveMilestone(env, 3, 1)).status, 404);
+  assert.equal((await clientApproveMilestone(env, 9, 1)).state, 'approved');
+  assert.equal((await fileLink(env, 3, 2, 'https://valetrace.com', 1_700_000_000)).status, 404);
+  assert.equal((await fileLink(env, 9, 2, 'https://valetrace.com', 1_700_000_000)).ok, true);
+  const member = await portalExtras(env, 9);
+  const stranger = await portalExtras(env, 3);
+  assert.equal(member.deployments.length, 1);
+  assert.equal(stranger.deployments.length, 0);
 });

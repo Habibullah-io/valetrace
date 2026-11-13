@@ -1,7 +1,7 @@
 // v8: attachments, brief wizard, availability-driven booking, portal approvals/threads/notifications/reviews
 import { json, clip, isEmail, rateLimit, notify, rand, session, STUDIO } from './util.js';
 import { createLead } from './leadCapture.js';
-import { urgentSms } from './phases.js';
+import { projectVisible, urgentSms } from './phases.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const MAXF = 1.5 * 1024 * 1024;
@@ -98,7 +98,7 @@ export async function public8(p, m, req, env, ip, body) {
   // ---- portal (client session) ----
   if (seg[0] === 'projects' && seg[2] === 'thread' && m === 'POST') {
     const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
-    const pid = int(seg[1]); if (!(await one(env, 'SELECT 1 FROM projects WHERE id=? AND user_id=?', pid, s.user_id))) return bad('Not found', 404);
+    const pid = int(seg[1]); if (!(await projectVisible(env, s.user_id, pid))) return bad('Not found', 404);
     if (!(await rateLimit(env, `msg:${s.user_id}`, 30, 3600))) return bad('Slow down', 429);
     const fd = await req.formData(), b = clip(fd.get('body'), 4000).trim(), f = fd.get('file'), par = int(fd.get('parent_id'));
     if (!b && !(f && typeof f !== 'string' && f.size)) return bad('Write a message or attach a file');
@@ -113,7 +113,7 @@ export async function public8(p, m, req, env, ip, body) {
     const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
     const d = await body(req), st = d.status === 'approved' ? 'approved' : d.status === 'changes' ? 'changes' : '';
     if (!st) return bad('Choose approve or request changes'); if (st === 'changes' && !clip(d.comment).trim()) return bad('Tell us what to change');
-    const dl = await one(env, 'SELECT d.* FROM deliverables d JOIN projects p ON p.id=d.project_id WHERE d.id=? AND p.user_id=?', int(seg[1]), s.user_id); if (!dl) return bad('Not found', 404);
+    const dl = await one(env, 'SELECT * FROM deliverables WHERE id=?', int(seg[1])); if (!dl || !(await projectVisible(env, s.user_id, dl.project_id))) return bad('Not found', 404);
     await run(env, 'UPDATE deliverables SET status=?, comment=?, decided_at=CURRENT_TIMESTAMP WHERE id=?', st, clip(d.comment, 2000), dl.id);
     await run(env, 'INSERT INTO messages (project_id,author,body) VALUES (?,?,?)', dl.project_id, s.name || s.email, st === 'approved' ? `✅ Approved: ${dl.title}` : `✏️ Changes requested on ${dl.title}: ${clip(d.comment, 2000)}`);
     await notify(env, `Deliverable ${st}: ${dl.title}`, `${s.email}: ${st}\n${d.comment || ''}`); return json({ ok: true });

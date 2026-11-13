@@ -447,8 +447,8 @@ export async function advanceMilestone(env, id, done) {
 }
 
 export async function clientApproveMilestone(env, userId, id) {
-  const ms = await env.DB.prepare('SELECT m.* FROM milestones m JOIN projects p ON p.id=m.project_id WHERE m.id=? AND p.user_id=?').bind(id, userId).first();
-  if (!ms) return { error: 'Not found', status: 404 };
+  const ms = await env.DB.prepare('SELECT * FROM milestones WHERE id=?').bind(id).first();
+  if (!ms || !(await projectVisible(env, userId, ms.project_id))) return { error: 'Not found', status: 404 };
   const siblings = await siblingsOf(env, ms.project_id);
   if (isLaunchMilestone(ms.title) && launchLocked(siblings)) return { error: 'Launch stays locked until staging is approved', status: 400 };
   const next = clientApprove(ms.state || 'pending', ms.title);
@@ -547,7 +547,8 @@ export async function takeCredit(env, userId, limit, today) {
 export async function clientAsk(env, { userId, projectId, message }) {
   const text = clip(message, 2000).trim();
   if (!text) return { error: 'Write a question', status: 400 };
-  const project = await env.DB.prepare('SELECT * FROM projects WHERE id=? AND user_id=?').bind(projectId, userId).first();
+  if (!(await projectVisible(env, userId, projectId))) return { error: 'Not found', status: 404 };
+  const project = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(projectId).first();
   if (!project) return { error: 'Not found', status: 404 };
   let care = null;
   try { care = await env.DB.prepare("SELECT plan FROM care_plans WHERE user_id=? AND status='active' ORDER BY id DESC LIMIT 1").bind(userId).first(); } catch { /* no care table */ }
@@ -621,11 +622,15 @@ export async function reviseProposal(env, oldId, fields) {
 
 export async function portalExtras(env, userId) {
   const out = { deployments: [], aiCredits: null, typing: [], prefs: [], uptime: [], versions: [], ledger: [] };
-  try { out.deployments = (await env.DB.prepare('SELECT d.* FROM deployments d JOIN projects p ON p.id=d.project_id WHERE p.user_id=? ORDER BY d.id DESC LIMIT 20').bind(userId).all()).results; } catch { /* migration pending */ }
+  const visible = 'p.user_id=? OR p.id IN (SELECT project_id FROM project_members WHERE user_id=?)';
+  try { out.deployments = (await env.DB.prepare(`SELECT d.* FROM deployments d JOIN projects p ON p.id=d.project_id WHERE ${visible} ORDER BY d.id DESC LIMIT 20`).bind(userId, userId).all()).results; }
+  catch { try { out.deployments = (await env.DB.prepare('SELECT d.* FROM deployments d JOIN projects p ON p.id=d.project_id WHERE p.user_id=? ORDER BY d.id DESC LIMIT 20').bind(userId).all()).results; } catch { /* migration pending */ } }
   try { out.aiCredits = await env.DB.prepare('SELECT client_id, daily_limit, used_today, reset_at FROM ai_credits WHERE client_id=?').bind(userId).first(); } catch { /* migration pending */ }
-  try { out.typing = (await env.DB.prepare("SELECT t.project_id, t.actor FROM typing t JOIN projects p ON p.id=t.project_id WHERE p.user_id=? AND t.until > datetime('now')").bind(userId).all()).results; } catch { /* migration pending */ }
+  try { out.typing = (await env.DB.prepare(`SELECT t.project_id, t.actor FROM typing t JOIN projects p ON p.id=t.project_id WHERE (${visible}) AND t.until > datetime('now')`).bind(userId, userId).all()).results; }
+  catch { try { out.typing = (await env.DB.prepare("SELECT t.project_id, t.actor FROM typing t JOIN projects p ON p.id=t.project_id WHERE p.user_id=? AND t.until > datetime('now')").bind(userId).all()).results; } catch { /* migration pending */ } }
   try { out.prefs = (await env.DB.prepare('SELECT category, email_enabled FROM notification_prefs WHERE client_id=?').bind(userId).all()).results; } catch { /* migration pending */ }
-  try { out.uptime = (await env.DB.prepare('SELECT u.project_id, u.status, u.response_ms, u.checked_at FROM uptime_checks u JOIN projects p ON p.id=u.project_id WHERE p.user_id=? AND u.id IN (SELECT MAX(id) FROM uptime_checks GROUP BY project_id)').bind(userId).all()).results; } catch { /* migration pending */ }
+  try { out.uptime = (await env.DB.prepare(`SELECT u.project_id, u.status, u.response_ms, u.checked_at FROM uptime_checks u JOIN projects p ON p.id=u.project_id WHERE (${visible}) AND u.id IN (SELECT MAX(id) FROM uptime_checks GROUP BY project_id)`).bind(userId, userId).all()).results; }
+  catch { try { out.uptime = (await env.DB.prepare('SELECT u.project_id, u.status, u.response_ms, u.checked_at FROM uptime_checks u JOIN projects p ON p.id=u.project_id WHERE p.user_id=? AND u.id IN (SELECT MAX(id) FROM uptime_checks GROUP BY project_id)').bind(userId).all()).results; } catch { /* migration pending */ } }
   try { out.versions = (await env.DB.prepare('SELECT v.* FROM proposal_versions v JOIN proposals p ON p.id=v.proposal_id WHERE p.user_id=? OR p.id IN (SELECT j.proposal_id FROM projects j JOIN project_members m ON m.project_id=j.id WHERE m.user_id=?) ORDER BY v.proposal_id, v.version').bind(userId, userId).all()).results; } catch { out.versions = []; }
   try { out.ledger = (await env.DB.prepare('SELECT pay.* FROM payments pay JOIN invoices i ON i.id=pay.invoice_id WHERE i.user_id=? OR i.project_id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY pay.id').bind(userId, userId).all()).results; } catch { out.ledger = []; }
   return out;
@@ -642,8 +647,8 @@ export function fileSecret(env) {
 }
 
 export async function fileLink(env, userId, fileId, origin, nowSec) {
-  const f = await env.DB.prepare('SELECT f.id FROM files f JOIN projects p ON p.id=f.project_id WHERE f.id=? AND p.user_id=?').bind(fileId, userId).first();
-  if (!f) return { error: 'Not found', status: 404 };
+  const f = await env.DB.prepare('SELECT id, project_id FROM files WHERE id=?').bind(fileId).first();
+  if (!f || !(await projectVisible(env, userId, f.project_id))) return { error: 'Not found', status: 404 };
   const exp = nowSec + 600;
   const t = await signFile(fileSecret(env), fileId, exp);
   return { ok: true, url: `${origin}/api/files/${fileId}?t=${encodeURIComponent(t)}`, expires_in: 600 };
