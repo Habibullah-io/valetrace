@@ -18,7 +18,11 @@ Foundation is on `valetrace/phase-1`: brand, migration `0010`, blueprint lifecyc
 
 ## Phase 2
 
-`valetrace/phase-2` adds the build log, the signed GitHub webhook, optional repo provisioning, and the staging approval gate. The portal has a Build log tab (the old Live tab still opens it) and hides the marketing footer and public chat. The approval room, mobile readiness screen, and admin workspace sub-tabs are still to come. Phase 3 (concierge drafts, triage, capacity, referrals, homepage rebuild) is not in this branch yet.
+`valetrace/phase-2` has the build log, the signed GitHub webhook, optional repo provisioning, the staging approval gate, the approval room, mobile readiness, and the admin project drawer (Blueprint through GitHub). Demo sample rows live in `migrations/demo/0010_valetrace_demo_seed.sql` and are for the demo database only.
+
+## Phase 3
+
+The concierge drafts change requests and never sends them. A sent draft becomes one message and one change request. Triage, capacity, and referrals are in admin. Launching a project asks for one review. The homepage opens with the sample room, the numbered service stack, the workflow switcher, and the fairness rules. `/demo` redirects to the read-only portal.
 
 ## Questions
 

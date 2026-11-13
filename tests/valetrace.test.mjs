@@ -5,7 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { aiText, llm } from '../functions/_lib/ai.js';
 import { adminLockBlueprint, clientApproveBlueprint, createBlueprint, reviseBlueprint, sendBlueprint } from '../functions/_lib/blueprint.js';
 import { addBuildEntry, handleGithubWebhook, listBuildLog, provisionRepo } from '../functions/_lib/buildlog.js';
-import { advanceMilestone, clientApproveMilestone, clientAsk, fileLink, portalExtras, provisionWorkspace } from '../functions/_lib/phases.js';
+import { recordReferralLead, convertReferral } from '../functions/_lib/growth.js';
+import { advanceMilestone, applyLaunch, clientApproveMilestone, clientAsk, fileLink, portalExtras, provisionWorkspace, sendChangeRequest } from '../functions/_lib/phases.js';
 import { launchReadiness, signQa } from '../functions/_lib/verify.js';
 import {
   blueprintMilestoneTitles, blueprintToScope, checkKindFromName, ciFromConclusion, cleanCommitSummary,
@@ -385,4 +386,46 @@ test('a provisioned project cannot open staging review until QA, tests, and a pr
   assert.equal(opened.state, 'client_review', opened.error);
   db.prepare("INSERT INTO projects (id, user_id, name) VALUES (2, 1, 'Old')").run();
   assert.equal((await launchReadiness(env, 2)).legacy, true);
+});
+
+test('the concierge drafts without sending and drops an invented price', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO users (id, email) VALUES (1, 'ada@example.com'), (2, 'stranger@example.com')").run();
+  db.prepare("INSERT INTO projects (id, user_id, name, package_type) VALUES (4, 1, 'Clinic', 'launch-site')").run();
+  db.prepare("INSERT INTO project_members (project_id, user_id) VALUES (4, 2)").run();
+  assert.equal((await clientAsk(env, { userId: 9, projectId: 4, message: 'What is the status?' })).status, 404);
+  env.AI = { run: async () => ({ response: 'The extra page is $900. [[draft]]Add Urdu to the booking form.[[/draft]]' }) };
+  const asked = await clientAsk(env, { userId: 2, projectId: 4, message: 'Draft a change request to add Urdu' });
+  assert.equal(asked.sent, false);
+  assert.match(asked.draft, /Urdu/);
+  assert.equal(/\$900/.test(asked.answer), false);
+  const sent = await sendChangeRequest(env, { userId: 2, projectId: 4, body: asked.draft, source: 'assistant', author: 'Mina' });
+  assert.equal(sent.ok, true);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM messages').get().n), 1);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM change_requests').get().n), 1);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM invoices').get().n), 0);
+});
+
+test('a referral is stored on the brief and converts without a credit', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO users (id, email, ref_code) VALUES (3, 'ada@example.com', 'VALETR8')").run();
+  db.prepare("INSERT INTO leads (id, name, email) VALUES (8, 'Sam', 'sam@example.com')").run();
+  const saved = await recordReferralLead(env, { code: 'valetr8', email: 'sam@example.com', leadId: 8 });
+  assert.equal(saved.ok, true);
+  assert.equal(db.prepare('SELECT referral_code FROM leads WHERE id=8').get().referral_code, 'VALETR8');
+  db.prepare("INSERT INTO projects (id, user_id, name) VALUES (12, 3, 'Sam site')").run();
+  await convertReferral(env, 'sam@example.com', 12);
+  const row = db.prepare('SELECT status, credit_usd, project_id FROM referrals').get();
+  assert.equal(row.status, 'converted');
+  assert.equal(Number(row.credit_usd), 0);
+  assert.equal(Number(row.project_id), 12);
+});
+
+test('launching twice creates one review request', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO users (id, email) VALUES (1, 'ada@example.com')").run();
+  db.prepare("INSERT INTO projects (id, user_id, name, package_type, warranty_days) VALUES (5, 1, 'Clinic', 'launch-site', 14)").run();
+  await applyLaunch(env, 5);
+  await applyLaunch(env, 5);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM reviews').get().n), 1);
 });

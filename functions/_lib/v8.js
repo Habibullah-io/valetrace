@@ -1,7 +1,8 @@
 // v8: attachments, brief wizard, availability-driven booking, portal approvals/threads/notifications/reviews
 import { json, clip, isEmail, rateLimit, notify, rand, session, STUDIO } from './util.js';
 import { createLead } from './leadCapture.js';
-import { projectVisible, urgentSms } from './phases.js';
+import { projectVisible, requestReview, urgentSms } from './phases.js';
+import { recordReferralLead } from './growth.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const MAXF = 1.5 * 1024 * 1024;
@@ -88,6 +89,7 @@ export async function public8(p, m, req, env, ip, body) {
     }, { rate: { key: `brief:${ip}`, limit: 5, window: 3600 } });
     if (made.error) return bad(made.error, made.status);
     if (made.duplicate) return json({ ok: true, id: made.id, duplicate: true });
+    try { await recordReferralLead(env, { code: d.referral, email: made.lead.email, leadId: made.id }); } catch { /* a bad referral never blocks the brief */ }
     const q = await one(env, 'INSERT INTO quotes (name,email,company,package,budget,timeline,description,existing,estimate,ip) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id', made.lead.name, made.lead.email, clip(d.company, 120), build, budget, clip(d.timeline, 40), desc, clip(d.existing, 300), est, ip);
     await run(env, 'UPDATE leads SET ref=? WHERE id=?', 'q:' + q.id, made.id);
     const n = await linkAtt(env, d.attachments, 'quote', String(q.id));
@@ -175,11 +177,9 @@ export async function admin8(a, seg, m, req, env, body) {
     await run(env, "INSERT INTO settings (k,v) VALUES ('avail',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", JSON.stringify(v)); return json({ ok: true, avail: v });
   }
   if (seg[1] === 'review-request') {
-    const pj = await one(env, 'SELECT * FROM projects WHERE id=?', int(d.project_id)); if (!pj) return bad('Project required');
-    if (await one(env, "SELECT 1 FROM reviews WHERE project_id=? AND status='requested'", pj.id)) return bad('Already requested');
-    await run(env, 'INSERT INTO reviews (project_id,user_id) VALUES (?,?)', pj.id, pj.user_id);
-    await run(env, 'INSERT INTO notifications (user_id,title,body,href) VALUES (?,?,?,?)', pj.user_id, 'How did we do? Leave a short review', pj.name, '#review');
-    const u = await one(env, 'SELECT email FROM users WHERE id=?', pj.user_id); await notify(env, 'How did we do?', `Thanks for working with us on ${pj.name}. A two-minute review in your portal would mean a lot.`, u?.email);
+    const r = await requestReview(env, int(d.project_id));
+    if (r.error) return bad(r.error, r.status || 400);
+    if (r.duplicate) return bad('Already requested');
     return json({ ok: true });
   }
   if (seg[1] === 'review') {

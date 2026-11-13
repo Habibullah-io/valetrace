@@ -1,9 +1,9 @@
 import { paymentPlans, referral } from '../../src/data/site.ts';
 import { addBlueprintComment, adminLockBlueprint, clientApproveBlueprint, createBlueprint, reviseBlueprint, sendBlueprint, updateBlueprint } from './blueprint.js';
 import { blueprintCopilot } from './copilot.js';
-import { ensureRefCode } from './growth.js';
+import { capacity as capacityView, creditReferral, ensureRefCode, setChangeStatus, setTriage, triageInbox } from './growth.js';
 import { addBuildEntry, githubAction, handleGithubWebhook, inviteCollaborator, listBuildLog, updateBuildEntry } from './buildlog.js';
-import { projectVisible } from './phases.js';
+import { projectVisible, sendChangeRequest } from './phases.js';
 import { json, putSetting, rateLimit, session, setting } from './util.js';
 import { addCheck, launchReadiness, saveMobile, setQaItem, signQa } from './verify.js';
 import { maskEmail } from './workflow.js';
@@ -113,6 +113,7 @@ export async function adminVTData(env) {
   out.approvals = await rows(env, 'SELECT * FROM approvals ORDER BY id DESC LIMIT 200');
   out.aiTranscripts = await rows(env, 'SELECT project_id, COUNT(*) n FROM ai_messages GROUP BY project_id');
   out.settings = { payplan: await setting(env, 'payplan', paymentPlans), capacity: await setting(env, 'capacity', { maxActive: 10 }), autoReview: await setting(env, 'autoReview', true) };
+  try { out.capacity = await capacityView(env); } catch { out.capacity = null; }
   return out;
 }
 
@@ -176,6 +177,22 @@ export async function publicVT(p, seg, m, req, env, ip, body, origin, waitUntil)
     if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
     return json({ ok: true, ...(await launchReadiness(env, id)) });
   }
+  if (seg[1] === 'projects' && seg[3] === 'change-requests' && m === 'POST') {
+    const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+    const id = int(seg[2]);
+    const d = await body(req, 8000);
+    const r = await sendChangeRequest(env, { userId: s.user_id, projectId: id, body: d.body, source: d.source, author: s.name || s.email });
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[1] === 'projects' && seg[3] === 'mobile' && m === 'POST') {
+    const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+    const id = int(seg[2]);
+    if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
+    const d = await body(req);
+    if (d.bundle_id && !/^[a-zA-Z][\w-]*(\.[a-zA-Z][\w-]*)+$/.test(String(d.bundle_id))) return bad('Enter a bundle id like com.studio.app');
+    const r = await saveMobile(env, id, d, { client: true });
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
   if (seg[1] === 'projects' && seg[3] === 'github' && m === 'POST') {
     const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
     const id = int(seg[2]);
@@ -201,6 +218,12 @@ export async function publicVT(p, seg, m, req, env, ip, body, origin, waitUntil)
 export async function adminVT(a, seg, m, req, env, origin, body, waitUntil) {
   if (seg[1] !== 'vt') return null;
   if (a === 'vt' && m === 'GET') return json(await adminVTData(env));
+  if (a === 'vt/inbox' && m === 'GET') return json({ ok: true, items: await triageInbox(env), capacity: await capacityView(env) });
+  if (a === 'vt/capacity' && m === 'GET') return json({ ok: true, ...(await capacityView(env)) });
+  if (seg[2] === 'ai' && seg[3] && m === 'GET') {
+    const transcript = await rows(env, 'SELECT role, body, created_at FROM ai_messages WHERE project_id=? ORDER BY id DESC LIMIT 200', int(seg[3]));
+    return json({ ok: true, messages: transcript });
+  }
   if (seg[2] === 'project' && seg[3] && m === 'GET') {
     const bundle = await projectBundle(env, int(seg[3]));
     return bundle ? json(bundle) : bad('Not found', 404);
@@ -264,6 +287,21 @@ export async function adminVT(a, seg, m, req, env, origin, body, waitUntil) {
   if (seg[2] === 'mobile' && seg[3]) {
     const d = await body(req);
     const r = await saveMobile(env, int(seg[3]), d);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'triage' && seg[3]) {
+    const d = await body(req);
+    const r = await setTriage(env, decodeURIComponent(seg.slice(3).join('/')), d.status, d.snooze_until);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'change-request' && seg[3]) {
+    const d = await body(req);
+    const r = await setChangeStatus(env, int(seg[3]), d.status);
+    return r.error ? bad(r.error, r.status) : json(r);
+  }
+  if (seg[2] === 'referral' && seg[3]) {
+    const d = await body(req);
+    const r = await creditReferral(env, int(seg[3]), d.status, d.credit_usd ?? referral.creditUsd);
     return r.error ? bad(r.error, r.status) : json(r);
   }
   if (seg[2] === 'github' && seg[3]) {

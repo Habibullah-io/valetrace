@@ -1,0 +1,21 @@
+---
+import { paymentTerms } from '../data/site';
+const rules: [string, string][] = [
+  ['Fixed price in writing', 'The price on the signed Blueprint is the price. A change is quoted before any work.'],
+  ['Dual sign-off before any build', 'You approve the Blueprint and Valetrace locks it. Nothing is billed until both of us sign.'],
+  ['Payments follow approval', paymentTerms],
+  ['Change requests are priced first', 'A request from the room does not change the price, the date, or the scope until you accept a written version.'],
+  ['You own the code, hosting, and accounts', 'The repository and the host are in your name from the first commit.'],
+  ['Warranty', 'Bugs that miss the accepted Blueprint are fixed during the warranty on the package. A new feature is a new proposal.'],
+  ['Text only, everything logged', 'Briefs, approvals, and messages stay in the room and in email. There are no calls.'],
+  ['No fake reviews', 'Sample data on this site is labelled. A published review needs your consent.'],
+];
+---
+<section class="sec13" id="fair">
+  <div class="wrap max-w-[800px]">
+    <div class="hd13"><span class="eyebrow">How we keep every project fair</span><h2 class="h2 mt-4">The rules, in one place.</h2></div>
+    <div class="grid gap-2 mt-8">
+      {rules.map(([q, a]) => <details class="vt-acc card !p-0"><summary class="p-4 font-medium cursor-pointer">{q}</summary><p class="mut px-4 pb-4">{a}</p></details>)}
+    </div>
+  </div>
+</section>

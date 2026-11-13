@@ -1,0 +1,15 @@
+---
+import { pkg, rangeText, serviceGroups } from '../data/site';
+const total = String(serviceGroups.length).padStart(2, '0');
+---
+<section class="sec13" id="build">
+  <div class="wrap">
+    <div class="hd13"><span class="eyebrow">What we build</span><h2 class="h2 mt-4">Six builds. One written price.</h2></div>
+    <div class="grid gap-4 mt-8">
+      {serviceGroups.map((g, i) => {
+        const price = pkg(g.packageId);
+        return <article class="vt-card vt-stack" style={`--i:${i}`}><p class="vt-num">{String(i + 1).padStart(2, '0')} / {total}</p><h3 class="text-[22px] font-semibold mt-2">{g.name}</h3><p class="mut mt-1">{g.summary}</p><ul class="mt-3 grid gap-1 text-[14.5px]">{g.points.map((p) => <li>{p}</li>)}</ul><p class="mt-3 font-semibold" data-usd={price.min} data-max={price.max}>{rangeText(price.min, price.max)}</p><a class="btn btn-ghost btn-sm mt-3" href={g.href}>Details</a></article>;
+      })}
+    </div>
+  </div>
+</section>

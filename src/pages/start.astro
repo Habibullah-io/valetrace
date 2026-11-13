@@ -32,7 +32,7 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
         <section data-step="4" hidden><h2 class="h3">Where should we send the fixed quote?</h2>
           <div class="grid sm:grid-cols-2 gap-4 mt-5"><div><label class="font-medium block mb-2" for="wn">Name *</label><input id="wn" name="name" required autocomplete="name" maxlength="120" aria-describedby="wne" /><p id="wne" class="fe11" aria-live="polite"></p></div><div><label class="font-medium block mb-2" for="we">Email *</label><input id="we" name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby="wee" /><p id="wee" class="fe11" aria-live="polite"></p></div></div>
           <label class="font-medium block mt-4 mb-2" for="wc">Company (optional)</label><input id="wc" name="company" autocomplete="organization" maxlength="120" />
-          <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /></section>
+          <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><input type="hidden" name="referral" id="wref" value="" /></section>
         <section data-step="5" hidden><h2 class="h3">Review and send</h2><p class="mut text-[14.5px] mt-1">Check this before we save it. We reply within 1 business day. Nothing is billed until you accept a written proposal.</p><dl id="wrev" class="mt-4"></dl></section>
         <p id="werr" role="alert" class="text-[14px] mt-4" style="color:var(--bad)"></p>
         <div class="flex justify-between mt-6 pt-5 border-t" style="border-color:var(--line)"><button type="button" class="btn btn-ghost" id="wb" disabled>Back</button><button type="button" class="btn btn-sig mag8" id="wf">Continue</button></div>
@@ -50,6 +50,9 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
   import { mountAttach } from '../scripts/attach';
   import { toast } from '../scripts/fx';
   const f = document.getElementById('wz') as HTMLFormElement, steps = [...f.querySelectorAll<HTMLElement>('[data-step]')], dots = [...f.querySelectorAll<HTMLElement>('.wz8-steps li')];
+  const ref = new URLSearchParams(location.search).get('ref') || '';
+  const wref = document.getElementById('wref') as HTMLInputElement | null;
+  if (wref && /^[A-Za-z0-9]{6,10}$/.test(ref)) wref.value = ref.toUpperCase();
   const att = mountAttach(document.getElementById('watt')!); let i = 0, last = { low: 0, high: 0, weeks: 0 }, sending = false;
   const usd = (n: number) => '$' + n.toLocaleString('en-US');
   const val = () => { const d = new FormData(f); return { service: String(d.get('service')), features: d.getAll('features').map(String), pages: +(d.get('pages') || 6), speed: String(d.get('speed') || 'standard') }; };

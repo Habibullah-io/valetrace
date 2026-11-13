@@ -60,7 +60,9 @@ import Base from '../layouts/Base.astro';
 </style>
 <script>
   import { toast, esc } from '../scripts/fx';
-  import { buildLogView } from '../scripts/portalvt';
+  import { approvalRoom, buildLogView, clientStage, commandView, conciergeView, isMobileProject, mobilePanel, referralsView } from '../scripts/portalvt';
+  import { nextClientAction } from '../../functions/_lib/workflow.js';
+  import { referral } from '../data/site';
   const $ = (i: string) => document.getElementById(i)!;
   const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
   let csrf = '';
@@ -72,7 +74,7 @@ import Base from '../layouts/Base.astro';
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment submitted. It shows as paid here only after Stripe confirms it.');
   if (q.get('care')) toast('Subscription submitted. It shows as active only after Stripe confirms it.');
-  if (q.get('tab') && ['overview', 'command', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'build', 'assistant'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
+  if (q.get('tab') && ['overview', 'command', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'build', 'assistant', 'mobile', 'referrals'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
   $('lf').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('le') as HTMLInputElement; $('lerr').textContent = '';
     if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); $('lerr').textContent = 'Enter a valid email address.'; em.focus(); return; } em.removeAttribute('aria-invalid');
     const btn = (e.target as HTMLFormElement).querySelector('button')!; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
@@ -87,7 +89,7 @@ import Base from '../layouts/Base.astro';
   const pill = (s: string) => `<span class="pst ${cls[s] || 'pst-warn'}">${esc(s)}</span>`;
   const ago = (t: string) => { const s = (Date.now() - Date.parse(t.replace(' ', 'T') + 'Z')) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
   let D: any = null, TAB = 'overview', PID = 0;
-  const TABS: [string, string, string][] = [['overview', 'Command', '◎'], ['timeline', 'Timeline', '↗'], ['approvals', 'Approvals', '✓'], ['files', 'Files', '▤'], ['messages', 'Messages', '✉'], ['build', 'Build log', '●'], ['assistant', 'Assistant', '✦'], ['invoices', 'Invoices', '$'], ['settings', 'Settings', '⚙']];
+  const TABS: [string, string, string][] = [['overview', 'Command', '◎'], ['build', 'Build log', '●'], ['approvals', 'Approval room', '✓'], ['timeline', 'Timeline', '↗'], ['messages', 'Messages', '✉'], ['files', 'Files', '▤'], ['assistant', 'Concierge', '✦'], ['mobile', 'Mobile', '▣'], ['invoices', 'Invoices', '$'], ['referrals', 'Referrals', '↗'], ['settings', 'Settings', '⚙']];
   const NAME_RE = /^[\p{L}][\p{L}\p{M}' .\-]*$/u;
   const validName = (v: string) => { const n = v.replace(/\s+/g, ' ').trim(); if (n.length < 2 || n.length > 80 || !NAME_RE.test(n) || (n.match(/\p{L}/gu) || []).length < 2) return ''; if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return ''; return n; };
   const firstName = () => (D.user.name ? D.user.name.split(' ')[0] : D.user.email.split('@')[0]);
@@ -145,11 +147,23 @@ import Base from '../layouts/Base.astro';
     const discovery = blueprintSec();
     if (discovery) h += discovery;
     if (!D.projects.length && !discovery) h += zeroGuide();
-    else if (D.projects.length) h += `<section aria-labelledby="yp"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
+    else if (D.projects.length) {
+      const current = proj();
+      if (current) {
+        const action = nextClientAction({
+          blueprints: D.vt?.blueprints || [], invoices: (D.invoices || []).filter((i: any) => i.project_id === current.id),
+          milestones: current.milestones || [], mobile: D.vt?.mobile?.[current.id], package_type: current.package_type,
+          isMobile: isMobileProject(current, D.vt), unread: (current.messages || []).some((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at),
+          githubRequested: !!current.github_repo, clientGithub: current.client_github,
+        });
+        h += commandView(current, D, esc, ago, usd, action);
+      }
+      h += `<section aria-labelledby="yp" class="mt-8"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
       return `<article class="card !p-5"><div class="flex flex-wrap justify-between gap-3 items-start"><div><div class="ptab">VT-${String(p.id).padStart(4, '0')}</div><h3 class="text-[19px] font-semibold tracking-tight mt-1">${esc(p.name)}</h3></div><div class="flex gap-2 items-center">${livePill(p.id)}${pill(p.status)}</div></div>
       <div class="mt-4"><div class="flex justify-between text-[13px] mut mb-2"><span>${nx ? 'Next: ' + esc(nx.title) + (nx.due ? ' · due ' + esc(nx.due) : '') : 'All milestones complete'}</span><span class="tabular-nums">${p.progress}%</span></div><div class="bar15" role="progressbar" aria-label="Progress" aria-valuenow="${p.progress}" aria-valuemin="0" aria-valuemax="100"><div style="width:${p.progress}%"></div></div></div>${p.warranty_expires_at ? `<p class="mut text-[13px] mt-2">Warranty through ${esc(String(p.warranty_expires_at).slice(0, 10))}</p>` : ''}
       <div class="flex flex-wrap gap-2 mt-4">${pa ? `<button class="btn btn-sig btn-sm" data-go="approvals" data-p="${p.id}">${pa} awaiting approval</button>` : ''}<button class="btn btn-ghost btn-sm" data-go="timeline" data-p="${p.id}">Timeline</button><button class="btn btn-ghost btn-sm" data-go="messages" data-p="${p.id}">Messages</button><button class="btn btn-ghost btn-sm" data-go="files" data-p="${p.id}">Files</button>${p.staging_url ? `<a class="btn btn-ghost btn-sm" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Staging ↗</a>` : ''}</div></article>`; }).join('')}</div></section>`;
     if (open.length) h += `<section class="card !p-5 flex flex-wrap justify-between items-center gap-3"><div><b>${open.length} open invoice${open.length > 1 ? 's' : ''}</b> <span class="mut">· ${usd(open.reduce((a: number, i: any) => a + i.amount, 0))} due</span></div><button class="btn btn-sm" data-go="invoices">View invoices</button></section>`;
+    }
     return h + propsSec();
   }
   const timeline = (p: any) => { const ms = p.milestones || []; if (!ms.length) return empty('No milestones yet', 'Milestones appear once the spec is signed.');
@@ -181,11 +195,14 @@ import Base from '../layouts/Base.astro';
     ${[['invoice', 'Invoices'], ['message', 'Messages'], ['milestone', 'Milestones']].map(([k, l]) => { const r = (D.prefs || []).find((p: any) => p.category === k); return `<label class="flex gap-2 items-center text-[14px]"><input type="checkbox" name="${k}" ${!r || r.email_enabled ? 'checked' : ''} ${DEMO() ? 'disabled' : ''}/> ${l}</label>`; }).join('')}
     ${DEMO() ? '' : '<button class="btn btn-ghost btn-sm mt-2 justify-self-start">Save email settings</button>'}</form>
     <section class="card !p-6 mt-4 max-w-xl"><h2 class="text-[17px] font-semibold">Session</h2><p class="mut text-[14px] mt-1">Signed in as ${esc(D.user.email)}.</p><button class="btn btn-ghost btn-sm mt-4" id="out2">Sign out</button></section>`;
-  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approvals', files: 'Files', messages: 'Messages', build: 'Build log', assistant: 'Assistant' };
+  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approval room', files: 'Files', messages: 'Messages', build: 'Build log', assistant: 'Concierge', mobile: 'Mobile readiness', referrals: 'Referrals' };
   function render() {
     const p = proj(), pend = D.projects.reduce((a: number, x: any) => a + pendingOf(x), 0), open = D.invoices.filter((i: any) => i.status === 'open').length;
-    const badge: Record<string, number> = { approvals: pend, invoices: open };
-    $('pnav').innerHTML = TABS.map(([k, l, ic]) => `<a href="#/${k}${PID ? '/' + PID : ''}" ${TAB === k ? 'aria-current="page"' : ''} data-tab="${k}"><span aria-hidden="true">${ic}</span>${l}${badge[k] ? `<em aria-label="${badge[k]} pending">${badge[k]}</em>` : ''}</a>`).join('');
+    const unread = D.projects.reduce((n: number, x: any) => n + (x.messages || []).filter((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at).length, 0);
+    const badge: Record<string, number> = { approvals: pend, invoices: open, messages: unread };
+    const tabs = TABS.filter(([k]) => k !== 'mobile' || isMobileProject(p, D.vt));
+    const stage = p ? clientStage(p, D.invoices || []) : 'Discovery';
+    $('pnav').innerHTML = `<p class="num px-2 mb-2">Stage · ${esc(stage)}</p>` + tabs.map(([k, l, ic]) => `<a href="#/${k}${PID ? '/' + PID : ''}" ${TAB === k ? 'aria-current="page"' : ''} data-tab="${k}"><span aria-hidden="true">${ic}</span>${l}${badge[k] ? `<em aria-label="${badge[k]} pending">${badge[k]}</em>` : ''}</a>`).join('');
     const perProj = !!TITLES[TAB];
     $('crumb').innerHTML = `<li><a href="#/overview">Portal</a></li>${perProj && p ? `<li><a href="#/overview">${esc(p.name)}</a></li>` : ''}<li aria-current="page">${TABS.find((t) => t[0] === TAB)![1]}</li>`;
     $('pswl').classList.toggle('hidden', !(perProj && D.projects.length > 1)); $('pswl').classList.toggle('flex', perProj && D.projects.length > 1);
@@ -195,11 +212,13 @@ import Base from '../layouts/Base.astro';
     if (TAB === 'overview') h = `<div class="grid gap-8">${overview()}</div>`;
     else if (perProj && !p) h = head(TITLES[TAB], '') + noProj(TAB === 'approvals' ? 'approvals' : TAB);
     else if (TAB === 'timeline') h = head('Timeline', `${esc(p.name)} · ${p.progress}% complete`) + `<div class="card !p-6">${timeline(p)}</div>`;
-    else if (TAB === 'approvals') { const bits = msApprovals(p); const has = (p.deliverables || []).length; h = head('Approvals', 'Review what we shared and approve it, or ask for changes.') + (bits || has ? bits + (has ? delivs(p) : '') : empty('Nothing to approve', 'When a milestone is ready for you, or we share a design for sign-off, it shows up here.')); }
+    else if (TAB === 'approvals') h = head('Approval room', 'Preview, evidence, then your decision.') + approvalRoom(p, D, esc, usd) + ((p.deliverables || []).length ? delivs(p) : '');
     else if (TAB === 'files') h = head('Files', 'Everything shared on this project, both ways.') + files(p);
     else if (TAB === 'messages') h = head('Messages', 'Threaded conversation with the studio. We reply within one business day.') + thread(p);
     else if (TAB === 'build') h = head('Build log', `${esc(p.name)} · plain-English updates from the work in progress`) + buildLogView(p, D.vt, esc, ago) + `<h3 class="text-[17px] font-semibold mt-8 mb-3">Deploys</h3>` + liveView(p);
-    else if (TAB === 'assistant') h = head('Assistant', `${esc(p.name)} · scoped to this project`) + aiView(p);
+    else if (TAB === 'assistant') h = head('Concierge', `${esc(p.name)} · one project, in writing`) + conciergeView(p, creditsLeft());
+    else if (TAB === 'mobile') h = head('Mobile readiness', 'Apple, Google Play, and a bundle id in your name.') + (isMobileProject(p, D.vt) ? mobilePanel(p, D.vt, esc) : empty('Web project', 'Mobile readiness appears only for app projects.'));
+    else if (TAB === 'referrals') h = head('Referrals', referral.note) + referralsView(D.vt, esc, referral.note);
     else if (TAB === 'invoices') h = head('Invoices & payments', 'Deposits, milestone payments and your care plan.') + invoices();
     else h = head('Settings', 'Your profile and session.') + settings();
     $('pv').innerHTML = h; bind(); armPoll();
@@ -277,7 +296,19 @@ import Base from '../layouts/Base.astro';
     document.querySelectorAll<HTMLElement>('[data-msok]').forEach((b) => (b.onclick = withBusy(b, async () => { await post(`/api/milestones/${b.dataset.msok}/approve`); toast('Approved'); await load(); })));
     document.querySelectorAll<HTMLElement>('[data-sub]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/care/${b.dataset.sub}/subscribe`); location.href = j.url; })));
     document.querySelectorAll<HTMLElement>('[data-flink]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/files/${b.dataset.flink}/link`); try { await navigator.clipboard.writeText(j.url); toast('Link copied. It expires in 10 minutes.'); } catch { toast(j.url); } })));
-    document.querySelectorAll<HTMLFormElement>('form.aif').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const message = (f.elements.namedItem('message') as HTMLTextAreaElement).value.trim(); if (!message) { toast('Write a question', 'err'); return; } const box = f.querySelector('.airep') as HTMLElement; withBusy(f.querySelector('button')!, async () => { box.innerHTML = '<div class="skel mb-2"></div><div class="skel mb-2"></div><div class="skel" style="width:60%"></div>'; const j = await post(`/api/projects/${f.dataset.pid}/ai`, { message }); box.textContent = j.answer + (j.draft ? '\n\n' + j.draft : ''); if (j.credits) { const left = f.querySelector('.cred'); if (left) left.textContent = `${Math.max(0, j.credits.limit - j.credits.used)} credits left today`; } })(); }));
+    document.querySelectorAll<HTMLFormElement>('form.aif').forEach((f) => {
+      f.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((c) => c.onclick = () => { (f.elements.namedItem('message') as HTMLTextAreaElement).value = c.dataset.chip || ''; });
+      const draft = f.querySelector('.draft') as HTMLElement;
+      const dbody = f.querySelector('.dbody') as HTMLTextAreaElement;
+      f.querySelector('[data-dropdraft]')?.addEventListener('click', () => draft.classList.add('hidden'));
+      f.querySelector('[data-copydraft]')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(dbody.value); toast('Copied'); } catch { toast(dbody.value); } });
+      f.querySelector('[data-senddraft]')?.addEventListener('click', () => withBusy(f.querySelector('[data-senddraft]') as HTMLElement, async () => { await post(`/api/vt/projects/${f.dataset.pid}/change-requests`, { body: dbody.value, source: 'assistant' }); toast('Sent. Valetrace will reply in writing with any price or date impact.'); draft.classList.add('hidden'); })());
+      f.onsubmit = (e) => { e.preventDefault(); const message = (f.elements.namedItem('message') as HTMLTextAreaElement).value.trim(); if (!message) { toast('Write a question', 'err'); return; } const box = f.querySelector('.airep') as HTMLElement; withBusy(f.querySelector('button.btn-sig')!, async () => { box.innerHTML = '<div class="skel mb-2"></div><div class="skel" style="width:60%"></div>'; const j = await post(`/api/projects/${f.dataset.pid}/ai`, { message }); box.textContent = j.answer || ''; const prov = f.querySelector('.prov'); if (prov) prov.textContent = j.provider || ''; if (j.draft) { dbody.value = j.draft; draft.classList.remove('hidden'); } if (j.credits) { const left = f.querySelector('.cred'); if (left) left.textContent = `${Math.max(0, j.credits.limit - j.credits.used)} credits left today`; } })(); };
+    });
+    document.querySelectorAll<HTMLFormElement>('form.crf').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const body = String(new FormData(f).get('body') || '').trim(); if (!body) return; withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/change-requests`, { body, source: 'manual' }); toast('Change request sent'); await load(); })(); });
+    document.querySelectorAll<HTMLFormElement>('form.mobf').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(f); withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/mobile`, { apple_account: fd.get('apple_account'), play_console: fd.get('play_console'), bundle_id: fd.get('bundle_id') }); toast('Saved'); await load(); })(); });
+    document.getElementById('refget')?.addEventListener('click', async () => { try { const j = await post('/api/vt/referrals/code', {}); const el = document.getElementById('reflink'); if (el) el.textContent = j.link; try { await navigator.clipboard.writeText(j.link); toast('Link copied'); } catch { toast(j.link); } } catch (e: any) { toast(e.message); } });
+    document.querySelectorAll<HTMLCanvasElement>('canvas.vt-qr').forEach(async (c) => { const url = c.dataset.url; if (!url) return; const QR = await import('qrcode'); await QR.toCanvas(c, url, { width: 128, margin: 1, color: { dark: '#111416', light: '#ffffff' } }); });
     const pf = document.getElementById('pf') as HTMLFormElement | null; if (pf && !DEMO()) pf.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(pf); withBusy(pf.querySelector('button')!, async () => { await post('/api/me/prefs', { invoice: !!fd.get('invoice'), message: !!fd.get('message'), milestone: !!fd.get('milestone') }); toast('Email settings saved'); await load(); })(); };
   }
   if (q.get('logout')) { (async () => { await fetch('/api/me').then((r) => r.json()).then((j) => j.csrf && fetch('/api/auth/logout', { method: 'POST', headers: { 'x-csrf': j.csrf } })).catch(() => {}); document.cookie = 'vs_in=; Path=/; Max-Age=0'; location.replace('/portal'); })(); }

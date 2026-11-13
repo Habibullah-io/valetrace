@@ -1,3 +1,4 @@
+/demo /portal?demo=client 302
 /calculator /start 301
 /calculator/ /start 301
 /legal /terms 301

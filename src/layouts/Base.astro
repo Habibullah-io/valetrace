@@ -20,7 +20,7 @@ const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
 const company = [['About', '/about', 'Mission, values and standards'], ['Work', '/#demos', 'Our demos, with fictional sample data'], ['Engagement models', '/engagement-models', 'Fixed price or phased builds'], ['Technologies', '/technologies', 'The stack, by category'], ['Process', '/process', 'Brief through launch, in writing'], ['Contact', '/contact', 'Brief, portal, chat or email']];
-const res = [['Client portal demo', '/portal?demo=client', 'Sample project room, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Only for products we built'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
+const res = [['Sample client room', '/demo', 'Explore a fictional project, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Only for products we built'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
 const year = new Date().getFullYear();
 ---
 <!doctype html>

@@ -1,10 +1,11 @@
 // Database workflows for phases 2–5. New columns are optional until migration 0008 is applied.
-import { notify, clip, STUDIO, setting } from './util.js';
+import { notify, clip, STUDIO, setting, rateLimit } from './util.js';
+import { aiText } from './ai.js';
 import {
   changed, milestonesFor, warrantyDays, finalDue, adminIntent, clientApprove,
   isStagingReview, isLaunchMilestone, launchLocked, estimateRange, creditLimit, clientReply,
-  scrubClientAnswer, CLIENT_MAX_TOKENS, cleanUrl, deploymentFromHook, signFile, verifyFile, publicAnswerPlan,
-  paymentPlanFor, splitAmounts, isMidPaymentMilestone, targetDays, isMobilePlan,
+  scrubClientAnswer, cleanUrl, deploymentFromHook, signFile, verifyFile, publicAnswerPlan,
+  paymentPlanFor, splitAmounts, isMidPaymentMilestone, targetDays, isMobilePlan, groundedSuggestion,
 } from './workflow.js';
 import { launchReadiness, seedMobile, seedQa } from './verify.js';
 import { convertReferral } from './growth.js';
@@ -404,6 +405,10 @@ export async function applyLaunch(env, projectId) {
     if (changed(r)) {
       await notifyOnce(env, `launch:${projectId}`, `Launched: ${proj.name}`, `${proj.name} is live. The bug-fix warranty runs ${days} days from today.`);
       if (proj.staging_url) await recordDeployment(env, { project_id: projectId, preview_url: proj.staging_url, commit_message: 'Launched', status: 'live' });
+      try {
+        const auto = await setting(env, 'autoReview', true);
+        if (auto !== false) await requestReview(env, projectId);
+      } catch { /* review requests stay optional until the reviews table exists */ }
     }
     return { ok: true, warranty_days: days };
   } catch (e) {
@@ -552,6 +557,56 @@ export async function takeCredit(env, userId, limit, today) {
   }
 }
 
+export async function requestReview(env, projectId) {
+  try {
+    const pj = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(projectId).first();
+    if (!pj) return { error: 'Project required', status: 400 };
+    const existing = await env.DB.prepare('SELECT id FROM reviews WHERE project_id=? LIMIT 1').bind(pj.id).first();
+    if (existing) return { ok: true, duplicate: true };
+    await env.DB.prepare('INSERT INTO reviews (project_id, user_id) VALUES (?,?)').bind(pj.id, pj.user_id).run();
+    try { await env.DB.prepare('INSERT INTO notifications (user_id, title, body, href) VALUES (?,?,?,?)').bind(pj.user_id, 'How did we do? Leave a short review', pj.name, '#review').run(); } catch { /* notifications optional */ }
+    let user = null;
+    try { user = await env.DB.prepare('SELECT email FROM users WHERE id=?').bind(pj.user_id).first(); } catch { /* none */ }
+    if (user?.email) await notify(env, 'How did we do?', `Thanks for working with us on ${pj.name}. A two-minute review in your portal would mean a lot.`, user.email);
+    return { ok: true };
+  } catch (e) {
+    if (schemaMissing(e)) return { ok: true, skipped: true };
+    throw e;
+  }
+}
+
+function pullDraft(text) {
+  const src = String(text || '');
+  const mark = src.match(/\[\[draft\]\]([\s\S]*?)\[\[\/draft\]\]/i);
+  if (!mark) return { answer: src.trim(), draft: '' };
+  return { answer: src.replace(mark[0], '').trim(), draft: mark[1].trim().slice(0, 1500) };
+}
+
+export async function sendChangeRequest(env, { userId, projectId, body, source, author }) {
+  const text = clip(body, 4000).trim();
+  if (!text) return { error: 'Write the change', status: 400 };
+  if (!(await projectVisible(env, userId, projectId))) return { error: 'Not found', status: 404 };
+  if (!(await rateLimit(env, `cr:${userId}`, 10, 86400))) return { error: 'Slow down', status: 429 };
+  const who = clip(author || 'Client', 120);
+  const kind = source === 'assistant' ? 'assistant' : 'manual';
+  let messageId = null;
+  try {
+    const msg = await env.DB.prepare('INSERT INTO messages (project_id, author, body) VALUES (?,?,?) RETURNING id').bind(projectId, who, `Change request: ${text}`).first();
+    messageId = msg?.id || null;
+  } catch (e) { if (!schemaMissing(e)) throw e; }
+  let id = null;
+  try {
+    const row = await env.DB.prepare("INSERT INTO change_requests (project_id, user_id, body, source, status, message_id) VALUES (?,?,?,?,'new',?) RETURNING id").bind(projectId, userId, text, kind, messageId).first();
+    id = row?.id || null;
+  } catch (e) {
+    if (schemaMissing(e)) return { error: 'Change requests need migration 0010', status: 501 };
+    throw e;
+  }
+  await audit(env, who, 'change_request.sent', 'project:' + projectId, text.slice(0, 180));
+  await notify(env, 'New change request', `${who} on project ${projectId}:\n\n${text}`);
+  return { ok: true, id };
+}
+
 export async function clientAsk(env, { userId, projectId, message }) {
   const text = clip(message, 2000).trim();
   if (!text) return { error: 'Write a question', status: 400 };
@@ -570,20 +625,48 @@ export async function clientAsk(env, { userId, projectId, message }) {
   try { invoices = (await env.DB.prepare('SELECT label, amount, status FROM invoices WHERE project_id=?').bind(projectId).all()).results; } catch { /* none */ }
   const local = clientReply(text, project, invoices, milestones);
   let answer = local.text;
-  if (!local.draft && env.AI && publicAnswerPlan(text) === 'stream') {
+  let draft = local.draft || '';
+  let provider = 'local';
+  const wantsDraft = /\bdraft\b|change request/i.test(text);
+  let checks = [];
+  let qa = null;
+  let mobile = null;
+  try { checks = (await env.DB.prepare('SELECT kind, status, summary FROM check_results WHERE project_id=? ORDER BY id DESC LIMIT 20').bind(projectId).all()).results; } catch { /* optional */ }
+  try { qa = await env.DB.prepare('SELECT SUM(done) done, COUNT(*) total, SUM(CASE WHEN required=1 AND done=0 THEN 1 ELSE 0 END) open FROM qa_items WHERE project_id=?').bind(projectId).first(); } catch { /* optional */ }
+  try { mobile = await env.DB.prepare('SELECT apple_account, play_console, bundle_id, expo_url, testflight_url FROM mobile_readiness WHERE project_id=?').bind(projectId).first(); } catch { /* optional */ }
+  const latest = {};
+  for (const c of checks) if (!latest[c.kind]) latest[c.kind] = c;
+  const suggestion = groundedSuggestion({
+    milestones, package_type: project.package_type, mobile: mobile || {}, checks: latest,
+    qa: { required_open: Number(qa?.open) || 0 }, isMobile: project.package_type === 'mobile-app' || !!mobile,
+  });
+  if (publicAnswerPlan(text) === 'stream' || wantsDraft) {
+    const grounding = {
+      project: { name: project.name, status: project.status, progress: project.progress, package_type: project.package_type, staging_url: project.staging_url || null, warranty_expires_at: project.warranty_expires_at || null, target_launch_at: project.target_launch_at || null },
+      milestones, invoices, checks: Object.values(latest), qa, mobile, suggestion,
+    };
+    const allowed = new Set((invoices || []).map((i) => String(i.amount)));
+    const sys = `You are the Valetrace project concierge for ONE client project. Use only the JSON below. Explain status, summarise the build log, and point to the single suggestion if present. Never mention other clients. Never promise dates, prices, scope or refunds. Never say you sent, emailed, charged, approved or changed anything. If the client wants a change, write it as a short change request between [[draft]] and [[/draft]] for them to send. Under 120 words.\n${JSON.stringify(grounding).slice(0, 8000)}`;
     try {
-      const sys = `You are the client's project assistant for one Valetrace project. Use only the JSON below. Never mention other clients. Never send email, charge a card, or change records. If you are unsure, say so. Keep it under 120 words.\n${JSON.stringify({ name: project.name, status: project.status, warranty_expires_at: project.warranty_expires_at || null, milestones, invoices }).slice(0, 6000)}`;
-      const r = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: CLIENT_MAX_TOKENS, temperature: 0.2 });
-      const t = (r && (r.response ?? r.result?.response)) || '';
-      if (t) answer = scrubClientAnswer(String(t), local.text);
+      const r = await aiText(env, { system: sys, messages: [{ role: 'user', content: text }], max: 400 });
+      if (r.text) {
+        provider = r.provider;
+        const pulled = pullDraft(r.text);
+        let next = scrubClientAnswer(pulled.answer, local.text);
+        const dollars = String(next).match(/\$[\d,]+/g) || [];
+        if (dollars.some((d) => !allowed.has(d.replace(/[$,]/g, '')))) next = local.text;
+        if (next) answer = next;
+        if (pulled.draft) draft = pulled.draft;
+      }
     } catch { answer = local.text; }
   }
-  const stored = (local.draft ? `${local.text}\n${local.draft}` : answer).slice(0, 4000);
+  if (!draft && local.draft) draft = local.draft;
+  const stored = (draft ? `${answer}\n${draft}` : answer).slice(0, 4000);
   try {
     await env.DB.prepare('INSERT INTO ai_messages (client_id, project_id, role, body) VALUES (?,?,?,?)').bind(userId, projectId, 'user', text).run();
     await env.DB.prepare('INSERT INTO ai_messages (client_id, project_id, role, body) VALUES (?,?,?,?)').bind(userId, projectId, 'assistant', stored).run();
   } catch { /* table missing */ }
-  return { ok: true, answer, draft: local.draft || null, sent: false, credits: gate };
+  return { ok: true, answer, draft: draft || null, sent: false, credits: gate, provider };
 }
 
 export async function saveTyping(env, projectId, actor) {
