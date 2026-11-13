@@ -1,16 +1,10 @@
 import { json, clip, bizTz, tzOffsetMin, localDay, STUDIO_AUTHORS } from './util.js';
 import { adminWriteRefusal, clampFunnel } from './workflow.js';
+import { llm } from './ai.js';
 const bad = (e, s = 400) => json({ ok: false, error: e }, s);
 const int = (v) => Number.parseInt(v, 10) || 0;
 const all = (env, s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
 const one = (env, s, ...b) => env.DB.prepare(s).bind(...b).first();
-const BIG = '@cf/meta/llama-3.3-70b-instruct-fp8-fast', SMALL = '@cf/meta/llama-3.1-8b-instruct-fast';
-async function llm(env, messages, max = 700, temperature = 0.3) {
-  for (const model of [BIG, SMALL]) {
-    try { const r = await env.AI.run(model, { messages, max_tokens: max, temperature }); const t = (r && (r.response ?? r.result?.response)) || ''; if (t) return typeof t === 'string' ? t : JSON.stringify(t); } catch (e) { /* fall through */ }
-  }
-  return '';
-}
 const days = (d) => Math.min(365, Math.max(1, int(d) || 7));
 
 // ---------- read-only tools for the admin assistant (fixed, parameterised SELECTs only) ----------

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { aiText, llm } from '../functions/_lib/ai.js';
 import {
   blueprintMilestoneTitles, blueprintToScope, checkKindFromName, ciFromConclusion, cleanCommitSummary,
   groundedSuggestion, isMidPaymentMilestone, isMobilePlan, isNoiseCommit, isRefCode, maskEmail, newRefCode,
@@ -168,4 +169,30 @@ test('blueprint text, payment splits, and client prompts are pure', () => {
   const code = newRefCode('aabbccddeeff0011');
   assert.equal(isRefCode(code), true);
   assert.equal(/[01OI]/.test(code), false);
+});
+
+test('aiText falls through providers and never throws', async () => {
+  const prev = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('anthropic')) return { ok: false, status: 500, json: async () => ({}) };
+    if (u.includes('openai')) return { ok: true, json: async () => ({ choices: [{ message: { content: 'from openai' } }] }) };
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+  try {
+    const paid = { ANTHROPIC_API_KEY: 'a', ANTHROPIC_MODEL: 'claude', OPENAI_API_KEY: 'b', OPENAI_MODEL: 'gpt' };
+    const r = await aiText(paid, { system: 'Be brief', messages: [{ role: 'user', content: 'hi' }] });
+    assert.equal(r.provider, 'openai');
+    assert.equal(r.text, 'from openai');
+    globalThis.fetch = async () => { throw new Error('down'); };
+    const env = { AI: { run: async (model) => { if (String(model).includes('70b')) throw new Error('big down'); return { response: 'from workers' }; } } };
+    const w = await aiText(env, { messages: [{ role: 'user', content: 'hi' }] });
+    assert.equal(w.provider, 'workers');
+    assert.equal(w.text, 'from workers');
+    assert.equal(await llm(env, [{ role: 'user', content: 'hi' }]), 'from workers');
+    const none = await aiText({}, { messages: [{ role: 'user', content: 'hi' }] });
+    assert.deepEqual(none, { text: '', provider: 'none' });
+  } finally {
+    globalThis.fetch = prev;
+  }
 });
