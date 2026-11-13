@@ -1,10 +1,13 @@
 // Database workflows for phases 2–5. New columns are optional until migration 0008 is applied.
-import { notify, clip, STUDIO } from './util.js';
+import { notify, clip, STUDIO, setting } from './util.js';
 import {
-  changed, milestonesFor, warrantyDays, depositAmount, finalDue, adminIntent, clientApprove,
+  changed, milestonesFor, warrantyDays, finalDue, adminIntent, clientApprove,
   isStagingReview, isLaunchMilestone, launchLocked, estimateRange, creditLimit, clientReply,
   scrubClientAnswer, CLIENT_MAX_TOKENS, cleanUrl, deploymentFromHook, signFile, verifyFile, publicAnswerPlan,
+  paymentPlanFor, splitAmounts, isMidPaymentMilestone, targetDays, isMobilePlan,
 } from './workflow.js';
+import { seedMobile, seedQa } from './verify.js';
+import { convertReferral } from './growth.js';
 
 export async function audit(env, actor, action, target, detail) {
   try {
@@ -61,56 +64,201 @@ async function emailClient(env, userId, category, key, subject, text, to) {
   return notifyOnce(env, key, subject, text, to);
 }
 
+const schemaMissing = (e) => /no such (column|table)|has no column|no column named/i.test(String(e?.message || e));
+const uniqueHit = (e) => /UNIQUE/i.test(String(e?.message || e));
+const DEFAULT_PLANS = { threshold: 3000, two: [50, 50], three: [40, 30, 30] }; // VT-CONFIRM matches site.ts paymentPlans
+
+async function plansFor(env, opts) {
+  if (opts.plans) return opts.plans;
+  const saved = await setting(env, 'payplan', null);
+  if (saved && Array.isArray(saved.two) && Array.isArray(saved.three)) return saved;
+  return DEFAULT_PLANS;
+}
+
+async function projectForProposal(env, proposalId) {
+  try {
+    return { row: await env.DB.prepare('SELECT id, provisioned_at FROM projects WHERE proposal_id=?').bind(proposalId).first(), rich: true };
+  } catch (e) {
+    if (!schemaMissing(e)) throw e;
+    return { row: await env.DB.prepare('SELECT id FROM projects WHERE proposal_id=?').bind(proposalId).first(), rich: false };
+  }
+}
+const alreadyLive = (found) => !!(found?.row && (!found.rich || found.row.provisioned_at));
+
+async function claimProposal(env, id) {
+  try {
+    return await env.DB.prepare("UPDATE proposals SET status='accepted', accepted_at=COALESCE(accepted_at,CURRENT_TIMESTAMP), locked=1 WHERE id=? AND status IN ('sent','client_approved')").bind(id).run();
+  } catch (e) {
+    if (!schemaMissing(e)) throw e;
+    return await env.DB.prepare("UPDATE proposals SET status='accepted', accepted_at=CURRENT_TIMESTAMP WHERE id=? AND status='sent'").bind(id).run();
+  }
+}
+
+async function insertProject(env, pr, userId, planName, launchDays) {
+  const days = pr.warranty_days || warrantyDays(pr.package_type);
+  const attempts = [
+    ['INSERT INTO projects (user_id,proposal_id,name,package_type,warranty_days,payment_plan,target_launch_at) VALUES (?,?,?,?,?,?, CASE WHEN ?=0 THEN NULL ELSE date(\'now\', \'+\' || ? || \' days\') END) RETURNING id', [userId, pr.id, pr.title, pr.package_type || null, days, planName, launchDays, launchDays]],
+    ['INSERT INTO projects (user_id,proposal_id,name,package_type,warranty_days) VALUES (?,?,?,?,?) RETURNING id', [userId, pr.id, pr.title, pr.package_type || null, days]],
+    ['INSERT INTO projects (user_id,proposal_id,name) VALUES (?,?,?) RETURNING id', [userId, pr.id, pr.title]],
+  ];
+  let last;
+  for (const [sql, args] of attempts) {
+    try { return await env.DB.prepare(sql).bind(...args).first(); }
+    catch (e) {
+      last = e;
+      if (uniqueHit(e)) {
+        const existing = await env.DB.prepare('SELECT id FROM projects WHERE proposal_id=?').bind(pr.id).first();
+        if (existing) return existing;
+      }
+      if (!schemaMissing(e) && !uniqueHit(e)) throw e;
+    }
+  }
+  throw last;
+}
+
+async function seedWorkspace(env, pr, projectId, userId, email, legacy, depAmt, pct) {
+  const titles = milestonesFor(pr.package_type, pr.milestones_json);
+  const nMs = await env.DB.prepare('SELECT COUNT(*) n FROM milestones WHERE project_id=?').bind(projectId).first();
+  const label = `Deposit (${pct}%) — ${pr.title}`;
+  let deposit = null;
+  try { deposit = await env.DB.prepare("SELECT id FROM invoices WHERE project_id=? AND kind='deposit'").bind(projectId).first(); }
+  catch (e) { if (!schemaMissing(e)) throw e; deposit = await env.DB.prepare("SELECT id FROM invoices WHERE project_id=? AND label LIKE 'Deposit (%'").bind(projectId).first(); }
+  const msgs = await env.DB.prepare('SELECT COUNT(*) n FROM messages WHERE project_id=?').bind(projectId).first();
+  const welcome = legacy
+    ? 'Thanks for accepting the proposal. Your deposit invoice is ready. Once it is paid we start the written spec.'
+    : 'Your Blueprint is signed by both sides and your workspace is ready. Pay the deposit to start; you will see every commit in Build log.';
+  const statements = [];
+  if (!Number(nMs?.n)) statements.push(...titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done,state) VALUES (?,?,?,0,?)').bind(projectId, t, i, 'pending')));
+  statements.push(env.DB.prepare('INSERT OR IGNORE INTO project_members (project_id, user_id, role) VALUES (?,?,?)').bind(projectId, userId, 'owner'));
+  if (!deposit) statements.push(env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount,kind) VALUES (?,?,?,?,?)').bind(userId, projectId, label, depAmt, 'deposit'));
+  if (!Number(msgs?.n)) statements.push(env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(projectId, STUDIO, welcome));
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,'accepted')").bind(pr.id, pr.version || 1, pr.title, pr.scope || '', pr.amount, pct, pr.timeline || ''));
+  statements.push(env.DB.prepare("INSERT INTO approvals (project_id, proposal_id, version, what, user_id, actor) SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM approvals WHERE project_id=? AND what='workspace_provisioned')").bind(projectId, pr.id, pr.version || 1, 'workspace_provisioned', userId, email || 'studio', projectId));
+  const runSeq = async (list) => { for (const s of list) await s.run(); };
+  try {
+    if (statements.length && env.DB.batch) await env.DB.batch(statements);
+    else await runSeq(statements);
+  } catch (e) {
+    if (!schemaMissing(e)) throw e;
+    const rich = titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done,state) VALUES (?,?,?,0,?)').bind(projectId, t, i, 'pending'));
+    if (!Number(nMs?.n)) {
+      try {
+        if (env.DB.batch) await env.DB.batch(rich);
+        else await runSeq(rich);
+      } catch (err) {
+        if (!schemaMissing(err)) throw err;
+        const plain = titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done) VALUES (?,?,?,0)').bind(projectId, t, i));
+        if (env.DB.batch) await env.DB.batch(plain);
+        else await runSeq(plain);
+      }
+    }
+    if (!deposit) {
+      try { await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount,kind) VALUES (?,?,?,?,?)').bind(userId, projectId, label, depAmt, 'deposit').run(); }
+      catch (err) {
+        if (!schemaMissing(err)) throw err;
+        await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(userId, projectId, label, depAmt).run();
+      }
+    }
+    if (!Number(msgs?.n)) await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(projectId, STUDIO, welcome).run();
+    try { await env.DB.prepare("INSERT OR IGNORE INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,'accepted')").bind(pr.id, pr.version || 1, pr.title, pr.scope || '', pr.amount, pct, pr.timeline || '').run(); } catch (err) { if (!schemaMissing(err)) throw err; }
+    try { await env.DB.prepare('INSERT OR IGNORE INTO project_members (project_id, user_id, role) VALUES (?,?,?)').bind(projectId, userId, 'owner').run(); } catch (err) { if (!schemaMissing(err)) throw err; }
+    await recordApproval(env, { project_id: projectId, proposal_id: pr.id, version: pr.version || 1, what: 'workspace_provisioned', user_id: userId, actor: email || 'studio' });
+  }
+}
+
+export async function provisionWorkspace(env, proposalId, opts = {}) {
+  const pr = await env.DB.prepare('SELECT * FROM proposals WHERE id=?').bind(proposalId).first();
+  if (!pr) return { error: 'Not found', status: 404 };
+  const userId = opts.userId || pr.user_id;
+  const email = opts.email || '';
+  const legacy = !!opts.legacy || pr.kind === 'proposal' || !pr.kind;
+  if (!legacy && pr.kind === 'blueprint') {
+    if (!pr.client_approved_at || !pr.admin_locked_at) return { error: 'Waiting for both sign-offs', status: 409 };
+    try {
+      const n = await env.DB.prepare("SELECT COUNT(DISTINCT what) c FROM approvals WHERE proposal_id=? AND version=? AND what IN ('blueprint_client_approved','blueprint_admin_locked')").bind(pr.id, pr.version || 1).first();
+      if (Number(n?.c) !== 2) return { error: 'Waiting for both sign-offs', status: 409 };
+    } catch (e) { if (!schemaMissing(e)) throw e; }
+  }
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+  let found = await projectForProposal(env, pr.id);
+  if (alreadyLive(found)) return { ok: true, project_id: found.row.id, duplicate: true };
+  if (found.row) {
+    for (let i = 0; i < 8; i++) {
+      await pause();
+      found = await projectForProposal(env, pr.id);
+      if (alreadyLive(found)) return { ok: true, project_id: found.row.id, duplicate: true };
+    }
+  }
+  let projectId = found.row?.id || null;
+  if (!projectId) {
+    const upd = await claimProposal(env, pr.id);
+    if (!changed(upd)) {
+      found = await projectForProposal(env, pr.id);
+      if (alreadyLive(found)) return { ok: true, project_id: found.row.id, duplicate: true };
+      if (found.row && !alreadyLive(found)) {
+        for (let i = 0; i < 8; i++) {
+          await pause();
+          found = await projectForProposal(env, pr.id);
+          if (alreadyLive(found)) return { ok: true, project_id: found.row.id, duplicate: true };
+        }
+      }
+      if (found.row) projectId = found.row.id;
+      else {
+        const cur = await env.DB.prepare('SELECT status FROM proposals WHERE id=?').bind(pr.id).first();
+        if (cur?.status === 'accepted') {
+          for (let i = 0; i < 8 && !projectId; i++) {
+            await pause();
+            found = await projectForProposal(env, pr.id);
+            if (alreadyLive(found)) return { ok: true, project_id: found.row.id, duplicate: true };
+            if (found.row) projectId = found.row.id;
+          }
+        } else return { error: 'Already ' + (cur?.status || 'decided'), status: 400 };
+      }
+    }
+  }
+  const plans = await plansFor(env, opts);
+  const plan = paymentPlanFor(pr.amount, plans);
+  const pct = plan.parts[0]?.pct || Number(pr.deposit_pct) || 50;
+  const depAmt = splitAmounts(pr.amount, plan.parts)[0] || 0;
+  try { await env.DB.prepare('UPDATE proposals SET deposit_pct=? WHERE id=?').bind(pct, pr.id).run(); } catch (e) { if (!schemaMissing(e)) throw e; }
+  try { await env.DB.prepare('UPDATE proposals SET payment_plan=? WHERE id=?').bind(plan.plan, pr.id).run(); } catch (e) { if (!schemaMissing(e)) throw e; }
+  let blueprint = null;
+  try { blueprint = pr.blueprint_json ? JSON.parse(pr.blueprint_json) : null; } catch { blueprint = null; }
+  const launchDays = targetDays(blueprint);
+  if (!projectId) {
+    const again = await projectForProposal(env, pr.id);
+    if (again.row) projectId = again.row.id;
+    else projectId = (await insertProject(env, pr, userId, plan.plan, launchDays)).id;
+  }
+  await seedWorkspace(env, pr, projectId, userId, email, legacy, depAmt, pct);
+  try {
+    await env.DB.prepare('UPDATE projects SET payment_plan=?, payment_split=? WHERE id=?').bind(plan.plan, JSON.stringify(plan.parts.map((p) => p.pct)), projectId).run();
+  } catch (e) { if (!schemaMissing(e)) throw e; }
+  let platforms = blueprint?.platforms || [];
+  if (isMobilePlan(pr.package_type, platforms)) await seedMobile(env, projectId);
+  await seedQa(env, projectId, pr.package_type, platforms);
+  try { await env.DB.prepare("UPDATE leads SET stage='accepted', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, email).run(); } catch { /* leads table is unchanged */ }
+  await audit(env, email || opts.actor || 'system', 'proposal.accept', 'proposal:' + pr.id, pr.title);
+  await notifyOnce(env, `accept:${pr.id}`, `Proposal accepted: ${pr.title}`, `${email || 'A client'} accepted "${pr.title}" ($${pr.amount}).`);
+  await notifyUser(env, userId, 'Project started', pr.title, '#/timeline/' + projectId, `accept-note:${pr.id}`);
+  try { await convertReferral(env, email, projectId); } catch (e) { if (!schemaMissing(e)) throw e; }
+  try { await env.DB.prepare('UPDATE projects SET provisioned_at=CURRENT_TIMESTAMP WHERE id=? AND provisioned_at IS NULL').bind(projectId).run(); }
+  catch (e) { if (!schemaMissing(e)) throw e; }
+  try {
+    const mod = await import('./buildlog.js');
+    const job = Promise.resolve(mod.provisionRepo(env, projectId, opts.origin)).catch(() => {});
+    if (typeof opts.waitUntil === 'function') opts.waitUntil(job);
+    else await job;
+  } catch (e) {
+    if (e?.code !== 'ERR_MODULE_NOT_FOUND' && !/Cannot find module|buildlog/i.test(String(e?.message || e))) { /* repo provisioning stays optional */ }
+  }
+  return { ok: true, project_id: projectId };
+}
+
 export async function acceptProposal(env, { userId, email, proposalId }) {
   const pr = await env.DB.prepare('SELECT * FROM proposals WHERE id=? AND user_id=?').bind(proposalId, userId).first();
   if (!pr) return { error: 'Not found', status: 404 };
-  const existing = await env.DB.prepare('SELECT id FROM projects WHERE proposal_id=?').bind(pr.id).first();
-  if (existing) return { ok: true, project_id: existing.id, duplicate: true };
-  const upd = await env.DB.prepare("UPDATE proposals SET status='accepted', accepted_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='sent'").bind(pr.id, userId).run();
-  if (!changed(upd)) {
-    const again = await env.DB.prepare('SELECT id FROM projects WHERE proposal_id=?').bind(pr.id).first();
-    if (again) return { ok: true, project_id: again.id, duplicate: true };
-    const cur = await env.DB.prepare('SELECT status FROM proposals WHERE id=?').bind(pr.id).first();
-    if (cur?.status === 'accepted') return { ok: true, duplicate: true };
-    return { error: 'Already ' + (cur?.status || 'decided'), status: 400 };
-  }
-  const titles = milestonesFor(pr.package_type, pr.milestones_json);
-  const days = pr.warranty_days || warrantyDays(pr.package_type);
-  let pj;
-  try {
-    pj = await env.DB.prepare('INSERT INTO projects (user_id,proposal_id,name,package_type,warranty_days) VALUES (?,?,?,?,?) RETURNING id').bind(userId, pr.id, pr.title, pr.package_type || null, days).first();
-  } catch (e) {
-    if (!/no such column/i.test(String(e && e.message || e))) throw e;
-    pj = await env.DB.prepare('INSERT INTO projects (user_id,proposal_id,name) VALUES (?,?,?) RETURNING id').bind(userId, pr.id, pr.title).first();
-  }
-  const rich = titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done,state) VALUES (?,?,?,0,?)').bind(pj.id, t, i, 'pending'));
-  try {
-    if (env.DB.batch) await env.DB.batch(rich);
-    else for (const s of rich) await s.run();
-  } catch (e) {
-    if (!/no such column/i.test(String(e && e.message || e))) throw e;
-    const plain = titles.map((t, i) => env.DB.prepare('INSERT INTO milestones (project_id,title,ord,done) VALUES (?,?,?,0)').bind(pj.id, t, i));
-    if (env.DB.batch) await env.DB.batch(plain);
-    else for (const s of plain) await s.run();
-  }
-  const dep = depositAmount(pr.amount, pr.deposit_pct);
-  const label = `Deposit (${pr.deposit_pct || 50}%) — ${pr.title}`;
-  try {
-    await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount,kind) VALUES (?,?,?,?,?)').bind(userId, pj.id, label, dep, 'deposit').run();
-  } catch (e) {
-    if (!/no such column/i.test(String(e && e.message || e))) throw e;
-    await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(userId, pj.id, label, dep).run();
-  }
-  await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pj.id, STUDIO, 'Thanks for accepting the proposal. Your deposit invoice is ready. Once it is paid we start the written spec.').run();
-  try { await env.DB.prepare("UPDATE leads SET stage='accepted', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, email).run(); } catch { /* leads table is unchanged */ }
-  try { await env.DB.prepare('UPDATE proposals SET locked=1 WHERE id=?').bind(pr.id).run(); } catch { /* column arrives with migration 0009 */ }
-  try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(pr.id, pr.version || 1, pr.title, pr.scope || '', pr.amount, pr.deposit_pct, pr.timeline || '', 'accepted').run(); } catch { /* table arrives with migration 0009 */ }
-  try { await env.DB.prepare('INSERT INTO project_members (project_id, user_id, role) VALUES (?,?,?)').bind(pj.id, userId, 'owner').run(); } catch { /* table arrives with migration 0009 */ }
-  await recordApproval(env, { project_id: pj.id, proposal_id: pr.id, version: pr.version || 1, what: 'proposal accepted', user_id: userId, actor: email });
-  await audit(env, email, 'proposal.accept', 'proposal:' + pr.id, pr.title);
-  await notifyOnce(env, `accept:${pr.id}`, `Proposal accepted: ${pr.title}`, `${email} accepted "${pr.title}" ($${pr.amount}).`);
-  await notifyUser(env, userId, 'Project started', pr.title, '#/timeline/' + pj.id, `accept-note:${pr.id}`);
-  return { ok: true, project_id: pj.id };
+  return provisionWorkspace(env, proposalId, { legacy: true, userId, email });
 }
 
 export async function markInvoicePaid(env, { invoiceId, sessionId }) {
@@ -120,7 +268,7 @@ export async function markInvoicePaid(env, { invoiceId, sessionId }) {
   const inv = await env.DB.prepare('SELECT amount, kind, label, user_id FROM invoices WHERE id=?').bind(invoiceId).first();
   await recordPayment(env, invoiceId, inv?.amount || 0, 'stripe', sessionId);
   await audit(env, 'stripe', 'invoice.paid', 'invoice:' + invoiceId, sessionId);
-  if (inv) {
+  if (inv && inv.kind !== 'mid') {
     const stage = (inv.kind === 'final' || /final/i.test(inv.label || '')) ? 'final_paid' : 'deposit_paid';
     try { await env.DB.prepare("UPDATE leads SET stage=? WHERE email=(SELECT email FROM users WHERE id=?) AND stage!='lost'").bind(stage, inv.user_id).run(); } catch { /* stage names are unconstrained */ }
   }
@@ -180,6 +328,32 @@ async function unlockLaunch(env, projectId) {
   } catch { /* state column missing */ }
 }
 
+export async function issueMidInvoice(env, projectId) {
+  const proj = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(projectId).first();
+  if (!proj?.proposal_id || proj.payment_plan !== 'three') return null;
+  let existing = null;
+  try { existing = await env.DB.prepare("SELECT id FROM invoices WHERE project_id=? AND kind='mid'").bind(projectId).first(); }
+  catch (e) { if (!schemaMissing(e)) throw e; return null; }
+  if (existing) return existing.id;
+  const pr = await env.DB.prepare('SELECT * FROM proposals WHERE id=?').bind(proj.proposal_id).first();
+  if (!pr) return null;
+  let pcts = [];
+  try { pcts = JSON.parse(proj.payment_split || '[]'); } catch { pcts = []; }
+  const parts = (Array.isArray(pcts) ? pcts : []).map((pct, i) => ({ pct: Number(pct) || 0 }));
+  if (parts.length < 2) return null;
+  const due = splitAmounts(pr.amount, parts)[1] || 0;
+  if (due <= 0) return null;
+  const label = `Mid-build (${parts[1].pct}%) — ${pr.title}`;
+  try {
+    const row = await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount,kind) VALUES (?,?,?,?,?) RETURNING id').bind(proj.user_id, projectId, label, due, 'mid').first();
+    await notifyUser(env, proj.user_id, 'Mid-build invoice ready', `${label}: $${due}`, '#/invoices', `mid-note:${projectId}`);
+    return row?.id || null;
+  } catch (e) {
+    if (schemaMissing(e)) return null;
+    throw e;
+  }
+}
+
 export async function createFinalInvoice(env, projectId) {
   const proj = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(projectId).first();
   if (!proj?.proposal_id) return null;
@@ -192,8 +366,19 @@ export async function createFinalInvoice(env, projectId) {
     existing = await env.DB.prepare("SELECT id FROM invoices WHERE project_id=? AND label LIKE 'Final — %'").bind(projectId).first();
   }
   if (existing) return existing.id;
-  const paid = await env.DB.prepare("SELECT COALESCE(SUM(amount),0) s FROM invoices WHERE project_id=? AND status='paid'").bind(projectId).first();
-  const due = finalDue(pr.amount, paid?.s || 0);
+  let due;
+  if (proj.payment_plan === 'three') {
+    let issued = { s: 0 };
+    try { issued = await env.DB.prepare("SELECT COALESCE(SUM(amount),0) s FROM invoices WHERE project_id=? AND status!='void' AND kind IN ('deposit','mid')").bind(projectId).first(); }
+    catch (e) {
+      if (!schemaMissing(e)) throw e;
+      issued = await env.DB.prepare("SELECT COALESCE(SUM(amount),0) s FROM invoices WHERE project_id=? AND status='paid'").bind(projectId).first();
+    }
+    due = Math.max(0, Math.round(pr.amount || 0) - Math.round(issued?.s || 0));
+  } else {
+    const paid = await env.DB.prepare("SELECT COALESCE(SUM(amount),0) s FROM invoices WHERE project_id=? AND status='paid'").bind(projectId).first();
+    due = finalDue(pr.amount, paid?.s || 0);
+  }
   if (due <= 0) return null;
   const label = `Final — ${pr.title}`;
   let row;
@@ -231,6 +416,9 @@ export async function applyLaunch(env, projectId) {
 
 async function afterApproved(env, ms, byAdmin, actor) {
   await recordApproval(env, { project_id: ms.project_id, version: 1, what: ms.title, actor: actor || (byAdmin ? 'studio' : 'client') });
+  if (isMidPaymentMilestone(ms.title)) {
+    try { await issueMidInvoice(env, ms.project_id); } catch (e) { if (!schemaMissing(e)) throw e; }
+  }
   if (isStagingReview(ms.title)) {
     await unlockLaunch(env, ms.project_id);
     await createFinalInvoice(env, ms.project_id);

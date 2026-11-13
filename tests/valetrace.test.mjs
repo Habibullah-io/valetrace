@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { aiText, llm } from '../functions/_lib/ai.js';
+import { adminLockBlueprint, clientApproveBlueprint, createBlueprint, reviseBlueprint, sendBlueprint } from '../functions/_lib/blueprint.js';
+import { acceptProposal, advanceMilestone, clientApproveMilestone, provisionWorkspace } from '../functions/_lib/phases.js';
 import {
   blueprintMilestoneTitles, blueprintToScope, checkKindFromName, ciFromConclusion, cleanCommitSummary,
   groundedSuggestion, isMidPaymentMilestone, isMobilePlan, isNoiseCommit, isRefCode, maskEmail, newRefCode,
@@ -195,4 +197,100 @@ test('aiText falls through providers and never throws', async () => {
   } finally {
     globalThis.fetch = prev;
   }
+});
+
+async function sendDraft(env, amount, title) {
+  const made = await createBlueprint(env, {
+    email: 'ada@example.com', name: 'Ada Lovelace', title, package_type: amount >= 3000 ? 'mvp' : 'launch-site',
+    amount, timeline: '3 weeks', blueprint: { summary: title, goals: ['Ship it'] },
+  }, { plans: PLANS });
+  assert.equal(made.ok, true, made.error);
+  const sent = await sendBlueprint(env, made.id, { origin: 'https://valetrace.com' });
+  assert.equal(sent.ok, true, sent.error);
+  return made.id;
+}
+
+test('both blueprint sign-offs create one workspace, in either order', async () => {
+  const { db, env } = makeEnv();
+  const id = await sendDraft(env, 1000, 'Clinic');
+  const onlyClient = await clientApproveBlueprint(env, { userId: 1, email: 'ada@example.com', proposalId: id, version: 1, plans: PLANS });
+  assert.equal(onlyClient.state, 'client_approved');
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM projects').get().n), 0);
+  const locked = await adminLockBlueprint(env, id, { plans: PLANS });
+  assert.equal(locked.state, 'provisioned', locked.error);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM projects').get().n), 1);
+  assert.equal(Number(db.prepare("SELECT COUNT(*) n FROM invoices WHERE kind='deposit'").get().n), 1);
+  assert.equal(Number(db.prepare('SELECT amount FROM invoices').get().amount), 500);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM messages').get().n), 1);
+  const again = await provisionWorkspace(env, id, { plans: PLANS, email: 'ada@example.com' });
+  assert.equal(again.duplicate, true);
+
+  const second = makeEnv();
+  const id2 = await sendDraft(second.env, 1000, 'Cafe');
+  const lockFirst = await adminLockBlueprint(second.env, id2, { plans: PLANS });
+  assert.equal(lockFirst.state, 'admin_locked');
+  assert.equal(Number(second.db.prepare('SELECT COUNT(*) n FROM projects').get().n), 0);
+  const approved = await clientApproveBlueprint(second.env, { userId: 1, email: 'ada@example.com', proposalId: id2, version: 1, plans: PLANS });
+  assert.equal(approved.state, 'provisioned', approved.error);
+  assert.equal(Number(second.db.prepare('SELECT COUNT(*) n FROM projects').get().n), 1);
+  const repeat = await clientApproveBlueprint(second.env, { userId: 1, email: 'ada@example.com', proposalId: id2, version: 1, plans: PLANS });
+  assert.equal(repeat.duplicate, true);
+  assert.equal(Number(second.db.prepare('SELECT COUNT(*) n FROM projects').get().n), 1);
+});
+
+test('an old blueprint version cannot be approved after a revision', async () => {
+  const { env } = makeEnv();
+  const id = await sendDraft(env, 1000, 'Clinic');
+  const rev = await reviseBlueprint(env, id, { title: 'Clinic v2', amount: 1100, blueprint: { summary: 'Revised clinic' } }, { plans: PLANS });
+  assert.equal(rev.version, 2);
+  const old = await clientApproveBlueprint(env, { userId: 1, email: 'ada@example.com', proposalId: id, version: 1, plans: PLANS });
+  assert.equal(old.status, 409);
+});
+
+test('provisionWorkspace resumes a project that crashed before it was marked ready', async () => {
+  const { db, env } = makeEnv();
+  db.prepare("INSERT INTO users (id, email) VALUES (7, 'ada@example.com')").run();
+  db.prepare("INSERT INTO proposals (id, user_id, title, amount, deposit_pct, status, package_type, kind) VALUES (5, 7, 'Launch', 1000, 50, 'accepted', 'launch-site', 'proposal')").run();
+  db.prepare("INSERT INTO projects (user_id, proposal_id, name, package_type) VALUES (7, 5, 'Launch', 'launch-site')").run();
+  const first = await provisionWorkspace(env, 5, { legacy: true, userId: 7, email: 'ada@example.com', plans: PLANS });
+  assert.equal(first.ok, true, first.error);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM projects').get().n), 1);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM milestones').get().n), 5);
+  assert.equal(Number(db.prepare("SELECT COUNT(*) n FROM invoices WHERE kind='deposit'").get().n), 1);
+  const second = await provisionWorkspace(env, 5, { legacy: true, userId: 7, email: 'ada@example.com', plans: PLANS });
+  assert.equal(second.duplicate, true);
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM milestones').get().n), 5);
+  assert.equal(Number(db.prepare("SELECT COUNT(*) n FROM invoices").get().n), 1);
+});
+
+test('three-part projects bill a mid invoice once and a final for the remainder', async () => {
+  const { db, env } = makeEnv();
+  const id = await sendDraft(env, 3000, 'Product');
+  await clientApproveBlueprint(env, { userId: 1, email: 'ada@example.com', proposalId: id, version: 1, plans: PLANS });
+  const made = await adminLockBlueprint(env, id, { plans: PLANS });
+  assert.equal(made.state, 'provisioned', made.error);
+  const project = db.prepare('SELECT id, payment_plan, payment_split FROM projects').get();
+  assert.equal(project.payment_plan, 'three');
+  assert.equal(project.payment_split, '[40,30,30]');
+  assert.equal(Number(db.prepare("SELECT amount FROM invoices WHERE kind='deposit'").get().amount), 1200);
+  const build = db.prepare("SELECT id FROM milestones WHERE title='Build'").get();
+  await advanceMilestone(env, build.id, true);
+  await advanceMilestone(env, build.id, true);
+  assert.equal(Number(db.prepare("SELECT COUNT(*) n FROM invoices WHERE kind='mid'").get().n), 1);
+  assert.equal(Number(db.prepare("SELECT amount FROM invoices WHERE kind='mid'").get().amount), 900);
+  const staging = db.prepare("SELECT id FROM milestones WHERE title='Staging review'").get();
+  await advanceMilestone(env, staging.id, true);
+  await advanceMilestone(env, staging.id, true);
+  const approved = await clientApproveMilestone(env, 1, staging.id);
+  assert.equal(approved.state, 'approved', approved.error);
+  assert.equal(Number(db.prepare("SELECT amount FROM invoices WHERE kind='final'").get().amount), 900);
+});
+
+test('a draft blueprint does not notify, and sending it does', () => {
+  const { db } = makeEnv();
+  db.prepare("INSERT INTO users (id, email) VALUES (3, 'a@b.co')").run();
+  db.prepare("INSERT INTO proposals (user_id, title, amount, status, kind) VALUES (3, 'Quiet', 400, 'draft', 'blueprint')").run();
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM notifications').get().n), 0);
+  db.prepare("UPDATE proposals SET status='sent' WHERE status='draft'").run();
+  assert.equal(Number(db.prepare('SELECT COUNT(*) n FROM notifications').get().n), 1);
 });
