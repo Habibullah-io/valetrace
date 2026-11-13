@@ -1,5 +1,5 @@
--- Phases 2–5. Additive. Apply with:
--- npx wrangler d1 migrations apply verishipped-db --remote
+-- Phases 2–5. Additive. Apply manually (do not use `d1 migrations apply`):
+-- npx wrangler d1 execute verishipped-db --remote --file migrations/0008_phases.sql
 
 ALTER TABLE proposals ADD COLUMN package_type TEXT;
 ALTER TABLE proposals ADD COLUMN milestones_json TEXT;

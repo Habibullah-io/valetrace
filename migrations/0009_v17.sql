@@ -1,5 +1,5 @@
--- v17 workflow. Additive. Apply with the other migrations:
--- npx wrangler d1 migrations apply verishipped-db --remote
+-- v17 workflow. Additive. Apply manually (do not use `d1 migrations apply`):
+-- npx wrangler d1 execute verishipped-db --remote --file migrations/0009_v17.sql
 
 ALTER TABLE proposals ADD COLUMN version INTEGER DEFAULT 1;
 ALTER TABLE proposals ADD COLUMN locked INTEGER DEFAULT 0;
