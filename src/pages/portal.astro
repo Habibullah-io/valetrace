@@ -99,13 +99,33 @@ import Base from '../layouts/Base.astro';
   const zeroGuide = () => `<section class="card !p-6"><h2 class="h3">What happens next</h2><ol class="steps15 mt-5">${[['Send your brief', 'Tell us what you want to build. It takes about 5 minutes.'], ['Receive a proposal', 'A fixed scope, price and timeline, usually within 1 business day.'], ['Accept to start', 'Accept online and your project room opens here.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p class="mut text-[14px]">${d}</p></div></li>`).join('')}</ol>
     <a href="/start" class="btn btn-sig mt-6">Start a project</a></section>
     <section class="card !p-6 ghost15" aria-label="Project milestones, not started yet"><div class="flex justify-between items-center"><h2 class="text-[16px] font-semibold">Milestones</h2><span class="pst pst-mut">Not started yet</span></div><ol class="strip15 mt-4">${STEPS.map((s) => `<li><i></i>${s}</li>`).join('')}</ol></section>`;
-  const propsSec = () => `<section id="proposals" aria-labelledby="pq"><h2 id="pq" class="h3 mb-4">Quotes &amp; proposals</h2>` + (D.proposals.length ? D.proposals.map((p: any) => `
+  const blueprintSec = () => {
+    const vt = D.vt || { blueprints: [], draftPending: false };
+    let h = '';
+    if (vt.draftPending) h += `<section class="card !p-5"><b>Your Blueprint is being drafted.</b><p class="mut text-[14.5px] mt-1">Nothing is billed until both of us sign it. You will see it here when it is sent.</p></section>`;
+    h += (vt.blueprints || []).map((b: any) => {
+      const bp = b.blueprint || {};
+      const you = !!b.client_approved_at, us = !!b.admin_locked_at;
+      const feats = (bp.features || []).map((f: any) => `<li><b>${esc(f.name)}</b> <span class="num">${esc(f.priority)}</span> — ${esc(f.detail || '')}</li>`).join('');
+      return `<article class="card !p-6 mb-3"><div class="ptab">Blueprint v${b.version} · ${esc(b.status)}</div><h3 class="text-[22px] font-semibold tracking-tight mt-1">${esc(b.title)}</h3>
+        <p class="mt-3 text-[15.5px]" style="color:var(--txt2)">${esc(bp.summary || '')}</p>
+        ${feats ? `<ul class="mt-4 grid gap-1 text-[14.5px]">${feats}</ul>` : ''}
+        <div class="text-[26px] font-semibold tracking-tight mt-4">${usd(b.amount)}</div>
+        <p class="num mt-2">You ${you ? '●' : '○'} · Valetrace ${us ? '●' : '○'}</p>
+        <p class="mut text-[13.5px] mt-2">Nothing is billed until both of us sign this Blueprint.</p>
+        ${(b.comments || []).map((c: any) => `<p class="text-[14.5px] mt-3"><b>${esc(c.author)}</b><span class="mut"> · ${ago(c.created_at || '')}</span><br>${esc(c.body)}</p>`).join('')}
+        <form class="bpcom grid gap-2 mt-4" data-bp="${b.id}"><label class="font-medium text-[14px]">Comment<textarea name="body" rows="2" maxlength="4000" placeholder="Ask a question about this Blueprint"></textarea></label><button class="btn btn-ghost btn-sm justify-self-start">Send comment</button></form>
+        ${b.status === 'sent' && !you ? `<button class="btn btn-sig mt-4" data-bpok="${b.id}" data-ver="${b.version}">Approve Blueprint</button>` : ''}</article>`;
+    }).join('');
+    return h;
+  };
+  const propsSec = () => { const rows = D.proposals.filter((p: any) => p.kind !== 'blueprint'); if (!rows.length && D.vt && ((D.vt.blueprints || []).length || D.vt.draftPending)) return ''; return `<section id="proposals" aria-labelledby="pq"><h2 id="pq" class="h3 mb-4">Quotes &amp; proposals</h2>` + (rows.length ? rows.map((p: any) => `
       <article class="card mb-3"><div class="flex flex-wrap justify-between gap-4"><div><div class="ptab">Proposal #${p.id} · ${esc(p.created_at.slice(0, 10))}</div><h3 class="text-[20px] font-semibold tracking-tight mt-1.5">${esc(p.title)}</h3></div>
       <div class="text-right"><div class="text-[26px] font-semibold tracking-tight tabular-nums">${usd(p.amount)}</div><div class="mut text-[13px]">${esc(p.timeline || '')} · ${p.deposit_pct}% deposit</div></div></div>
       <p class="mt-4 whitespace-pre-wrap text-[15px]" style="color:var(--txt2)">${esc(p.scope)}</p>
       ${(p.locked || p.status === 'accepted') ? '<p class="mut text-[13px] mt-3">Version ' + (p.version || 1) + ' is locked. A change becomes a new version, not an edit.</p>' : ''}
       ${((D.versions || []).filter((v: any) => v.proposal_id === p.id).map((v: any) => `<p class="text-[13px] mt-1">v${v.version} · ${esc(v.status)} · ${esc(String(v.created_at || '').slice(0, 10))} · ${usd(v.amount)}</p>`).join(''))}
-      <div class="flex gap-2 items-center mt-6 pt-5 border-t" style="border-color:var(--line)">${p.status === 'sent' ? `<button class="btn btn-sig" data-acc="${p.id}">Accept proposal</button><button class="btn btn-ghost" data-dec="${p.id}">Decline</button>` : pill(p.status)}</div></article>`).join('') : empty('No proposals yet', 'When you send a brief, your proposal appears here to review and accept.', '<a href="/start" class="btn btn-ghost btn-sm mt-4">Send a brief</a>')) + '</section>';
+      <div class="flex gap-2 items-center mt-6 pt-5 border-t" style="border-color:var(--line)">${p.status === 'sent' ? `<button class="btn btn-sig" data-acc="${p.id}">Accept proposal</button><button class="btn btn-ghost" data-dec="${p.id}">Decline</button>` : pill(p.status)}</div></article>`).join('') : empty('No proposals yet', 'When you send a brief, your proposal appears here to review and accept.', '<a href="/start" class="btn btn-ghost btn-sm mt-4">Send a brief</a>')) + '</section>'; };
   const noProj = (what: string) => empty(`No ${what} yet`, `${what[0].toUpperCase() + what.slice(1)} appear here once a project starts. Accept a proposal to begin.`, D.proposals.some((p: any) => p.status === 'sent') ? `<button class="btn btn-ghost btn-sm mt-4" data-go="overview">Review your proposal</button>` : '<a href="/start" class="btn btn-ghost btn-sm mt-4">Start a project</a>');
   const pendingOf = (p: any) => (p.deliverables || []).filter((d: any) => d.status === 'pending').length + (p.milestones || []).filter((m: any) => (m.state || (m.done ? 'approved' : 'pending')) === 'client_review').length;
   const msState = (m: any) => m.state || (m.done ? 'approved' : 'pending');
@@ -121,9 +141,11 @@ import Base from '../layouts/Base.astro';
       <textarea name="body" rows="3" required minlength="10" maxlength="2000" class="mt-3" placeholder="What went well? What could be better?" aria-label="Your feedback"></textarea>
       <div class="grid sm:grid-cols-2 gap-2 mt-2"><input name="name" aria-label="Name to show" placeholder="Name to show" value="${esc(D.user.name || '')}" /><input name="role" aria-label="Role and company" placeholder="Role & company (optional)" /></div>
       <label class="flex gap-2 items-center text-[14px] mt-3"><input type="checkbox" name="consent" /> You may publish this as a testimonial on verishipped.com</label><button class="btn btn-sig mt-4">Send feedback</button></form>`;
-    if (!D.projects.length) h += zeroGuide();
-    else h += `<section aria-labelledby="yp"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
-      return `<article class="card !p-5"><div class="flex flex-wrap justify-between gap-3 items-start"><div><div class="ptab">VS-${String(p.id).padStart(4, '0')}</div><h3 class="text-[19px] font-semibold tracking-tight mt-1">${esc(p.name)}</h3></div><div class="flex gap-2 items-center">${livePill(p.id)}${pill(p.status)}</div></div>
+    const discovery = blueprintSec();
+    if (discovery) h += discovery;
+    if (!D.projects.length && !discovery) h += zeroGuide();
+    else if (D.projects.length) h += `<section aria-labelledby="yp"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
+      return `<article class="card !p-5"><div class="flex flex-wrap justify-between gap-3 items-start"><div><div class="ptab">VT-${String(p.id).padStart(4, '0')}</div><h3 class="text-[19px] font-semibold tracking-tight mt-1">${esc(p.name)}</h3></div><div class="flex gap-2 items-center">${livePill(p.id)}${pill(p.status)}</div></div>
       <div class="mt-4"><div class="flex justify-between text-[13px] mut mb-2"><span>${nx ? 'Next: ' + esc(nx.title) + (nx.due ? ' · due ' + esc(nx.due) : '') : 'All milestones complete'}</span><span class="tabular-nums">${p.progress}%</span></div><div class="bar15" role="progressbar" aria-label="Progress" aria-valuenow="${p.progress}" aria-valuemin="0" aria-valuemax="100"><div style="width:${p.progress}%"></div></div></div>${p.warranty_expires_at ? `<p class="mut text-[13px] mt-2">Warranty through ${esc(String(p.warranty_expires_at).slice(0, 10))}</p>` : ''}
       <div class="flex flex-wrap gap-2 mt-4">${pa ? `<button class="btn btn-sig btn-sm" data-go="approvals" data-p="${p.id}">${pa} awaiting approval</button>` : ''}<button class="btn btn-ghost btn-sm" data-go="timeline" data-p="${p.id}">Timeline</button><button class="btn btn-ghost btn-sm" data-go="messages" data-p="${p.id}">Messages</button><button class="btn btn-ghost btn-sm" data-go="files" data-p="${p.id}">Files</button>${p.staging_url ? `<a class="btn btn-ghost btn-sm" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Staging ↗</a>` : ''}</div></article>`; }).join('')}</div></section>`;
     if (open.length) h += `<section class="card !p-5 flex flex-wrap justify-between items-center gap-3"><div><b>${open.length} open invoice${open.length > 1 ? 's' : ''}</b> <span class="mut">· ${usd(open.reduce((a: number, i: any) => a + i.amount, 0))} due</span></div><button class="btn btn-sm" data-go="invoices">View invoices</button></section>`;
@@ -211,6 +233,8 @@ import Base from '../layouts/Base.astro';
   function bind() {
     document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go!, +(b.dataset.p || 0) || undefined)));
     document.querySelectorAll<HTMLElement>('[data-acc]').forEach((b) => (b.onclick = () => { if (!confirm('Accept this proposal? This starts the project and issues the deposit invoice.')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.acc}/accept`); toast('Proposal accepted. Welcome aboard.'); await load(); })(); }));
+    document.querySelectorAll<HTMLElement>('[data-bpok]').forEach((b) => (b.onclick = () => { if (!confirm('Approve this Blueprint? Nothing is billed until Valetrace locks it too.')) return; withBusy(b, async () => { await post(`/api/vt/blueprints/${b.dataset.bpok}/approve`, { version: Number(b.dataset.ver) }); toast('Blueprint approved.'); await load(); })(); }));
+    document.querySelectorAll<HTMLFormElement>('form.bpcom').forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); try { await post(`/api/vt/blueprints/${f.dataset.bp}/comments`, { body: new FormData(f).get('body') }); toast('Comment sent.'); await load(); } catch (er: any) { toast(er.message); } });
     document.querySelectorAll<HTMLElement>('[data-dec]').forEach((b) => (b.onclick = () => { if (!confirm('Decline this proposal?')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.dec}/decline`); await load(); })(); }));
     document.querySelectorAll<HTMLElement>('[data-pay]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/invoices/${b.dataset.pay}/pay`); location.href = j.url; })));
     document.querySelectorAll<HTMLFormElement>('form.msgf').forEach((f) => { const fi = f.querySelector<HTMLInputElement>('input[type=file]')!; fi.onchange = () => (f.querySelector('.fname')!.textContent = fi.files?.[0]?.name || '');
