@@ -1,5 +1,5 @@
 // v8: attachments, brief wizard, availability-driven booking, portal approvals/threads/notifications/reviews
-import { json, clip, isEmail, rateLimit, notify, rand, session } from './util.js';
+import { json, clip, isEmail, rateLimit, notify, rand, session, STUDIO } from './util.js';
 import { createLead } from './leadCapture.js';
 import { urgentSms } from './phases.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
@@ -156,7 +156,7 @@ export async function admin8(a, seg, m, req, env, body) {
     const f = fd.get('file'); let fid = null; try { if (f && typeof f !== 'string' && f.size) fid = await putProjectFile(env, pid, f, 'studio-' + seg[1]); } catch (e) { return bad(e.message); }
     if (seg[1] === 'thread') {
       const b = clip(fd.get('body'), 4000).trim(); if (!b && !fid) return bad('Message or file required');
-      await run(env, 'INSERT INTO messages (project_id,author,body,parent_id,file_id) VALUES (?,?,?,?,?)', pid, 'VeriShipped', b || '(attached a file)', int(fd.get('parent_id')) || null, fid);
+      await run(env, 'INSERT INTO messages (project_id,author,body,parent_id,file_id) VALUES (?,?,?,?,?)', pid, STUDIO, b || '(attached a file)', int(fd.get('parent_id')) || null, fid);
       await run(env, 'INSERT INTO notifications (user_id,title,body,href) VALUES (?,?,?,?)', pj.user_id, 'New message from VeriShipped', b.slice(0, 140), '#p' + pid);
     } else {
       const t = clip(fd.get('title'), 160).trim(); if (!t) return bad('Title required');

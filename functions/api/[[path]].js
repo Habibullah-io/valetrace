@@ -3,7 +3,8 @@ import { admin6 } from '../_lib/admin6.js';
 import { public7, admin7 } from '../_lib/v7.js';
 import { public8, admin8, portal8 } from '../_lib/v8.js';
 import { onRequestGet as adminData } from './admin/data.js';
-import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR } from '../_lib/util.js';
+import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR, upsertUser as upsertUserRow, STUDIO, STUDIO_AUTHORS } from '../_lib/util.js';
+import { magicLink } from '../_lib/mail.js';
 import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
 import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch, audit, projectVisible, reviseProposal } from '../_lib/phases.js';
 import { milestonesFor, packageKey, LEAD_STAGES } from '../_lib/workflow.js';
@@ -14,16 +15,10 @@ const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 
 const MAX_FILE = 1.5 * 1024 * 1024; // D1 fallback cap; R2 (FILES binding) allows 25MB
 const STAGES = LEAD_STAGES;
 
-async function magicLink(env, origin, email, subject, intro) {
-  const t = rand(32), h = await sha(t), link = `${origin}/api/auth/verify?t=${t}`;
-  const sent = await notify(env, subject, `${intro}\n\nSign in (link valid for 30 minutes, single use):\n${link}\n\n— VeriShipped`, email);
-  await env.DB.prepare('INSERT INTO magic (hash,email,exp,dev_link) VALUES (?,?,?,?)').bind(h, email, now() + 1800, sent === 'sent' ? null : link).run();
-  return sent;
-}
 async function upsertUser(env, email, name = '', company = '') {
-  await env.DB.prepare('INSERT INTO users (email,name,company) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,\'\'),users.name), company=COALESCE(NULLIF(excluded.company,\'\'),users.company)').bind(email, name, company).run();
-  return env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
+  return upsertUserRow(env, email, name, company);
 }
+const studioIn = STUDIO_AUTHORS.map((a) => `'${a}'`).join(',');
 function slotsFor(days = 14) {
   const out = [], d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
   for (let i = 1; i <= days; i++) {
@@ -130,7 +125,7 @@ async function handle({ request: req, env, params }) {
     }
     if (p === 'me' && m === 'GET') {
       const s = await session(req, env); if (!s) return json({ ok: false, error: 'Signed out' }, 401, { 'set-cookie': hintCookie('', 0) });
-      if (!env.DEMO) { try { await env.DB.prepare("UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author='VeriShipped' AND read_at IS NULL AND project_id IN (SELECT id FROM projects WHERE user_id=?)").bind(s.user_id).run(); } catch { /* read_at arrives with migration 0008 */ } }
+      if (!env.DEMO) { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author IN (${studioIn}) AND read_at IS NULL AND project_id IN (SELECT id FROM projects WHERE user_id=?)`).bind(s.user_id).run(); } catch { /* read_at arrives with migration 0008 */ } }
       const vn = cleanName(s.name);
       const data = await portal8(env, s.user_id, await portalData(env, s.user_id));
       return json({ ok: true, care: await careForUser(env, s.user_id), user: { email: s.email, name: vn || '', rawName: s.name || '', company: s.company, needName: !vn }, csrf: s.csrf, payments: !!env.STRIPE_SECRET_KEY, ...data, ...(await portalExtras(env, s.user_id)) }, 200, { 'cache-control': 'no-store' });
@@ -276,7 +271,7 @@ async function handle({ request: req, env, params }) {
       { const r6 = await admin6(a, seg, m, req, env, origin, body); if (r6) return r6; }
       { const r7 = await admin7(a, seg, m, req, env, body); if (r7) return r7; }
       if (a === 'all' && m === 'GET') {
-        if (!env.DEMO) { try { await env.DB.prepare("UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author!='VeriShipped' AND read_at IS NULL").run(); } catch { /* read_at arrives with migration 0008 */ } }
+        if (!env.DEMO) { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author NOT IN (${studioIn}) AND read_at IS NULL`).run(); } catch { /* read_at arrives with migration 0008 */ } }
         const [leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, views, daily, refs] = await Promise.all([
           q('SELECT * FROM leads ORDER BY id DESC LIMIT 500'), q('SELECT * FROM quotes ORDER BY id DESC LIMIT 300'), q('SELECT * FROM users ORDER BY id DESC'), q('SELECT p.*, u.email FROM proposals p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'),
           q('SELECT p.*, u.email FROM projects p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'), q('SELECT * FROM milestones ORDER BY project_id, ord'), q('SELECT i.id,i.project_id,i.label,i.amount,i.status,i.paid_at,i.created_at,u.email FROM invoices i JOIN users u ON u.id=i.user_id ORDER BY i.id DESC'),
@@ -336,7 +331,7 @@ async function handle({ request: req, env, params }) {
         if (seg[2]) { const r = await advanceMilestone(env, int(seg[2]), !!d.done); return r.error ? bad(r.error, r.status) : json(r); }
         await env.DB.prepare('INSERT INTO milestones (project_id,title,due,ord) VALUES (?,?,?,99)').bind(int(d.project_id), clip(d.title, 160), clip(d.due, 20)).run(); return json({ ok: true });
       }
-      if (a === 'message') { await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(int(d.project_id), 'VeriShipped', clip(d.body, 4000)).run(); return json({ ok: true }); }
+      if (a === 'message') { await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(int(d.project_id), STUDIO, clip(d.body, 4000)).run(); return json({ ok: true }); }
       if (a === 'invoice') { const pj = await env.DB.prepare('SELECT user_id FROM projects WHERE id=?').bind(int(d.project_id)).first(); if (!pj || !(int(d.amount) > 0)) return bad('Project and amount required');
         await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(pj.user_id, int(d.project_id), clip(d.label || 'Invoice', 160), int(d.amount)).run(); return json({ ok: true }); }
       if (seg[1] === 'invoice' && seg[3] === 'void') { await env.DB.prepare("UPDATE invoices SET status='void' WHERE id=? AND status='open'").bind(int(seg[2])).run(); return json({ ok: true }); }

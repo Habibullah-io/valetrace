@@ -1,4 +1,4 @@
-import { json, clip, bizTz, tzOffsetMin, localDay } from './util.js';
+import { json, clip, bizTz, tzOffsetMin, localDay, STUDIO_AUTHORS } from './util.js';
 import { adminWriteRefusal, clampFunnel } from './workflow.js';
 const bad = (e, s = 400) => json({ ok: false, error: e }, s);
 const int = (v) => Number.parseInt(v, 10) || 0;
@@ -122,7 +122,7 @@ async function v6data(env) {
   (await all(env, `SELECT name,slot FROM bookings WHERE status='confirmed' AND slot>=? AND slot<=? ORDER BY slot`, now.slice(0, 16), new Date(Date.now() + 864e5 * 2).toISOString().slice(0, 16))).forEach((b) => notes.push({ kind: 'booking', title: `Call with ${b.name}`, detail: b.slot, at: b.slot, href: '#calendar' }));
   (await all(env, `SELECT title,due FROM tasks WHERE done=0 AND due IS NOT NULL AND due<? ORDER BY due LIMIT 6`, now.slice(0, 10))).forEach((t) => notes.push({ kind: 'task', title: `Overdue: ${t.title}`, detail: `due ${t.due}`, at: t.due, href: '#tasks' }));
   (await all(env, `SELECT i.label,i.amount,i.created_at,u.email FROM invoices i JOIN users u ON u.id=i.user_id WHERE i.status='open' AND i.created_at<datetime('now','-7 day') LIMIT 6`)).forEach((i) => notes.push({ kind: 'invoice', title: `Invoice unpaid 7+ days: $${i.amount}`, detail: i.email, at: i.created_at, href: '#invoices' }));
-  (await all(env, `SELECT m.project_id, m.body, m.created_at, p.name FROM messages m JOIN projects p ON p.id=m.project_id WHERE m.id IN (SELECT MAX(id) FROM messages GROUP BY project_id) AND m.author<>'VeriShipped' LIMIT 6`)).forEach((m) => notes.push({ kind: 'message', title: `Client waiting on a reply: ${m.name}`, detail: m.body.slice(0, 80), at: m.created_at, href: '#projects' }));
+  (await all(env, `SELECT m.project_id, m.body, m.created_at, p.name FROM messages m JOIN projects p ON p.id=m.project_id WHERE m.id IN (SELECT MAX(id) FROM messages GROUP BY project_id) AND m.author NOT IN (${STUDIO_AUTHORS.map((a) => `'${a}'`).join(',')}) LIMIT 6`)).forEach((m) => notes.push({ kind: 'message', title: `Client waiting on a reply: ${m.name}`, detail: m.body.slice(0, 80), at: m.created_at, href: '#projects' }));
   return json({ ok: true, tz, today, tzOffset: off, tasks, keywords, content, campaigns, checklist, ai, monthly, leadDaily, notifications: notes, analytics: { daily, sources, campaigns: camp, funnel: clampFunnel(funnelRaw || {}), conversions: conv, visitors: uniq?.n || 0 } });
 }
 export async function admin6(a, seg, m, req, env, origin, body) {

@@ -1,3 +1,5 @@
+export const STUDIO = 'Valetrace';
+export const STUDIO_AUTHORS = ['Valetrace', 'VeriShipped'];
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', ...h } });
 export const ipOf = (req) => req.headers.get('cf-connecting-ip') || '0.0.0.0';
 // fixed-window rate limit in D1 (100k writes/day free vs KV 1k): `limit` hits per `win` seconds
@@ -51,6 +53,10 @@ export async function authed(req, env) {
   return !!r && r.exp > Date.now() / 1000;
 }
 
+export async function upsertUser(env, email, name = '', company = '') {
+  await env.DB.prepare("INSERT INTO users (email,name,company) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,''),users.name), company=COALESCE(NULLIF(excluded.company,''),users.company)").bind(email, name || '', company || '').run();
+  return env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
+}
 export const rand = (n = 32) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 export async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 export const cookies = (req) => Object.fromEntries((req.headers.get('cookie') || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }));

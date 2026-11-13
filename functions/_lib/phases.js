@@ -1,5 +1,5 @@
 // Database workflows for phases 2–5. New columns are optional until migration 0008 is applied.
-import { notify, clip } from './util.js';
+import { notify, clip, STUDIO } from './util.js';
 import {
   changed, milestonesFor, warrantyDays, depositAmount, finalDue, adminIntent, clientApprove,
   isStagingReview, isLaunchMilestone, launchLocked, estimateRange, creditLimit, clientReply,
@@ -101,7 +101,7 @@ export async function acceptProposal(env, { userId, email, proposalId }) {
     if (!/no such column/i.test(String(e && e.message || e))) throw e;
     await env.DB.prepare('INSERT INTO invoices (user_id,project_id,label,amount) VALUES (?,?,?,?)').bind(userId, pj.id, label, dep).run();
   }
-  await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pj.id, 'VeriShipped', 'Thanks for accepting the proposal. Your deposit invoice is ready. Once it is paid we start the written spec.').run();
+  await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pj.id, STUDIO, 'Thanks for accepting the proposal. Your deposit invoice is ready. Once it is paid we start the written spec.').run();
   try { await env.DB.prepare("UPDATE leads SET stage='accepted', value=? WHERE email=? AND stage!='lost'").bind(pr.amount, email).run(); } catch { /* leads table is unchanged */ }
   try { await env.DB.prepare('UPDATE proposals SET locked=1 WHERE id=?').bind(pr.id).run(); } catch { /* column arrives with migration 0009 */ }
   try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(pr.id, pr.version || 1, pr.title, pr.scope || '', pr.amount, pr.deposit_pct, pr.timeline || '', 'accepted').run(); } catch { /* table arrives with migration 0009 */ }
