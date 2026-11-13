@@ -7,6 +7,8 @@ import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sh
 import { magicLink } from '../_lib/mail.js';
 import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
 import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch, audit, projectVisible, reviseProposal } from '../_lib/phases.js';
+import { clientApproveBlueprint } from '../_lib/blueprint.js';
+import { adminVT, portalVT, publicVT } from '../_lib/valetrace.js';
 import { milestonesFor, packageKey, LEAD_STAGES } from '../_lib/workflow.js';
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -63,8 +65,8 @@ async function sendFile(env, id) {
 async function portalData(env, uid) {
   const q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
   let proposals;
-  try { proposals = await q('SELECT * FROM proposals WHERE user_id=? OR id IN (SELECT j.proposal_id FROM projects j JOIN project_members m ON m.project_id=j.id WHERE m.user_id=?) ORDER BY id DESC', uid, uid); }
-  catch { proposals = await q('SELECT * FROM proposals WHERE user_id=? ORDER BY id DESC', uid); }
+  try { proposals = await q("SELECT * FROM proposals WHERE (user_id=? OR id IN (SELECT j.proposal_id FROM projects j JOIN project_members m ON m.project_id=j.id WHERE m.user_id=?)) AND COALESCE(status,'sent') <> 'draft' ORDER BY id DESC", uid, uid); }
+  catch { proposals = await q("SELECT * FROM proposals WHERE user_id=? AND COALESCE(status,'sent') <> 'draft' ORDER BY id DESC", uid); }
   let projects;
   try { projects = await q('SELECT * FROM projects WHERE user_id=? OR id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY id DESC', uid, uid); }
   catch { projects = await q('SELECT * FROM projects WHERE user_id=? ORDER BY id DESC', uid); }
@@ -80,10 +82,13 @@ async function portalData(env, uid) {
   return { proposals, projects, invoices };
 }
 
-async function handle({ request: req, env, params }) {
+async function handle(ctx) {
+  const { request: req, env, params } = ctx;
+  const waitUntil = typeof ctx.waitUntil === 'function' ? ctx.waitUntil.bind(ctx) : (p) => p;
   const url = new URL(req.url), m = req.method, seg = [].concat(params.path || []), p = seg.join('/'), ip = ipOf(req), origin = url.origin;
   try {
     // ---------- public ----------
+    { const rvt = await publicVT(p, seg, m, req, env, ip, body, origin, waitUntil); if (rvt) return rvt; }
     { const r15 = await public15(p, seg, m, req, env, ip, body); if (r15) return r15; }
     { const r8 = await public8(p, m, req, env, ip, body); if (r8) return r8; }
     if (p === 'auth/request' && m === 'POST') {
@@ -128,6 +133,7 @@ async function handle({ request: req, env, params }) {
       if (!env.DEMO) { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author IN (${studioIn}) AND read_at IS NULL AND project_id IN (SELECT id FROM projects WHERE user_id=?)`).bind(s.user_id).run(); } catch { /* read_at arrives with migration 0008 */ } }
       const vn = cleanName(s.name);
       const data = await portal8(env, s.user_id, await portalData(env, s.user_id));
+      try { await portalVT(env, s.user_id, data); } catch { data.vt = { blueprints: [], draftPending: false, buildLog: {}, checks: {}, qa: {}, qaItems: {}, mobile: {}, readiness: {}, changeRequests: {}, referrals: [], github: {}, refCode: null }; }
       return json({ ok: true, care: await careForUser(env, s.user_id), user: { email: s.email, name: vn || '', rawName: s.name || '', company: s.company, needName: !vn }, csrf: s.csrf, payments: !!env.STRIPE_SECRET_KEY, ...data, ...(await portalExtras(env, s.user_id)) }, 200, { 'cache-control': 'no-store' });
     }
     if (p === 'me/prefs' && m === 'POST') {
@@ -142,7 +148,11 @@ async function handle({ request: req, env, params }) {
     }
     if (seg[0] === 'proposals' && seg[2] === 'accept' && m === 'POST') {
       const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
-      const r = await acceptProposal(env, { userId: s.user_id, email: s.email, proposalId: int(seg[1]) });
+      let kind = null;
+      try { kind = (await env.DB.prepare('SELECT kind FROM proposals WHERE id=?').bind(int(seg[1])).first())?.kind; } catch { /* kind arrives with migration 0010 */ }
+      const r = kind === 'blueprint'
+        ? await clientApproveBlueprint(env, { userId: s.user_id, email: s.email, proposalId: int(seg[1]), version: (await body(req)).version, waitUntil, origin })
+        : await acceptProposal(env, { userId: s.user_id, email: s.email, proposalId: int(seg[1]) });
       return r.error ? bad(r.error, r.status) : json(r);
     }
     if (seg[0] === 'proposals' && seg[2] === 'decline' && m === 'POST') {
@@ -266,6 +276,7 @@ async function handle({ request: req, env, params }) {
       if (!(await rateLimit(env, `adm:${ip}`, 300, 3600))) return bad('Slow down', 429);
       if (!(await authed(req, env))) return bad('Unauthorized', 401);
       const a = seg.slice(1).join('/'), q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
+      { const rvt = await adminVT(a, seg, m, req, env, origin, body, waitUntil); if (rvt) return rvt; }
       { const r15 = await admin15(a, seg, m, req, env, body); if (r15) return r15; }
       { const r8 = await admin8(a, seg, m, req, env, body); if (r8) return r8; }
       { const r6 = await admin6(a, seg, m, req, env, origin, body); if (r6) return r6; }
