@@ -1,0 +1,23 @@
+---
+import { site, contact, priceSpan } from '../../data/site';
+import { faq } from '../../data/landing';
+interface Props { title: string; description: string; theme: string; scheme: 'dark' | 'light'; noindex?: boolean }
+const { title, description, theme, scheme, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL('/og.png', Astro.site);
+const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={canonical} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content={theme} /><meta name="color-scheme" content={scheme} />
+<meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(org)} />
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
