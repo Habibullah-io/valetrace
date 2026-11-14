@@ -1,41 +1,33 @@
 ---
-import { receives } from '../data/site';
-const steps = [
-  ['Brief', 'Send what you want built.', 'We read it and reply in writing.', 'A range, not a quote.'],
-  ['Blueprint', 'Review the screens, tests, and price.', 'We write the Blueprint.', 'One versioned document.'],
-  ['Dual sign-off', 'Approve it in the room.', 'We lock it.', 'Nothing is billed until both of us sign.'],
-  ['Build', 'Watch the log.', 'We push code you can read about in plain English.', 'A build log and a staging link.'],
-  ['Verify', 'Read the checklist.', 'We run tests and sign QA.', 'Evidence before approval.'],
-  ['Approve and launch', 'Approve staging.', 'We launch on your accounts after the final invoice.', 'The product, in your name.'],
-  ['Warranty and care', 'Report a bug against the Blueprint.', 'We fix warranty bugs.', receives.find((r) => r.stage === 'Warranty')?.item || 'A bug-fix period.'],
+import Icon from './Icon.astro';
+import { paymentPlans, pkg, site } from '../data/site';
+const steps: [string, string, string, string, string, string][] = [
+  ['MessageSquareText', 'Brief', 'Day 1', 'Describe what you want built, in writing.', 'We read it and reply within one business day.', 'An estimate range from our published packages.'],
+  ['FileSignature', 'Blueprint', 'Scope', 'Review the screens, acceptance tests and price.', 'We write one versioned Blueprint.', 'One fixed price, inclusions, exclusions and milestones.'],
+  ['PenLine', 'Dual sign-off', 'Lock', 'Approve the Blueprint in your room.', 'We counter-sign and lock that version.', `Nothing is billed until both sign. Then a ${paymentPlans.three[0]}–${paymentPlans.two[0]}% deposit.`],
+  ['GitCommitHorizontal', 'Live build', 'Build', 'Watch the build log and staging link.', 'We push code and explain every change in plain English.', 'A signed build log you can read any time.'],
+  ['FlaskConical', 'Tests + human QA', 'Verify', 'Read the checklist and evidence.', 'Automated tests run on every push. A person signs QA.', 'Approval stays locked until both are green.'],
+  ['Rocket', 'Approve and launch', 'Launch', 'Approve staging in the approval room.', 'We launch on your hosting and hand everything over.', `Code, logins, docs and a ${pkg('mvp').warranty} warranty on apps.`],
 ];
 ---
-<section class="sec13" id="how">
-  <div class="wrap">
-    <div class="hd13"><span class="eyebrow">How a project moves</span><h2 class="h2 mt-4">Seven steps, all in writing.</h2></div>
-    <div class="grid lg:grid-cols-[240px_minmax(0,1fr)] gap-6 mt-8" data-switch>
-      <div role="tablist" aria-label="Project steps" class="grid gap-1">
-        {steps.map(([title], i) => <button type="button" role="tab" class="btn btn-ghost justify-start" aria-selected={i === 0 ? 'true' : 'false'} data-step={i} id={`wf-${i}`} aria-controls={`wfp-${i}`}><span class="vt-num">{String(i + 1).padStart(2, '0')}</span> {title}</button>)}
-      </div>
-      {steps.map(([title, you, us, receive], i) => <div role="tabpanel" id={`wfp-${i}`} aria-labelledby={`wf-${i}`} class:list={['vt-card', i && 'hidden']} data-panel={i}><h3>{title}</h3><p class="mt-3"><b>What you do.</b> {you}</p><p class="mt-2"><b>What we do.</b> {us}</p><p class="mt-2"><b>What you receive.</b> {receive}</p></div>)}
+<section class="lp-sec" id="how">
+  <div class="lp-wrap lp-proc">
+    <div class="lp-proc-hd" data-rv>
+      <span class="lp-eyebrow"><i></i>How it works</span>
+      <h2 class="lp-h2">Six steps.<span class="blk"><span class="lp-ser lp-grad">Zero</span> black boxes.</span></h2>
+      <p class="lp-lead">Most studios go quiet after the deposit. At {site.name}, every step leaves a record you can open: what you do, what we do, and exactly what you get.</p>
+      <div class="flex flex-wrap gap-3 mt-2"><a href="/process" class="lp-btn lp-btn--ghost">Read the full process <Icon name="ArrowRight" size={16} /></a></div>
     </div>
+    <ol class="lp-tl">
+      {steps.map(([ic, t, tag, you, us, get], i) => (
+        <li class="lp-stp" data-rv style={`--d:${i * 60}ms`}>
+          <span class="lp-stp-n"><Icon name={ic} size={21} /></span>
+          <div>
+            <h3>{t}<small>{String(i + 1).padStart(2, '0')} · {tag}</small></h3>
+            <dl class="lp-stp-g"><div><dt>You</dt><dd>{you}</dd></div><div><dt>We</dt><dd>{us}</dd></div><div><dt>You get</dt><dd>{get}</dd></div></dl>
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
-<script>
-  const root = document.querySelector('[data-switch]');
-  root?.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.step))));
-  root?.addEventListener('keydown', (e) => {
-    const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'];
-    if (!keys.includes((e as KeyboardEvent).key)) return;
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
-    const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-    const next = (e as KeyboardEvent).key === 'ArrowDown' || (e as KeyboardEvent).key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
-    e.preventDefault();
-    show(next);
-    tabs[next].focus();
-  });
-  function show(i: number) {
-    root?.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((t) => t.setAttribute('aria-selected', String(Number(t.dataset.step) === i)));
-    root?.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => p.classList.toggle('hidden', Number(p.dataset.panel) !== i));
-  }
-</script>

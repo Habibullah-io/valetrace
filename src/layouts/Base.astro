@@ -44,9 +44,9 @@ const year = new Date().getFullYear();
 <a href="#main" class="skip">Skip to content</a>
 <header id="hdr" class="sticky top-0 z-50 border-b border-transparent">
   <div class="wrap h-[68px] flex items-center justify-between gap-6">
-    <a href="/" class="flex items-center gap-2.5 font-semibold text-[16px] tracking-[-.02em] no-underline" aria-label="Valetrace home">
+    <a href="/" class="flex items-center gap-2.5 font-semibold text-[16px] tracking-[-.02em] no-underline" aria-label={`${site.name} home`}>
       <span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c);box-shadow:0 0 0 1px #ffffff2e inset,0 6px 20px -6px #ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>
-      Valetrace
+      {site.name}
     </a>
     <nav aria-label="Main" class="hidden lg:flex navpill mm">
       <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={13} /></a>
@@ -80,9 +80,9 @@ const year = new Date().getFullYear();
 <nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
 <footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)" hidden={app}>
   <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
-  <div class="wrap relative pt-20 pb-6 grid gap-12 md:grid-cols-12 text-[14px]">
-    <div class="md:col-span-4">
-      <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>Valetrace</div>
+  <div class="wrap relative pt-20 pb-6 grid gap-12 grid-cols-2 lg:grid-cols-12 text-[14px]">
+    <div class="col-span-2 lg:col-span-4">
+      <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>{site.name}</div>
       <p class="mut mt-3 max-w-xs">Complete websites, mobile apps and software, built to a written spec, tested, and handed over in full.</p>
       <form id="nlF" class="mt-6 flex gap-2 max-w-sm p-1.5 rounded-xl border" style="border-color:var(--line2);background:#ffffff06" aria-label="Newsletter" novalidate>
         <input name="email" type="email" required placeholder="you@company.com" aria-label="Email address for the newsletter" autocomplete="email" class="!border-0 !bg-transparent !shadow-none !py-2" />
@@ -92,13 +92,13 @@ const year = new Date().getFullYear();
       <p class="mut text-[12.5px] mt-2">Monthly notes on launching and buying software. Unsubscribe anytime.</p>
       <div class="flex gap-2 mt-6"><span class="tag">Deployed on the host you choose</span></div>
     </div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5">{company.map(([l, h]) => <li><a class="nl" href={h}>{l}</a></li>)}<li><a class="nl" href="/industries">Solutions</a></li><li><a class="nl" href="/process#receive">What you receive</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li><li><a class="nl" href="/terms">Terms</a></li></ul></div>
-    <div class="md:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
+    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
+    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5">{company.map(([l, h]) => <li><a class="nl" href={h}>{l}</a></li>)}<li><a class="nl" href="/industries">Solutions</a></li><li><a class="nl" href="/process#receive">What you receive</a></li></ul></div>
+    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li><li><a class="nl" href="/terms">Terms</a></li></ul></div>
+    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
   </div>
-  <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">Valetrace</div></div>
-  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} Valetrace. {contact.tradingNote}</span><span>{contact.hours}</span></div>
+  <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">{site.name}</div></div>
+  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} {site.name}. {contact.tradingNote}</span><span>{contact.hours}</span></div>
 </footer>
 
 <!-- cookie consent (only analytics; essential cookies are for sign-in) -->

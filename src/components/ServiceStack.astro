@@ -1,15 +1,39 @@
 ---
-import { pkg, rangeText, serviceGroups } from '../data/site';
-const total = String(serviceGroups.length).padStart(2, '0');
+import Icon from './Icon.astro';
+import { pkg, serviceGroups, site } from '../data/site';
+const wide = new Set(['websites', 'shops', 'custom']);
+const vis: Record<string, string> = { websites: 'site', products: 'auth', mobile: 'phone', shops: 'store', custom: 'dash', ai: 'ai' };
 ---
-<section class="sec13" id="build">
-  <div class="wrap">
-    <div class="hd13"><span class="eyebrow">What we build</span><h2 class="h2 mt-4">Six builds. One written price.</h2></div>
-    <div class="grid gap-4 mt-8">
+<section class="lp-sec" id="build">
+  <div class="lp-wrap">
+    <div class="lp-hd-row">
+      <div class="lp-hd" data-rv>
+        <span class="lp-eyebrow"><i></i>What we build</span>
+        <h2 class="lp-h2">Complete products. <span class="lp-mu blk">Built new.</span></h2>
+      </div>
+      <p class="lp-lead max-w-[38ch]" data-rv style="--d:100ms">Six kinds of build, one process, each from a written Blueprint. Every price below comes straight from our published packages.</p>
+    </div>
+    <div class="lp-bento">
       {serviceGroups.map((g, i) => {
-        const price = pkg(g.packageId);
-        return <article class="vt-card vt-stack" style={`--i:${i}`}><p class="vt-num">{String(i + 1).padStart(2, '0')} / {total}</p><h3 class="text-[22px] font-semibold mt-2">{g.name}</h3><p class="mut mt-1">{g.summary}</p><ul class="mt-3 grid gap-1 text-[14.5px]">{g.points.map((p) => <li>{p}</li>)}</ul><p class="mt-3 font-semibold" data-usd={price.min} data-max={price.max}>{rangeText(price.min, price.max)}</p><a class="btn btn-ghost btn-sm mt-3" href={g.href}>Details</a></article>;
+        const p = pkg(g.packageId); const v = vis[g.id] || 'site'; const w = wide.has(g.id);
+        const head = <><span class="lp-tile-ic"><Icon name={g.icon} size={19} /></span><h3>{g.name}</h3><p>{g.summary}</p><div class="lp-chips">{g.points.slice(0, w ? 4 : 3).map((x) => <span>{x}</span>)}</div></>;
+        const visual = <div class:list={['lp-vis', v === 'phone' && 'v-mob']} aria-hidden="true">
+          {v === 'site' && <div class="v-site"><div class="v-bar" style="width:40%"></div><div class="v-hero"></div><div class="v-row3"><i></i><i></i><i></i></div><div class="v-bar" style="width:70%"></div><span class="v-score"><i></i>Speed checked</span></div>}
+          {v === 'store' && <><div class="v-store">{[0, 1, 2].map(() => <div><i></i><b></b><s></s></div>)}</div><div class="v-cart"><span>2 items · checkout on your account</span><b>Pay</b></div></>}
+          {v === 'dash' && <div class="v-dash"><div class="v-dash-s"><i></i><i></i><i></i><i></i><i></i></div><div class="v-dash-m"><div class="v-kpis"><i></i><i></i><i></i></div><div class="v-chart">{[38, 52, 44, 66, 58, 74, 63, 88, 80, 95].map((h) => <i style={`height:${h}%`}></i>)}</div></div></div>}
+          {v === 'phone' && <div class="v-phone"><i></i><i></i><i></i><i></i><b></b></div>}
+          {v === 'auth' && <div class="v-auth"><span></span><i></i><i></i><b></b></div>}
+          {v === 'ai' && <div class="v-ai"><div class="v-msg me">Where is order 1182?</div><div class="v-msg">It shipped Tuesday and arrives Friday.<small>Source: your orders table</small></div></div>}
+        </div>;
+        return <a href={g.href} class:list={['lp-tile', w && 'w2']} data-rv style={`--d:${(i % 3) * 80}ms`} aria-label={`${g.name}: ${g.summary}`}>
+          {w ? <div class="lp-tile-in"><div>{head}</div>{visual}</div> : <>{head}{visual}</>}
+          <div class="lp-tile-ft"><span class="pr"><small>FROM</small><span data-usd={p.min}>${p.min.toLocaleString('en-US')}</span></span><span class="go">{p.timeline} <Icon name="ArrowUpRight" size={15} /></span></div>
+        </a>;
       })}
     </div>
+    <p class="lp-note" data-rv><Icon name="Info" size={15} />Full new builds only. {site.name} does not audit, rescue or take over software built by others, and care plans cover only products we built.</p>
   </div>
 </section>
+<script>
+  document.querySelectorAll<HTMLElement>('.lp-tile').forEach((t) => t.addEventListener('pointermove', (e) => { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - b.left}px`); t.style.setProperty('--my', `${e.clientY - b.top}px`); }, { passive: true }));
+</script>

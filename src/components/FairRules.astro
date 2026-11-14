@@ -1,21 +1,28 @@
 ---
-import { paymentTerms } from '../data/site';
-const rules: [string, string][] = [
-  ['Fixed price in writing', 'The price on the signed Blueprint is the price. A change is quoted before any work.'],
-  ['Dual sign-off before any build', 'You approve the Blueprint and Valetrace locks it. Nothing is billed until both of us sign.'],
-  ['Payments follow approval', paymentTerms],
-  ['Change requests are priced first', 'A request from the room does not change the price, the date, or the scope until you accept a written version.'],
-  ['You own the code, hosting, and accounts', 'The repository and the host are in your name from the first commit.'],
-  ['Warranty', 'Bugs that miss the accepted Blueprint are fixed during the warranty on the package. A new feature is a new proposal.'],
-  ['Text only, everything logged', 'Briefs, approvals, and messages stay in the room and in email. There are no calls.'],
-  ['No fake reviews', 'Sample data on this site is labelled. A published review needs your consent.'],
+import Icon from './Icon.astro';
+import { paymentPlans, pkg, site } from '../data/site';
+const rules: [string, string, string][] = [
+  ['BadgeDollarSign', 'Fixed price, in writing', 'The price on the signed Blueprint is the price you pay. Any change is quoted before work starts.'],
+  ['PenLine', 'Dual sign-off first', `You approve the Blueprint and ${site.name} locks it. Nothing is billed until both sides sign.`],
+  ['Wallet', 'Payments follow approval', `${paymentPlans.two[0]}/${paymentPlans.two[1]} or ${paymentPlans.three.join('/')} by milestone. The final part is due only after you approve staging.`],
+  ['GitPullRequest', 'Changes priced first', 'A new request never moves the price, date or scope until you accept a written version.'],
+  ['KeyRound', 'You own everything', 'Repository, hosting, domain and accounts are in your name from the first commit. Any host you choose.'],
+  ['FlaskConical', 'Tests + human QA', 'Automated tests on every push, a security check, and a person signs QA before you are asked to approve.'],
+  ['LifeBuoy', 'Bug-fix warranty', `${pkg('launch-site').warranty} on a Launch Site, ${pkg('mvp').warranty} on larger builds. Anything that misses the Blueprint is fixed.`],
+  ['MessageSquareText', 'Text only, all on record', 'Briefs, approvals and messages live in your room and email. No calls, so nothing agreed gets lost.'],
 ];
 ---
-<section class="sec13" id="fair">
-  <div class="wrap max-w-[800px]">
-    <div class="hd13"><span class="eyebrow">How we keep every project fair</span><h2 class="h2 mt-4">The rules, in one place.</h2></div>
-    <div class="grid gap-2 mt-8">
-      {rules.map(([q, a]) => <details class="vt-acc card !p-0"><summary class="p-4 font-medium cursor-pointer">{q}</summary><p class="mut px-4 pb-4">{a}</p></details>)}
+<section class="lp-sec !pt-8" id="fair">
+  <div class="lp-wrap">
+    <div class="lp-hd-row">
+      <div class="lp-hd" data-rv>
+        <span class="lp-eyebrow"><i></i>Our guarantees</span>
+        <h2 class="lp-h2">Fair by design. <span class="lp-grad lp-ser">Written down.</span></h2>
+      </div>
+      <p class="lp-lead max-w-[40ch]" data-rv style="--d:100ms">Eight rules every project runs on. They are in your Blueprint, not just on this page. <a class="lp-link" href="/guarantee">Read the guarantee</a>.</p>
+    </div>
+    <div class="lp-rules">
+      {rules.map(([ic, t, d], i) => <div class="lp-rule" data-rv style={`--d:${(i % 4) * 60}ms`}><i><Icon name={ic} size={18} /></i><h3>{t}</h3><p>{d}</p></div>)}
     </div>
   </div>
 </section>
