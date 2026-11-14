@@ -1,32 +1,30 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
-import '../styles/concept-a.css';
+import '../styles/merged.css';
 import Head from '../components/concept/Head.astro';
-import { L, services, aiCaps, steps, promises, pricing, careFrom, payNote, faq, usd } from '../data/landing';
+import { L, services, aiCaps, steps, pricing, careFrom, payNote, faq, usd } from '../data/landing';
 const year = new Date().getFullYear();
 const nav: [string, string][] = [['Services', '#services'], ['AI', '#ai'], ['Process', '#process'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
+const s = Object.fromEntries(services.map((x) => [x.id, x]));
 const marquee = ['Websites', 'Web apps', 'AI agents', 'iOS', 'Android', 'LLM apps', 'Custom software', 'RAG search', 'E-commerce', 'Automations'];
 const manifesto = 'Most software is built behind a curtain. You pay, you wait, you hope. We took the curtain down. You see the plan, the price, every change and every test, live, while we build it.';
 const cycle = ['AI agents', 'web apps', 'mobile apps', 'platforms', 'websites'];
-const trace: [string, string, string][] = [
-  ['in', 'ticket #4821', '“My March invoice was charged twice.”'],
-  ['tool', 'search_knowledge', 'billing-policy.md · refunds.md  (2 sources)'],
-  ['tool', 'lookup_invoice', 'INV-0392 · 2 charges · $49.00 each'],
-  ['ai', 'draft_reply', 'Refund one $49.00 charge, apologise, cite policy §3'],
-  ['guard', 'checks', 'tone ✓  amount ≤ limit ✓  sources cited ✓'],
-  ['wait', 'human approval', 'Waiting for a person to approve…'],
+const tabs = [
+  { id: 'agents', t: 'Agents', h: 'Agents that finish the job', d: 'Multi-step agents that read a request, look things up in your systems, take the action and ask a person before anything irreversible.', pts: ['Tool use across your apps and APIs', 'Approval gates before actions', 'Full trace of every step'] },
+  { id: 'assist', t: 'Assistants', h: 'Assistants that know your business', d: 'Support, sales and internal assistants that answer from your own content, in your tone, and hand off to a person when they should.', pts: ['Grounded on your content', 'Handoff to a human', 'Works in your app, site or inbox'] },
+  { id: 'rag', t: 'Knowledge search', h: 'Answers with sources, not guesses', d: 'Search and Q&A over your documents, tickets and databases. Every answer cites where it came from, and access follows your permissions.', pts: ['Docs, PDFs, tickets, databases', 'Citations on every answer', 'Permission-aware retrieval'] },
+  { id: 'auto', t: 'Automations', h: 'The busywork, cleared', d: 'Extract data from documents, classify and route requests, fill forms and draft replies, running quietly in the background.', pts: ['Document and form extraction', 'Classify, route, summarise', 'Runs on a schedule or trigger'] },
 ];
-const roomLog: [string, string, string][] = [
-  ['10:42', 'Checkout: card payments now live on staging', 'feat'],
-  ['10:18', '38 / 38 automated tests passed', 'test'],
-  ['09:55', 'QA: order flow checked on iPhone and Android', 'qa'],
-  ['Yesterday', 'Blueprint v2 signed by both sides', 'doc'],
-];
+const scaleMax = Math.max(...pricing.map((p) => p.max));
+const priced = [...pricing].sort((a, b) => a.min - b.min);
+const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'], ['10:18', '38 of 38 tests passed'], ['09:55', 'QA checked on iPhone & Android']];
+const principles: [string, string][] = [['One fixed price', 'Agreed in a written Blueprint before any work starts.'], ['Every step visible', 'Blueprint, build log, tests and approvals in one room.'], ['Yours from day one', 'Repo, hosting, domains and stores in your name.'], ['Worldwide, in writing', 'Remote studio, USD pricing, no calls required.']];
 ---
 <!doctype html>
-<html lang="en" class="ca">
+<html lang="en" class="cm">
 <head>
 <Head title={`${L.name} — ${L.oneLiner} Websites, apps and AI products at a fixed price`} description={`${L.name} builds websites, web and mobile apps, custom software and AI products at a fixed price in writing. Watch every step live in your own client room. You own the code.`} theme="#060608" scheme="dark" />
 <script is:inline>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm')</script>
@@ -49,13 +47,13 @@ const roomLog: [string, string, string][] = [
 </div>
 
 <main id="main">
-  <!-- HERO -->
+  <!-- HERO (dark, WebGL) -->
   <section class="hero" id="top">
     <canvas class="hero-gl" id="gl" aria-hidden="true"></canvas>
     <div class="hero-grain" aria-hidden="true"></div>
     <div class="hero-in">
       <div class="hero-top">
-        <p class="mono hero-tag"><span class="dot"></span>Software studio · Remote, worldwide</p>
+        <p class="mono hero-tag"><span class="dot"></span>Software &amp; AI studio · Remote, worldwide</p>
         <div class="hero-side">
           <p class="hero-sub">{L.sub}</p>
           <div class="hero-cta">
@@ -71,20 +69,14 @@ const roomLog: [string, string, string][] = [
       </h1>
       <div class="hero-bot">
         <p class="hero-cycle" aria-hidden="true"><span class="mono">We build</span> <span class="cyc" id="cyc">{cycle.map((c, i) => <b class:list={[i === 0 && 'on']}>{c}</b>)}</span></p>
-        <ul class="hero-meta mono">
-          <li><span>[01]</span> Fixed price in writing</li>
-          <li><span>[02]</span> Live build log</li>
-          <li><span>[03]</span> Code in your name</li>
-        </ul>
+        <ul class="hero-meta mono"><li><span>[01]</span> Fixed price in writing</li><li><span>[02]</span> Live build log</li><li><span>[03]</span> Code in your name</li></ul>
         <a href="#manifesto" class="hero-scroll mono" aria-label="Scroll to content"><span></span>Scroll</a>
       </div>
     </div>
   </section>
 
-  <!-- MARQUEE -->
   <div class="mq" aria-hidden="true"><div class="mq-t">{[0, 1].map(() => <div class="mq-g">{marquee.map((m) => <span>{m}<i>✦</i></span>)}</div>)}</div></div>
 
-  <!-- MANIFESTO -->
   <section class="sec man" id="manifesto">
     <div class="wrap man-grid">
       <p class="mono lbl"><span>(A)</span> Why {L.name}</p>
@@ -92,181 +84,172 @@ const roomLog: [string, string, string][] = [
     </div>
   </section>
 
-  <!-- SERVICES: horizontal -->
-  <section class="svc" id="services">
-    <div class="svc-pin">
-      <div class="svc-head wrap">
-        <p class="mono lbl"><span>(B)</span> What we build</p>
-        <p class="mono svc-count"><b id="svcN">01</b> / 05</p>
-      </div>
-      <div class="svc-track" id="svcTrack">
-        <div class="svc-intro">
-          <h2 class="disp">Five ways<br/>we ship.</h2>
-          <p>From a launch website to an AI agent that answers your customers. Every one at a fixed price, built where you can watch.</p>
-          <p class="mono svc-hint">Keep scrolling <span aria-hidden="true">→</span></p>
+  <!-- LIGHT ZONE -->
+  <div class="lz" id="lz">
+    <section class="sec-l" id="services">
+      <div class="wrap">
+        <div class="sh"><p class="mono lbl lbl-l"><span>(B)</span> What we build</p><h2 class="h2">One studio for <em>the whole product.</em></h2><p class="sh-p">From a launch website to an AI agent inside your app. Designed, engineered, tested and shipped by the same team, at a fixed price.</p></div>
+        <div class="bento">
+          <a href={s.ai.href} class="bx bx-ai" data-r>
+            <div class="bx-t"><p class="mono ey">01 · {s.ai.kicker}</p><h3>{s.ai.title}</h3><p>{s.ai.desc}</p></div>
+            <div class="v-ai" aria-hidden="true">
+              <div class="msg u">What’s our refund window for annual plans?</div>
+              <div class="msg a"><p><i class="sp">✦</i>Annual plans can be refunded within <b>30 days</b> of renewal, pro-rated after that.</p><div class="src"><span>refund-policy.pdf · p.2</span><span>billing-faq.md</span></div></div>
+              <div class="steps"><span class="d">Retrieve</span><span class="d">Reason</span><span class="d">Cite</span><span class="ok">Answer</span></div>
+              <small class="fic">Sample data</small>
+            </div>
+            <div class="bx-f"><span class="price">From {usd(s.ai.from)}</span><span class="go">Explore AI →</span></div>
+          </a>
+          <a href={s.webapps.href} class="bx bx-app" data-r style="--d:60ms">
+            <div class="bx-t"><p class="mono ey">02 · {s.webapps.kicker}</p><h3>{s.webapps.title}</h3><p>Accounts, payments, dashboards and admin, with tests on every flow.</p></div>
+            <div class="v-dash" aria-hidden="true"><div class="vd-h"><span>Revenue</span><b>$48.2k</b><em>+12%</em></div><svg viewBox="0 0 300 90" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e5450c" stop-opacity=".26"/><stop offset="1" stop-color="#e5450c" stop-opacity="0"/></linearGradient></defs><path d="M0 70 C30 64 45 72 70 58 S110 40 140 46 S190 30 215 26 S265 12 300 8 V90 H0Z" fill="url(#ga)"/><path d="M0 70 C30 64 45 72 70 58 S110 40 140 46 S190 30 215 26 S265 12 300 8" fill="none" stroke="#e5450c" stroke-width="2.2"/></svg><div class="vd-r"><span><i></i>Seats 214</span><span><i class="b"></i>Churn 1.8%</span></div><small class="fic">Sample data</small></div>
+            <div class="bx-f"><span class="price">From {usd(s.webapps.from)}</span><span class="go">Explore →</span></div>
+          </a>
+          <a href={s.mobile.href} class="bx bx-mob" data-r>
+            <div class="bx-t"><p class="mono ey">03 · {s.mobile.kicker}</p><h3>{s.mobile.title}</h3></div>
+            <div class="v-phone" aria-hidden="true"><div class="phone"><div class="notch"></div><p class="ph-h">Good morning</p><div class="ph-card"><small>Next delivery</small><b>Today, 2–4 pm</b></div><div class="ph-row"><i></i><span></span></div><div class="ph-row"><i class="o"></i><span></span></div></div></div>
+            <div class="bx-f"><span class="price">From {usd(s.mobile.from)}</span><span class="go">→</span></div>
+          </a>
+          <a href={s.web.href} class="bx bx-web" data-r style="--d:60ms">
+            <div class="bx-t"><p class="mono ey">04 · {s.web.kicker}</p><h3>{s.web.title}</h3></div>
+            <div class="v-web" aria-hidden="true"><div class="vw-bar"><i></i><i></i><i></i></div><div class="vw-hero"><b>Fresh bread,<br/>every morning.</b><span>Order ahead</span></div><div class="vw-prod"><div><i></i><small>Sourdough</small><b>$8</b></div><div><i class="c2"></i><small>Croissant</small><b>$4</b></div></div></div>
+            <div class="bx-f"><span class="price">From {usd(s.web.from)}</span><span class="go">→</span></div>
+          </a>
+          <a href={s.custom.href} class="bx bx-cus" data-r style="--d:120ms">
+            <div class="bx-t"><p class="mono ey">05 · {s.custom.kicker}</p><h3>{s.custom.title}</h3></div>
+            <div class="v-table" aria-hidden="true">{[['Booking #1042', 'Approved', 'g'], ['Booking #1041', 'Pending', 'y'], ['Booking #1040', 'Approved', 'g'], ['Booking #1039', 'Invoiced', 'b']].map(([a, b, c]) => <div><span>{a}</span><em class={c}>{b}</em></div>)}</div>
+            <div class="bx-f"><span class="price">From {usd(s.custom.from)}</span><span class="go">→</span></div>
+          </a>
         </div>
-        {services.map((s) => (
-          <article class="svc-p" data-n={s.n} id={`svc-${s.id}`}>
-            <div class="svc-p-top">
-              <span class="svc-num" aria-hidden="true">{s.n}</span>
-              <div>
-                <p class="mono svc-k">{s.kicker}</p>
-                <h3 class="svc-t">{s.title}</h3>
+      </div>
+    </section>
+
+    <!-- AI inset (dark) -->
+    <section class="ai" id="ai">
+      <div class="ai-in">
+        <div class="ai-orb" aria-hidden="true"></div>
+        <div class="wrap">
+          <div class="ai-hd"><p class="mono lbl lbl-c"><span>(C)</span> AI development</p><h2 class="h2 h2-d">AI that does the work, <em>not just the demo.</em></h2><p class="ai-p">We build production AI into new products: grounded on your data, tested like every other feature, with clear limits and a person in the loop. AI products start at {usd(s.ai.from)}.</p></div>
+          <div class="tabs" role="tablist" aria-label="AI capabilities">{tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-controls={`pn-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.t}</button>)}</div>
+          <div class="panels">
+            {tabs.map((t, i) => (
+              <div class="pn" role="tabpanel" id={`pn-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+                <div class="pn-c"><h3>{t.h}</h3><p>{t.d}</p><ul>{t.pts.map((p) => <li>{p}</li>)}</ul><a href="/start?service=ai-integration" class="btn btn-hot btn-sm">Scope an AI build <span class="arr" aria-hidden="true">→</span></a></div>
+                <div class="pn-v" aria-hidden="true">
+                  <p class="pn-tag">Sample · fictional data</p>
+                  {t.id === 'agents' && <div class="tr">{[['Read', 'Ticket #4821: “Charged twice in March”', 'd'], ['Search', 'billing-policy.md · 2 sources', 'd'], ['Lookup', 'INV-0392 · 2 × $49.00', 'd'], ['Draft', 'Refund one charge, cite policy §3', 'd'], ['Check', 'Amount within limit · tone OK', 'd'], ['Wait', 'Needs a person to approve', 'w']].map(([a, b, c]) => <div class={c}><span>{a}</span><p>{b}</p></div>)}</div>}
+                  {t.id === 'assist' && <div class="cv"><div class="m u">Can I move my booking to Friday?</div><div class="m a">Yes. Friday has 10:30 and 14:00 free. Shall I move it to 10:30?</div><div class="m u">10:30 please</div><div class="m a">Done. You’ll get a confirmation email. <span class="h">No handoff needed</span></div></div>}
+                  {t.id === 'rag' && <div class="rg"><div class="rg-q"><span>⌕</span>What is our parental leave policy in Germany?</div><div class="rg-a"><p>Employees in Germany get <b>14 weeks</b> of paid leave, plus up to 3 years of unpaid parental leave <sup>1</sup>. Requests go to HR 7 weeks ahead <sup>2</sup>.</p><div class="rg-s"><span><sup>1</sup> HR-Handbook-DE.pdf · p.14</span><span><sup>2</sup> Leave requests.docx</span></div></div></div>}
+                  {t.id === 'auto' && <div class="au">{[['invoice_0331.pdf', 'Vendor, total, due date extracted', 'Done'], ['support@ inbox', '42 emails classified and routed', 'Done'], ['contract_v4.docx', 'Renewal clause summarised', 'Done'], ['New lead form', 'Enriched and added to CRM', 'Running']].map(([a, b, c]) => <div><i></i><span><b>{a}</b><small>{b}</small></span><em class:list={[c === 'Running' && 'run']}>{c}</em></div>)}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <ul class="caps">{aiCaps.map(([t, d], i) => <li><span class="mono">0{i + 1}</span><b>{t}</b><p>{d}</p></li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS (horizontal on desktop) -->
+    <section class="proc" id="process">
+      <div class="proc-pin">
+        <div class="wrap proc-head"><p class="mono lbl lbl-l"><span>(D)</span> How it works</p><p class="mono proc-count"><b id="procN">01</b> / 06</p></div>
+        <div class="proc-track" id="procTrack">
+          <div class="proc-intro"><h2 class="h2">From brief to launch, <em>nothing hidden.</em></h2><p class="sh-p">Six steps, each one visible in your client room. You approve the important ones in writing, and nothing moves on without you.</p><p class="mono proc-hint">Keep scrolling <span aria-hidden="true">→</span></p></div>
+          {steps.map((st) => (
+            <article class="pc" data-n={st.n}>
+              <div class="pc-v" aria-hidden="true">
+                {st.art === 'blueprint' && <div class="p-doc"><p class="mono">Blueprint · v2</p><h4>Northwind App</h4><div><span>Screens</span><b>9</b></div><div><span>Timeline</span><b>4 weeks</b></div><div class="t"><span>Fixed price</span><b>$2,400</b></div></div>}
+                {st.art === 'signoff' && <div class="p-sign"><div><small>Client</small><svg viewBox="0 0 120 34"><path d="M4 26c10-14 16-20 20-14s-4 16 2 12 10-18 16-12 2 14 8 10 10-12 16-8 8 8 14 4 12-6 18-4" fill="none" stroke="#0e0e0c" stroke-width="2" stroke-linecap="round"/></svg><b>Approved</b></div><div><small>Studio</small><span class="lk">Locked · v2</span><b>Read-only</b></div></div>}
+                {st.art === 'log' && <div class="p-log">{roomLog.map(([t, m], j) => <div class:list={[j === 0 && 'new']}><span>{t}</span><p>{m}</p></div>)}</div>}
+                {st.art === 'qa' && <div class="p-qa"><div class="p-bar"><span>Automated tests</span><b>38/38</b></div><div class="p-bar"><span>Human QA</span><b>12/12 screens</b></div><div class="p-ok">All checks passed</div></div>}
+                {st.art === 'approve' && <div class="p-app"><span class="btn btn-hot btn-sm">Approve staging build</span><small>staging.northwind.app</small></div>}
+                {st.art === 'launch' && <div class="p-launch">{['GitHub repo', 'Hosting', 'Domain', 'App stores'].map((x) => <div><span>{x}</span><em>Yours</em></div>)}</div>}
+                <span class="pc-big" aria-hidden="true">{st.n}</span>
+              </div>
+              <div class="pc-t"><span class="mono">{st.n}</span><h3>{st.t}</h3><p>{st.d}</p></div>
+            </article>
+          ))}
+        </div>
+        <div class="proc-prog" aria-hidden="true"><i id="procBar"></i></div>
+      </div>
+    </section>
+
+    <!-- SAMPLE ROOM -->
+    <section class="sec-l room" id="room">
+      <div class="wrap">
+        <div class="sh sh-c"><p class="mono lbl lbl-l lbl-c"><span>(E)</span> Your client room</p><h2 class="h2">Your project, <em>on one screen.</em></h2><p class="sh-p">Blueprint, live build log, tests, approvals and invoices. Open any time, from any device.</p></div>
+        <div class="stage" data-r>
+          <div class="stage-in" id="stage">
+            <div class="app">
+              <div class="app-bar"><span class="dots"><i></i><i></i><i></i></span><span class="app-url">room.{L.name.toLowerCase()}.com/northwind</span><span class="tag">Sample project</span></div>
+              <div class="app-body">
+                <aside class="app-side">
+                  <div class="app-proj"><b>N</b><span>Northwind App<small>Web app · MVP</small></span></div>
+                  {['Overview', 'Blueprint', 'Build log', 'Tests & QA', 'Approvals', 'Invoices', 'Messages'].map((x, i) => <span class:list={['si', i === 0 && 'on']}><i></i>{x}</span>)}
+                </aside>
+                <div class="app-main">
+                  <div class="app-h"><div><p class="mono ey">Overview</p><h3>Week 3 of 4 · on schedule</h3></div><span class="chip ok">● Building</span></div>
+                  <div class="app-stages">{['Blueprint', 'Sign-off', 'Build', 'Verify', 'Launch'].map((x, i) => <div class:list={['as', i < 2 && 'done', i === 2 && 'cur']}><span>{i < 2 ? '✓' : i + 1}</span>{x}</div>)}</div>
+                  <div class="app-grid">
+                    <div class="ac"><p class="mono ey">Progress</p><b>68%</b><div class="pb"><i style="width:68%"></i></div></div>
+                    <div class="ac"><p class="mono ey">Fixed price</p><b>$2,400</b><small>Signed · v2</small></div>
+                    <div class="ac"><p class="mono ey">Tests</p><b class="g">38/38</b><small>Passing on staging</small></div>
+                  </div>
+                  <div class="app-log"><p class="mono ey">Live build log</p>{roomLog.map(([t, m]) => <div><span>{t}</span><p>{m}</p></div>)}</div>
+                </div>
               </div>
             </div>
-            <div class={`svc-art art-${s.id}`} aria-hidden="true">
-              {s.id === 'ai' && <div class="a-chat"><div class="b u">Which plan includes SSO?</div><div class="b a"><i class="spark">✦</i>Enterprise includes SSO via SAML. <u>pricing.md</u></div><div class="a-steps"><span>retrieve</span><span>reason</span><span>cite</span><span class="ok">answer</span></div></div>}
-              {s.id === 'webapps' && <div class="a-dash"><div class="a-kpis"><b>MRR</b><b>Seats</b><b>Churn</b></div><div class="a-bars">{[38, 52, 46, 61, 58, 72, 69, 84, 80, 93].map((h) => <i style={`--h:${h}%`}></i>)}</div></div>}
-              {s.id === 'mobile' && <div class="a-phones"><div class="ph"><i></i><b></b><b></b><b class="s"></b></div><div class="ph ph2"><i></i><b class="c"></b><b></b><b class="s"></b></div></div>}
-              {s.id === 'web' && <div class="a-web"><div class="bar"><i></i><i></i><i></i></div><div class="hero-b"><b></b><b class="s"></b><span></span></div><div class="cols"><i></i><i></i><i></i></div></div>}
-              {s.id === 'custom' && <div class="a-kan">{['Requested', 'Approved', 'Done'].map((c, i) => <div class="col"><p>{c}</p>{Array.from({ length: 3 - i + (i === 2 ? 1 : 0) }).map(() => <i></i>)}</div>)}</div>}
-            </div>
-            <div class="svc-p-bot">
-              <p class="svc-d">{s.desc}</p>
-              <ul class="svc-l">{s.points.map((p) => <li>{p}</li>)}</ul>
-              <div class="svc-price"><span class="mono">From</span><b>{usd(s.from)}</b><span class="mono">{s.time}</span></div>
-              <a href={s.href} class="svc-more">Explore {s.title.toLowerCase()} <span aria-hidden="true">→</span></a>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div class="svc-prog" aria-hidden="true"><i id="svcBar"></i></div>
-    </div>
-  </section>
-
-  <!-- AI -->
-  <section class="sec ai" id="ai">
-    <div class="ai-glow" aria-hidden="true"></div>
-    <div class="wrap">
-      <p class="mono lbl"><span>(C)</span> AI development</p>
-      <h2 class="disp ai-h">Intelligence,<br/><em>shipped.</em></h2>
-      <div class="ai-grid">
-        <div class="ai-l">
-          <p class="lead">We build AI that does real work: agents that resolve tickets, assistants that answer from your documents, automations that clear the busywork. Grounded on your data, tested like any other feature, and always with a person able to say no.</p>
-          <ul class="ai-caps">{aiCaps.map(([t, d], i) => <li data-r style={`--d:${i * 60}ms`}><span class="mono">0{i + 1}</span><b>{t}</b><p>{d}</p></li>)}</ul>
-        </div>
-        <div class="ai-r">
-          <div class="term" id="term">
-            <div class="term-h"><span class="mono">agent · support-desk</span><span class="mono term-tag">Sample run · fictional data</span></div>
-            <ol class="term-b">{trace.map(([k, a, b]) => <li class={`k-${k}`}><span class="mono t-k">{k === 'in' ? '→ in' : k === 'tool' ? '⚙ tool' : k === 'ai' ? '✦ llm' : k === 'guard' ? '◆ guard' : '● hold'}</span><span class="t-a mono">{a}</span><span class="t-b">{b}</span></li>)}</ol>
-            <div class="term-f"><button type="button" class="t-btn" disabled>Approve & send</button><button type="button" class="t-btn ghost" disabled>Edit</button><span class="mono">Human in the loop</span></div>
-          </div>
-          <div class="ai-price"><span class="mono">AI products from</span><b>{usd(services[0].from)}</b><a href="/start?service=ai-integration" class="btn btn-line btn-sm">Scope an AI build →</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROCESS -->
-  <section class="sec proc" id="process">
-    <div class="wrap proc-grid">
-      <div class="proc-stick">
-        <p class="mono lbl"><span>(D)</span> How it works</p>
-        <h2 class="disp proc-h">Six steps.<br/>All of them<br/><em>visible.</em></h2>
-        <div class="proc-big" aria-hidden="true"><span id="procN">01</span><small>/06</small></div>
-        <a href="/process" class="svc-more">The full process <span aria-hidden="true">→</span></a>
-      </div>
-      <ol class="proc-list">
-        {steps.map((s) => (
-          <li class="proc-i" data-step={s.n}>
-            <div class="proc-art" aria-hidden="true">
-              {s.art === 'blueprint' && <div class="pa-doc"><p class="mono">BLUEPRINT · v2</p><i style="--w:86%"></i><i style="--w:64%"></i><i style="--w:74%"></i><div class="pa-row"><span>Scope</span><span>9 screens</span></div><div class="pa-row"><span>Timeline</span><span>4 weeks</span></div><div class="pa-row hot"><span>Fixed price</span><span>$2,400</span></div></div>}
-              {s.art === 'signoff' && <div class="pa-sign"><div class="sg"><span class="mono">Client</span><b>Approved</b><em>Sat 10:14</em></div><div class="sg"><span class="mono">Studio</span><b>Locked</b><em>Sat 10:20</em></div><p class="mono">v2 · read-only after sign-off</p></div>}
-              {s.art === 'log' && <div class="pa-log">{roomLog.map(([t, m]) => <div><span class="mono">{t}</span><p>{m}</p></div>)}</div>}
-              {s.art === 'qa' && <div class="pa-qa"><div class="pa-ring"><b>38/38</b><span class="mono">tests</span></div><ul>{['Sign-up and login', 'Checkout', 'Emails', 'Mobile layouts'].map((x) => <li><i>✓</i>{x}</li>)}</ul></div>}
-              {s.art === 'approve' && <div class="pa-app"><p class="mono">staging.yourapp.com</p><div class="pa-btn">Approve staging build</div><p class="mono dim">Unlocked: tests ✓ · QA ✓</p></div>}
-              {s.art === 'launch' && <div class="pa-launch">{['Repository', 'Hosting', 'Domain', 'App stores'].map((x) => <div><span>{x}</span><b class="mono">your name</b></div>)}</div>}
-            </div>
-            <div class="proc-c">
-              <span class="mono proc-n">{s.n}</span>
-              <h3>{s.t}</h3>
-              <p>{s.d}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- ROOM -->
-  <section class="sec room" id="room">
-    <div class="wrap">
-      <div class="room-hd">
-        <p class="mono lbl"><span>(E)</span> Your client room</p>
-        <h2 class="disp">Your project,<br/>on one screen.</h2>
-      </div>
-      <div class="room-win" data-r>
-        <div class="rw-bar"><i></i><i></i><i></i><span class="mono">room.{L.name.toLowerCase()}.com / northwind-app</span><span class="mono rw-tag">Sample project · fictional data</span></div>
-        <div class="rw-body">
-          <aside class="rw-side">
-            <p class="mono">Northwind App</p>
-            {['Overview', 'Blueprint', 'Build log', 'Tests & QA', 'Approvals', 'Invoices', 'Messages'].map((x, i) => <span class:list={[i === 0 && 'on']}>{x}</span>)}
-          </aside>
-          <div class="rw-main">
-            <div class="rw-stages">{['Blueprint', 'Sign-off', 'Build', 'Verify', 'Launch'].map((x, i) => <div class:list={['st', i < 2 && 'done', i === 2 && 'cur']}><i></i><span>{x}</span></div>)}</div>
-            <div class="rw-cards">
-              <div class="rw-c"><p class="mono">Progress</p><b>68%</b><div class="rw-pb"><i style="width:68%"></i></div></div>
-              <div class="rw-c"><p class="mono">Tests</p><b class="ok">38 / 38</b><span>passing on staging</span></div>
-              <div class="rw-c"><p class="mono">Fixed price</p><b>$2,400</b><span>40 / 30 / 30 by milestone</span></div>
-            </div>
-            <div class="rw-log"><p class="mono">Live build log</p>{roomLog.map(([t, m, k]) => <div class={`rl k-${k}`}><span class="mono">{t}</span><p>{m}</p></div>)}</div>
+            <div class="fl fl-1"><span class="fl-ic">✓</span><div><b>Blueprint v2 signed</b><small>You and the studio · Sat 10:20</small></div></div>
+            <div class="fl fl-2"><p class="mono ey"><i class="sp">✦</i> AI agent · support desk</p><p>Drafted a refund reply for INV-0392 and cited the billing policy.</p><div class="fl-row"><span class="mini ink">Approve</span><span class="mini">Edit</span></div></div>
+            <div class="fl fl-3"><span class="ring">✓</span><div><b>Ready for your approval</b><small>Tests ✓ · Human QA ✓</small></div></div>
           </div>
         </div>
+        <div class="room-cta"><a href="/demo" class="btn btn-ink">Click through the sample room <span class="arr" aria-hidden="true">→</span></a></div>
+        <div class="strip">{principles.map(([t, d], i) => <div class="st" data-r style={`--d:${i * 60}ms`}><span class="mono">0{i + 1}</span><b>{t}</b><p>{d}</p></div>)}</div>
       </div>
-      <div class="room-cta"><p>Click through a full sample project: Blueprint, build log, tests, approvals and invoices.</p><a href="/demo" class="btn btn-hot">Open the sample room <span class="arr" aria-hidden="true">→</span></a></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- PRICING -->
-  <section class="sec price" id="pricing">
-    <div class="wrap">
-      <div class="price-hd">
-        <p class="mono lbl"><span>(F)</span> Pricing, in USD</p>
-        <h2 class="disp">Published.<br/><em>Fixed.</em> In writing.</h2>
-      </div>
-      <ul class="price-l">
-        {[...pricing].sort((a, b) => a.min - b.min).map((p, i) => (
-          <li class="pr" data-r>
-            <a href={`/start?package=${p.id}`}>
-              <span class="mono pr-i">0{i + 1}</span>
-              <span class="pr-n"><b>{p.name}</b><small>{p.short}</small></span>
-              <span class="mono pr-t">{p.time}</span>
-              <span class="pr-p"><small class="mono">from</small>{usd(p.min)}</span>
-              <span class="pr-go" aria-hidden="true">→</span>
+    <!-- PRICING -->
+    <section class="sec-l pricing" id="pricing">
+      <div class="wrap">
+        <div class="sh sh-row"><div><p class="mono lbl lbl-l"><span>(F)</span> Pricing in USD</p><h2 class="h2">Published prices. <em>Fixed in writing.</em></h2></div><p class="sh-p">Every package has a published range. Your Blueprint fixes one price in writing, and you pay by milestone.</p></div>
+        <div class="pgrid">
+          {priced.map((p, i) => (
+            <a href={`/start?package=${p.id}`} class:list={['pk', p.id === 'ai-product' && 'pk-f']} data-r style={`--d:${(i % 3) * 60}ms`}>
+              {p.id === 'ai-product' && <span class="pk-b mono">AI</span>}
+              <h3>{p.name}</h3><p class="pk-s">{p.short}</p>
+              <p class="pk-p"><small class="mono">From</small>{usd(p.min)}</p>
+              <div class="pk-bar" aria-hidden="true"><i style={`--a:${(p.min / scaleMax * 100).toFixed(1)}%;--b:${(p.max / scaleMax * 100).toFixed(1)}%`}></i></div>
+              <p class="pk-scale mono" aria-hidden="true"><span>$0</span><span>{usd(scaleMax)}</span></p>
+              <p class="pk-r">Range {usd(p.min)}–{usd(p.max)} · {p.time}</p>
+              <ul>{p.includes.map((x) => <li>{x}</li>)}</ul>
+              <span class="pk-go">Start with {p.name} →</span>
             </a>
-          </li>
-        ))}
-      </ul>
-      <div class="price-f"><p>{payNote} Care plans after launch from {usd(careFrom)}/month.</p><a href="/pricing" class="svc-more">Everything in each package <span aria-hidden="true">→</span></a></div>
-    </div>
-  </section>
+          ))}
+        </div>
+        <p class="pnote">{payNote} Optional care plans after launch from {usd(careFrom)}/month. <a href="/pricing">Compare every package →</a></p>
+      </div>
+    </section>
+  </div>
 
-  <!-- PROMISES -->
-  <section class="sec prom">
-    <div class="wrap">
-      <p class="mono lbl"><span>(G)</span> In writing, every time</p>
-      <div class="prom-g">{promises.map(([t, d], i) => <div class="pm" data-r style={`--d:${i * 70}ms`}><span class="mono">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}</div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
+  <!-- FAQ (dark) -->
   <section class="sec faq" id="faq">
     <div class="wrap faq-g">
-      <div><p class="mono lbl"><span>(H)</span> Questions</p><h2 class="disp">Asked<br/>often.</h2><p class="faq-m">Something else? Write to <a href={`mailto:${L.email}`}>{L.email}</a>. We reply within one business day.</p></div>
+      <div class="faq-side"><p class="mono lbl"><span>(G)</span> Questions</p><h2 class="h2 h2-d">Good <em>questions.</em></h2><p class="faq-m">Something else? Write to <a href={`mailto:${L.email}`}>{L.email}</a>. We reply within one business day.</p></div>
       <div class="faq-l">{faq.map(([q, a]) => <details><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
     </div>
   </section>
 
-  <!-- CTA -->
   <section class="cta" id="start">
     <div class="cta-glow" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="mono lbl"><span>(I)</span> Start</p>
-      <h2 class="cta-h">Let’s build<br/>it <em>right.</em></h2>
+      <p class="mono lbl"><span>(H)</span> Start</p>
+      <h2 class="cta-h"><span class="ln"><span>Let’s build</span></span><span class="ln"><span>it <em>right.</em></span></span></h2>
       <form class="cta-f" action="/start" method="get">
         <label for="ctaD" class="mono">Tell us what you want to build</label>
         <div class="cta-in"><input id="ctaD" name="d" type="text" placeholder="An AI assistant that answers customer emails…" autocomplete="off" /><button class="btn btn-hot" type="submit">Get a fixed price <span class="arr" aria-hidden="true">→</span></button></div>
-        <p class="mono cta-n">Written reply within 1 business day · or email <a href={`mailto:${L.email}`}>{L.email}</a></p>
+        <p class="cta-n">Written reply within 1 business day · or email <a href={`mailto:${L.email}`}>{L.email}</a> · <a href="/demo">explore the sample room</a></p>
       </form>
     </div>
   </section>
@@ -275,8 +258,8 @@ const roomLog: [string, string, string][] = [
 <footer class="ft">
   <div class="wrap">
     <div class="ft-g">
-      <div class="ft-b"><p class="ft-say">Websites, apps, custom software and AI products, built in the open.</p><a href={`mailto:${L.email}`} class="ft-mail">{L.email}</a></div>
-      <nav aria-label="Services"><p class="mono">Build</p>{services.map((s) => <a href={s.href}>{s.title}</a>)}</nav>
+      <div class="ft-b"><p class="ft-say">Websites, apps, custom software and AI products, <em>built in the open.</em></p><a href={`mailto:${L.email}`} class="ft-mail">{L.email}</a></div>
+      <nav aria-label="Services"><p class="mono">Build</p>{services.map((x) => <a href={x.href}>{x.title}</a>)}</nav>
       <nav aria-label="Company"><p class="mono">Studio</p><a href="/process">Process</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/guarantee">Guarantee</a><a href="/blog">Blog</a></nav>
       <nav aria-label="Clients"><p class="mono">Clients</p><a href="/start">Start a project</a><a href="/demo">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
     </div>
@@ -286,8 +269,8 @@ const roomLog: [string, string, string][] = [
 </footer>
 
 <script>
-import { initA } from '../scripts/concept-a';
-initA();
+import { initM } from '../scripts/merged';
+initM();
 </script>
 </body>
 </html>
