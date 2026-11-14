@@ -7,6 +7,7 @@ import '../styles/v11.css';
 import '../styles/v13.css';
 import '../styles/v15.css';
 import '../styles/vt.css';
+import '../styles/chrome.css';
 import { site, contact, priceSpan, serviceGroups } from '../data/site';
 import { services } from '../data/services';
 import { industries } from '../data/industries';
@@ -20,11 +21,11 @@ const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
 const company = [['About', '/about', 'Mission, values and standards'], ['Work', '/#demos', 'Our demos, with fictional sample data'], ['Engagement models', '/engagement-models', 'Fixed price or phased builds'], ['Technologies', '/technologies', 'The stack, by category'], ['Process', '/process', 'Brief through launch, in writing'], ['Contact', '/contact', 'Brief, portal, chat or email']];
-const res = [['Sample client room', '/demo', 'Explore a fictional project, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Only for products we built'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
+const res = [['Sample client room', '/demo', 'Explore a fictional project, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Updates and support after launch'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
 const year = new Date().getFullYear();
 ---
 <!doctype html>
-<html lang="en" class="dark" style="color-scheme:dark;background:#0d0f10">
+<html lang="en" class="dark" style="color-scheme:dark;background:#08090a">
 <head>
 <meta charset="utf-8" /><script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__fx)d.classList.add("rv-all")},2500)})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{fullTitle}</title>
@@ -33,7 +34,7 @@ const year = new Date().getFullYear();
 <link rel="canonical" href={canonical} />
 <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#0d0f10" /><meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#08090a" /><meta name="color-scheme" content="dark" />
 <meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
 <meta name="twitter:card" content="summary_large_image" />
@@ -42,63 +43,60 @@ const year = new Date().getFullYear();
 </head>
 <body data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
-<header id="hdr" class="sticky top-0 z-50 border-b border-transparent">
-  <div class="wrap h-[68px] flex items-center justify-between gap-6">
-    <a href="/" class="flex items-center gap-2.5 font-semibold text-[16px] tracking-[-.02em] no-underline" aria-label={`${site.name} home`}>
-      <span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c);box-shadow:0 0 0 1px #ffffff2e inset,0 6px 20px -6px #ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>
-      {site.name}
+<header id="hdr" class="sh">
+  <div class="sh-in">
+    <a href="/" class="sh-logo" aria-label={`${site.name} home`}>
+      <span class="sh-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 32 32"><polyline points="6,21 13,14 18,19 26,9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>{site.name}</span>
     </a>
-    <nav aria-label="Main" class="hidden lg:flex navpill mm">
-      <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp" role="menu"><div class="num mb-3">What we build</div><ul class="grid grid-cols-2 gap-1 w-[560px]">{serviceGroups.map((g) => <li><a href={g.href} class="ml"><span class="mic"><Icon name={g.icon} size={16} /></span><span><b>{g.name}</b><small>{g.summary}</small></span></a></li>)}</ul><div class="mfoot"><span class="mut">The same six builds as the homepage.</span><a href="/services" class="nl">All services →</a></div></div></div>
-      <div class="mi"><a href="/industries" aria-haspopup="true" aria-current={path.startsWith('/industries') ? 'page' : undefined}>Solutions <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp mp-ind" role="menu"><div class="num mb-3">By industry</div><ul class="ind13">{industries.map((x) => <li><a href={`/industries/${x.slug}`} class="it13"><span class="it13i"><Icon name={x.icon} size={20} /></span><span><b>{x.name}</b><small class="mut block text-[12px]">{x.tagline}</small></span></a></li>)}</ul><div class="mfoot"><span class="mut">Concept builds with sample data. Not client work.</span><a href="/industries" class="nl">All solutions →</a></div></div></div>
-      <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/process'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[520px]">{company.map(([l, h, d]) => <li><a href={h} class="ml" aria-current={path.startsWith(h) ? 'page' : undefined}><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
-      <div class="mi"><a href="/resources" aria-haspopup="true" aria-current={['/resources', '/blog', '/pricing', '/guarantee'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Resources <Icon name="ChevronDown" size={13} /></a>
-        <div class="mp mp-r" role="menu"><ul class="grid gap-1 w-[320px]">{res.map(([l, h, d]) => <li><a href={h} class="ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
-      <a href="/pricing" class="px-3" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
+    <nav aria-label="Main" class="sh-nav mm">
+      <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={12} /></a>
+        <div class="mp sh-mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[540px]">{serviceGroups.map((g) => <li><a href={g.href} class="sh-ml"><span class="sh-mi"><Icon name={g.icon} size={16} /></span><span><b>{g.name}</b><small>{g.summary}</small></span></a></li>)}</ul><div class="sh-mfoot"><a href="/services">All services →</a><a href="/industries">By industry →</a></div></div></div>
+      <a href="/#ai">AI</a>
+      <a href="/process" aria-current={path.startsWith('/process') ? 'page' : undefined}>Process</a>
+      <a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
+      <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/resources', '/blog', '/guarantee'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={12} /></a>
+        <div class="mp mp-r sh-mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[480px]">{[...company, ...res].filter(([, h]) => h !== '/pricing' && h !== '/process').map(([l, h, d]) => <li><a href={h} class="sh-ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
     </nav>
-    <div class="flex items-center gap-1">
-      <button class="curw tag !h-7 hover:!text-[var(--txt)] mr-1 cursor-pointer inline-flex items-center gap-1" aria-label="Currency: switch prices between USD and PKR" title="Show prices in USD or PKR"><span class="sr-only">Currency: </span><span class="curb">USD</span><Icon name="ChevronsUpDown" size={12} /></button>
-      
-      <a href="/portal" id="acctLogin" class="nl text-[14px] px-3 hidden md:inline">Client login</a><div id="acct" class="acct15 hidden"><button type="button" id="acctBtn" class="nl text-[14px] px-3 inline-flex items-center gap-1.5" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><span class="acct15-av" aria-hidden="true"></span><span>My portal</span><Icon name="ChevronDown" size={13} /></button><div id="acctMenu" class="acct15-m" role="menu" hidden><div class="acct15-n mut text-[12.5px] px-3 pt-2 pb-1">Signed in as <b id="acctName"></b></div><a role="menuitem" href="/portal">Overview</a><a role="menuitem" href="/portal#/messages">Messages</a><a role="menuitem" href="/portal#/invoices">Invoices</a><a role="menuitem" href="/portal#/settings">Settings</a><a role="menuitem" href="/portal?logout=1">Sign out</a></div></div>
-      <button class="qq15 hidden md:inline-flex" data-ask=""><Icon name="MessageSquareText" size={14} />Quick question</button><a href="/start" class="btn btn-sm btn-sig mag8 hidden sm:inline-flex">Start a project <Icon name="ArrowRight" size={14} class="arr" /></a>
-      <button id="menuBtn" class="burger w-9 h-9 grid place-items-center rounded-lg lg:hidden hover:bg-[var(--bg2)]" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="block"><span></span><span></span></span></button>
+    <div class="sh-right">
+      <a href="/portal" id="acctLogin" class="sh-link hidden md:inline-flex">Sign in</a><div id="acct" class="acct15 hidden"><button type="button" id="acctBtn" class="sh-link inline-flex items-center gap-1.5" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><span class="acct15-av" aria-hidden="true"></span><span>My portal</span><Icon name="ChevronDown" size={13} /></button><div id="acctMenu" class="acct15-m" role="menu" hidden><div class="acct15-n mut text-[12.5px] px-3 pt-2 pb-1">Signed in as <b id="acctName"></b></div><a role="menuitem" href="/portal">Overview</a><a role="menuitem" href="/portal#/messages">Messages</a><a role="menuitem" href="/portal#/invoices">Invoices</a><a role="menuitem" href="/portal#/settings">Settings</a><a role="menuitem" href="/portal?logout=1">Sign out</a></div></div>
+      <a href="/start" class="sh-cta hidden sm:inline-flex">Start a project</a>
+      <button id="menuBtn" class="burger sh-burger lg:hidden" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="block"><span></span><span></span></span></button>
     </div>
   </div>
-  <nav id="mnav" aria-label="Mobile" class="lg:hidden border-t px-6 pb-6 pt-2 gap-0" style="border-color:var(--line);background:var(--bg)">
+  <nav id="mnav" aria-label="Mobile" class="lg:hidden sh-mnav">
     <details class="acc"><summary>Services</summary><div>{serviceGroups.map((g) => <a href={g.href}>{g.name}</a>)}<a href="/services">All services</a></div></details>
-    <details class="acc"><summary>Solutions</summary><div>{industries.map((x) => <a href={`/industries/${x.slug}`}>{x.name}</a>)}<a href="/industries">All solutions</a></div></details>
-    <details class="acc"><summary>Company</summary><div>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    <details class="acc"><summary>Resources</summary><div>{res.map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    <a href="/pricing" class="no-underline py-3 text-[17px] border-b" style="border-color:var(--line)" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
-    <a href="/start" class="btn btn-sig mt-5">Start a project</a><button class="btn mt-2" data-ask="">Quick question</button>
+    <a href="/#ai" class="sh-mlink">AI</a>
+    <a href="/process" class="sh-mlink">Process</a>
+    <a href="/pricing" class="sh-mlink" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
+    <details class="acc"><summary>Company</summary><div>{[...company, ...res].filter(([, h]) => h !== '/pricing' && h !== '/process').map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
+    <a href="/portal" class="sh-mlink">Sign in</a>
+    <a href="/start" class="sh-cta sh-cta--lg mt-5">Start a project</a>
   </nav>
 </header>
 <main id="main"><slot /></main>
 <nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
-<footer class="relative mt-28 overflow-hidden border-t" style="border-color:var(--line)" hidden={app}>
-  <div class="aurora opacity-40" aria-hidden="true"><i></i><i></i></div>
-  <div class="wrap relative pt-20 pb-6 grid gap-12 grid-cols-2 lg:grid-cols-12 text-[14px]">
-    <div class="col-span-2 lg:col-span-4">
-      <div class="flex items-center gap-2.5 font-semibold text-[17px] tracking-tight"><span class="w-7 h-7 rounded-[9px] grid place-items-center" style="background:linear-gradient(135deg,#ff6a2b,#ff4f00 50%,#c2410c)"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span>{site.name}</div>
-      <p class="mut mt-3 max-w-xs">Complete websites, mobile apps and software, built to a written spec, tested, and handed over in full.</p>
-      <form id="nlF" class="mt-6 flex gap-2 max-w-sm p-1.5 rounded-xl border" style="border-color:var(--line2);background:#ffffff06" aria-label="Newsletter" novalidate>
-        <input name="email" type="email" required placeholder="you@company.com" aria-label="Email address for the newsletter" autocomplete="email" class="!border-0 !bg-transparent !shadow-none !py-2" />
-        <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <button class="btn btn-sm btn-sig shrink-0">Subscribe</button>
-      </form>
-      <p class="mut text-[12.5px] mt-2">Monthly notes on launching and buying software. Unsubscribe anytime.</p>
-      <div class="flex gap-2 mt-6"><span class="tag">Deployed on the host you choose</span></div>
+<footer class="sf" hidden={app}>
+  <div class="sf-in">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a href="/" class="sh-logo" aria-label={`${site.name} home`}><span class="sh-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 32 32"><polyline points="6,21 13,14 18,19 26,9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>{site.name}</span></a>
+        <p>Websites, apps and AI products, built in the open at a fixed price.</p>
+        <a class="sf-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+        <form id="nlF" class="sf-nl" aria-label="Newsletter" novalidate>
+          <input name="email" type="email" required placeholder="Monthly notes, by email" aria-label="Email address for the newsletter" autocomplete="email" />
+          <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button aria-label="Subscribe"><Icon name="ArrowRight" size={15} /></button>
+        </form>
+      </div>
+      <div class="sf-col"><h2>Build</h2><ul>{serviceGroups.map((g) => <li><a href={g.href}>{g.name}</a></li>)}</ul></div>
+      <div class="sf-col"><h2>Company</h2><ul>{[['About', '/about'], ['Process', '/process'], ['Industries', '/industries'], ['Technologies', '/technologies'], ['Engagement models', '/engagement-models'], ['Contact', '/contact']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
+      <div class="sf-col"><h2>Resources</h2><ul>{[['Sample client room', '/demo'], ['Pricing', '/pricing'], ['Guarantee', '/guarantee'], ['Care plans', '/services/care-plans'], ['Guides', '/resources'], ['Blog', '/blog']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
+      <div class="sf-col"><h2>Clients</h2><ul><li><a href="/start">Start a project</a></li><li><a href="/quote">Request a quote</a></li><li><a href="/portal">Client portal</a></li><li><button data-ask="">Quick question</button></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><button id="ccOpen">Cookie settings</button></li></ul></div>
     </div>
-    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Services</div><ul class="grid gap-2.5">{services.map((x) => <li><a class="nl" href={`/services/${x.slug}`}>{x.name.replace(" Development", "")}</a></li>)}<li><a class="nl" href="/services">All services</a></li></ul></div>
-    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Company</div><ul class="grid gap-2.5">{company.map(([l, h]) => <li><a class="nl" href={h}>{l}</a></li>)}<li><a class="nl" href="/industries">Solutions</a></li><li><a class="nl" href="/process#receive">What you receive</a></li></ul></div>
-    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Clients</div><ul class="grid gap-2.5"><li><a class="nl" href="/start">Start a project</a></li><li><a class="nl" href="/quote">Request a quote</a></li><li><a class="nl" href="/portal?demo=client">Live demo (client)</a></li><li><a class="nl" href="/services/care-plans">Care plans</a></li><li><button class="nl" data-ask="">Quick question</button></li><li><a class="nl" href="/portal">Client portal</a></li><li><a class="nl" href="/process#documents">Sample documents</a></li><li><a class="nl" href="/terms">Terms</a></li></ul></div>
-    <div class="lg:col-span-2"><div class="num mb-4 !text-[var(--txt)] font-medium">Contact</div><ul class="grid gap-2.5"><li><a class="nl break-all" href={`mailto:${contact.email}`}>{contact.email}</a></li><li><a class="nl" href="/contact">All contact options</a></li><li><a class="nl" href="/privacy">Privacy</a></li><li><a class="nl" href="/terms">Terms</a></li><li><button class="nl" id="ccOpen">Cookie settings</button></li></ul></div>
+    <div class="sf-word" aria-hidden="true">{site.name}</div>
+    <div class="sf-bot"><span>© {year} {site.name}. {contact.tradingNote}</span><span class="inline-flex items-center gap-2"><i class="sf-dot"></i>Remote, worldwide · replies within one business day</span></div>
   </div>
-  <div class="wrap relative" aria-hidden="true"><div class="wordmark text-center">{site.name}</div></div>
-  <div class="wrap relative py-8 flex flex-wrap justify-between gap-3 text-[12.5px] mut border-t" style="border-color:var(--line)"><span>© {year} {site.name}. {contact.tradingNote}</span><span>{contact.hours}</span></div>
 </footer>
 
 <!-- cookie consent (only analytics; essential cookies are for sign-in) -->
@@ -108,8 +106,8 @@ const year = new Date().getFullYear();
   <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
 </div>
 
-<button id="chatBtn" hidden={app} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141418e6;color:#fff;border:1px solid #ffffff24;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000,0 0 40px -12px #ff4f0099" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
-  <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#ff4f00"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
+<button id="chatBtn" hidden={app} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+  <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#f5f5f4;color:#08090a"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#08090a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#08090a"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
   <span>Quick question</span>
 </button>
 
@@ -117,7 +115,7 @@ const year = new Date().getFullYear();
 
 {!noindex && <dialog id="exit8" class="exit8" aria-labelledby="ex8t">
   <button class="exit8-x" aria-label="Close" data-x>×</button>
-  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a new build? Get a price in 30 seconds.</h2>
+  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a project? Get a price range in 30 seconds.</h2>
   <p class="mut text-[14.5px] mt-2">Pick what you need and see a fixed-price range. No sign-up.</p>
   <a href="/start" class="btn btn-sig mt-5 w-full justify-center" data-x>Start a project</a>
   <form id="ex8f" class="flex gap-2 mt-4" novalidate><input name="email" type="email" required placeholder="you@company.com" aria-label="Email for newsletter" class="flex-1" /><input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><button class="btn btn-ghost">Subscribe</button></form>
@@ -147,17 +145,9 @@ const year = new Date().getFullYear();
       bt.addEventListener('click', (e) => { e.stopPropagation(); set(mu.hidden); });
       document.addEventListener('click', (e) => { if (!ac.contains(e.target as Node)) set(false); });
       ac.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); bt.focus(); } }); } }
-  // currency
-  const RATE = 280, cbs = document.querySelectorAll<HTMLElement>('.curb');
-  const r1k = (n: number) => Math.round((n * RATE) / 1000) * 1000;
-  const fmtM = (n: number, c: string) => (c === 'PKR' ? 'Rs ' + r1k(n).toLocaleString('en-PK') : '$' + n.toLocaleString('en-US'));
-  function applyCur(c: string) {
-    document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0;
-      e.textContent = b ? `${fmtM(a, c)}–${c === 'PKR' ? r1k(b).toLocaleString('en-PK') : b.toLocaleString('en-US')}` : fmtM(a, c); e.title = c === 'PKR' ? `Indicative, at Rs ${RATE} per USD. Invoiced in USD or PKR.` : ''; });
-    cbs.forEach((b) => { b.textContent = c; b.closest('button')?.setAttribute('aria-label', `Currency: ${c}. Switch to ${c === 'USD' ? 'PKR' : 'USD'}`); }); root.dataset.cur = c;
-  }
-  let cur = localStorage.getItem('cur') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PKR' : 'USD'); applyCur(cur);
-  cbs.forEach((b) => (b.closest('button') || b).addEventListener('click', () => { cur = cur === 'USD' ? 'PKR' : 'USD'; localStorage.setItem('cur', cur); applyCur(cur); document.dispatchEvent(new Event('vs:cur')); }));
+  // prices: USD only, worldwide
+  root.dataset.cur = 'USD'; try { localStorage.removeItem('cur'); } catch {}
+  document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0; e.textContent = b ? `$${a.toLocaleString('en-US')}–${b.toLocaleString('en-US')}` : `$${a.toLocaleString('en-US')}`; });
   // newsletter
   const nl = document.getElementById('nlF') as HTMLFormElement | null;
   nl?.addEventListener('submit', async (e) => { e.preventDefault(); const em = nl.email as unknown as HTMLInputElement; const b = nl.querySelector('button')!;

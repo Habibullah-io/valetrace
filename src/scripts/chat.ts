@@ -5,7 +5,7 @@ type Msg = { role: 'user' | 'assistant'; content: string; t: number; err?: boole
 const KEY = 'vs_chat_v5', esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
 const st: { session: string; msgs: Msg[] } = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '') } catch { return { session: crypto.randomUUID(), msgs: [] } } })();
 const save = () => localStorage.setItem(KEY, JSON.stringify({ session: st.session, msgs: st.msgs.slice(-40) }));
-const RATE = rates.pkrPerUsd, cur = () => document.documentElement.dataset.cur || 'USD';
+const RATE = rates.pkrPerUsd, cur = () => 'USD';
 const money = (n: number) => (cur() === 'PKR' ? 'Rs ' + (Math.round((n * RATE) / 1000) * 1000).toLocaleString('en-PK') : '$' + n.toLocaleString('en-US'));
 const range = (a: number, b: number) => `${money(a)} – ${money(b)}`;
 const tm = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

@@ -1,33 +1,25 @@
 ---
 import Icon from './Icon.astro';
-import { paymentPlans, pkg, site } from '../data/site';
-const steps: [string, string, string, string, string, string][] = [
-  ['MessageSquareText', 'Brief', 'Day 1', 'Describe what you want built, in writing.', 'We read it and reply within one business day.', 'An estimate range from our published packages.'],
-  ['FileSignature', 'Blueprint', 'Scope', 'Review the screens, acceptance tests and price.', 'We write one versioned Blueprint.', 'One fixed price, inclusions, exclusions and milestones.'],
-  ['PenLine', 'Dual sign-off', 'Lock', 'Approve the Blueprint in your room.', 'We counter-sign and lock that version.', `Nothing is billed until both sign. Then a ${paymentPlans.three[0]}–${paymentPlans.two[0]}% deposit.`],
-  ['GitCommitHorizontal', 'Live build', 'Build', 'Watch the build log and staging link.', 'We push code and explain every change in plain English.', 'A signed build log you can read any time.'],
-  ['FlaskConical', 'Tests + human QA', 'Verify', 'Read the checklist and evidence.', 'Automated tests run on every push. A person signs QA.', 'Approval stays locked until both are green.'],
-  ['Rocket', 'Approve and launch', 'Launch', 'Approve staging in the approval room.', 'We launch on your hosting and hand everything over.', `Code, logins, docs and a ${pkg('mvp').warranty} warranty on apps.`],
+const steps: [string, string, string, string][] = [
+  ['MessageSquareText', 'Brief', 'Day 1', 'Tell us what to build. A written reply within one business day.'],
+  ['FileSignature', 'Blueprint', 'Scope', 'Screens, acceptance tests and one fixed price, in writing.'],
+  ['PenLine', 'Dual sign-off', 'Lock', 'You approve, we counter-sign. Nothing is billed until then.'],
+  ['GitCommitHorizontal', 'Live build', 'Build', 'A plain-English build log and a staging link, always on.'],
+  ['FlaskConical', 'Tests + human QA', 'Verify', 'Approval unlocks only when tests and QA are green.'],
+  ['Rocket', 'Launch', 'Ship', 'Live on your accounts with code, logins and docs.'],
 ];
 ---
-<section class="lp-sec" id="how">
-  <div class="lp-wrap lp-proc">
-    <div class="lp-proc-hd" data-rv>
-      <span class="lp-eyebrow"><i></i>How it works</span>
-      <h2 class="lp-h2">Six steps.<span class="blk"><span class="lp-ser lp-grad">Zero</span> black boxes.</span></h2>
-      <p class="lp-lead">Most studios go quiet after the deposit. At {site.name}, every step leaves a record you can open: what you do, what we do, and exactly what you get.</p>
-      <div class="flex flex-wrap gap-3 mt-2"><a href="/process" class="lp-btn lp-btn--ghost">Read the full process <Icon name="ArrowRight" size={16} /></a></div>
+<section class="lp-sec lp-rule-t" id="how">
+  <div class="lp-wrap">
+    <div class="lp-hd-row">
+      <div class="lp-hd" data-rv>
+        <span class="lp-eyebrow"><b><Icon name="Route" size={13} /></b>How it works</span>
+        <h2 class="lp-h2">Six steps. <span class="lp-dim blk">No black boxes.</span></h2>
+      </div>
+      <a href="/process" class="lp-more" data-rv style="--d:100ms">The full process <Icon name="ArrowRight" size={15} /></a>
     </div>
-    <ol class="lp-tl">
-      {steps.map(([ic, t, tag, you, us, get], i) => (
-        <li class="lp-stp" data-rv style={`--d:${i * 60}ms`}>
-          <span class="lp-stp-n"><Icon name={ic} size={21} /></span>
-          <div>
-            <h3>{t}<small>{String(i + 1).padStart(2, '0')} · {tag}</small></h3>
-            <dl class="lp-stp-g"><div><dt>You</dt><dd>{you}</dd></div><div><dt>We</dt><dd>{us}</dd></div><div><dt>You get</dt><dd>{get}</dd></div></dl>
-          </div>
-        </li>
-      ))}
+    <ol class="lp-rail">
+      {steps.map(([ic, t, tag, d], i) => <li class="lp-rs list-none" data-rv style={`--d:${i * 70}ms`}><span class="lp-rs-n"><Icon name={ic} size={19} /></span><div><small>{String(i + 1).padStart(2, '0')} · {tag}</small><h3>{t}</h3><p>{d}</p></div></li>)}
     </ol>
   </div>
 </section>

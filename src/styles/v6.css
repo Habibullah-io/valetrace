@@ -1,8 +1,8 @@
 /* ================= Valetrace v6 · premium dark product-studio layer ================= */
-.dark{--bg:#0d0f10;--bg2:#141719;--panel:#111416;--panel-solid:#15181a;--line:#ffffff0f;--line2:#ffffff1c;--txt:#f5f5f6;--txt2:#d4d4d8;--mut:#9a9aa3;--vio:#c93c00;--glow:#ff4f00}
+.dark{--bg:#08090a;--bg2:#111214;--panel:#0e0f11;--panel-solid:#131416;--line:#ffffff0f;--line2:#ffffff1c;--txt:#f5f5f6;--txt2:#d4d4d8;--mut:#9a9aa3;--vio:#c93c00;--glow:#ff4f00}
 :root{--vio:#c93c00;--glow:#ff4f00}
 body{background:var(--bg)}
-.dark body{background:radial-gradient(1400px 700px at 50% -200px,#ff4f0014,transparent 70%),var(--bg)}
+.dark body{background:radial-gradient(1400px 700px at 50% -200px,#ffffff0a,transparent 70%),var(--bg)}
 /* type */
 .h1{font-size:clamp(44px,7.4vw,104px);line-height:.98;letter-spacing:-.055em;font-weight:650}
 .h2{font-size:clamp(34px,4.6vw,62px);line-height:1.02;letter-spacing:-.045em;font-weight:650}

@@ -1,0 +1,66 @@
+---
+import Icon from '../Icon.astro';
+import { pkg, site } from '../../data/site';
+const ai = pkg('ai-product');
+const caps: [string, string, string][] = [
+  ['Sparkles', 'LLM apps and copilots', 'Products built around a model, from writing tools to internal copilots.'],
+  ['Workflow', 'AI agents and automations', 'Agents that use your tools and APIs to finish multi-step work.'],
+  ['MessagesSquare', 'Chatbots and assistants', 'Support and sales assistants that answer from your own content.'],
+  ['DatabaseZap', 'RAG and knowledge search', 'Search and answers over your documents, with sources shown.'],
+  ['Smartphone', 'AI inside web and mobile apps', 'Summaries, smart search and extraction built into the product.'],
+  ['ShieldCheck', 'Evals and guardrails', 'Test sets, usage limits, logging and a human in the loop.'],
+];
+const trace: [string, string, string][] = [
+  ['Search knowledge base', 'retrieve', '4 sources'],
+  ['Look up order', 'orders.get', '#1182'],
+  ['Check carrier status', 'carrier.track', 'in transit'],
+  ['Draft grounded reply', 'llm.generate', 'cited'],
+];
+---
+<section class="lp-sec !pt-8" id="ai">
+  <div class="lp-wrap">
+    <div class="lp-ai" data-rv>
+      <div class="lp-ai-aur" aria-hidden="true"></div><div class="lp-noise" aria-hidden="true"></div>
+      <div class="lp-ai-in">
+        <div class="lp-ai-grid">
+          <div class="lp-ai-l">
+            <div class="lp-hd">
+          <span class="lp-ai-badge"><Icon name="Sparkles" size={14} />AI development</span>
+          <h2 class="lp-h2"><span class="lp-ai-h">AI that ships inside real products.</span></h2>
+          <p class="lp-lead">LLM apps, agents and assistants, designed, evaluated and deployed on your own accounts. Same Blueprint, build log and approvals as every {site.name} project.</p>
+              <div class="flex flex-wrap gap-2.5 mt-2"><a href="/start?d=An%20AI%20product%3A%20" class="lp-btn lp-btn--pri">Scope an AI product <Icon name="ArrowRight" size={16} /></a><a href="/services/ai-integration" class="lp-btn lp-btn--ghost">How we build AI</a></div>
+            </div>
+          </div>
+          <div class="lp-agent" id="lpAgent" data-a="0" role="img" aria-label="Animated sample of a support agent: it searches a knowledge base, looks up an order, checks the carrier, drafts a cited reply, then waits for a person to approve it. Sample data.">
+            <div class="lp-agent-hd" aria-hidden="true"><b><i><Icon name="Bot" size={13} /></i>Support agent</b><span class="lp-sample">Sample run</span></div>
+            <div class="lp-agent-bd" aria-hidden="true">
+              <div class="lp-msg me"><small>Customer</small>Where is my order 1182? It was meant to arrive yesterday.</div>
+              <div class="lp-trace">{trace.map(([t, c, r], i) => <div class="lp-tr" data-i={i}><span class="d"><Icon name="Check" size={10} sw={3.2} /></span><span>{t} <code>{c}</code></span><code>{r}</code></div>)}</div>
+              <div class="lp-msg lp-reply"><small>Draft reply</small>Your order left our warehouse on Tuesday and is with the carrier now. The new delivery estimate is Friday.<div class="lp-src mt-2.5"><span>orders/1182</span><span>shipping-policy.md</span><span>carrier</span></div></div>
+              <div class="lp-gate"><span><Icon name="UserCheck" size={15} />Waiting for a person to approve</span><b>Approve and send</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-ai-caps">
+          <div>
+            <div class="lp-caps">{caps.map(([ic, t, d]) => <div class="lp-cap"><Icon name={ic} size={18} /><h3>{t}</h3><p>{d}</p></div>)}</div>
+            <div class="lp-ai-ft">
+              <p>AI products from <b data-usd={ai.min}>${ai.min.toLocaleString('en-US')}</b> · {ai.timeline} · model usage billed to your account</p>
+              <span class="lp-mono text-[11.5px] lp-mu">OpenAI · Anthropic · open-source models</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const ag = document.getElementById('lpAgent');
+  if (ag) {
+    const rows = [...ag.querySelectorAll<HTMLElement>('.lp-tr')];
+    const paint = (a: number) => { ag.dataset.a = String(a); rows.forEach((r, i) => { r.classList.toggle('on', i < a); r.classList.toggle('run', i === a && a < 4); }); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) paint(5);
+    else { let a = 0, t: any = 0, live = false; const step = () => { a = (a + 1) % 7; paint(Math.min(a, 5)); t = setTimeout(step, a >= 5 ? 2200 : 1000); };
+      new IntersectionObserver(([e]) => { if (e.isIntersecting && !live) { live = true; paint(a); t = setTimeout(step, 900); } else if (!e.isIntersecting && live) { live = false; clearTimeout(t); } }).observe(ag); }
+  }
+</script>

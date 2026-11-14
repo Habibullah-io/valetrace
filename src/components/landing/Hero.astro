@@ -1,31 +1,26 @@
 ---
 import Icon from '../Icon.astro';
-import { site, pkg, paymentPlans } from '../../data/site';
+import { site, paymentPlans } from '../../data/site';
 import { sampleRoom as room } from '../../data/sampleRoom';
-const from = pkg('launch-site').min;
 const stages: [string, string, 'done' | 'cur' | ''][] = [['Brief', 'Replied', 'done'], ['Blueprint', 'v2 · locked', 'done'], ['Sign-off', 'Both signed', 'done'], ['Build', 'In progress', 'cur'], ['Verify', 'Tests + QA', ''], ['Launch', 'Your accounts', '']];
 const nav: [string, string, boolean][] = [['LayoutDashboard', 'Overview', false], ['FileSignature', 'Blueprint', false], ['GitCommitHorizontal', 'Build log', true], ['ShieldCheck', 'Approval room', false], ['FolderOpen', 'Files', false], ['MessagesSquare', 'Messages', false]];
 const shas = ['3e9a1f2', 'b71c0d4', '0f5d8e1'];
 const host = `room.${site.name.toLowerCase()}.com`;
 ---
 <section class="lp-hero" id="hero">
-  <div class="lp-grid" aria-hidden="true"></div>
-  <div class="lp-glow a" aria-hidden="true"></div><div class="lp-glow b" aria-hidden="true"></div>
+  <div class="lp-beam" aria-hidden="true"></div><div class="lp-grid" aria-hidden="true"></div>
   <div class="lp-wrap relative z-[1]">
-    <a href="/demo" class="lp-badge" data-rv><b>New</b>Every project gets a live client room <Icon name="ArrowRight" size={14} /></a>
-    <h1 class="lp-h1 mt-7" data-rv style="--d:80ms">Software you can <span class="lp-ser lp-grad">watch</span> being built.</h1>
-    <p class="lp-lead lp-hero-sub" data-rv style="--d:160ms">{site.name} designs and builds websites, web apps, iOS and Android apps, custom software and AI products. <b>One fixed price in writing.</b> Every step happens in front of you, and everything ships in your name.</p>
-    <div class="lp-hero-cta" data-rv style="--d:240ms">
-      <a href="/start" class="lp-btn lp-btn--pri">Start a project <Icon name="ArrowRight" size={17} /></a>
-      <a href="/demo" class="lp-btn lp-btn--ghost"><Icon name="PlayCircle" size={17} />Open the sample room</a>
-    </div>
-    <div class="lp-proof" data-rv style="--d:320ms">
-      <span><Icon name="Check" size={15} sw={2.4} />Builds from <b class="text-[var(--tx)] font-medium" data-usd={from}>${from}</b></span>
-      <span><Icon name="Check" size={15} sw={2.4} />Nothing billed before sign-off</span>
-      <span><Icon name="Check" size={15} sw={2.4} />You own the code and accounts</span>
+    <a href="#ai" class="lp-pill" data-rv><b><i></i>AI</b>Agents, LLM apps and assistants, built in <Icon name="ArrowRight" size={13} /></a>
+    <h1 class="lp-h1 mt-8" data-rv style="--d:80ms"><span class="lp-sheen">Software you can</span><br /><span class="lp-ser">watch</span> <span class="lp-sheen">being built.</span></h1>
+    <div class="lp-hero-row">
+      <p class="lp-lead" data-rv style="--d:160ms">Websites, apps and AI products, from LLM apps to autonomous agents. One fixed price, every step live in your own client room, and everything in your name.</p>
+      <div class="lp-hero-cta" data-rv style="--d:240ms">
+        <a href="/start" class="lp-btn lp-btn--pri">Start a project <Icon name="ArrowRight" size={16} /></a>
+        <a href="/demo" class="lp-btn lp-btn--ghost">View the sample room</a>
+      </div>
     </div>
 
-    <div class="lp-stage" data-rv style="--d:380ms">
+    <div class="lp-stage" data-rv style="--d:320ms">
       <div class="lp-app" id="lpApp" data-s="0" role="img" aria-label={`Animated sample of a ${site.name} client room: a stage tracker, a plain-English build log, automated checks and a locked approval button that unlocks once tests and QA pass. Sample data.`}>
         <div class="lp-chrome" aria-hidden="true">
           <div class="lp-dots"><i></i><i></i><i></i></div>

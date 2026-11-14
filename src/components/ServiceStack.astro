@@ -1,39 +1,45 @@
 ---
 import Icon from './Icon.astro';
-import { pkg, serviceGroups, site } from '../data/site';
-const wide = new Set(['websites', 'shops', 'custom']);
-const vis: Record<string, string> = { websites: 'site', products: 'auth', mobile: 'phone', shops: 'store', custom: 'dash', ai: 'ai' };
+import { pkg, serviceGroups } from '../data/site';
+const copy: Record<string, [string, string]> = {
+  websites: ['Websites', 'Fast, custom sites that turn visitors into enquiries.'],
+  products: ['Web apps and SaaS', 'Accounts, payments, dashboards. The product itself.'],
+  mobile: ['iOS and Android apps', 'One codebase, published under your developer accounts.'],
+  shops: ['Online stores', 'Catalogue, checkout and payments on the platform you choose.'],
+  custom: ['Custom software', 'Portals, booking systems and internal tools.'],
+  ai: ['AI products', 'LLM apps, agents and assistants inside real products.'],
+};
 ---
 <section class="lp-sec" id="build">
   <div class="lp-wrap">
     <div class="lp-hd-row">
       <div class="lp-hd" data-rv>
-        <span class="lp-eyebrow"><i></i>What we build</span>
-        <h2 class="lp-h2">Complete products. <span class="lp-mu blk">Built new.</span></h2>
+        <span class="lp-eyebrow"><b><Icon name="Layers" size={13} /></b>What we build</span>
+        <h2 class="lp-h2">Everything you need <span class="lp-dim blk">to launch.</span></h2>
       </div>
-      <p class="lp-lead max-w-[38ch]" data-rv style="--d:100ms">Six kinds of build, one process, each from a written Blueprint. Every price below comes straight from our published packages.</p>
+      <a href="/services" class="lp-more" data-rv style="--d:100ms">All services <Icon name="ArrowRight" size={15} /></a>
     </div>
-    <div class="lp-bento">
+    <div class="lp-svc">
       {serviceGroups.map((g, i) => {
-        const p = pkg(g.packageId); const v = vis[g.id] || 'site'; const w = wide.has(g.id);
-        const head = <><span class="lp-tile-ic"><Icon name={g.icon} size={19} /></span><h3>{g.name}</h3><p>{g.summary}</p><div class="lp-chips">{g.points.slice(0, w ? 4 : 3).map((x) => <span>{x}</span>)}</div></>;
-        const visual = <div class:list={['lp-vis', v === 'phone' && 'v-mob']} aria-hidden="true">
-          {v === 'site' && <div class="v-site"><div class="v-bar" style="width:40%"></div><div class="v-hero"></div><div class="v-row3"><i></i><i></i><i></i></div><div class="v-bar" style="width:70%"></div><span class="v-score"><i></i>Speed checked</span></div>}
-          {v === 'store' && <><div class="v-store">{[0, 1, 2].map(() => <div><i></i><b></b><s></s></div>)}</div><div class="v-cart"><span>2 items · checkout on your account</span><b>Pay</b></div></>}
-          {v === 'dash' && <div class="v-dash"><div class="v-dash-s"><i></i><i></i><i></i><i></i><i></i></div><div class="v-dash-m"><div class="v-kpis"><i></i><i></i><i></i></div><div class="v-chart">{[38, 52, 44, 66, 58, 74, 63, 88, 80, 95].map((h) => <i style={`height:${h}%`}></i>)}</div></div></div>}
-          {v === 'phone' && <div class="v-phone"><i></i><i></i><i></i><i></i><b></b></div>}
-          {v === 'auth' && <div class="v-auth"><span></span><i></i><i></i><b></b></div>}
-          {v === 'ai' && <div class="v-ai"><div class="v-msg me">Where is order 1182?</div><div class="v-msg">It shipped Tuesday and arrives Friday.<small>Source: your orders table</small></div></div>}
-        </div>;
-        return <a href={g.href} class:list={['lp-tile', w && 'w2']} data-rv style={`--d:${(i % 3) * 80}ms`} aria-label={`${g.name}: ${g.summary}`}>
-          {w ? <div class="lp-tile-in"><div>{head}</div>{visual}</div> : <>{head}{visual}</>}
-          <div class="lp-tile-ft"><span class="pr"><small>FROM</small><span data-usd={p.min}>${p.min.toLocaleString('en-US')}</span></span><span class="go">{p.timeline} <Icon name="ArrowUpRight" size={15} /></span></div>
+        const p = pkg(g.packageId); const [t, d] = copy[g.id] || [g.name, g.summary];
+        return <a href={g.href} class:list={['lp-card', g.id === 'ai' && 'ai']} data-rv style={`--d:${(i % 3) * 80}ms`}>
+          <div class="lp-card-v" aria-hidden="true">
+            {g.id === 'websites' && <div class="mv"><i class="bar"></i><i class="hero"></i><div class="r3"><i></i><i></i><i></i></div></div>}
+            {g.id === 'products' && <div class="mv"><div class="row2"><div><i></i><i></i><i></i><i></i></div><div class="grid gap-[7px]"><div class="kp"><i></i><i></i><i></i></div><div class="ch">{[34, 48, 40, 58, 52, 70, 64, 86].map((h) => <s style={`height:${h}%`}></s>)}</div></div></div></div>}
+            {g.id === 'mobile' && <div class="mv-ph"><i></i><i></i><i></i><i></i><b></b></div>}
+            {g.id === 'shops' && <div class="mv"><div class="pr">{[0, 1, 2].map(() => <div><i></i><b></b><s></s></div>)}</div></div>}
+            {g.id === 'custom' && <div class="mv"><i class="bar"></i><div class="tbl"><i></i><i></i><i></i><i></i><i></i></div></div>}
+            {g.id === 'ai' && <div class="mv"><div class="bub me">Summarise this contract</div><div class="bub">Three renewal terms and one risk clause.<small>2 sources</small></div></div>}
+          </div>
+          <div class="lp-card-b">
+            <h3>{t}</h3><p>{d}</p>
+            <div class="lp-card-f"><span>From <b data-usd={p.min}>${p.min.toLocaleString('en-US')}</b> · {p.timeline}</span><Icon name="ArrowUpRight" size={16} /></div>
+          </div>
         </a>;
       })}
     </div>
-    <p class="lp-note" data-rv><Icon name="Info" size={15} />Full new builds only. {site.name} does not audit, rescue or take over software built by others, and care plans cover only products we built.</p>
   </div>
 </section>
 <script>
-  document.querySelectorAll<HTMLElement>('.lp-tile').forEach((t) => t.addEventListener('pointermove', (e) => { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - b.left}px`); t.style.setProperty('--my', `${e.clientY - b.top}px`); }, { passive: true }));
+  document.querySelectorAll<HTMLElement>('.lp-card').forEach((t) => t.addEventListener('pointermove', (e) => { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - b.left}px`); t.style.setProperty('--my', `${e.clientY - b.top}px`); }, { passive: true }));
 </script>

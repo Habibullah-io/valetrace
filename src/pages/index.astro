@@ -4,31 +4,42 @@ import '../styles/landing.css';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Hero from '../components/landing/Hero.astro';
+import AiSection from '../components/landing/AiSection.astro';
 import ServiceStack from '../components/ServiceStack.astro';
 import WorkflowSwitcher from '../components/WorkflowSwitcher.astro';
 import SampleRoom from '../components/SampleRoom.astro';
 import FairRules from '../components/FairRules.astro';
-import { carePlans, contact, faqs, flagshipIds, homeFaqs, packages, paymentPlans, pkg, rates, site, usd } from '../data/site';
+import { carePlans, contact, faqs, flagshipIds, homeFaqs, paymentPlans, pkg, rates, site, usd } from '../data/site';
 const flagship = flagshipIds.map((id) => pkg(id));
-const extraQ = ['Where will my site or app be hosted?', 'What if the scope grows after the spec is signed?', 'What happens if I want to cancel mid-project?', 'Can you take over or fix an existing app?', 'Why do you work in writing only?'];
-const shownFaqs: [string, string][] = [...homeFaqs, ...faqs.filter(([q]) => extraQ.includes(q))];
+const pick = (list: [string, string][], qs: string[]) => qs.map((q) => list.find(([x]) => x === q)).filter(Boolean) as [string, string][];
+const shownFaqs: [string, string][] = [
+  ...pick(homeFaqs, ['What does a project cost?', 'How long does it take?']),
+  ['Which AI models do you build with?', 'We choose per project: hosted models such as OpenAI or Anthropic, or open-source models when privacy or cost matters more. Every AI feature ships with test prompts, usage limits and a human fallback, and model usage is billed to your own account.'],
+  ...pick(homeFaqs, ['Who owns the code?', 'How do invoices work?']),
+  ...pick(faqs, ['Where will my site or app be hosted?', 'What if the scope grows after the spec is signed?', 'What happens if I want to cancel mid-project?']),
+];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: shownFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-const chips: [string, string, string][] = [['Globe', 'Website', 'A new website for my business'], ['AppWindow', 'Web app', 'A web app / MVP for my startup'], ['Smartphone', 'Mobile app', 'A mobile app for iOS and Android'], ['Sparkles', 'AI product', 'A new product with an AI assistant built in']];
+const chips: [string, string, string][] = [['Globe', 'Website', 'A new website for my business'], ['AppWindow', 'Web app', 'A web app / SaaS product'], ['Smartphone', 'Mobile app', 'A mobile app for iOS and Android'], ['Sparkles', 'AI product', 'An AI assistant or agent for my business']];
 const plan = (min: number) => (min >= paymentPlans.threshold ? paymentPlans.three : paymentPlans.two).join(' / ') + ' by milestone';
+const feats: [string, string, string][] = [
+  ['FileSignature', 'Fixed price', 'One Blueprint and one price, signed by both sides.'],
+  ['Activity', 'Live build log', 'Every change explained in plain English, as it happens.'],
+  ['FlaskConical', 'Tests + human QA', 'Approval stays locked until both are green.'],
+  ['KeyRound', 'Yours from day one', 'Code, hosting and accounts in your name.'],
+];
 ---
-<Base schema={faqSchema} title="Software you can watch being built" description={`${site.name} designs and builds websites, web apps, iOS and Android apps, custom software and AI products at a published fixed price. Every step happens in your own client room, and you own the code and accounts.`}>
+<Base schema={faqSchema} title="Software you can watch being built" description={`${site.name} builds websites, web and mobile apps, and AI products, from LLM apps to agents, at a published fixed price. Every step is live in your own client room, and you own everything.`}>
 <div class="lp">
   <Hero />
 
-  <section class="lp-strip" aria-label="Our promises">
-    <ul class="lp-wrap">
-      <li data-rv><Icon name="FileSignature" size={20} /><span><b>Fixed price, in writing</b><small>One Blueprint, signed by both sides.</small></span></li>
-      <li data-rv style="--d:60ms"><Icon name="Eye" size={20} /><span><b>Every step visible</b><small>Live build log and staging link.</small></span></li>
-      <li data-rv style="--d:120ms"><Icon name="FlaskConical" size={20} /><span><b>Tests + human QA</b><small>Approval unlocks only when green.</small></span></li>
-      <li data-rv style="--d:180ms"><Icon name="KeyRound" size={20} /><span><b>You own everything</b><small>Code, hosting and accounts.</small></span></li>
-    </ul>
+  <section class="lp-sec !pt-24" id="why">
+    <div class="lp-wrap">
+      <p class="lp-state" data-rv>{site.name} is a product studio for teams who want to see the work. <span>One fixed price, a live build log, tests and human QA before every approval, and everything shipped in your name.</span></p>
+      <div class="lp-feats">{feats.map(([ic, t, d], i) => <div class="lp-feat" data-rv style={`--d:${i * 70}ms`}><Icon name={ic} size={20} /><h3>{t}</h3><p>{d}</p></div>)}</div>
+    </div>
   </section>
 
+  <AiSection />
   <ServiceStack />
   <WorkflowSwitcher />
   <SampleRoom />
@@ -39,27 +50,25 @@ const plan = (min: number) => (min >= paymentPlans.threshold ? paymentPlans.thre
       <div class="lp-wrap">
         <div class="lp-hd-row">
           <div class="lp-hd" data-rv>
-            <span class="lp-eyebrow"><i></i>Pricing</span>
-            <h2 class="lp-h2">Published prices. <span class="lp-grad lp-ser">No discovery fee.</span></h2>
-            <p class="lp-lead">Ranges from our {packages.length} packages. Your Blueprint turns the range into one fixed price before anything is billed.</p>
+            <span class="lp-eyebrow"><b><Icon name="Tag" size={13} /></b>Pricing</span>
+            <h2 class="lp-h2">Published prices. <span class="lp-dim blk">No surprises.</span></h2>
           </div>
-          <div class="lp-cur" role="group" aria-label="Currency" data-rv><button type="button" data-cur="USD" aria-pressed="true">USD</button><button type="button" data-cur="PKR" aria-pressed="false">PKR</button></div>
+          <a href="/pricing" class="lp-more" data-rv style="--d:100ms">All packages <Icon name="ArrowRight" size={15} /></a>
         </div>
         <div class="lp-prices">
           {flagship.map((p, i) => (
-            <a href="/pricing" class:list={['lp-pc', i === 3 && 'feat']} data-rv style={`--d:${i * 70}ms`}>
-              <div class="lp-pc-top"><h3>{p.name}</h3>{i === 3 ? <span class="hot">Most complete</span> : <span>{p.timeline}</span>}</div>
-              <div><div class="amt" data-usd={p.min} data-max={p.max}>{usd(p.min)}–{usd(p.max)}</div><div class="pay mt-1.5">{i === 3 ? `${p.timeline} · ` : ''}{plan(p.min)}</div></div>
-              <p>{p.short}</p>
-              <ul>{p.includes.slice(0, 4).map((x) => <li><Icon name="Check" size={15} sw={2.4} />{x}</li>)}</ul>
+            <a href="/pricing" class:list={['lp-pc', i === 2 && 'feat']} data-rv style={`--d:${i * 70}ms`}>
+              <div class="lp-pc-top"><h3>{p.name}</h3>{i === 2 ? <span class="hot">For startups</span> : <span>{p.timeline}</span>}</div>
+              <div><div class="amt" data-usd={p.min} data-max={p.max}>{usd(p.min)}–{usd(p.max)}</div><div class="pay">{i === 2 ? `${p.timeline} · ` : ''}{plan(p.min)}</div></div>
+              <ul>{p.includes.slice(0, 3).map((x) => <li><Icon name="Check" size={15} sw={2.4} />{x}</li>)}</ul>
               <span class="go">See what's included <Icon name="ArrowRight" size={15} /></span>
             </a>
           ))}
         </div>
         <div class="lp-pfoot" data-rv>
-          <span><b>Online stores</b> and <b>AI products</b> are on the <a class="lp-link" href="/pricing">full pricing page</a>.</span>
-          <span>Small changes after launch: <b data-usd={rates.hourly}>{usd(rates.hourly)}</b>/hour, quoted first.</span>
-          <span>Care plans from <b data-usd={carePlans[0].min}>{usd(carePlans[0].min)}</b>/month, for builds we made.</span>
+          <span>All prices in USD. Your Blueprint turns the range into one fixed price.</span>
+          <span>Changes after launch <b data-usd={rates.hourly}>{usd(rates.hourly)}</b>/hour, quoted first.</span>
+          <span>Care plans from <b data-usd={carePlans[0].min}>{usd(carePlans[0].min)}</b>/month.</span>
         </div>
       </div>
     </section>
@@ -69,45 +78,37 @@ const plan = (min: number) => (min >= paymentPlans.threshold ? paymentPlans.thre
   <section class="lp-sec" id="faq">
     <div class="lp-wrap lp-faq">
       <div class="lp-faq-l" data-rv>
-        <span class="lp-eyebrow"><i></i>Questions</span>
+        <span class="lp-eyebrow"><b><Icon name="CircleHelp" size={13} /></b>Questions</span>
         <h2 class="lp-h2">Straight answers.</h2>
-        <p class="lp-lead">Something else? <button class="lp-link" data-ask="">Ask a quick question</button> or <a class="lp-link" href="/contact">send us a message</a>. Replies in writing within one business day.</p>
+        <p class="lp-lead">Anything else? <button class="lp-link" data-ask="">Ask a quick question</button> or <a class="lp-link" href="/contact">write to us</a>.</p>
       </div>
       <div class="lp-qa-list" data-rv style="--d:100ms">
-        {shownFaqs.map(([q, a], i) => <details open={i === 0}><summary>{q}<span aria-hidden="true"><Icon name="Plus" size={15} /></span></summary><p>{a}</p></details>)}
+        {shownFaqs.map(([q, a], i) => <details open={i === 0}><summary>{q}<span aria-hidden="true"><Icon name="Plus" size={14} /></span></summary><p>{a}</p></details>)}
       </div>
     </div>
   </section>
 
-  <section class="lp-wrap pb-6" id="cta">
+  <section class="lp-wrap" id="cta">
     <div class="lp-cta" data-rv>
-      <div class="lp-grid" aria-hidden="true"></div>
+      <div class="lp-beam" aria-hidden="true"></div><div class="lp-grid" aria-hidden="true"></div>
       <div class="relative">
-        <span class="lp-eyebrow justify-center"><i></i>Start here<i></i></span>
-        <h2 class="lp-h2 mt-5">Tell us what you <span class="lp-ser lp-grad">want built.</span></h2>
-        <p class="lp-lead mx-auto mt-5 max-w-[52ch]">Describe it in a few lines. You see an estimate range right away and a written reply within one business day.</p>
+        <h2 class="lp-h1 !text-[clamp(44px,6.6vw,96px)]"><span class="lp-sheen">Let's build</span><br /><span class="lp-ser">what's next.</span></h2>
         <form class="lp-brief" action="/start" method="get" aria-label="Describe your project">
           <label for="bd" class="sr-only">What do you want to build?</label>
-          <textarea id="bd" name="d" rows="3" placeholder="e.g. A booking site for my clinic with deposits and reminder emails…"></textarea>
+          <textarea id="bd" name="d" rows="3" placeholder="Describe what you want built. A price range appears right away."></textarea>
           <div class="lp-brief-ft">
             <div class="flex flex-wrap gap-1.5">{chips.map(([i, l, c]) => <button type="button" class="chipq" data-c={c}><Icon name={i} size={13} />{l}</button>)}</div>
-            <button class="lp-btn lp-btn--em !h-11">Start a project <Icon name="ArrowRight" size={16} /></button>
+            <button class="lp-btn lp-btn--pri lp-btn--sm">Start a project <Icon name="ArrowRight" size={15} /></button>
           </div>
         </form>
-        <p class="lp-cta-alt">Prefer email? Write to <a class="lp-link" href={`mailto:${contact.email}`}>{contact.email}</a> · or <a class="lp-link" href="/demo">explore the sample room</a> first.</p>
+        <p class="lp-cta-alt">Or write to <a class="lp-link" href={`mailto:${contact.email}`}>{contact.email}</a> · <a class="lp-link" href="/demo">View the sample room</a></p>
       </div>
     </div>
   </section>
 </div>
 </Base>
 <script>
-  // reveal-on-scroll for landing blocks
   const els = document.querySelectorAll<HTMLElement>('.lp [data-rv]');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) els.forEach((e) => e.classList.add('in'));
   else { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); els.forEach((e) => io.observe(e)); }
-  // currency segmented control mirrors the header toggle
-  const segs = document.querySelectorAll<HTMLButtonElement>('.lp-cur [data-cur]');
-  const sync = () => { const c = document.documentElement.dataset.cur || 'USD'; segs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cur === c))); };
-  segs.forEach((b) => b.addEventListener('click', () => { if ((document.documentElement.dataset.cur || 'USD') !== b.dataset.cur) (document.querySelector('.curw') as HTMLButtonElement | null)?.click(); sync(); }));
-  document.addEventListener('vs:cur', sync); sync(); setTimeout(sync, 50);
 </script>

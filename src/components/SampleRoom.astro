@@ -10,14 +10,14 @@ const tabs: [string, string, string, string][] = [
 ];
 const ms = ['Design preview approved', 'Booking + reminders built', 'Tests, QA and staging approval', 'Launch on your accounts'];
 ---
-<section class="lp-sec" id="sample-room">
+<section class="lp-sec lp-rule-t" id="sample-room">
   <div class="lp-wrap">
     <div class="lp-hd-row">
       <div class="lp-hd" data-rv>
-        <span class="lp-eyebrow"><i></i>The client room</span>
-        <h2 class="lp-h2">Your project, <span class="lp-ser lp-grad">in the open.</span></h2>
+        <span class="lp-eyebrow"><b><Icon name="PanelsTopLeft" size={13} /></b>The client room</span>
+        <h2 class="lp-h2">Your project, <span class="lp-dim blk">in the open.</span></h2>
       </div>
-      <p class="lp-lead max-w-[42ch]" data-rv style="--d:100ms">Every client gets a private room. Click through a fictional project below, or open the full read-only sample.</p>
+      <a href="/demo" class="lp-more" data-rv style="--d:100ms">Open the full sample <Icon name="ArrowRight" size={15} /></a>
     </div>
     <div class="lp-ws" data-sample>
       <div class="lp-tabs" role="tablist" aria-label="Client room features" data-rv>
@@ -49,7 +49,7 @@ const ms = ['Design preview approved', 'Booking + reminders built', 'Tests, QA a
 
         <div class="lp-pane" role="tabpanel" id="ws-p-chat" aria-labelledby="ws-t-chat" data-sample-pane="chat" hidden>
           <div class="lp-q" role="group" aria-label="Sample questions">{room.answers.map(([q], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-sample-q={q}>{q}</button>)}</div>
-          <div class="lp-chat" aria-live="polite"><div class="lp-bub me" data-sample-me><small>You</small>{room.answers[0][0]}</div><div class="lp-bub" data-sample-a><small>Concierge · from your room</small>{room.answers[0][1]}</div></div>
+          <div class="lp-chat" aria-live="polite"><div class="lp-msg me" data-sample-me><small>You</small>{room.answers[0][0]}</div><div class="lp-msg" data-sample-a><small>Concierge · from your room</small>{room.answers[0][1]}</div></div>
         </div>
 
         <div class="lp-ws-ft"><span>Read-only sample. Nothing here calls the network.</span><a href="/demo" class="lp-link inline-flex items-center gap-1.5">Open the full sample room <Icon name="ArrowUpRight" size={14} /></a></div>

@@ -10,14 +10,14 @@ const m = [
   { i: 'Milestone', n: 'Milestone build', best: 'A larger product, built end to end in phases', price: pkg('business-site').min, unit: 'from, per phase', pts: ['Each phase scoped and priced in writing', 'A working build at the end of every phase', 'Pay per phase, stop anytime', 'Progress and approvals in your client portal'], cta: '/start' },
 ];
 ---
-<Base title="Engagement models" description="Two ways to buy a full build: one fixed price, or a milestone build priced sprint by sprint. Published rates in USD or PKR.">
+<Base title="Engagement models" description="Two ways to buy a full build: one fixed price, or a milestone build priced sprint by sprint. Published rates in USD.">
   <PageHead eyebrow="Engagement models" title="Work with us the way that fits." dim="Two ways to buy a full build." />
   <section class="wrap grid lg:grid-cols-2 gap-4">{m.map((x) => <div class="card grid gap-4 content-start" style={x.hl ? 'border-color:#ff4f0066;background:linear-gradient(170deg,#ff4f0012,transparent 50%),var(--bg)' : ''}>
     <div class="flex justify-between"><span class="mic !w-10 !h-10"><Icon name={x.i} size={18} /></span>{x.hl && <span class="tag">Most common</span>}</div>
     <h2 class="h3">{x.n}</h2><p class="mut text-[14.5px]">{x.best}</p>
     <div><span class="text-[38px] font-semibold tracking-tight tabular-nums" data-usd={x.price}>${x.price.toLocaleString()}</span> <span class="mut text-[14px]">{x.unit}</span></div>
     <ul class="grid gap-2.5 text-[14.5px]">{x.pts.map((p) => <li class="check">{p}</li>)}</ul><a href={x.cta} class={`btn ${x.hl ? 'btn-sig' : 'btn-ghost'} mt-2`}>Choose {x.n.toLowerCase()}</a></div>)}</section>
-  <section class="wrap mt-6"><p class="mut text-[13.5px]">PKR amounts are indicative at Rs {rates.pkrPerUsd} per USD; use the USD/PKR switch in the header. Invoices are in USD or PKR. Small changes after handover are {usd(rates.hourly)}/hour, quoted in writing first. <a href="/terms">Payment terms</a>.</p></section>
+  <section class="wrap mt-6"><p class="mut text-[13.5px]">Prices and invoices are in USD. Small changes after handover are {usd(rates.hourly)}/hour, quoted in writing first. <a href="/terms">Payment terms</a>.</p></section>
   <section class="sec"><div class="wrap"><div class="overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)"><table class="w-full text-[15px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4"></th><th class="p-4">Fixed-price build</th><th class="p-4">Milestone build</th></tr></thead><tbody>
     {[['What you get', 'A complete, launched product', 'A complete product, shipped in working phases'], ['Budget certainty', 'Highest', 'Per sprint, predictable'], ['Scope flexibility', 'Low (change requests)', 'High'], ['Your management effort', 'Low', 'Low–medium'], ['Typical length', '1–10 weeks', '2+ sprints'], ['IP ownership', 'Yours', 'Yours']].map((r) => <tr class="border-t" style="border-color:var(--line)">{r.map((c, j) => <td class={`p-4 ${j ? '' : 'font-medium'}`}>{c}</td>)}</tr>)}
   </tbody></table></div></div></section>

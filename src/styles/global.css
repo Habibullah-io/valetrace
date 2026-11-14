@@ -3,7 +3,7 @@
 
 /* ============ Valetrace v5 design system ============ */
 :root{
-  --bg:#0d0f10;--bg2:#141719;--panel:#111416;--panel-solid:#15181a;--line:#ffffff10;--line2:#ffffff1f;
+  --bg:#08090a;--bg2:#111214;--panel:#0e0f11;--panel-solid:#131416;--line:#ffffff10;--line2:#ffffff1f;
   --txt:#f4f4f5;--txt2:#d4d4d8;--mut:#8b8b94;--acc:#ff6a2b;--sig:#c93c00;--ember:#ff4f00;--acc-bg:#f4f4f5;--acc-ink:#0d0f10;--soft:#c93c001f;
   --glass:color-mix(in srgb,var(--bg) 72%,transparent);
   --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
