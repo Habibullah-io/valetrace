@@ -428,3 +428,4 @@ body:has(.lp){background:#07080a}
 .lp-app[data-s="2"] .lp-chk [data-t] .t2,.lp-app[data-s="3"] .lp-chk [data-t] .t2,.lp-app[data-s="4"] .lp-chk [data-t] .t2{display:inline}
 html[data-cur=PKR] .lp-pc .amt{font-size:clamp(20px,1.75vw,24px);letter-spacing:-.03em}
 .lp-chk [data-t] em{font-style:normal}
+@media (max-width:700px){.lp-tile-in .lp-vis{min-height:0;height:180px}.lp-tile-in .v-site .v-hero{height:80px}.lp-tile-in .v-row3 i{height:40px}.lp-tile-in .v-store div i{height:60px}.lp-tile-in .v-store{padding:14px 14px 60px}.lp-tile-in .v-chart{height:100px}.lp-tile-in .v-kpis i{height:30px}.lp-h1{font-size:clamp(42px,12vw,56px)}}
