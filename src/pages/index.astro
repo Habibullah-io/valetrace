@@ -1,256 +1,287 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
-import '../styles/merged.css';
+import '../styles/v6.landing.css';
 import Head from '../components/concept/Head.astro';
+import Icon from '../components/Icon.astro';
 import { L, services, aiCaps, steps, pricing, careFrom, payNote, faq, usd } from '../data/landing';
 const year = new Date().getFullYear();
 const nav: [string, string][] = [['Services', '#services'], ['AI', '#ai'], ['Process', '#process'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
 const s = Object.fromEntries(services.map((x) => [x.id, x]));
-const marquee = ['Websites', 'Web apps', 'AI agents', 'iOS', 'Android', 'LLM apps', 'Custom software', 'RAG search', 'E-commerce', 'Automations'];
-const manifesto = 'Most software is built behind a curtain. You pay, you wait, you hope. We took the curtain down. You see the plan, the price, every change and every test, live, while we build it.';
-const cycle = ['AI agents', 'web apps', 'mobile apps', 'platforms', 'websites'];
+const manifesto = 'Most software is built behind a curtain. You pay, you wait, you hope. We took the curtain down: you see the plan, the price, every change and every test, live, while we build.';
 const tabs = [
-  { id: 'agents', t: 'Agents', h: 'Agents that finish the job', d: 'Multi-step agents that read a request, look things up in your systems, take the action and ask a person before anything irreversible.', pts: ['Tool use across your apps and APIs', 'Approval gates before actions', 'Full trace of every step'] },
-  { id: 'assist', t: 'Assistants', h: 'Assistants that know your business', d: 'Support, sales and internal assistants that answer from your own content, in your tone, and hand off to a person when they should.', pts: ['Grounded on your content', 'Handoff to a human', 'Works in your app, site or inbox'] },
-  { id: 'rag', t: 'Knowledge search', h: 'Answers with sources, not guesses', d: 'Search and Q&A over your documents, tickets and databases. Every answer cites where it came from, and access follows your permissions.', pts: ['Docs, PDFs, tickets, databases', 'Citations on every answer', 'Permission-aware retrieval'] },
-  { id: 'auto', t: 'Automations', h: 'The busywork, cleared', d: 'Extract data from documents, classify and route requests, fill forms and draft replies, running quietly in the background.', pts: ['Document and form extraction', 'Classify, route, summarise', 'Runs on a schedule or trigger'] },
+  { id: 'agents', t: 'Agents', icon: 'Bot', h: 'Agents that finish the job', d: 'Multi-step agents that read a request, look things up in your systems, act, and ask a person before anything irreversible.', pts: ['Tool use across your apps and APIs', 'Approval gates before actions', 'A full trace of every step'] },
+  { id: 'assist', t: 'Assistants', icon: 'MessagesSquare', h: 'Assistants that know your business', d: 'Support, sales and internal assistants that answer from your own content, in your tone, and hand off to a person when they should.', pts: ['Grounded on your content', 'Handoff to a human', 'In your app, site or inbox'] },
+  { id: 'rag', t: 'Knowledge search', icon: 'FileSearch', h: 'Answers with sources, not guesses', d: 'Search and Q&A over your documents, tickets and databases. Every answer cites its source, and access follows your permissions.', pts: ['Docs, PDFs, tickets, databases', 'Citations on every answer', 'Permission-aware retrieval'] },
+  { id: 'auto', t: 'Automations', icon: 'Workflow', h: 'The busywork, cleared', d: 'Extract data from documents, classify and route requests, fill forms and draft replies, quietly in the background.', pts: ['Document and form extraction', 'Classify, route, summarise', 'On a schedule or a trigger'] },
 ];
+const capIcons = ['Sparkles', 'Bot', 'MessagesSquare', 'FileSearch', 'AppWindow', 'ShieldCheck'];
 const scaleMax = Math.max(...pricing.map((p) => p.max));
 const priced = [...pricing].sort((a, b) => a.min - b.min);
-const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'], ['10:18', '38 of 38 tests passed'], ['09:55', 'QA checked on iPhone & Android']];
-const principles: [string, string][] = [['One fixed price', 'Agreed in a written Blueprint before any work starts.'], ['Every step visible', 'Blueprint, build log, tests and approvals in one room.'], ['Yours from day one', 'Repo, hosting, domains and stores in your name.'], ['Worldwide, in writing', 'Remote studio, USD pricing, no calls required.']];
+const log: [string, string, string, string][] = [
+  ['feat', 'a41c9e2', 'Card payments live on staging', '10:42'],
+  ['test', '7be03f1', 'Checkout flow covered by 6 new tests', '10:18'],
+  ['qa', '—', 'QA pass: order flow on iPhone and Android', '09:55'],
+  ['feat', 'c09d77a', 'Order history screen with filters', '09:20'],
+  ['doc', '—', 'Blueprint v2 signed by both sides', 'Mon'],
+];
+const proofs: [string, string, string][] = [
+  ['FileSignature', 'One fixed price', 'Agreed in a written Blueprint before any work starts. Changes are quoted first.'],
+  ['Activity', 'A live client room', 'Build log, tests, QA and approvals, in plain English, as they happen.'],
+  ['KeyRound', 'Yours from day one', 'Repository, hosting, domains and store accounts sit in your name.'],
+];
+const guarantees: [string, string, string][] = [
+  ['BadgeCheck', 'Tests plus human QA', 'Automated tests on every change and a person on every screen before you approve.'],
+  ['ShieldCheck', 'Bug-fix warranty', 'Anything that misses the signed Blueprint after launch is fixed at no cost.'],
+  ['GitBranch', 'Clean handover', 'Source code, docs, environment setup and a recorded walkthrough.'],
+  ['Mail', 'Everything in writing', 'Brief, Blueprint, approvals and messages, in your room and your inbox.'],
+];
+const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptions', 'An iOS and Android booking app', 'A fast website for my business'];
 ---
 <!doctype html>
-<html lang="en" class="cm">
+<html lang="en" class="v6">
 <head>
-<Head title={`${L.name} — ${L.oneLiner} Websites, apps and AI products at a fixed price`} description={`${L.name} builds websites, web and mobile apps, custom software and AI products at a fixed price in writing. Watch every step live in your own client room. You own the code.`} theme="#060608" scheme="dark" />
+<Head title={`${L.name} — Apps and AI, built in the open`} description={`${L.name} is a software and AI studio. Websites, web and mobile apps, custom software and AI agents at a fixed price in writing, built live in your own client room, and yours from the first commit.`} theme="#08080a" scheme="dark" />
 <script is:inline>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm')</script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
 
 <header class="hd" id="hd">
-  <a href="/" class="hd-logo" aria-label={`${L.name} home`}><span class="hd-mark" aria-hidden="true"></span>{L.name}</a>
-  <nav class="hd-nav" aria-label="Main">{nav.map(([l, h], i) => <a href={h}><sup>0{i + 1}</sup>{l}</a>)}</nav>
-  <div class="hd-r">
-    <a href="/portal" class="hd-link">Sign in</a>
-    <a href="/start" class="btn btn-hot btn-sm">Start a project <span class="arr" aria-hidden="true">→</span></a>
-    <button class="hd-burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
+  <div class="hd-in">
+    <a href="/" class="logo" aria-label={`${L.name} home`}><span class="logo-m" aria-hidden="true"><i></i></span>{L.name}</a>
+    <nav class="hd-nav" aria-label="Main">{nav.map(([l, h]) => <a href={h}>{l}</a>)}</nav>
+    <div class="hd-r">
+      <a href="/portal" class="hd-link">Sign in</a>
+      <a href="/start" class="b b-pri b-sm mag">Start a project</a>
+      <button class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
+    </div>
   </div>
 </header>
 <div class="mnav" id="mnav" hidden>
-  <nav aria-label="Mobile">{nav.map(([l, h], i) => <a href={h} data-close><sup>0{i + 1}</sup>{l}</a>)}<a href="/demo" data-close><sup>06</sup>Sample room</a></nav>
-  <div class="mnav-f"><a href="/start" class="btn btn-hot">Start a project →</a><a href="/portal" class="btn btn-line">Sign in</a><a href={`mailto:${L.email}`} class="mono">{L.email}</a></div>
+  <nav aria-label="Mobile">{nav.map(([l, h]) => <a href={h} data-close>{l}<Icon name="ArrowUpRight" size={18} /></a>)}<a href="/demo" data-close>Sample room<Icon name="ArrowUpRight" size={18} /></a><a href="/portal" data-close>Sign in<Icon name="ArrowUpRight" size={18} /></a></nav>
+  <a href="/start" class="b b-pri b-lg">Start a project</a>
 </div>
 
 <main id="main">
-  <!-- HERO (dark, WebGL) -->
+  <!-- ================= HERO ================= -->
   <section class="hero" id="top">
-    <canvas class="hero-gl" id="gl" aria-hidden="true"></canvas>
-    <div class="hero-grain" aria-hidden="true"></div>
-    <div class="hero-in">
-      <div class="hero-top">
-        <p class="mono hero-tag"><span class="dot"></span>Software &amp; AI studio · Remote, worldwide</p>
-        <div class="hero-side">
-          <p class="hero-sub">{L.sub}</p>
-          <div class="hero-cta">
-            <a href="/start" class="btn btn-hot">Start a project <span class="arr" aria-hidden="true">→</span></a>
-            <a href="/demo" class="btn btn-glass">Open the sample room</a>
-          </div>
+    <div class="h-bg" aria-hidden="true"><div class="h-beam"></div><div class="h-grid"></div><div class="h-spot" id="spot"></div><div class="noise"></div></div>
+    <div class="wrap h-top">
+      <div class="h-copy">
+        <a href="#ai" class="pill rv"><span class="pill-k">New</span>AI agents and LLM apps, built in <Icon name="ArrowRight" size={14} /></a>
+        <h1 class="h1 rv" style="--d:60ms">Apps and AI,<br/><span class="soft">built <em>in the open.</em></span></h1>
+        <p class="h-sub rv" style="--d:120ms">A software and AI studio for founders and growing teams. One fixed price in writing, every step live in your own client room, and the code is yours from the first commit.</p>
+        <div class="h-cta rv" style="--d:180ms">
+          <a href="/start" class="b b-pri b-lg mag">Start a project <Icon name="ArrowRight" size={16} /></a>
+          <a href="/demo" class="b b-ghost b-lg mag">Explore the sample room</a>
         </div>
       </div>
-      <h1 class="hero-h" aria-label={`${L.oneLiner} We build ${cycle.join(', ')}.`}>
-        <span class="ln" aria-hidden="true"><span class="w">Software,</span></span>
-        <span class="ln" aria-hidden="true"><span class="w">built in</span></span>
-        <span class="ln" aria-hidden="true"><span class="w">the <em>open.</em></span></span>
-      </h1>
-      <div class="hero-bot">
-        <p class="hero-cycle" aria-hidden="true"><span class="mono">We build</span> <span class="cyc" id="cyc">{cycle.map((c, i) => <b class:list={[i === 0 && 'on']}>{c}</b>)}</span></p>
-        <ul class="hero-meta mono"><li><span>[01]</span> Fixed price in writing</li><li><span>[02]</span> Live build log</li><li><span>[03]</span> Code in your name</li></ul>
-        <a href="#manifesto" class="hero-scroll mono" aria-label="Scroll to content"><span></span>Scroll</a>
+      <ul class="h-list rv" style="--d:240ms">
+        <li class="h-lh" aria-hidden="true">What we build</li>
+        <li><span class="mono">01</span>Websites &amp; web apps</li>
+        <li><span class="mono">02</span>iOS &amp; Android apps</li>
+        <li><span class="mono">03</span>AI agents &amp; LLM apps</li>
+        <li><span class="mono">04</span>Custom software</li>
+      </ul>
+    </div>
+
+    <div class="wrap h-shot rv" style="--d:200ms">
+      <div class="shot-glow" aria-hidden="true"></div>
+      <div class="win" id="room" aria-label="Sample client room with fictional data">
+        <div class="win-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="crumb"><span class="crumb-m"></span>Northwind <Icon name="ChevronRight" size={12} /> <b>Client room</b></span>
+          <span class="tag-s">Sample project · fictional data</span>
+        </div>
+        <div class="win-body">
+          <aside class="w-side">
+            <p class="w-proj"><b>N</b><span>Northwind App<small>Web app · MVP</small></span></p>
+            {[['LayoutDashboard', 'Overview', ''], ['FileSignature', 'Blueprint', 'v2'], ['Activity', 'Build log', '24'], ['FlaskConical', 'Tests & QA', ''], ['CircleCheck', 'Approvals', '1'], ['Receipt', 'Invoices', ''], ['MessagesSquare', 'Messages', '']].map(([ic, l, n], i) => <span class:list={['w-nav', i === 0 && 'on']}><Icon name={ic} size={15} />{l}{n && <em>{n}</em>}</span>)}
+          </aside>
+          <div class="w-main">
+            <div class="w-head"><div><p class="w-k">Overview</p><h3>Week 3 of 4 <span>· on schedule</span></h3></div><span class="live"><i></i>Building</span></div>
+            <ol class="w-stages">{['Blueprint', 'Sign-off', 'Build', 'Verify', 'Launch'].map((x, i) => <li class:list={[i < 2 && 'done', i === 2 && 'cur']}><span>{i < 2 ? <Icon name="Check" size={11} sw={2.5} /> : i + 1}</span>{x}</li>)}</ol>
+            <div class="w-feed">
+              <p class="w-k">Live build log</p>
+              <ul id="feed">{log.map(([k, h, m, t]) => <li class={`k-${k}`}><span class="f-k">{k}</span><span class="f-m">{m}</span><span class="f-h mono">{h}</span><span class="f-t mono">{t}</span></li>)}</ul>
+            </div>
+          </div>
+          <aside class="w-right">
+            <div class="w-card">
+              <p class="w-k">Tests &amp; QA</p>
+              <div class="ring" id="ring" style="--p:1"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" /><circle cx="20" cy="20" r="17" class="ring-v" /></svg><b><span id="tests">38</span><small>/38</small></b></div>
+              <ul class="qa"><li data-q><Icon name="Check" size={13} sw={2.5} />Sign-up and login</li><li data-q><Icon name="Check" size={13} sw={2.5} />Checkout</li><li data-q><Icon name="Check" size={13} sw={2.5} />Mobile layouts</li></ul>
+            </div>
+            <div class="w-card w-app" id="approve">
+              <p class="w-k">Approval</p>
+              <p class="w-app-t">Staging build v0.9</p>
+              <span class="w-btn"><Icon name="Lock" size={13} class="i-lock" /><Icon name="CircleCheck" size={13} class="i-ok" />Approve staging</span>
+              <small class="w-app-n">Unlocks when tests and QA pass</small>
+            </div>
+          </aside>
+        </div>
+        <div class="toast" id="toast"><Icon name="Rocket" size={14} />Staging deployed · <span class="mono">v0.9</span></div>
       </div>
     </div>
   </section>
 
-  <div class="mq" aria-hidden="true"><div class="mq-t">{[0, 1].map(() => <div class="mq-g">{marquee.map((m) => <span>{m}<i>✦</i></span>)}</div>)}</div></div>
-
-  <section class="sec man" id="manifesto">
-    <div class="wrap man-grid">
-      <p class="mono lbl"><span>(A)</span> Why {L.name}</p>
-      <p class="man-t" id="man">{manifesto.split(' ').map((w) => <span>{w} </span>)}</p>
+  <!-- ================= STATEMENT ================= -->
+  <section class="sec stmt" id="why">
+    <div class="wrap">
+      <p class="eyebrow"><span>01</span>Why {L.name}</p>
+      <p class="stmt-t" id="man">{manifesto.split(' ').map((w) => <span>{w} </span>)}</p>
+      <div class="proofs">{proofs.map(([ic, t, d], i) => <div class="proof rv" style={`--d:${i * 80}ms`}><span class="tile"><Icon name={ic} size={18} /></span><h3>{t}</h3><p>{d}</p></div>)}</div>
     </div>
   </section>
 
-  <!-- LIGHT ZONE -->
+  <!-- ================= LIGHT ZONE ================= -->
   <div class="lz" id="lz">
-    <section class="sec-l" id="services">
+    <section class="sec" id="services">
       <div class="wrap">
-        <div class="sh"><p class="mono lbl lbl-l"><span>(B)</span> What we build</p><h2 class="h2">One studio for <em>the whole product.</em></h2><p class="sh-p">From a launch website to an AI agent inside your app. Designed, engineered, tested and shipped by the same team, at a fixed price.</p></div>
+        <div class="intro"><p class="eyebrow"><span>02</span>What we build</p><h2 class="h2">One team for the whole product. <span class="mute">From a launch website to an AI agent inside your app, designed, built and tested by the same people.</span></h2></div>
         <div class="bento">
-          <a href={s.ai.href} class="bx bx-ai" data-r>
-            <div class="bx-t"><p class="mono ey">01 · {s.ai.kicker}</p><h3>{s.ai.title}</h3><p>{s.ai.desc}</p></div>
+          <a href={s.ai.href} class="card c-ai spot rv">
+            <div class="c-t"><p class="c-k"><Icon name="Sparkles" size={14} />AI products</p><h3>Agents, assistants and LLM apps that do real work.</h3></div>
             <div class="v-ai" aria-hidden="true">
-              <div class="msg u">What’s our refund window for annual plans?</div>
-              <div class="msg a"><p><i class="sp">✦</i>Annual plans can be refunded within <b>30 days</b> of renewal, pro-rated after that.</p><div class="src"><span>refund-policy.pdf · p.2</span><span>billing-faq.md</span></div></div>
-              <div class="steps"><span class="d">Retrieve</span><span class="d">Reason</span><span class="d">Cite</span><span class="ok">Answer</span></div>
-              <small class="fic">Sample data</small>
+              <div class="va-q"><span class="va-av">You</span>What’s our refund window for annual plans?</div>
+              <div class="va-a"><span class="va-av bot"><Icon name="Sparkles" size={12} /></span><div><p>Annual plans can be refunded within <b>30 days</b> of renewal, pro-rated after that.</p><div class="va-src"><span><Icon name="FileText" size={11} />refund-policy.pdf · p.2</span><span><Icon name="FileText" size={11} />billing-faq.md</span></div></div></div>
+              <div class="va-q"><span class="va-av">You</span>Dana was charged twice in March. Can you fix it?</div>
+              <div class="va-act"><span class="va-ic"><Icon name="Workflow" size={13} /></span><span><b>Tool call</b> · issue_refund(INV-0392, $49.00)</span><em><i class="pulse"></i>Awaiting approval</em></div>
+              <div class="va-a"><span class="va-av bot"><Icon name="Sparkles" size={12} /></span><p>Found a duplicate $49.00 charge on INV-0392. The refund is drafted and waiting for a person to approve it.</p></div>
+              <div class="va-in"><span>Ask about orders, refunds, plans…</span><kbd>↵</kbd></div>
+              <div class="va-steps"><span>Retrieve</span><i></i><span>Reason</span><i></i><span>Cite</span><i></i><span class="ok">Answer</span></div>
+              <small class="sample">Sample data</small>
             </div>
-            <div class="bx-f"><span class="price">From {usd(s.ai.from)}</span><span class="go">Explore AI →</span></div>
+            <div class="c-f"><span class="from">From <b>{usd(s.ai.from)}</b></span><span class="go">Explore AI <Icon name="ArrowUpRight" size={15} /></span></div>
           </a>
-          <a href={s.webapps.href} class="bx bx-app" data-r style="--d:60ms">
-            <div class="bx-t"><p class="mono ey">02 · {s.webapps.kicker}</p><h3>{s.webapps.title}</h3><p>Accounts, payments, dashboards and admin, with tests on every flow.</p></div>
-            <div class="v-dash" aria-hidden="true"><div class="vd-h"><span>Revenue</span><b>$48.2k</b><em>+12%</em></div><svg viewBox="0 0 300 90" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e5450c" stop-opacity=".26"/><stop offset="1" stop-color="#e5450c" stop-opacity="0"/></linearGradient></defs><path d="M0 70 C30 64 45 72 70 58 S110 40 140 46 S190 30 215 26 S265 12 300 8 V90 H0Z" fill="url(#ga)"/><path d="M0 70 C30 64 45 72 70 58 S110 40 140 46 S190 30 215 26 S265 12 300 8" fill="none" stroke="#e5450c" stroke-width="2.2"/></svg><div class="vd-r"><span><i></i>Seats 214</span><span><i class="b"></i>Churn 1.8%</span></div><small class="fic">Sample data</small></div>
-            <div class="bx-f"><span class="price">From {usd(s.webapps.from)}</span><span class="go">Explore →</span></div>
+          <a href={s.webapps.href} class="card c-app spot rv" style="--d:60ms">
+            <div class="c-t"><p class="c-k"><Icon name="AppWindow" size={14} />Web apps &amp; SaaS</p><h3>Accounts, payments, dashboards and admin.</h3></div>
+            <div class="v-dash" aria-hidden="true"><div class="vd-h"><span>MRR</span><b>$48,210</b><em>+12.4%</em></div><svg viewBox="0 0 300 96" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0e0e10" stop-opacity=".12"/><stop offset="1" stop-color="#0e0e10" stop-opacity="0"/></linearGradient></defs><path d="M0 74 C30 68 45 76 70 62 S110 44 140 50 S190 34 215 30 S265 14 300 10 V96 H0Z" fill="url(#ga)"/><path class="draw" d="M0 74 C30 68 45 76 70 62 S110 44 140 50 S190 34 215 30 S265 14 300 10" fill="none" stroke="#0e0e10" stroke-width="1.8"/><circle cx="300" cy="10" r="3.5" fill="#ff5a1f"/></svg><div class="vd-r"><span>Seats <b>214</b></span><span>Churn <b>1.8%</b></span><small class="sample">Sample data</small></div></div>
+            <div class="c-f"><span class="from">From <b>{usd(s.webapps.from)}</b></span><span class="go"><Icon name="ArrowUpRight" size={15} /></span></div>
           </a>
-          <a href={s.mobile.href} class="bx bx-mob" data-r>
-            <div class="bx-t"><p class="mono ey">03 · {s.mobile.kicker}</p><h3>{s.mobile.title}</h3></div>
-            <div class="v-phone" aria-hidden="true"><div class="phone"><div class="notch"></div><p class="ph-h">Good morning</p><div class="ph-card"><small>Next delivery</small><b>Today, 2–4 pm</b></div><div class="ph-row"><i></i><span></span></div><div class="ph-row"><i class="o"></i><span></span></div></div></div>
-            <div class="bx-f"><span class="price">From {usd(s.mobile.from)}</span><span class="go">→</span></div>
+          <a href={s.mobile.href} class="card c-mob spot rv" style="--d:120ms">
+            <div class="c-t"><p class="c-k"><Icon name="Smartphone" size={14} />iOS &amp; Android</p><h3>One codebase, both stores.</h3></div>
+            <div class="v-phone" aria-hidden="true"><div class="phone"><div class="notch"></div><p class="ph-h">Good morning</p><div class="ph-card"><small>Next delivery</small><b>Today, 2–4 pm</b><i></i></div><div class="ph-row"><i></i><span></span><em></em></div><div class="ph-row"><i class="o"></i><span></span><em></em></div></div></div>
+            <div class="c-f"><span class="from">From <b>{usd(s.mobile.from)}</b></span><span class="go"><Icon name="ArrowUpRight" size={15} /></span></div>
           </a>
-          <a href={s.web.href} class="bx bx-web" data-r style="--d:60ms">
-            <div class="bx-t"><p class="mono ey">04 · {s.web.kicker}</p><h3>{s.web.title}</h3></div>
-            <div class="v-web" aria-hidden="true"><div class="vw-bar"><i></i><i></i><i></i></div><div class="vw-hero"><b>Fresh bread,<br/>every morning.</b><span>Order ahead</span></div><div class="vw-prod"><div><i></i><small>Sourdough</small><b>$8</b></div><div><i class="c2"></i><small>Croissant</small><b>$4</b></div></div></div>
-            <div class="bx-f"><span class="price">From {usd(s.web.from)}</span><span class="go">→</span></div>
+          <a href={s.web.href} class="card c-web spot rv">
+            <div class="c-t"><p class="c-k"><Icon name="Globe" size={14} />Websites &amp; stores</p><h3>Fast sites your team can edit.</h3></div>
+            <div class="v-web" aria-hidden="true"><div class="vw-bar"><i></i><i></i><i></i><span>hearth.cafe</span></div><div class="vw-hero"><b>Fresh bread,<br/>every morning.</b><span>Order ahead</span></div><div class="vw-prod"><div><i></i><small>Sourdough</small><b>$8</b></div><div><i class="c2"></i><small>Croissant</small><b>$4</b></div><div><i class="c3"></i><small>Latte</small><b>$5</b></div></div></div>
+            <div class="c-f"><span class="from">From <b>{usd(s.web.from)}</b></span><span class="go"><Icon name="ArrowUpRight" size={15} /></span></div>
           </a>
-          <a href={s.custom.href} class="bx bx-cus" data-r style="--d:120ms">
-            <div class="bx-t"><p class="mono ey">05 · {s.custom.kicker}</p><h3>{s.custom.title}</h3></div>
-            <div class="v-table" aria-hidden="true">{[['Booking #1042', 'Approved', 'g'], ['Booking #1041', 'Pending', 'y'], ['Booking #1040', 'Approved', 'g'], ['Booking #1039', 'Invoiced', 'b']].map(([a, b, c]) => <div><span>{a}</span><em class={c}>{b}</em></div>)}</div>
-            <div class="bx-f"><span class="price">From {usd(s.custom.from)}</span><span class="go">→</span></div>
+          <a href={s.custom.href} class="card c-cus spot rv" style="--d:60ms">
+            <div class="c-t"><p class="c-k"><Icon name="LayoutDashboard" size={14} />Custom software</p><h3>Portals, booking systems and internal tools.</h3></div>
+            <div class="v-table" aria-hidden="true"><div class="vt-h"><span>Request</span><span>Owner</span><span>Status</span></div>{[['Booking #1042', 'Ops', 'Approved', 'g'], ['Booking #1041', 'Sales', 'Pending', 'y'], ['Invoice #318', 'Finance', 'Sent', 'v']].map(([a, o, b, c]) => <div><span>{a}</span><span class="o">{o}</span><em class={c}>{b}</em></div>)}</div>
+            <div class="c-f"><span class="from">From <b>{usd(s.custom.from)}</b></span><span class="go"><Icon name="ArrowUpRight" size={15} /></span></div>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- AI inset (dark) -->
+    <!-- AI -->
     <section class="ai" id="ai">
       <div class="ai-in">
-        <div class="ai-orb" aria-hidden="true"></div>
+        <div class="ai-beam" aria-hidden="true"></div><div class="noise" aria-hidden="true"></div>
         <div class="wrap">
-          <div class="ai-hd"><p class="mono lbl lbl-c"><span>(C)</span> AI development</p><h2 class="h2 h2-d">AI that does the work, <em>not just the demo.</em></h2><p class="ai-p">We build production AI into new products: grounded on your data, tested like every other feature, with clear limits and a person in the loop. AI products start at {usd(s.ai.from)}.</p></div>
-          <div class="tabs" role="tablist" aria-label="AI capabilities">{tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-controls={`pn-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.t}</button>)}</div>
+          <div class="intro intro-c"><p class="eyebrow eyebrow-d"><span>03</span>AI development</p><h2 class="h2">AI that does real work. <span class="mute">Grounded on your data, tested like any feature, with a person in the loop.</span></h2></div>
+          <div class="tabs" role="tablist" aria-label="AI capabilities"><span class="tab-ind" id="tabInd" aria-hidden="true"></span>{tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-controls={`pn-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><Icon name={t.icon} size={15} />{t.t}</button>)}</div>
           <div class="panels">
             {tabs.map((t, i) => (
               <div class="pn" role="tabpanel" id={`pn-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
-                <div class="pn-c"><h3>{t.h}</h3><p>{t.d}</p><ul>{t.pts.map((p) => <li>{p}</li>)}</ul><a href="/start?service=ai-integration" class="btn btn-hot btn-sm">Scope an AI build <span class="arr" aria-hidden="true">→</span></a></div>
+                <div class="pn-c"><h3>{t.h}</h3><p>{t.d}</p><ul>{t.pts.map((p) => <li><Icon name="Check" size={14} sw={2.25} />{p}</li>)}</ul><a href="/start?service=ai-integration" class="b b-pri b-md mag">Scope an AI build <Icon name="ArrowRight" size={15} /></a></div>
                 <div class="pn-v" aria-hidden="true">
-                  <p class="pn-tag">Sample · fictional data</p>
-                  {t.id === 'agents' && <div class="tr">{[['Read', 'Ticket #4821: “Charged twice in March”', 'd'], ['Search', 'billing-policy.md · 2 sources', 'd'], ['Lookup', 'INV-0392 · 2 × $49.00', 'd'], ['Draft', 'Refund one charge, cite policy §3', 'd'], ['Check', 'Amount within limit · tone OK', 'd'], ['Wait', 'Needs a person to approve', 'w']].map(([a, b, c]) => <div class={c}><span>{a}</span><p>{b}</p></div>)}</div>}
-                  {t.id === 'assist' && <div class="cv"><div class="m u">Can I move my booking to Friday?</div><div class="m a">Yes. Friday has 10:30 and 14:00 free. Shall I move it to 10:30?</div><div class="m u">10:30 please</div><div class="m a">Done. You’ll get a confirmation email. <span class="h">No handoff needed</span></div></div>}
-                  {t.id === 'rag' && <div class="rg"><div class="rg-q"><span>⌕</span>What is our parental leave policy in Germany?</div><div class="rg-a"><p>Employees in Germany get <b>14 weeks</b> of paid leave, plus up to 3 years of unpaid parental leave <sup>1</sup>. Requests go to HR 7 weeks ahead <sup>2</sup>.</p><div class="rg-s"><span><sup>1</sup> HR-Handbook-DE.pdf · p.14</span><span><sup>2</sup> Leave requests.docx</span></div></div></div>}
-                  {t.id === 'auto' && <div class="au">{[['invoice_0331.pdf', 'Vendor, total, due date extracted', 'Done'], ['support@ inbox', '42 emails classified and routed', 'Done'], ['contract_v4.docx', 'Renewal clause summarised', 'Done'], ['New lead form', 'Enriched and added to CRM', 'Running']].map(([a, b, c]) => <div><i></i><span><b>{a}</b><small>{b}</small></span><em class:list={[c === 'Running' && 'run']}>{c}</em></div>)}</div>}
+                  <div class="pv-bar"><span class="dots"><i></i><i></i><i></i></span><span class="mono">{t.id === 'agents' ? 'agent · support-desk' : t.id === 'assist' ? 'assistant · bookings' : t.id === 'rag' ? 'search · company handbook' : 'automations · ops'}</span><span class="tag-s">Sample · fictional data</span></div>
+                  <div class="pv-b">
+                    {t.id === 'agents' && <div class="tr">{[['Read', 'Ticket #4821: “Charged twice in March”'], ['Search', 'billing-policy.md · 2 sources'], ['Lookup', 'INV-0392 · 2 × $49.00'], ['Draft', 'Refund one charge, cite policy §3'], ['Check', 'Within refund limit · tone OK']].map(([a, b]) => <div><span class="tr-k"><Icon name="Check" size={11} sw={2.5} />{a}</span><p>{b}</p></div>)}<div class="w"><span class="tr-k"><i class="pulse"></i>Wait</span><p>Needs a person to approve</p><span class="tr-b">Approve</span></div></div>}
+                    {t.id === 'assist' && <div class="cv"><div class="m u">Can I move my booking to Friday?</div><div class="m a">Yes. Friday has 10:30 and 14:00 free. Shall I move it to 10:30?</div><div class="m u">10:30 please</div><div class="m a">Done. A confirmation email is on its way.<span class="h">Resolved without handoff</span></div></div>}
+                    {t.id === 'rag' && <div class="rg"><div class="rg-q"><Icon name="Search" size={15} />What is our parental leave policy in Germany?</div><div class="rg-a"><p>Employees in Germany get <b>14 weeks</b> of paid leave, plus up to 3 years of unpaid parental leave<sup>1</sup>. Requests go to HR 7 weeks ahead<sup>2</sup>.</p><div class="rg-s"><span><sup>1</sup>HR-Handbook-DE.pdf · p.14</span><span><sup>2</sup>Leave-requests.docx</span></div></div></div>}
+                    {t.id === 'auto' && <div class="au">{[['FileText', 'invoice_0331.pdf', 'Vendor, total and due date extracted', 'Done'], ['Inbox', 'support@ inbox', '42 emails classified and routed', 'Done'], ['FileSignature', 'contract_v4.docx', 'Renewal clause summarised', 'Done'], ['UserPlus', 'New lead form', 'Enriched and added to the CRM', 'Running']].map(([ic, a, b, c]) => <div><span class="au-i"><Icon name={ic} size={15} /></span><span class="au-t"><b>{a}</b><small>{b}</small></span><em class:list={[c === 'Running' && 'run']}>{c}</em></div>)}</div>}
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-          <ul class="caps">{aiCaps.map(([t, d], i) => <li><span class="mono">0{i + 1}</span><b>{t}</b><p>{d}</p></li>)}</ul>
+          <ul class="caps">{aiCaps.map(([t, d], i) => <li class="spot-d"><span class="tile tile-d"><Icon name={capIcons[i]} size={16} /></span><b>{t}</b><p>{d}</p></li>)}</ul>
+          <p class="ai-foot">AI products start at <b>{usd(s.ai.from)}</b>. Model usage is billed to your own account.</p>
         </div>
       </div>
     </section>
 
-    <!-- PROCESS (horizontal on desktop) -->
-    <section class="proc" id="process">
+    <!-- PROCESS -->
+    <section class="proc stack" id="process">
       <div class="proc-pin">
-        <div class="wrap proc-head"><p class="mono lbl lbl-l"><span>(D)</span> How it works</p><p class="mono proc-count"><b id="procN">01</b> / 06</p></div>
         <div class="proc-track" id="procTrack">
-          <div class="proc-intro"><h2 class="h2">From brief to launch, <em>nothing hidden.</em></h2><p class="sh-p">Six steps, each one visible in your client room. You approve the important ones in writing, and nothing moves on without you.</p><p class="mono proc-hint">Keep scrolling <span aria-hidden="true">→</span></p></div>
+          <div class="proc-intro"><p class="eyebrow"><span>04</span>How it works</p><h2 class="h2">Six steps. <span class="mute">Every one visible in your client room.</span></h2><div class="proc-meta"><span class="mono"><b id="procN">01</b> / 06</span><span class="proc-bar"><i id="procBar"></i></span></div></div>
           {steps.map((st) => (
             <article class="pc" data-n={st.n}>
               <div class="pc-v" aria-hidden="true">
-                {st.art === 'blueprint' && <div class="p-doc"><p class="mono">Blueprint · v2</p><h4>Northwind App</h4><div><span>Screens</span><b>9</b></div><div><span>Timeline</span><b>4 weeks</b></div><div class="t"><span>Fixed price</span><b>$2,400</b></div></div>}
-                {st.art === 'signoff' && <div class="p-sign"><div><small>Client</small><svg viewBox="0 0 120 34"><path d="M4 26c10-14 16-20 20-14s-4 16 2 12 10-18 16-12 2 14 8 10 10-12 16-8 8 8 14 4 12-6 18-4" fill="none" stroke="#0e0e0c" stroke-width="2" stroke-linecap="round"/></svg><b>Approved</b></div><div><small>Studio</small><span class="lk">Locked · v2</span><b>Read-only</b></div></div>}
-                {st.art === 'log' && <div class="p-log">{roomLog.map(([t, m], j) => <div class:list={[j === 0 && 'new']}><span>{t}</span><p>{m}</p></div>)}</div>}
-                {st.art === 'qa' && <div class="p-qa"><div class="p-bar"><span>Automated tests</span><b>38/38</b></div><div class="p-bar"><span>Human QA</span><b>12/12 screens</b></div><div class="p-ok">All checks passed</div></div>}
-                {st.art === 'approve' && <div class="p-app"><span class="btn btn-hot btn-sm">Approve staging build</span><small>staging.northwind.app</small></div>}
-                {st.art === 'launch' && <div class="p-launch">{['GitHub repo', 'Hosting', 'Domain', 'App stores'].map((x) => <div><span>{x}</span><em>Yours</em></div>)}</div>}
-                <span class="pc-big" aria-hidden="true">{st.n}</span>
+                {st.art === 'blueprint' && <div class="p-doc"><p class="mono">Blueprint · v2</p><h4>Northwind App</h4><div><span>Screens</span><b>9</b></div><div><span>Timeline</span><b>4 weeks</b></div><div><span>Payments</span><b>40 / 30 / 30</b></div><div class="t"><span>Fixed price</span><b>$2,400</b></div></div>}
+                {st.art === 'signoff' && <div class="p-sign"><div><small>Client</small><svg viewBox="0 0 120 34"><path d="M4 26c10-14 16-20 20-14s-4 16 2 12 10-18 16-12 2 14 8 10 10-12 16-8 8 8 14 4 12-6 18-4" fill="none" stroke="#0e0e10" stroke-width="2" stroke-linecap="round"/></svg><b><Icon name="Check" size={12} sw={2.5} />Approved</b></div><div><small>Studio</small><span class="lk"><Icon name="Lock" size={14} />Locked</span><b><Icon name="Check" size={12} sw={2.5} />v2 read-only</b></div></div>}
+                {st.art === 'log' && <div class="p-log">{log.slice(0, 3).map(([k, , m, t], j) => <div class:list={[j === 0 && 'new']}><span class={`f-k k-${k}`}>{k}</span><p>{m}</p><span class="mono">{t}</span></div>)}</div>}
+                {st.art === 'qa' && <div class="p-qa"><div class="p-bar"><span>Automated tests</span><b>38 / 38</b></div><div class="p-bar"><span>Human QA</span><b>12 / 12 screens</b></div><div class="p-ok"><Icon name="CircleCheck" size={14} />All checks passed</div></div>}
+                {st.art === 'approve' && <div class="p-app"><span class="w-btn on"><Icon name="CircleCheck" size={14} />Approve staging build</span><small class="mono">staging.northwind.app</small></div>}
+                {st.art === 'launch' && <div class="p-launch">{[['GitBranch', 'Repository'], ['Server', 'Hosting'], ['Globe', 'Domain'], ['Smartphone', 'App stores']].map(([ic, x]) => <div><Icon name={ic} size={15} /><span>{x}</span><em>Your name</em></div>)}</div>}
               </div>
               <div class="pc-t"><span class="mono">{st.n}</span><h3>{st.t}</h3><p>{st.d}</p></div>
             </article>
           ))}
         </div>
-        <div class="proc-prog" aria-hidden="true"><i id="procBar"></i></div>
       </div>
     </section>
 
-    <!-- SAMPLE ROOM -->
-    <section class="sec-l room" id="room">
+    <!-- GUARANTEES -->
+    <section class="sec guar">
       <div class="wrap">
-        <div class="sh sh-c"><p class="mono lbl lbl-l lbl-c"><span>(E)</span> Your client room</p><h2 class="h2">Your project, <em>on one screen.</em></h2><p class="sh-p">Blueprint, live build log, tests, approvals and invoices. Open any time, from any device.</p></div>
-        <div class="stage" data-r>
-          <div class="stage-in" id="stage">
-            <div class="app">
-              <div class="app-bar"><span class="dots"><i></i><i></i><i></i></span><span class="app-url">room.{L.name.toLowerCase()}.com/northwind</span><span class="tag">Sample project</span></div>
-              <div class="app-body">
-                <aside class="app-side">
-                  <div class="app-proj"><b>N</b><span>Northwind App<small>Web app · MVP</small></span></div>
-                  {['Overview', 'Blueprint', 'Build log', 'Tests & QA', 'Approvals', 'Invoices', 'Messages'].map((x, i) => <span class:list={['si', i === 0 && 'on']}><i></i>{x}</span>)}
-                </aside>
-                <div class="app-main">
-                  <div class="app-h"><div><p class="mono ey">Overview</p><h3>Week 3 of 4 · on schedule</h3></div><span class="chip ok">● Building</span></div>
-                  <div class="app-stages">{['Blueprint', 'Sign-off', 'Build', 'Verify', 'Launch'].map((x, i) => <div class:list={['as', i < 2 && 'done', i === 2 && 'cur']}><span>{i < 2 ? '✓' : i + 1}</span>{x}</div>)}</div>
-                  <div class="app-grid">
-                    <div class="ac"><p class="mono ey">Progress</p><b>68%</b><div class="pb"><i style="width:68%"></i></div></div>
-                    <div class="ac"><p class="mono ey">Fixed price</p><b>$2,400</b><small>Signed · v2</small></div>
-                    <div class="ac"><p class="mono ey">Tests</p><b class="g">38/38</b><small>Passing on staging</small></div>
-                  </div>
-                  <div class="app-log"><p class="mono ey">Live build log</p>{roomLog.map(([t, m]) => <div><span>{t}</span><p>{m}</p></div>)}</div>
-                </div>
-              </div>
-            </div>
-            <div class="fl fl-1"><span class="fl-ic">✓</span><div><b>Blueprint v2 signed</b><small>You and the studio · Sat 10:20</small></div></div>
-            <div class="fl fl-2"><p class="mono ey"><i class="sp">✦</i> AI agent · support desk</p><p>Drafted a refund reply for INV-0392 and cited the billing policy.</p><div class="fl-row"><span class="mini ink">Approve</span><span class="mini">Edit</span></div></div>
-            <div class="fl fl-3"><span class="ring">✓</span><div><b>Ready for your approval</b><small>Tests ✓ · Human QA ✓</small></div></div>
-          </div>
-        </div>
-        <div class="room-cta"><a href="/demo" class="btn btn-ink">Click through the sample room <span class="arr" aria-hidden="true">→</span></a></div>
-        <div class="strip">{principles.map(([t, d], i) => <div class="st" data-r style={`--d:${i * 60}ms`}><span class="mono">0{i + 1}</span><b>{t}</b><p>{d}</p></div>)}</div>
+        <div class="intro"><p class="eyebrow"><span>05</span>In writing, every time</p><h2 class="h2">Built to be handed over. <span class="mute">No lock-in, no surprises, and nothing ships without passing checks.</span></h2></div>
+        <div class="g-grid">{guarantees.map(([ic, t, d], i) => <div class="g rv" style={`--d:${i * 60}ms`}><span class="tile"><Icon name={ic} size={18} /></span><h3>{t}</h3><p>{d}</p></div>)}</div>
       </div>
     </section>
 
     <!-- PRICING -->
-    <section class="sec-l pricing" id="pricing">
+    <section class="sec pricing" id="pricing">
       <div class="wrap">
-        <div class="sh sh-row"><div><p class="mono lbl lbl-l"><span>(F)</span> Pricing in USD</p><h2 class="h2">Published prices. <em>Fixed in writing.</em></h2></div><p class="sh-p">Every package has a published range. Your Blueprint fixes one price in writing, and you pay by milestone.</p></div>
+        <div class="intro intro-row"><div><p class="eyebrow"><span>06</span>Pricing in USD</p><h2 class="h2">Clear prices. <span class="mute">Fixed in writing.</span></h2></div><p class="intro-p">Every package has a published range. Your Blueprint turns it into one fixed price, paid by milestone.</p></div>
         <div class="pgrid">
           {priced.map((p, i) => (
-            <a href={`/start?package=${p.id}`} class:list={['pk', p.id === 'ai-product' && 'pk-f']} data-r style={`--d:${(i % 3) * 60}ms`}>
-              {p.id === 'ai-product' && <span class="pk-b mono">AI</span>}
-              <h3>{p.name}</h3><p class="pk-s">{p.short}</p>
-              <p class="pk-p"><small class="mono">From</small>{usd(p.min)}</p>
+            <a href={`/start?package=${p.id}`} class:list={['pk spot rv', p.id === 'ai-product' && 'pk-f']} style={`--d:${(i % 3) * 60}ms`}>
+              <div class="pk-h"><h3>{p.name}</h3>{p.id === 'ai-product' && <span class="pk-b">AI</span>}</div>
+              <p class="pk-s">{p.short}</p>
+              <p class="pk-p"><small>From</small><span class="num" data-to={p.min}>{usd(p.min)}</span></p>
               <div class="pk-bar" aria-hidden="true"><i style={`--a:${(p.min / scaleMax * 100).toFixed(1)}%;--b:${(p.max / scaleMax * 100).toFixed(1)}%`}></i></div>
-              <p class="pk-scale mono" aria-hidden="true"><span>$0</span><span>{usd(scaleMax)}</span></p>
-              <p class="pk-r">Range {usd(p.min)}–{usd(p.max)} · {p.time}</p>
-              <ul>{p.includes.map((x) => <li>{x}</li>)}</ul>
-              <span class="pk-go">Start with {p.name} →</span>
+              <p class="pk-r"><span>Up to {usd(p.max)}</span><span>{p.time}</span></p>
+              <ul>{p.includes.slice(0, 3).map((x) => <li><Icon name="Check" size={14} sw={2.25} />{x}</li>)}</ul>
+              <span class="pk-go">Start with {p.name} <Icon name="ArrowRight" size={14} /></span>
             </a>
           ))}
         </div>
-        <p class="pnote">{payNote} Optional care plans after launch from {usd(careFrom)}/month. <a href="/pricing">Compare every package →</a></p>
+        <p class="pnote">{payNote} Optional care plans from {usd(careFrom)}/month after launch. <a href="/pricing">Compare every package <Icon name="ArrowRight" size={13} /></a></p>
       </div>
     </section>
   </div>
 
-  <!-- FAQ (dark) -->
+  <!-- ================= FAQ ================= -->
   <section class="sec faq" id="faq">
     <div class="wrap faq-g">
-      <div class="faq-side"><p class="mono lbl"><span>(G)</span> Questions</p><h2 class="h2 h2-d">Good <em>questions.</em></h2><p class="faq-m">Something else? Write to <a href={`mailto:${L.email}`}>{L.email}</a>. We reply within one business day.</p></div>
-      <div class="faq-l">{faq.map(([q, a]) => <details><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}</div>
+      <div class="faq-side"><p class="eyebrow eyebrow-d"><span>07</span>Questions</p><h2 class="h2">Answers, <span class="mute">in writing.</span></h2><p class="faq-m">Anything else? Email <a href={`mailto:${L.email}`}>{L.email}</a> and get a written reply within one business day.</p></div>
+      <div class="faq-l">{faq.map(([q, a]) => <details><summary>{q}<i aria-hidden="true"></i></summary><div class="faq-a"><p>{a}</p></div></details>)}</div>
     </div>
   </section>
 
+  <!-- ================= CTA ================= -->
   <section class="cta" id="start">
-    <div class="cta-glow" aria-hidden="true"></div>
-    <div class="wrap">
-      <p class="mono lbl"><span>(H)</span> Start</p>
-      <h2 class="cta-h"><span class="ln"><span>Let’s build</span></span><span class="ln"><span>it <em>right.</em></span></span></h2>
-      <form class="cta-f" action="/start" method="get">
-        <label for="ctaD" class="mono">Tell us what you want to build</label>
-        <div class="cta-in"><input id="ctaD" name="d" type="text" placeholder="An AI assistant that answers customer emails…" autocomplete="off" /><button class="btn btn-hot" type="submit">Get a fixed price <span class="arr" aria-hidden="true">→</span></button></div>
-        <p class="cta-n">Written reply within 1 business day · or email <a href={`mailto:${L.email}`}>{L.email}</a> · <a href="/demo">explore the sample room</a></p>
+    <div class="cta-bg" aria-hidden="true"><div class="cta-beam"></div><div class="noise"></div></div>
+    <div class="wrap cta-in">
+      <p class="eyebrow eyebrow-d eyebrow-c"><span>08</span>Start</p>
+      <h2 class="cta-h">Tell us what you’re <em>building.</em></h2>
+      <p class="cta-p">Describe it in a sentence. You’ll get a written reply within one business day, then a Blueprint with one fixed price.</p>
+      <form class="prompt" action="/start" method="get">
+        <label for="ctaD" class="sr">Describe your project</label>
+        <div class="prompt-in"><Icon name="Sparkles" size={18} class="prompt-i" /><input id="ctaD" name="d" type="text" placeholder="An AI assistant that answers our customer emails…" autocomplete="off" /><button class="b b-pri b-md" type="submit" aria-label="Get a fixed price">Get a fixed price <Icon name="ArrowRight" size={15} /></button></div>
       </form>
+      <div class="chips">{chips.map((c) => <button type="button" class="chip" data-chip={c}>{c}</button>)}</div>
+      <p class="cta-n">Prefer email? <a href={`mailto:${L.email}`}>{L.email}</a> · or <a href="/demo">explore the sample room</a></p>
     </div>
   </section>
 </main>
@@ -258,19 +289,19 @@ const principles: [string, string][] = [['One fixed price', 'Agreed in a written
 <footer class="ft">
   <div class="wrap">
     <div class="ft-g">
-      <div class="ft-b"><p class="ft-say">Websites, apps, custom software and AI products, <em>built in the open.</em></p><a href={`mailto:${L.email}`} class="ft-mail">{L.email}</a></div>
+      <div class="ft-b"><a href="/" class="logo"><span class="logo-m" aria-hidden="true"><i></i></span>{L.name}</a><p>Apps and AI, built in the open. A remote software studio working with clients worldwide.</p><a href={`mailto:${L.email}`} class="ft-mail">{L.email}</a></div>
       <nav aria-label="Services"><p class="mono">Build</p>{services.map((x) => <a href={x.href}>{x.title}</a>)}</nav>
-      <nav aria-label="Company"><p class="mono">Studio</p><a href="/process">Process</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/guarantee">Guarantee</a><a href="/blog">Blog</a></nav>
+      <nav aria-label="Studio"><p class="mono">Studio</p><a href="/process">Process</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/guarantee">Guarantee</a><a href="/blog">Blog</a></nav>
       <nav aria-label="Clients"><p class="mono">Clients</p><a href="/start">Start a project</a><a href="/demo">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
     </div>
-    <div class="ft-word" aria-hidden="true">{L.name}</div>
-    <div class="ft-bot mono"><span>© {year} {L.name}</span><span>Remote · Worldwide · USD</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/legal">Legal</a></span></div>
+    <div class="ft-word" aria-hidden="true"><span>{L.name}</span></div>
+    <div class="ft-bot"><span>© {year} {L.name}</span><span>Remote · Worldwide · Prices in USD</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/legal">Legal</a></span></div>
   </div>
 </footer>
 
 <script>
-import { initM } from '../scripts/merged';
-initM();
+import { initV6 } from '../scripts/v6';
+initV6();
 </script>
 </body>
 </html>
