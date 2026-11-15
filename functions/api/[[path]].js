@@ -10,6 +10,7 @@ import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilest
 import { clientApproveBlueprint } from '../_lib/blueprint.js';
 import { adminVT, portalVT, publicVT } from '../_lib/valetrace.js';
 import { milestonesFor, packageKey, LEAD_STAGES } from '../_lib/workflow.js';
+import { publicEmployee, adminEmployee } from '../_lib/employee.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
@@ -79,6 +80,7 @@ async function handle(ctx) {
   const waitUntil = typeof ctx.waitUntil === 'function' ? ctx.waitUntil.bind(ctx) : (p) => p;
   const url = new URL(req.url), m = req.method, seg = [].concat(params.path || []), p = seg.join('/'), ip = ipOf(req), origin = url.origin;
   try {
+    const employeeRoute = await publicEmployee(p, m, req, env); if (employeeRoute) return employeeRoute;
     // ---------- public ----------
     { const rvt = await publicVT(p, seg, m, req, env, ip, body, origin, waitUntil); if (rvt) return rvt; }
     { const r15 = await public15(p, seg, m, req, env, ip, body); if (r15) return r15; }
@@ -256,6 +258,7 @@ async function handle(ctx) {
       if (!(await rateLimit(env, `adm:${ip}`, 300, 3600))) return bad('Slow down', 429);
       if (!(await authed(req, env))) return bad('Unauthorized', 401);
       const a = seg.slice(1).join('/'), q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
+      const employeeAdmin = await adminEmployee(a, m, req, env); if (employeeAdmin) return employeeAdmin;
       { const rvt = await adminVT(a, seg, m, req, env, origin, body, waitUntil); if (rvt) return rvt; }
       { const r15 = await admin15(a, seg, m, req, env, body); if (r15) return r15; }
       { const r8 = await admin8(a, seg, m, req, env, body); if (r8) return r8; }
@@ -263,7 +266,7 @@ async function handle(ctx) {
       { const r7 = await admin7(a, seg, m, req, env, body); if (r7) return r7; }
       if (a === 'all' && m === 'GET') {
         if (!env.DEMO) { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author NOT IN (${studioIn}) AND read_at IS NULL`).run(); } catch { /* read_at arrives with migration 0008 */ } }
-        const [leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, views, daily, refs] = await Promise.all([
+        const [leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, views, daily, refs, meetings] = await Promise.all([
           q('SELECT * FROM leads ORDER BY id DESC LIMIT 500'), q('SELECT * FROM quotes ORDER BY id DESC LIMIT 300'), q('SELECT * FROM users ORDER BY id DESC'), q('SELECT p.*, u.email FROM proposals p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'),
           q('SELECT p.*, u.email FROM projects p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'), q('SELECT * FROM milestones ORDER BY project_id, ord'), q('SELECT i.id,i.project_id,i.label,i.amount,i.status,i.paid_at,i.created_at,u.email FROM invoices i JOIN users u ON u.id=i.user_id ORDER BY i.id DESC'),
           q('SELECT * FROM bookings ORDER BY slot'), q('SELECT * FROM posts ORDER BY id DESC'), q('SELECT * FROM subscribers ORDER BY id DESC'),
@@ -271,6 +274,7 @@ async function handle(ctx) {
           q('SELECT email, dev_link, exp, created_at FROM magic WHERE used=0 AND dev_link IS NOT NULL AND exp>? ORDER BY created_at DESC LIMIT 20', now()),
           q('SELECT id,project_id,name,size,uploaded_by,created_at FROM files ORDER BY id DESC'), q('SELECT * FROM messages ORDER BY id'),
           q("SELECT path, COUNT(*) n FROM events WHERE day>=date('now','-30 day') GROUP BY path ORDER BY n DESC LIMIT 15"), q("SELECT day, COUNT(*) n FROM events WHERE day>=date('now','-30 day') GROUP BY day ORDER BY day"), q("SELECT ref, COUNT(*) n FROM events WHERE ref!='' AND day>=date('now','-30 day') GROUP BY ref ORDER BY n DESC LIMIT 10"),
+          q('SELECT m.id,m.public_id,m.name,m.email,m.company,m.intent,m.status,m.provider,m.lead_id,m.summary,m.consent,m.started_at,m.ended_at,COUNT(x.id) message_count FROM ai_meetings m LEFT JOIN ai_meeting_messages x ON x.meeting_id=m.id GROUP BY m.id ORDER BY m.id DESC LIMIT 100').catch(() => ({ results: [] })),
         ]);
         let deployments = [], typing = [];
         try { deployments = await q('SELECT * FROM deployments ORDER BY id DESC LIMIT 50'); } catch { /* migration 0008 */ }
@@ -279,7 +283,7 @@ async function handle(ctx) {
         try { auditLog = await q('SELECT * FROM audit_events ORDER BY id DESC LIMIT 200'); } catch { /* migration 0009 */ }
         try { payments = await q('SELECT * FROM payments ORDER BY id DESC LIMIT 200'); } catch { /* migration 0009 */ }
         try { versions = await q('SELECT * FROM proposal_versions ORDER BY proposal_id, version'); } catch { /* migration 0009 */ }
-        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, deployments, typing, audit: auditLog, payments, versions, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET, deploy: !!env.DEPLOY_WEBHOOK_SECRET } }, 200, { 'cache-control': 'no-store' });
+        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, meetings: Array.isArray(meetings) ? meetings : (meetings?.results || []), magic, files, messages, deployments, typing, audit: auditLog, payments, versions, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, employeeAI: !!(env.ANTHROPIC_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.AI), employeeAnthropic: !!env.ANTHROPIC_API_KEY, employeeOpenAI: !!env.OPENAI_API_KEY, employeeGemini: !!env.GEMINI_API_KEY, employeeWorkersAI: !!env.AI, stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET, deploy: !!env.DEPLOY_WEBHOOK_SECRET } }, 200, { 'cache-control': 'no-store' });
       }
       if (m !== 'POST') return bad('Method', 405);
       if (seg[1] === 'files') { await saveFile(env, int(seg[2]), (await req.formData()).get('file'), 'studio'); return json({ ok: true }); }

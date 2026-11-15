@@ -31,7 +31,7 @@ let Z: any = { attachments: [], deliverables: [], reviews: [], avail: { days: []
 type Tab = [key: string, label: string, icon: string];
 const GROUPS: [string, Tab[]][] = [
   ['Workspace', [['overview', 'Overview', 'LayoutDashboard'], ['inbox', 'Triage inbox', 'Inbox'], ['calendar', 'Calendar', 'CalendarDays'], ['tasks', 'Tasks', 'ListChecks'], ['capacity', 'Capacity', 'ChartGantt']]],
-  ['Clients', [['clients', 'Clients', 'Users'], ['leads', 'Leads', 'UserPlus'], ['pipeline', 'Pipeline board', 'Kanban']]],
+  ['Clients', [['clients', 'Clients', 'Users'], ['employee', 'AI meetings', 'Bot'], ['leads', 'Leads', 'UserPlus'], ['pipeline', 'Pipeline board', 'Kanban']]],
   ['Sales', [['quotes', 'Briefs & proposals', 'FileText'], ['blueprints', 'Blueprints', 'FilePen'], ['projects', 'Projects', 'FolderKanban'], ['changes', 'Change requests', 'GitPullRequest'], ['referrals', 'Referrals', 'Gift'], ['invoices', 'Invoices', 'Receipt'], ['ledger', 'Payments', 'Receipt'], ['audit', 'Audit log', 'ListChecks'], ['care', 'Care plans', 'ShieldCheck'], ['delivery', 'Delivery & threads', 'PackageCheck'], ['attachments', 'Files & attachments', 'Paperclip'], ['chats', 'Chats', 'MessagesSquare']]],
   ['More', [['assistant', 'AI assistant', 'Sparkles'], ['analytics', 'Analytics', 'ChartSpline'], ['seo', 'SEO audit', 'SearchCheck'], ['marketing', 'Marketing', 'Megaphone'], ['blog', 'Blog', 'PenLine'], ['subscribers', 'Subscribers', 'Mail'], ['reviews', 'Reviews', 'Star'], ['sitecontent', 'Site content', 'Building2'], ['launch', 'Setup checklist', 'ListChecks']]],
   ['', [['settings', 'Settings', 'Settings2']]],
@@ -53,7 +53,7 @@ function render() {
   $('bellN').textContent = String(X.notifications.length || ''); $('bellN').classList.toggle('hidden', !X.notifications.length);
   const v = $('view'); v.innerHTML = (V as any)[tab]?.() || ''; (B as any)[tab]?.(); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin');
 }
-function go(t: string) { tab = t; openPid = 0; history.replaceState(null, '', '#' + t); render(); $('side').classList.remove('open'); scrollTo(0, 0); }
+function go(t: string) { tab = t; openPid = 0; history.replaceState(null, '', '#' + t); render(); $('side').classList.remove('open'); $('sideScrim')?.classList.remove('on'); $('mside')?.setAttribute('aria-expanded', 'false'); document.body.classList.remove('nav-open'); scrollTo(0, 0); }
 const head = (t: string, sub = '', right = '') => `<div class="ph"><div><div class="phs">${sub}</div><h1>${t}</h1></div>${right ? `<div class="flex flex-wrap gap-2 items-center">${right}</div>` : ''}</div>`;
 // ---------- tiny SVG chart kit ----------
 const num = (n: number) => Number(n || 0).toLocaleString('en-US');
@@ -102,6 +102,10 @@ const STAGE_ALIAS: Record<string, string> = { contacted: 'qualified', call: 'qua
 const STAGE_LABEL: Record<string, string> = { new: 'New', qualified: 'Qualified', proposal_sent: 'Proposal sent', accepted: 'Accepted', deposit_paid: 'Deposit paid', design: 'Design', build: 'Build', verify: 'Verify', accepted_final: 'Final accepted', final_paid: 'Final paid', launched: 'Launched', handover: 'Handover', warranty: 'Warranty', care: 'Care', lost: 'Lost' };
 
 const V: any = {
+  employee() {
+    const rows = D.meetings || [];
+    return head('AI meetings', `${rows.length} virtual employee conversations`, '<a class="sb" href="/meet" target="_blank" rel="noreferrer">Open Alex ↗</a>') + `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4"><div class="stat"><span class="num">Conversations</span><b>${rows.length}</b></div><div class="stat"><span class="num">Completed</span><b>${rows.filter((x: any) => x.status === 'completed').length}</b></div><div class="stat"><span class="num">Leads linked</span><b>${rows.filter((x: any) => x.lead_id).length}</b></div><div class="stat"><span class="num">AI provider</span><b class="text-sm">${esc(rows[0]?.provider || 'Not used yet')}</b></div></div><div class="overflow-x-auto"><table class="adm"><tr><th>Started</th><th>Visitor</th><th>Company</th><th>Messages</th><th>Provider</th><th>Status</th><th>Lead</th><th></th></tr>${rows.map((m: any) => `<tr><td>${dt(m.started_at)}</td><td><b>${esc(m.name || 'Anonymous')}</b><br><span class="mut">${esc(m.email || 'No email')}</span></td><td>${esc(m.company || '—')}</td><td class="num">${m.message_count}</td><td class="num">${esc(m.provider)}</td><td class="num">${esc(m.status)}</td><td>${m.lead_id ? `<a class="underline" href="#leads">#${m.lead_id}</a>` : '—'}</td><td><button class="sb meet-detail" data-meeting="${m.id}">Transcript</button></td></tr>`).join('') || '<tr><td colspan="8"><div class="empty">No virtual employee conversations yet. Share /meet to start collecting qualified enquiries.</div></td></tr>'}</table></div><p class="mut text-xs mt-3">Transcripts are stored only after visitors consent. Voice input is browser speech recognition; the assistant's reply can be read aloud by the browser.</p>`;
+  },
   pipeline() {
     const wonStages = ['accepted', 'deposit_paid', 'design', 'build', 'verify', 'accepted_final', 'final_paid', 'launched', 'handover', 'warranty', 'care', 'won'];
     const won = D.leads.filter((l: any) => wonStages.includes(STAGE_ALIAS[l.stage] || l.stage)).reduce((a: number, l: any) => a + (l.value || 0), 0);
@@ -157,7 +161,7 @@ const V: any = {
   },
   settings() {
     const c = D.config, row = (ok: boolean, k: string, h: string) => `<tr><td class="${ok ? 'ok' : 'no'} num">${ok ? '● connected' : '○ not set'}</td><td><b>${k}</b></td><td class="mut">${h}</td></tr>`;
-    return head('Setup', 'Integrations & dev tools') + `<table class="adm">${row(c.email, 'RESEND_API_KEY', 'Transactional email (magic links, notifications). Without it, sign-in links appear below.')}${row(c.stripe, 'STRIPE_SECRET_KEY', 'Stripe Checkout for invoices (use sk_test_… first).')}${row(c.webhook, 'STRIPE_WEBHOOK_SECRET', 'Marks invoices paid. Endpoint: ' + location.origin + '/api/stripe/webhook (event checkout.session.completed).')}${row(c.r2, 'R2 binding FILES', 'File storage up to 25MB. Without it files are stored in D1 (max 1.5MB).')}${row(c.turnstile, 'TURNSTILE_SECRET', 'Optional bot protection on forms.')}</table>
+    return head('Setup', 'Integrations & dev tools') + `<table class="adm">${row(c.email, 'RESEND_API_KEY', 'Transactional email (magic links, notifications). Without it, sign-in links appear below.')}${row(c.employeeAnthropic, 'ANTHROPIC_API_KEY', 'Alex uses Anthropic first when configured. Optional model override: ANTHROPIC_MEET_MODEL.')}${row(c.employeeOpenAI, 'OPENAI_API_KEY', 'Second provider fallback. Optional model override: OPENAI_MEET_MODEL.')}${row(c.employeeGemini, 'GEMINI_API_KEY', 'Third provider fallback. Optional model override: GEMINI_MEET_MODEL.')}${row(c.employeeWorkersAI, 'Cloudflare Workers AI', 'Final model fallback using the existing AI binding.')}${row(c.stripe, 'STRIPE_SECRET_KEY', 'Stripe Checkout for invoices (use sk_test_… first).')}${row(c.webhook, 'STRIPE_WEBHOOK_SECRET', 'Marks invoices paid. Endpoint: ' + location.origin + '/api/stripe/webhook (event checkout.session.completed).')}${row(c.r2, 'R2 binding FILES', 'File storage up to 25MB. Without it files are stored in D1 (max 1.5MB).')}${row(c.turnstile, 'TURNSTILE_SECRET', 'Optional bot protection on forms.')}</table>
       <h2 class="text-2xl font-semibold tracking-tight mt-12 mb-2">Dev-mode sign-in links</h2><p class="mut text-sm mb-4">Shown only while email isn't configured. Each link is single-use and expires in 30 minutes.</p><table class="adm" id="ml"><tr><th>Email</th><th>Created</th><th>Link</th></tr>${D.magic.map((m: any) => `<tr><td>${esc(m.email)}</td><td>${dt(m.created_at)}</td><td><a class="underline break-all" href="${esc(m.dev_link)}">${esc(m.dev_link.slice(0, 64))}…</a></td></tr>`).join('') || '<tr><td colspan="3" class="mut">None pending</td></tr>'}</table>`;
   },
 };
@@ -169,6 +173,9 @@ function modal(html: string, onSubmit: (f: FormData) => Promise<void>) {
 const on = (sel: string, fn: (el: HTMLElement) => void) => document.querySelectorAll<HTMLElement>(sel).forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); fn(el); }));
 const pidOf = (el: Element) => Number(el.closest<HTMLElement>('[data-pid]')!.dataset.pid);
 const B: any = {
+  employee() {
+    on('.meet-detail', async (button) => { const data = await api('employee/meeting/' + button.dataset.meeting); const transcript = (data.messages || []).map((m: any) => `${m.role === 'user' ? 'VISITOR' : 'ALEX'} · ${dt(m.created_at)}\n${m.content}`).join('\n\n'); const m = data.meeting; modal(`<form class="grid gap-3"><div class="num">AI meeting #${m.id} · ${esc(m.provider)}</div><h2 class="text-xl font-semibold">${esc(m.name || 'Anonymous visitor')}</h2><p class="mut text-sm">${esc(m.email || 'No email')}${m.company ? ' · ' + esc(m.company) : ''} · ${dt(m.started_at)}</p><div class="stat"><b>Conversation report</b><pre class="whitespace-pre-wrap text-xs mt-3 max-h-[55vh] overflow-auto">${esc(transcript || 'No transcript available.')}</pre></div><button type="button" class="btn btn-ghost" data-x>Close transcript</button></form>`, async () => {}); });
+  },
   pipeline() {
     let dragId = '';
     document.querySelectorAll<HTMLElement>('.kc').forEach((c) => { c.ondragstart = () => { dragId = c.dataset.lead!; c.classList.add('drag'); }; c.ondragend = () => c.classList.remove('drag'); });
@@ -506,7 +513,11 @@ Object.assign(V, V8); Object.assign(B, B8);
 document.addEventListener('click', (e) => { const g = (e.target as HTMLElement).closest<HTMLElement>('[data-go]'); if (g) { e.preventDefault(); if (g.dataset.mk) mk = g.dataset.mk; go(g.dataset.go!); } });
 $('bell').onclick = (e) => { e.stopPropagation(); const p = $('notes'); p.innerHTML = `<header>Notifications <span class="mut">${X.notifications.length}</span></header>` + (X.notifications.map((n: any) => `<a href="${n.href}" data-go="${n.href.slice(1)}" class="ni"><span class="nic k-${n.kind}">${ic({ lead: 'UserPlus', booking: 'CalendarCheck', task: 'AlarmClock', invoice: 'Receipt', message: 'MessageSquare' }[n.kind as string] || 'Bell', 14)}</span><div><div class="text-[13px] font-medium">${esc(n.title)}</div><div class="mut text-[11.5px] truncate">${esc(n.detail)}</div></div></a>`).join('') || '<p class="mut text-sm p-4">You are all caught up ✓</p>'); p.classList.toggle('hidden'); };
 document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('#notes,#bell')) $('notes').classList.add('hidden'); });
-$('mside').onclick = () => $('side').classList.toggle('open');
+const closeSide = () => { $('side').classList.remove('open'); $('sideScrim')?.classList.remove('on'); $('mside').setAttribute('aria-expanded', 'false'); document.body.classList.remove('nav-open'); };
+$('mside').onclick = () => { const open = !$('side').classList.contains('open'); $('side').classList.toggle('open', open); $('sideScrim')?.classList.toggle('on', open); $('mside').setAttribute('aria-expanded', String(open)); document.body.classList.toggle('nav-open', open); };
+$('sideScrim')?.addEventListener('click', closeSide);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSide(); });
+addEventListener('resize', () => { if (innerWidth > 1023) closeSide(); });
 addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && D) { e.preventDefault(); go('assistant'); } });
 
 $('lgf').addEventListener('submit', async (e) => { e.preventDefault(); $('er').textContent = ''; const em = ($('aem') as HTMLInputElement).value.trim(), p = ($('pw') as HTMLInputElement).value, otp = ($('otp') as HTMLInputElement).value.trim();

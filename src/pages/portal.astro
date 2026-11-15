@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Client portal" description="Sign in to your Valetrace client portal with a magic link." noindex app>
-  <section class="wrap pt-12 md:pt-16 min-h-[70vh]">
-    <div class="flex flex-wrap justify-between items-end gap-4"><div><div class="eyebrow">Client portal</div><h1 class="h2 mt-3" id="hi">Your project room</h1></div><button id="out" class="btn btn-ghost btn-sm hidden">Sign out</button></div>
+  <section class="wrap portal-page pt-12 md:pt-16 min-h-[70vh]">
+    <div class="portal-heading flex flex-wrap justify-between items-end gap-4"><div><div class="eyebrow">CLIENT WORKSPACE <span class="portal-secure">SECURE ACCESS</span></div><h1 class="h2 mt-3" id="hi">Your project room</h1><p class="mut mt-2 max-w-xl text-[14.5px]">A single place to follow delivery, review work and stay aligned with your team.</p></div><button id="out" class="btn btn-ghost btn-sm hidden">Sign out</button></div>
 
     <div id="boot" class="grid gap-4 mt-10" aria-busy="true" aria-label="Loading"><div class="skel h-28"></div><div class="skel h-64"></div></div>
 
@@ -24,10 +24,10 @@ import Base from '../layouts/Base.astro';
     <div id="fail" class="hidden empty mt-10"><b>We couldn't load your portal.</b><p class="mut mt-1">This is usually a network blip.</p><button class="btn btn-sm mt-4" onclick="location.reload()">Try again</button></div>
 
     <div id="demobar" class="demobar hidden mt-6" role="status"><b>Demo mode, sample data.</b> <span>This project, its files, quotes and invoices are fictional and read-only; nothing you do is saved.</span></div>
-    <div id="app" class="hidden mt-8 pgrid15">
-      <div><nav id="pnav" class="pnav15" aria-label="Portal sections"></nav><p class="mut text-[12.5px] mt-4 px-2">Every approval and payment here is timestamped and logged.</p></div>
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><ol id="crumb" class="crumb15" aria-label="Breadcrumb"></ol><label id="pswl" class="hidden items-center gap-2 text-[13.5px]"><span class="mut">Project</span><select id="psw" class="!py-1.5 !w-auto"></select></label></div>
+    <div id="app" class="hidden mt-8 pgrid15 portal-workspace">
+      <aside class="portal-rail"><div class="portal-rail-head"><span class="portal-rail-mark">V</span><div><b>Project workspace</b><span>Private client area</span></div></div><nav id="pnav" class="pnav15" aria-label="Portal sections"></nav><div class="portal-rail-foot"><span class="portal-lock">●</span><span>Approvals and payments are timestamped and logged.</span></div></aside>
+      <div class="portal-content min-w-0">
+        <div class="portal-content-bar flex flex-wrap items-center justify-between gap-3 mb-6"><ol id="crumb" class="crumb15" aria-label="Breadcrumb"></ol><label id="pswl" class="hidden items-center gap-2 text-[13.5px]"><span class="mut">Project</span><select id="psw" class="!py-1.5 !w-auto"></select></label></div>
         <div id="pv" tabindex="-1" class="outline-none"></div>
       </div>
     </div>
@@ -38,6 +38,50 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 <style is:global>
+  .portal-page{padding-bottom:88px}
+  .portal-heading{padding-bottom:28px;border-bottom:1px solid var(--line);position:relative}
+  .portal-heading::after{content:"";position:absolute;bottom:-1px;left:0;width:112px;height:1px;background:linear-gradient(90deg,var(--sig),transparent)}
+  .portal-secure{font:10px/1 var(--mono);letter-spacing:.08em;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:5px 8px;margin-left:8px}
+  .portal-workspace{gap:32px;margin-top:28px!important}
+  .portal-rail{position:sticky;top:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#ffffff06,transparent 65%),var(--panel);padding:14px;min-width:0}
+  .portal-rail-head{display:flex;align-items:center;gap:10px;padding:4px 4px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .portal-rail-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#f18a5d,#a53c1c);color:white;font-weight:700;box-shadow:0 6px 20px -10px #ff6a2b}
+  .portal-rail-head b,.portal-rail-head span{display:block}.portal-rail-head b{font-size:12.5px;font-weight:600}.portal-rail-head div span{font-size:11px;color:var(--mut);margin-top:2px}
+  .pnav15{gap:3px}
+  .pnav15 a{min-height:40px;padding:9px 10px;font-size:13.5px;border:1px solid transparent;transition:background .18s,border-color .18s,color .18s}
+  .pnav15 a span{width:20px;font-size:14px}
+  .pnav15 a:hover{border-color:var(--line);background:#ffffff08}
+  .pnav15 a[aria-current]{background:linear-gradient(90deg,#c93c001a,#c93c0007);border-color:#c93c0030;box-shadow:inset 2px 0 var(--sig);color:var(--txt)}
+  .portal-rail-foot{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding:13px 5px 2px;margin-top:14px;color:var(--mut);font-size:11px;line-height:1.45}
+  .portal-lock{color:var(--ok);font-size:9px;line-height:1.8}
+  .portal-content{min-width:0}
+  .portal-content-bar{min-height:34px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  #pv{min-width:0}
+  #pv .vt-card,#pv .card{border-color:var(--line2);box-shadow:0 1px 0 #ffffff08 inset}
+  #pv .vt-card{border-radius:14px;background:linear-gradient(145deg,#ffffff06,transparent 75%),var(--panel);padding:18px}
+  #pv .vt-stepper li{background:#ffffff03}
+  #pv .vt-meter{background:#ffffff12}
+  #pv :is(button,a,input,select,textarea):focus-visible{outline:2px solid #ff996b;outline-offset:3px}
+  #pv button:disabled{opacity:.5;cursor:not-allowed}
+  @media(max-width:820px){
+    .portal-page{padding-top:36px}
+    .portal-workspace{gap:18px}
+    .portal-rail{position:relative;top:auto;padding:10px 12px}
+    .portal-rail-head,.portal-rail-foot{display:none}
+    .pnav15{display:flex;gap:6px;margin:0;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+    .pnav15 a{scroll-snap-align:start;min-height:40px}
+    .pnav15 a[aria-current]{box-shadow:inset 0 -2px var(--sig)}
+    .portal-content-bar{margin-bottom:18px}
+  }
+  @media(max-width:560px){
+    .portal-heading{padding-bottom:20px}
+    .portal-heading .h2{font-size:34px}
+    .portal-secure{display:inline-block;margin:8px 0 0}
+    .portal-rail{margin-inline:-4px}
+    .pnav15 a{font-size:12.5px;padding:8px 10px}
+    #pv .vt-card{padding:14px}
+  }
+  @media(prefers-reduced-motion:reduce){.pnav15 a{transition:none}}
   .pst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--bg2);text-transform:capitalize}
   .pst::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
   .pst-ok{color:var(--ok)}.pst-warn{color:var(--warn)}.pst-mut{color:var(--mut)}

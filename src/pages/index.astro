@@ -7,7 +7,7 @@ import Head from '../components/concept/Head.astro';
 import Icon from '../components/Icon.astro';
 import { L, services, aiCaps, steps, pricing, careFrom, payNote, faq, usd } from '../data/landing';
 const year = new Date().getFullYear();
-const nav: [string, string][] = [['Services', '#services'], ['AI', '#ai'], ['Process', '#process'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
+const nav: [string, string][] = [['Services', '#services'], ['Examples', '#examples'], ['AI', '#ai'], ['Meet Alex', '/meet'], ['Pricing', '#pricing'], ['FAQ', '#faq']];
 const s = Object.fromEntries(services.map((x) => [x.id, x]));
 const manifesto = 'Most software is built behind a curtain. You pay, you wait, you hope. We took the curtain down: you see the plan, the price, every change and every test, live, while we build.';
 const tabs = [
@@ -60,7 +60,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
   </div>
 </header>
 <div class="mnav" id="mnav" hidden>
-  <nav aria-label="Mobile">{nav.map(([l, h]) => <a href={h} data-close>{l}<Icon name="ArrowUpRight" size={18} /></a>)}<a href="/demo" data-close>Sample room<Icon name="ArrowUpRight" size={18} /></a><a href="/portal" data-close>Sign in<Icon name="ArrowUpRight" size={18} /></a></nav>
+  <nav aria-label="Mobile">{nav.map(([l, h]) => <a href={h} data-close>{l}<Icon name="ArrowUpRight" size={18} /></a>)}<a href="/portal?demo=client" data-close>Sample room<Icon name="ArrowUpRight" size={18} /></a><a href="/portal" data-close>Sign in<Icon name="ArrowUpRight" size={18} /></a></nav>
   <a href="/start" class="b b-pri b-lg">Start a project</a>
 </div>
 
@@ -75,7 +75,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
         <p class="h-sub rv" style="--d:120ms">A software and AI studio for founders and growing teams. One fixed price in writing, every step live in your own client room, and the code is yours from the first commit.</p>
         <div class="h-cta rv" style="--d:180ms">
           <a href="/start" class="b b-pri b-lg mag">Start a project <Icon name="ArrowRight" size={16} /></a>
-          <a href="/demo" class="b b-ghost b-lg mag">Explore the sample room</a>
+          <a href="/portal?demo=client" class="b b-ghost b-lg mag">Explore the sample room</a>
         </div>
       </div>
       <ul class="h-list rv" style="--d:240ms">
@@ -180,12 +180,43 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
       </div>
     </section>
 
+    <!-- INTERACTIVE EXAMPLES -->
+    <section class="sec examples" id="examples">
+      <div class="wrap">
+        <div class="intro intro-row">
+          <div><p class="eyebrow"><span>03</span>Explore the work</p><h2 class="h2">Not just screenshots. <span class="mute">Open the interface and try the workflow.</span></h2></div>
+          <p class="intro-p">These are interactive concept builds with fictional data. They show the kinds of product experiences we can design and engineer around your business.</p>
+        </div>
+        <div class="ex-grid">
+          <a class="ex-card ex-card--saas rv" href="/demos/saas-dashboard" aria-label="Explore the Northwind Metrics SaaS dashboard demo">
+            <div class="ex-visual ex-visual-saas" aria-hidden="true">
+              <div class="ex-window"><div class="ex-top"><span></span><span></span><span></span><b>Northwind / Overview</b><i>30 days</i></div><div class="ex-kpis"><div><small>Revenue</small><b>$31.7k</b><em>+8.9%</em></div><div><small>Customers</small><b>750</b></div><div><small>Churn</small><b>2.3%</b></div></div><div class="ex-chart"><div class="ex-chart-label">Revenue · USD</div><svg viewBox="0 0 520 130" preserveAspectRatio="none"><path d="M0 104 C38 98 55 86 90 91 S145 75 180 82 S235 45 270 58 S330 42 365 46 S430 12 520 18" fill="none" stroke="#8b7dff" stroke-width="3"/><path d="M0 104 C38 98 55 86 90 91 S145 75 180 82 S235 45 270 58 S330 42 365 46 S430 12 520 18 V130 H0Z" fill="url(#exfill)" opacity=".22"/><defs><linearGradient id="exfill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8b7dff"/><stop offset="1" stop-color="#8b7dff" stop-opacity="0"/></linearGradient></defs></svg></div></div>
+            </div>
+            <div class="ex-copy"><div><span class="ex-type">SaaS · Analytics</span><h3>Northwind Metrics</h3><p>A product dashboard with revenue trends, customer metrics and sortable data.</p></div><span class="ex-open">Explore demo <Icon name="ArrowUpRight" size={16} /></span></div>
+          </a>
+          <a class="ex-card ex-card--clinic rv" style="--d:80ms" href="/demos/clinic-booking" aria-label="Explore the Lumen Clinic appointment booking demo">
+            <div class="ex-visual ex-visual-clinic" aria-hidden="true">
+              <div class="ex-book"><div class="ex-book-head"><span>LUMEN <b>CLINIC</b></span><i>Patient booking</i></div><div class="ex-book-title">Book an appointment</div><div class="ex-book-cols"><div><small>01 / SERVICE</small><b>Physiotherapy</b><span>45 minutes</span><b>Sports massage</b><span>60 minutes</span></div><div><small>02 / AVAILABLE TIME</small><div class="ex-days"><i>MON</i><b>TUE<br/>18</b><i>WED</i><i>THU</i></div><div class="ex-times"><b>09:45</b><b>10:30</b><i>11:15</i><i>13:00</i></div></div></div></div>
+            </div>
+            <div class="ex-copy"><div><span class="ex-type">Healthcare · Booking</span><h3>Lumen Clinic</h3><p>A guided appointment flow with service selection, availability and patient details.</p></div><span class="ex-open">Explore demo <Icon name="ArrowUpRight" size={16} /></span></div>
+          </a>
+          <a class="ex-card ex-card--cafe rv" style="--d:160ms" href="/demos/cafe-site" aria-label="Explore the Hearth Cafe ordering website demo">
+            <div class="ex-visual ex-visual-cafe" aria-hidden="true">
+              <div class="ex-cafe"><div class="ex-cafe-nav"><b>Hearth.</b><span>Menu　 Visit　 Order</span></div><div class="ex-cafe-hero"><div><small>FRESH FROM THE OVEN</small><b>Wood-fired bread,<br/><em>slow coffee.</em></b><i>ORDER FOR PICKUP ↗</i></div><div class="ex-coffee" aria-hidden="true"></div></div><div class="ex-cafe-menu"><span>OUR MENU</span><i></i><i></i><i></i></div></div>
+            </div>
+            <div class="ex-copy"><div><span class="ex-type">Commerce · Hospitality</span><h3>Hearth Café</h3><p>A responsive storefront with menu filters, a live basket and pickup ordering.</p></div><span class="ex-open">Explore demo <Icon name="ArrowUpRight" size={16} /></span></div>
+          </a>
+        </div>
+        <p class="ex-note"><Icon name="Info" size={14} /> All names, metrics, bookings and transactions in these demos are illustrative, not client results.</p>
+      </div>
+    </section>
+
     <!-- AI -->
     <section class="ai" id="ai">
       <div class="ai-in">
         <div class="ai-beam" aria-hidden="true"></div><div class="noise" aria-hidden="true"></div>
         <div class="wrap">
-          <div class="intro intro-c"><p class="eyebrow eyebrow-d"><span>03</span>AI development</p><h2 class="h2">AI that does real work. <span class="mute">Grounded on your data, tested like any feature, with a person in the loop.</span></h2></div>
+          <div class="intro intro-c"><p class="eyebrow eyebrow-d"><span>04</span>AI development</p><h2 class="h2">AI that does real work. <span class="mute">Grounded on your data, tested like any feature, with a person in the loop.</span></h2></div>
           <div class="tabs" role="tablist" aria-label="AI capabilities"><span class="tab-ind" id="tabInd" aria-hidden="true"></span>{tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-controls={`pn-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><Icon name={t.icon} size={15} />{t.t}</button>)}</div>
           <div class="panels">
             {tabs.map((t, i) => (
@@ -213,7 +244,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
     <section class="proc stack" id="process">
       <div class="proc-pin">
         <div class="proc-track" id="procTrack">
-          <div class="proc-intro"><p class="eyebrow"><span>04</span>How it works</p><h2 class="h2">Six steps. <span class="mute">Every one visible in your client room.</span></h2><div class="proc-meta"><span class="mono"><b id="procN">01</b> / 06</span><span class="proc-bar"><i id="procBar"></i></span></div></div>
+          <div class="proc-intro"><p class="eyebrow"><span>05</span>How it works</p><h2 class="h2">Six steps. <span class="mute">Every one visible in your client room.</span></h2><div class="proc-meta"><span class="mono"><b id="procN">01</b> / 06</span><span class="proc-bar"><i id="procBar"></i></span></div></div>
           {steps.map((st) => (
             <article class="pc" data-n={st.n}>
               <div class="pc-v" aria-hidden="true">
@@ -234,7 +265,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
     <!-- GUARANTEES -->
     <section class="sec guar">
       <div class="wrap">
-        <div class="intro"><p class="eyebrow"><span>05</span>In writing, every time</p><h2 class="h2">Built to be handed over. <span class="mute">No lock-in, no surprises, and nothing ships without passing checks.</span></h2></div>
+        <div class="intro"><p class="eyebrow"><span>06</span>In writing, every time</p><h2 class="h2">Built to be handed over. <span class="mute">No lock-in, no surprises, and nothing ships without passing checks.</span></h2></div>
         <div class="g-grid">{guarantees.map(([ic, t, d], i) => <div class="g rv" style={`--d:${i * 60}ms`}><span class="tile"><Icon name={ic} size={18} /></span><h3>{t}</h3><p>{d}</p></div>)}</div>
       </div>
     </section>
@@ -242,7 +273,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
     <!-- PRICING -->
     <section class="sec pricing" id="pricing">
       <div class="wrap">
-        <div class="intro intro-row"><div><p class="eyebrow"><span>06</span>Pricing in USD</p><h2 class="h2">Clear prices. <span class="mute">Fixed in writing.</span></h2></div><p class="intro-p">Every package has a published range. Your Blueprint turns it into one fixed price, paid by milestone.</p></div>
+        <div class="intro intro-row"><div><p class="eyebrow"><span>07</span>Pricing in USD</p><h2 class="h2">Clear prices. <span class="mute">Fixed in writing.</span></h2></div><p class="intro-p">Every package has a published range. Your Blueprint turns it into one fixed price, paid by milestone.</p></div>
         <div class="pgrid">
           {priced.map((p, i) => (
             <a href={`/start?package=${p.id}`} class:list={['pk spot rv', p.id === 'ai-product' && 'pk-f']} style={`--d:${(i % 3) * 60}ms`}>
@@ -264,7 +295,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
   <!-- ================= FAQ ================= -->
   <section class="sec faq" id="faq">
     <div class="wrap faq-g">
-      <div class="faq-side"><p class="eyebrow eyebrow-d"><span>07</span>Questions</p><h2 class="h2">Answers, <span class="mute">in writing.</span></h2><p class="faq-m">Anything else? Email <a href={`mailto:${L.email}`}>{L.email}</a> and get a written reply within one business day.</p></div>
+      <div class="faq-side"><p class="eyebrow eyebrow-d"><span>08</span>Questions</p><h2 class="h2">Answers, <span class="mute">in writing.</span></h2><p class="faq-m">Anything else? Email <a href={`mailto:${L.email}`}>{L.email}</a> and get a written reply within one business day.</p></div>
       <div class="faq-l">{faq.map(([q, a]) => <details><summary>{q}<i aria-hidden="true"></i></summary><div class="faq-a"><p>{a}</p></div></details>)}</div>
     </div>
   </section>
@@ -273,7 +304,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
   <section class="cta" id="start">
     <div class="cta-bg" aria-hidden="true"><div class="cta-beam"></div><div class="noise"></div></div>
     <div class="wrap cta-in">
-      <p class="eyebrow eyebrow-d eyebrow-c"><span>08</span>Start</p>
+      <p class="eyebrow eyebrow-d eyebrow-c"><span>09</span>Start</p>
       <h2 class="cta-h">Tell us what you’re <em>building.</em></h2>
       <p class="cta-p">Describe it in a sentence. You’ll get a written reply within one business day, then a Blueprint with one fixed price.</p>
       <form class="prompt" action="/start" method="get">
@@ -281,7 +312,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
         <div class="prompt-in"><Icon name="Sparkles" size={18} class="prompt-i" /><input id="ctaD" name="d" type="text" placeholder="An AI assistant that answers our customer emails…" autocomplete="off" /><button class="b b-pri b-md" type="submit" aria-label="Get a fixed price">Get a fixed price <Icon name="ArrowRight" size={15} /></button></div>
       </form>
       <div class="chips">{chips.map((c) => <button type="button" class="chip" data-chip={c}>{c}</button>)}</div>
-      <p class="cta-n">Prefer email? <a href={`mailto:${L.email}`}>{L.email}</a> · or <a href="/demo">explore the sample room</a></p>
+      <p class="cta-n">Prefer email? <a href={`mailto:${L.email}`}>{L.email}</a> · or <a href="/portal?demo=client">explore the sample room</a></p>
     </div>
   </section>
 </main>
@@ -292,7 +323,7 @@ const chips = ['An AI support agent for our inbox', 'A SaaS MVP with subscriptio
       <div class="ft-b"><a href="/" class="logo"><span class="logo-m" aria-hidden="true"><i></i></span>{L.name}</a><p>Apps and AI, built in the open. A remote software studio working with clients worldwide.</p><a href={`mailto:${L.email}`} class="ft-mail">{L.email}</a></div>
       <nav aria-label="Services"><p class="mono">Build</p>{services.map((x) => <a href={x.href}>{x.title}</a>)}</nav>
       <nav aria-label="Studio"><p class="mono">Studio</p><a href="/process">Process</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/guarantee">Guarantee</a><a href="/blog">Blog</a></nav>
-      <nav aria-label="Clients"><p class="mono">Clients</p><a href="/start">Start a project</a><a href="/demo">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
+      <nav aria-label="Clients"><p class="mono">Clients</p><a href="/start">Start a project</a><a href="/portal?demo=client">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
     </div>
     <div class="ft-word" aria-hidden="true"><span>{L.name}</span></div>
     <div class="ft-bot"><span>© {year} {L.name}</span><span>Remote · Worldwide · Prices in USD</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/legal">Legal</a></span></div>

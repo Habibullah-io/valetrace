@@ -33,7 +33,7 @@ const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'],
     <div class="nb-r"><a href="/portal" class="nb-link">Sign in</a><a href="/start" class="bt bt-ink bt-sm">Start a project</a>
       <button class="nb-burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button></div>
   </div>
-  <nav class="nb-m" id="mnav" aria-label="Mobile" hidden>{nav.map(([l, h]) => <a href={h} data-close>{l}</a>)}<a href="/demo" data-close>Sample room</a><a href="/portal" data-close>Sign in</a><a href="/start" class="bt bt-ink">Start a project</a></nav>
+  <nav class="nb-m" id="mnav" aria-label="Mobile" hidden>{nav.map(([l, h]) => <a href={h} data-close>{l}</a>)}<a href="/portal?demo=client" data-close>Sample room</a><a href="/portal" data-close>Sign in</a><a href="/start" class="bt bt-ink">Start a project</a></nav>
 </header>
 
 <main id="main">
@@ -44,7 +44,7 @@ const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'],
       <a href="#ai" class="pill" data-r><span class="pill-k">New</span>AI agents, assistants and LLM apps <span aria-hidden="true">→</span></a>
       <h1 class="h1" data-r style="--d:80ms">Ambitious software,<br/><em>built in plain sight.</em></h1>
       <p class="hero-sub" data-r style="--d:160ms">{L.sub}</p>
-      <div class="hero-cta" data-r style="--d:240ms"><a href="/start" class="bt bt-acc">Start a project <span aria-hidden="true">→</span></a><a href="/demo" class="bt bt-line">Explore the sample room</a></div>
+      <div class="hero-cta" data-r style="--d:240ms"><a href="/start" class="bt bt-acc">Start a project <span aria-hidden="true">→</span></a><a href="/portal?demo=client" class="bt bt-line">Explore the sample room</a></div>
       <ul class="hero-ticks" data-r style="--d:300ms"><li>Fixed price in writing</li><li>Code and accounts in your name</li><li>Tests and human QA on every release</li></ul>
     </div>
 
@@ -73,7 +73,7 @@ const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'],
         <div class="fl fl-2"><p class="ey"><i class="sp">✦</i> AI agent · support desk</p><p>Drafted a refund reply for INV-0392 and cited the billing policy.</p><div class="fl-row"><span class="bt bt-ink bt-xs">Approve</span><span class="bt bt-line bt-xs">Edit</span></div></div>
         <div class="fl fl-3"><span class="ring">✓</span><div><b>Ready for your approval</b><small>Tests ✓ · Human QA ✓</small></div></div>
       </div>
-      <p class="stage-note">Sample client room with fictional data. <a href="/demo">Click through the real thing →</a></p>
+      <p class="stage-note">Sample client room with fictional data. <a href="/portal?demo=client">Click through the real thing →</a></p>
     </div>
   </section>
 
@@ -208,7 +208,7 @@ const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'],
         <h2>Tell us what you’re <em>building.</em></h2>
         <p>A written reply within one business day, then a Blueprint with one fixed price.</p>
         <form action="/start" method="get" class="cta-f"><label for="cd" class="sr">Describe your project</label><input id="cd" name="d" placeholder="A mobile app for booking cleaners, with payments…" autocomplete="off" /><button class="bt bt-ink" type="submit">Get a fixed price →</button></form>
-        <div class="cta-l"><a href="/demo">Explore the sample room</a><span>·</span><a href={`mailto:${L.email}`}>{L.email}</a></div>
+        <div class="cta-l"><a href="/portal?demo=client">Explore the sample room</a><span>·</span><a href={`mailto:${L.email}`}>{L.email}</a></div>
       </div>
     </div>
   </section>
@@ -220,7 +220,7 @@ const roomLog: [string, string][] = [['10:42', 'Card payments live on staging'],
       <div><a href="/b" class="nb-logo"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0e0e0c"/><path d="M7 9.5l7 10 7-10" fill="none" stroke="#f4f1ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="9.5" r="2.4" fill="#2b46ff"/></svg><span>{L.name}</span></a><p class="fb-p">Websites, apps, custom software and AI products. Fixed price, built in plain sight, owned by you.</p><a class="fb-m" href={`mailto:${L.email}`}>{L.email}</a></div>
       <nav aria-label="Services"><p class="ey">Build</p>{services.map((x) => <a href={x.href}>{x.title}</a>)}</nav>
       <nav aria-label="Studio"><p class="ey">Studio</p><a href="/process">Process</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/guarantee">Guarantee</a><a href="/blog">Blog</a></nav>
-      <nav aria-label="Clients"><p class="ey">Clients</p><a href="/start">Start a project</a><a href="/demo">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
+      <nav aria-label="Clients"><p class="ey">Clients</p><a href="/start">Start a project</a><a href="/portal?demo=client">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
     </div>
     <p class="fb-word" aria-hidden="true">{L.name}</p>
     <div class="fb-b"><span>© {year} {L.name}. Remote studio, working worldwide.</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/legal">Legal</a></span></div>

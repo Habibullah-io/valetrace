@@ -20,8 +20,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
-const company = [['About', '/about', 'Mission, values and standards'], ['Work', '/#demos', 'Our demos, with fictional sample data'], ['Engagement models', '/engagement-models', 'Fixed price or phased builds'], ['Technologies', '/technologies', 'The stack, by category'], ['Process', '/process', 'Brief through launch, in writing'], ['Contact', '/contact', 'Brief, portal, chat or email']];
-const res = [['Sample client room', '/demo', 'Explore a fictional project, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Updates and support after launch'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
+const company = [['About', '/about', 'Mission, values and standards'], ['Work', '/#examples', 'Our demos, with fictional sample data'], ['Engagement models', '/engagement-models', 'Fixed price or phased builds'], ['Technologies', '/technologies', 'The stack, by category'], ['Process', '/process', 'Brief through launch, in writing'], ['Contact', '/contact', 'Brief, portal, chat or email']];
+const res = [['Sample client room', '/portal?demo=client', 'Explore a fictional project, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Updates and support after launch'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
 const year = new Date().getFullYear();
 ---
 <!doctype html>
@@ -53,6 +53,7 @@ const year = new Date().getFullYear();
       <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={12} /></a>
         <div class="mp sh-mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[540px]">{serviceGroups.map((g) => <li><a href={g.href} class="sh-ml"><span class="sh-mi"><Icon name={g.icon} size={16} /></span><span><b>{g.name}</b><small>{g.summary}</small></span></a></li>)}</ul><div class="sh-mfoot"><a href="/services">All services →</a><a href="/industries">By industry →</a></div></div></div>
       <a href="/#ai">AI</a>
+      <a href="/meet" aria-current={path.startsWith('/meet') ? 'page' : undefined}>Meet Alex</a>
       <a href="/process" aria-current={path.startsWith('/process') ? 'page' : undefined}>Process</a>
       <a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
       <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/resources', '/blog', '/guarantee'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={12} /></a>
@@ -67,6 +68,7 @@ const year = new Date().getFullYear();
   <nav id="mnav" aria-label="Mobile" class="lg:hidden sh-mnav">
     <details class="acc"><summary>Services</summary><div>{serviceGroups.map((g) => <a href={g.href}>{g.name}</a>)}<a href="/services">All services</a></div></details>
     <a href="/#ai" class="sh-mlink">AI</a>
+    <a href="/meet" class="sh-mlink">Meet Alex</a>
     <a href="/process" class="sh-mlink">Process</a>
     <a href="/pricing" class="sh-mlink" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
     <details class="acc"><summary>Company</summary><div>{[...company, ...res].filter(([, h]) => h !== '/pricing' && h !== '/process').map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
@@ -75,7 +77,7 @@ const year = new Date().getFullYear();
   </nav>
 </header>
 <main id="main"><slot /></main>
-<nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#demos"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
+<nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#examples"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
 <footer class="sf" hidden={app}>
   <div class="sf-in">
     <div class="sf-top">
@@ -91,7 +93,7 @@ const year = new Date().getFullYear();
       </div>
       <div class="sf-col"><h2>Build</h2><ul>{serviceGroups.map((g) => <li><a href={g.href}>{g.name}</a></li>)}</ul></div>
       <div class="sf-col"><h2>Company</h2><ul>{[['About', '/about'], ['Process', '/process'], ['Industries', '/industries'], ['Technologies', '/technologies'], ['Engagement models', '/engagement-models'], ['Contact', '/contact']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
-      <div class="sf-col"><h2>Resources</h2><ul>{[['Sample client room', '/demo'], ['Pricing', '/pricing'], ['Guarantee', '/guarantee'], ['Care plans', '/services/care-plans'], ['Guides', '/resources'], ['Blog', '/blog']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
+      <div class="sf-col"><h2>Resources</h2><ul>{[['Sample client room', '/portal?demo=client'], ['Pricing', '/pricing'], ['Guarantee', '/guarantee'], ['Care plans', '/services/care-plans'], ['Guides', '/resources'], ['Blog', '/blog']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
       <div class="sf-col"><h2>Clients</h2><ul><li><a href="/start">Start a project</a></li><li><a href="/quote">Request a quote</a></li><li><a href="/portal">Client portal</a></li><li><button data-ask="">Quick question</button></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><button id="ccOpen">Cookie settings</button></li></ul></div>
     </div>
     <div class="sf-word" aria-hidden="true">{site.name}</div>
@@ -106,7 +108,7 @@ const year = new Date().getFullYear();
   <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
 </div>
 
-<button id="chatBtn" hidden={app} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+<button id="chatBtn" hidden={app || path.startsWith('/meet')} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
   <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#f5f5f4;color:#08090a"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#08090a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#08090a"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
   <span>Quick question</span>
 </button>

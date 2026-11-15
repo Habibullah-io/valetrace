@@ -27,3 +27,12 @@ The concierge drafts change requests and never sends them. A sent draft becomes 
 ## Questions
 
 None yet. Contradictions between this spec and the code will be marked `// VT-QUESTION:` here.
+
+## Phase 4 · Studio and client workspace refinement (2026-11-15)
+
+- Reworked the admin shell hierarchy with a clearer workspace identity, grouped navigation context, refined command header, wider content canvas, and more consistent panel/table treatment.
+- Added a true mobile navigation scrim, Escape-to-close behavior, resize cleanup, and `aria-expanded` state for the sidebar trigger.
+- Reframed the client portal as a dedicated workspace with a secure-access marker, persistent project rail, stronger section navigation, and a cleaner content header.
+- Refined focus visibility, disabled states, reduced-motion handling, responsive navigation, and table overflow behavior.
+- No API routes, auth/session behavior, D1 schema, payment rules, proposal lifecycle, or project workflows were intentionally changed.
+- Verification: 31 automated tests pass. A full Astro production build and browser screenshot review remain unverified in this environment.

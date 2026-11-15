@@ -209,3 +209,28 @@ Editorial art direction: paper, ink and one cobalt signal, with an Instrument Se
 
 ## v11 — v9 look, better UX
 The v9 visual design is restored unchanged (the v10 source is kept in /tmp/src-v10). The new UX layer lives in `src/styles/v11.css` and `src/scripts/ux11.ts`, with small edits to Base, Showcase, the case, service and start pages, and chat.ts. Changes: active nav states, breadcrumbs, case prev/next and quick-jump with scroll-spy, sticky contextual CTAs, portfolio search with URL state and an empty state, brief wizard autosave, inline validation and clickable steps, a chat typing state, a kept draft and swipe-to-minimise, a mobile thumb bar with tap targets of at least 44px, and a navigation progress bar. Live E2E 45/45 passed.
+
+
+## Virtual employee (Alex)
+
+The public `/meet` route provides a browser-based, text-first conversation with Alex, Valetrace's virtual studio representative. Visitors must explicitly consent before a transcript is stored. Browser speech recognition can fill the message composer where supported; browser speech synthesis can read replies aloud. Text chat remains available in every browser. This is not a human call or meeting.
+
+### Database migration
+
+Apply the additive D1 migration before enabling the feature:
+
+```bash
+npx wrangler d1 migrations apply verishipped-db --remote
+```
+
+The migration is `0011_ai_employee.sql`. It creates `ai_meetings` and `ai_meeting_messages`; it does not alter existing project, invoice or authentication tables.
+
+### AI provider configuration
+
+Set one or more server-side Cloudflare secrets: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`. Alex tries Anthropic, then OpenAI, then Gemini, then the existing Cloudflare Workers AI binding. Optional model overrides are `ANTHROPIC_MEET_MODEL`, `OPENAI_MEET_MODEL`, and `GEMINI_MEET_MODEL`. Do not place provider keys in browser code or commit them to `.env` files. Without a provider, the page and text fallback remain available, but responses are limited.
+
+### Admin review
+
+Open Admin Studio → Clients → AI meetings. The view lists conversations, provider, contact details, linked CRM lead and status. Open a transcript to review the complete text. A lead is created or updated when the visitor supplies contact details and completes a relevant enquiry.
+
+Transcripts are removed after 12 months when the meeting service is next used. Voice recognition is handled by the visitor's browser speech service; Valetrace stores only the resulting text transcript after consent.

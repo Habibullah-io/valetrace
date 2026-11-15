@@ -44,7 +44,7 @@ const roomLog: [string, string, string][] = [
   </div>
 </header>
 <div class="mnav" id="mnav" hidden>
-  <nav aria-label="Mobile">{nav.map(([l, h], i) => <a href={h} data-close><sup>0{i + 1}</sup>{l}</a>)}<a href="/demo" data-close><sup>06</sup>Sample room</a></nav>
+  <nav aria-label="Mobile">{nav.map(([l, h], i) => <a href={h} data-close><sup>0{i + 1}</sup>{l}</a>)}<a href="/portal?demo=client" data-close><sup>06</sup>Sample room</a></nav>
   <div class="mnav-f"><a href="/start" class="btn btn-hot">Start a project →</a><a href="/portal" class="btn btn-line">Sign in</a><a href={`mailto:${L.email}`} class="mono">{L.email}</a></div>
 </div>
 
@@ -60,7 +60,7 @@ const roomLog: [string, string, string][] = [
           <p class="hero-sub">{L.sub}</p>
           <div class="hero-cta">
             <a href="/start" class="btn btn-hot">Start a project <span class="arr" aria-hidden="true">→</span></a>
-            <a href="/demo" class="btn btn-glass">Open the sample room</a>
+            <a href="/portal?demo=client" class="btn btn-glass">Open the sample room</a>
           </div>
         </div>
       </div>
@@ -213,7 +213,7 @@ const roomLog: [string, string, string][] = [
           </div>
         </div>
       </div>
-      <div class="room-cta"><p>Click through a full sample project: Blueprint, build log, tests, approvals and invoices.</p><a href="/demo" class="btn btn-hot">Open the sample room <span class="arr" aria-hidden="true">→</span></a></div>
+      <div class="room-cta"><p>Click through a full sample project: Blueprint, build log, tests, approvals and invoices.</p><a href="/portal?demo=client" class="btn btn-hot">Open the sample room <span class="arr" aria-hidden="true">→</span></a></div>
     </div>
   </section>
 
@@ -278,7 +278,7 @@ const roomLog: [string, string, string][] = [
       <div class="ft-b"><p class="ft-say">Websites, apps, custom software and AI products, built in the open.</p><a href={`mailto:${L.email}`} class="ft-mail">{L.email}</a></div>
       <nav aria-label="Services"><p class="mono">Build</p>{services.map((s) => <a href={s.href}>{s.title}</a>)}</nav>
       <nav aria-label="Company"><p class="mono">Studio</p><a href="/process">Process</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/guarantee">Guarantee</a><a href="/blog">Blog</a></nav>
-      <nav aria-label="Clients"><p class="mono">Clients</p><a href="/start">Start a project</a><a href="/demo">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
+      <nav aria-label="Clients"><p class="mono">Clients</p><a href="/start">Start a project</a><a href="/portal?demo=client">Sample room</a><a href="/portal">Sign in</a><a href="/contact">Contact</a></nav>
     </div>
     <div class="ft-word" aria-hidden="true">{L.name}</div>
     <div class="ft-bot mono"><span>© {year} {L.name}</span><span>Remote · Worldwide · USD</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/legal">Legal</a></span></div>

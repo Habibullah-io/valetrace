@@ -18,16 +18,18 @@ import Icon from '../components/Icon.astro';
   <div class="grid place-items-center p-6"><form id="lgf" class="w-full max-w-sm grid gap-3"><span class="logo !w-10 !h-10 mb-2"><svg width="20" height="20" viewBox="0 0 32 32"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span><h1 class="text-3xl font-semibold tracking-tight">Welcome back</h1><p class="mut text-sm -mt-1 mb-2">Sign in to Valetrace Studio</p><label for="aem" class="!mb-0">Admin email</label><input id="aem" type="email" placeholder="hello@valetrace.com" autocomplete="username" required /><label for="pw" class="!mb-0">Admin password</label><input id="pw" type="password" placeholder="••••••••••" aria-label="Admin password" autocomplete="current-password" required /><div id="otpw" class="hidden grid gap-1.5"><label for="otp" class="!mb-0">Authentication code</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" /><span class="mut text-[12.5px]">From your authenticator app.</span></div><button class="btn btn-sig !py-3">Unlock studio <Icon name="ArrowRight" size={16} /></button><p id="er" role="alert" style="color:var(--bad)"></p><div class="demo-or"><span>or</span></div><button type="button" id="admdemo" class="btn btn-ghost !py-3">Enter admin demo</button><p class="mut text-[12.5px] -mt-1">Read-only studio with fictional sample leads, quotes and a demo project. No password needed; real data stays locked.</p></form></div>
 </div>
 <div id="app" class="hidden">
-  <aside id="side">
-    <div class="sh"><span class="logo"><svg width="15" height="15" viewBox="0 0 32 32"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span><div><div class="font-semibold text-[14px] leading-tight">Valetrace</div><div class="mut text-[11.5px]">Studio · Admin</div></div></div>
-    <nav id="tabs"></nav>
+  <aside id="side" aria-label="Studio navigation">
+    <div class="sh"><span class="logo"><svg width="15" height="15" viewBox="0 0 32 32"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#fff"/></svg></span><div><div class="font-semibold text-[14px] leading-tight">Valetrace</div><div class="mut text-[11.5px]">Studio · Admin</div></div><span class="studio-live"><i></i> Private workspace</span></div>
+    <div class="side-context"><span class="side-context-k">WORKSPACE</span><span class="side-context-v">Operations overview</span><span class="side-context-h">Manage delivery, relationships and revenue.</span></div>
+    <nav id="tabs" aria-label="Studio sections"></nav>
     <div class="sf"><button id="rf" class="tab"><Icon name="RefreshCw" size={16} /><span>Refresh</span></button><button id="lo" class="tab"><Icon name="LogOut" size={16} /><span>Log out</span></button>
       <div class="me"><span class="avt">HU</span><div class="min-w-0"><div class="text-[13px] font-medium">Hameed Ullah</div><div class="mut text-[11px] truncate">Owner</div></div></div></div>
   </aside>
+  <button id="sideScrim" class="side-scrim" type="button" aria-label="Close navigation"></button>
   <div class="mainc">
-    <header class="top"><button id="mside" class="ib lg:hidden" aria-label="Menu"><Icon name="PanelLeft" size={18} /></button><div id="crumb" class="text-[13.5px]"></div>
+    <header class="top"><button id="mside" class="ib lg:hidden" aria-label="Menu"><Icon name="PanelLeft" size={18} /></button><div class="top-context"><div id="crumb" class="text-[13.5px]"></div><span class="top-context-sub">Valetrace operating system</span></div>
       <div class="ml-auto flex items-center gap-2"><button class="srch" data-go="assistant"><Icon name="Sparkles" size={15} /><span>Ask AI about your business…</span><kbd>⌘K</kbd></button><a href="/" target="_blank" class="ib" aria-label="Open site"><Icon name="ExternalLink" size={17} /></a><button id="bell" class="ib relative" aria-label="Notifications"><Icon name="Bell" size={17} /><span id="bellN" class="bn hidden"></span></button><div id="notes" class="notes hidden"></div></div></header>
-    <main class="p-4 md:p-8 min-w-0"><div id="view"></div></main>
+    <main class="studio-main p-4 md:p-8 min-w-0"><div id="view"></div></main>
   </div>
 </div>
 <div id="modal" class="hidden fixed inset-0 z-50 grid place-items-center p-4"><div class="w-full max-w-xl max-h-[90vh] overflow-auto" id="mbox"></div></div>
