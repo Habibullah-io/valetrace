@@ -1,4 +1,5 @@
 import { json, clip, ipOf, rateLimit, sha, notify } from './util.js';
+import { llm } from './ai.js';
 
 const bad = (error, status = 400) => json({ ok: false, error }, status, { 'cache-control': 'no-store' });
 const clean = (v, n = 240) => clip(v, n).replace(/[<>]/g, '').trim();
@@ -26,7 +27,8 @@ async function answer(env, messages) {
   if (env.OPENAI_API_KEY) { try { return { text: await askOpenAI(env.OPENAI_API_KEY, [{ role: 'system', content: systemPrompt }, ...messages], env.OPENAI_MEET_MODEL || 'gpt-4.1-mini'), provider: 'openai' }; } catch {} }
   if (env.GEMINI_API_KEY) { try { return { text: await askGemini(env.GEMINI_API_KEY, messages, env.GEMINI_MEET_MODEL || 'gemini-2.5-flash'), provider: 'gemini' }; } catch {} }
   if (env.AI) {
-    try { const r = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'system', content: systemPrompt }, ...messages], max_tokens: 420 }); const text = r.response || r.result?.response || ''; if (text) return { text, provider: 'workers-ai' }; } catch {}
+    // Same Workers AI models as the rest of the site (70B, then 8B fallback).
+    try { const text = await llm(env, [{ role: 'system', content: systemPrompt }, ...messages], 420, 0.35); if (text) return { text, provider: 'workers-ai' }; } catch {}
   }
   return { text: 'I can help you plan a website, web app, mobile app, online store or AI feature. What are you looking to build?', provider: 'rules' };
 }
