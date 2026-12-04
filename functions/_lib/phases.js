@@ -1,6 +1,7 @@
 // Database workflows for phases 2–5. New columns are optional until migration 0008 is applied.
 import { notify, clip, STUDIO, setting, rateLimit } from './util.js';
 import { aiText } from './ai.js';
+import { ALEX_IDENTITY } from './ai/identity.js';
 import {
   changed, milestonesFor, warrantyDays, finalDue, adminIntent, clientApprove,
   isStagingReview, isLaunchMilestone, launchLocked, estimateRange, creditLimit, clientReply,
@@ -266,13 +267,20 @@ export async function markInvoicePaid(env, { invoiceId, sessionId }) {
   if (!invoiceId || !sessionId) return false;
   const r = await env.DB.prepare("UPDATE invoices SET status='paid', paid_at=CURRENT_TIMESTAMP WHERE id=? AND status!='paid' AND stripe_session=?").bind(invoiceId, sessionId).run();
   if (!changed(r)) return false;
-  const inv = await env.DB.prepare('SELECT amount, kind, label, user_id FROM invoices WHERE id=?').bind(invoiceId).first();
+  const inv = await env.DB.prepare('SELECT amount, kind, label, user_id, project_id FROM invoices WHERE id=?').bind(invoiceId).first();
   await recordPayment(env, invoiceId, inv?.amount || 0, 'stripe', sessionId);
   await audit(env, 'stripe', 'invoice.paid', 'invoice:' + invoiceId, sessionId);
   if (inv && inv.kind !== 'mid') {
     const stage = (inv.kind === 'final' || /final/i.test(inv.label || '')) ? 'final_paid' : 'deposit_paid';
     try { await env.DB.prepare("UPDATE leads SET stage=? WHERE email=(SELECT email FROM users WHERE id=?) AND stage!='lost'").bind(stage, inv.user_id).run(); } catch { /* stage names are unconstrained */ }
+    if (stage === 'deposit_paid' && inv.project_id) {
+      try { await env.DB.prepare("UPDATE projects SET status='design' WHERE id=? AND status IN ('kickoff','active','new','accepted')").bind(inv.project_id).run(); } catch { /* status column is always present */ }
+    }
   }
+  try {
+    const user = inv?.user_id ? await env.DB.prepare('SELECT email FROM users WHERE id=?').bind(inv.user_id).first() : null;
+    if (user?.email) await notifyOnce(env, `receipt:${invoiceId}`, `Receipt: ${inv.label || 'invoice'}`, `Payment of $${inv.amount || 0} for ${inv.label || 'your invoice'} is confirmed. It is marked paid in your portal.`, user.email);
+  } catch { /* receipt email is best-effort */ }
   return true;
 }
 
@@ -410,11 +418,19 @@ export async function applyLaunch(env, projectId) {
         if (auto !== false) await requestReview(env, projectId);
       } catch { /* review requests stay optional until the reviews table exists */ }
     }
+    try {
+      const { markReadyForHandover } = await import('./handover.js');
+      await markReadyForHandover(env, projectId);
+    } catch { /* handover columns arrive with migration 0014_handover */ }
     return { ok: true, warranty_days: days };
   } catch (e) {
     if (!/no such column/i.test(String(e && e.message || e))) throw e;
     const r = await env.DB.prepare("UPDATE projects SET status='launched' WHERE id=? AND status!='launched'").bind(projectId).run();
     if (changed(r)) await notifyOnce(env, `launch:${projectId}`, `Launched: ${proj.name}`, `${proj.name} is live.`);
+    try {
+      const { markReadyForHandover } = await import('./handover.js');
+      await markReadyForHandover(env, projectId);
+    } catch { /* handover columns arrive with migration 0014_handover */ }
     return { ok: true, warranty_days: days };
   }
 }
@@ -476,6 +492,7 @@ export async function clientApproveMilestone(env, userId, id) {
   if (!changed(r)) return { ok: true, duplicate: true, state: 'approved' };
   await refreshProgress(env, ms.project_id);
   await afterApproved(env, ms, false, 'client');
+  await audit(env, 'client', 'approval.granted', 'milestone:' + id, ms.title);
   return { ok: true, state: 'approved' };
 }
 
@@ -582,11 +599,37 @@ function pullDraft(text) {
   return { answer: src.replace(mark[0], '').trim(), draft: mark[1].trim().slice(0, 1500) };
 }
 
-export async function sendChangeRequest(env, { userId, projectId, body, source, author }) {
+export async function saveChangeDraft(env, { userId, projectId, body }) {
+  const text = clip(body, 4000).trim();
+  if (!text) return { error: 'Write the change', status: 400 };
+  if (!(await projectVisible(env, userId, projectId))) return { error: 'Not found', status: 404 };
+  try {
+    const row = await env.DB.prepare("INSERT INTO change_requests (project_id, user_id, body, source, status) VALUES (?,?,?,'assistant','draft') RETURNING id").bind(projectId, userId, text).first();
+    return { ok: true, id: row?.id || null, status: 'draft', sent: false };
+  } catch (e) {
+    if (schemaMissing(e)) return { ok: true, skipped: true, sent: false };
+    throw e;
+  }
+}
+
+export async function sendChangeRequest(env, { userId, projectId, body, source, author, draftId }) {
   const text = clip(body, 4000).trim();
   if (!text) return { error: 'Write the change', status: 400 };
   if (!(await projectVisible(env, userId, projectId))) return { error: 'Not found', status: 404 };
   if (!(await rateLimit(env, `cr:${userId}`, 10, 86400))) return { error: 'Slow down', status: 429 };
+  if (!draftId && source === 'assistant') {
+    try {
+      const latest = await env.DB.prepare("SELECT id FROM change_requests WHERE project_id=? AND user_id=? AND status='draft' ORDER BY id DESC LIMIT 1").bind(projectId, userId).first();
+      if (latest?.id) draftId = latest.id;
+    } catch (e) { if (!schemaMissing(e)) throw e; }
+  }
+  if (draftId) {
+    let existing = null;
+    try { existing = await env.DB.prepare('SELECT id, status FROM change_requests WHERE id=? AND project_id=? AND user_id=?').bind(draftId, projectId, userId).first(); }
+    catch (e) { if (schemaMissing(e)) return { error: 'Change requests need migration 0010', status: 501 }; throw e; }
+    if (!existing || existing.status !== 'draft') return { error: 'Only a draft can be confirmed', status: 400 };
+    await env.DB.prepare("UPDATE change_requests SET body=?, status='new', decided_at=NULL WHERE id=?").bind(text, draftId).run();
+  }
   const who = clip(author || 'Client', 120);
   const kind = source === 'assistant' ? 'assistant' : 'manual';
   let messageId = null;
@@ -594,13 +637,17 @@ export async function sendChangeRequest(env, { userId, projectId, body, source, 
     const msg = await env.DB.prepare('INSERT INTO messages (project_id, author, body) VALUES (?,?,?) RETURNING id').bind(projectId, who, `Change request: ${text}`).first();
     messageId = msg?.id || null;
   } catch (e) { if (!schemaMissing(e)) throw e; }
-  let id = null;
-  try {
-    const row = await env.DB.prepare("INSERT INTO change_requests (project_id, user_id, body, source, status, message_id) VALUES (?,?,?,?,'new',?) RETURNING id").bind(projectId, userId, text, kind, messageId).first();
-    id = row?.id || null;
-  } catch (e) {
-    if (schemaMissing(e)) return { error: 'Change requests need migration 0010', status: 501 };
-    throw e;
+  let id = draftId || null;
+  if (!draftId) {
+    try {
+      const row = await env.DB.prepare("INSERT INTO change_requests (project_id, user_id, body, source, status, message_id) VALUES (?,?,?,?,'new',?) RETURNING id").bind(projectId, userId, text, kind, messageId).first();
+      id = row?.id || null;
+    } catch (e) {
+      if (schemaMissing(e)) return { error: 'Change requests need migration 0010', status: 501 };
+      throw e;
+    }
+  } else if (messageId) {
+    try { await env.DB.prepare('UPDATE change_requests SET message_id=? WHERE id=?').bind(messageId, draftId).run(); } catch { /* message link is optional */ }
   }
   await audit(env, who, 'change_request.sent', 'project:' + projectId, text.slice(0, 180));
   await notify(env, 'New change request', `${who} on project ${projectId}:\n\n${text}`);
@@ -646,7 +693,7 @@ export async function clientAsk(env, { userId, projectId, message }) {
       milestones, invoices, checks: Object.values(latest), qa, mobile, suggestion,
     };
     const allowed = new Set((invoices || []).map((i) => String(i.amount)));
-    const sys = `You are the Valetrace project concierge for ONE client project. Use only the JSON below. Explain status, summarise the build log, and point to the single suggestion if present. Never mention other clients. Never promise dates, prices, scope or refunds. Never say you sent, emailed, charged, approved or changed anything. If the client wants a change, write it as a short change request between [[draft]] and [[/draft]] for them to send. Under 120 words.\n${JSON.stringify(grounding).slice(0, 8000)}`;
+    const sys = `${ALEX_IDENTITY}\nYou are Alex, Valetrace's virtual employee for client meetings, speaking about ONE client project. The engineering team shipped the work in the build log. Use only the JSON below. Explain status, summarise the build log, and point to the single suggestion if present. Never mention other clients. Never promise dates, prices, scope or refunds. Never say you sent, emailed, charged, approved or changed anything. Never say you or any AI built the project. If the client wants a change, write it as a short change request between [[draft]] and [[/draft]] for them to send. Under 120 words.\n${JSON.stringify(grounding).slice(0, 8000)}`;
     try {
       const r = await aiText(env, { system: sys, messages: [{ role: 'user', content: text }], max: 400 });
       if (r.text) {
@@ -661,12 +708,17 @@ export async function clientAsk(env, { userId, projectId, message }) {
     } catch { answer = local.text; }
   }
   if (!draft && local.draft) draft = local.draft;
+  let draftId = null;
+  if (draft) {
+    const saved = await saveChangeDraft(env, { userId, projectId, body: draft });
+    draftId = saved?.id || null;
+  }
   const stored = (draft ? `${answer}\n${draft}` : answer).slice(0, 4000);
   try {
     await env.DB.prepare('INSERT INTO ai_messages (client_id, project_id, role, body) VALUES (?,?,?,?)').bind(userId, projectId, 'user', text).run();
     await env.DB.prepare('INSERT INTO ai_messages (client_id, project_id, role, body) VALUES (?,?,?,?)').bind(userId, projectId, 'assistant', stored).run();
   } catch { /* table missing */ }
-  return { ok: true, answer, draft: draft || null, sent: false, credits: gate, provider };
+  return { ok: true, answer, draft: draft || null, draftId, sent: false, credits: gate, provider };
 }
 
 export async function saveTyping(env, projectId, actor) {

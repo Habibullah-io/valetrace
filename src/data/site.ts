@@ -5,7 +5,7 @@ export const site = {
   email: 'hello@valetrace.com',
 };
 /** The only place package money is defined. Everything else imports these figures. */
-export const rates = { currency: 'USD' as const, hourly: 35, extraPage: 40, depositPct: 50, pkrPerUsd: 280 };
+export const rates = { currency: 'USD' as const, hourly: 35, extraPage: 40, depositPct: 50 };
 export const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
 export const rangeText = (min: number, max: number) => `${usd(min)}–${usd(max)}`;
 /** Payment schedule. Under `threshold` = two parts; at or above = three parts. Percentages sum to 100. */
@@ -101,7 +101,7 @@ export const carePlans = [
   { id: 'growth', name: 'Growth', min: 69, desc: 'For businesses that change content and features.', items: ['Everything in Essential', 'Up to 2 hours of small changes a month', 'Error tracking and fixes for our code', 'Replies within 1 business day'] },
   { id: 'priority', name: 'Priority', min: 149, desc: 'For web apps with paying customers.', items: ['Everything in Growth', 'Up to 6 hours of changes a month', 'Same-day replies on business days', 'Quarterly performance and security review'] },
 ];
-export const careNote = 'Care plans are offered only for products Valetrace designed and built. We do not audit, fix or maintain software built by others.';
+export const careNote = 'Care plans are offered for products Valetrace designed and built.';
 export const addons = [
   { id: 'handoff', name: 'Extra handoff walkthrough (written + recorded)', min: 49, max: 99, desc: 'Live walkthrough and training for you or your developer.' },
   { id: 'warranty', name: 'Extended warranty (+30 days)', min: 79, max: 149, desc: 'Bug fixes only, no new features.' },
@@ -112,17 +112,17 @@ export const addons = [
 export const faqs: [string, string][] = [
   ['Where will my site or app be hosted?', 'Wherever you prefer: Vercel, Netlify, AWS, Cloudflare, a shared host or VPS you already pay for, or the App Store and Play Store for mobile apps. We recommend an option for your budget and set it up in your name, so there is no lock-in.'],
   ['After launch, can you make small changes?', `Yes. Small changes after handover are ${usd(rates.hourly)}/hour, always quoted in writing before we start. Larger features are a new fixed-price phase.`],
-  ['How can you deliver so quickly at these prices?', 'We build on proven, reusable components and a modern toolchain — including AI-assisted development for repetitive work. That removes busywork, not care: every release still passes automated tests, security scans and an experienced engineer’s review.'],
-  ['Do you offer maintenance?', `Yes, but only for products we built. After the warranty you can choose an optional care plan (from ${usd(carePlans[0].min)}/month) for updates, monitoring and small changes. We do not maintain, audit or fix software built by others.`],
+  ['How can you deliver so quickly at these prices?', 'Our engineering team reuses proven components, writes tests and reviews every change. That removes busywork, not care: every release still passes automated tests, security scans and an engineer’s review.'],
+  ['Do you offer maintenance?', `Yes, for products we built. After the warranty you can choose an optional care plan (from ${usd(carePlans[0].min)}/month) for updates, monitoring and small changes.`],
   ['What if I don\'t like the design direction?', 'Design is approved before any build work starts. Each package includes revision rounds on the design (two on sites, three on apps and MVPs), and we only move on once you approve it in writing in your portal.'],
   ['What happens if I want to cancel mid-project?', 'You can cancel at any milestone. You pay only for milestones already completed, any unused part of your deposit is refunded, and you keep all the work, code and files produced so far.'],
   ['What if the scope grows after the spec is signed?', 'Nothing changes silently. New requests become a written change request with its own fixed price and timeline, and work on it starts only after you approve it.'],
-  ['Why do you work in writing only?', 'We work in writing so every decision is on record: the brief, the spec, approvals and messages all live in your portal and email. There are no calls, so nothing agreed gets lost or misremembered.'],
+  ['How do you keep decisions clear?', 'We keep the important decisions in writing: the brief, scope, approvals and project messages stay in your portal and email. You can also schedule an AI meeting with Alex when a live conversation is more useful.'],
   ['What counts as a warranty bug?', 'Anything that does not work as described in the signed spec. New features or changes are quoted separately at a fixed price.'],
   ['Who owns the code and accounts?', 'You do, from the first commit. Everything is deployed to your own repository, hosting and payment accounts, on the platform you choose: Vercel, Netlify, AWS, Cloudflare, your own server or VPS, and the App Store / Play Store for mobile.'],
   ['How does payment work?', `${paymentTerms}, before it goes live. The deposit invoice and the final invoice are separate. An invoice is paid only after the payment provider confirms it.`],
-  ['Can you take over or fix an existing app?', 'No. We only do complete new builds, designed and built by us from a written spec. If your current product needs replacing, we can quote a full rebuild.'],
-  ['How do we communicate?', 'Everything is in writing: the AI chat, your project brief, threaded messages in your client portal, and email. We do not do phone or video calls, so every decision is documented and searchable.'],
+  ['What if I already have some software?', 'We design and build the product from a written spec, at a fixed price. If you need a replacement, we scope that as its own project.'],
+  ['How do we communicate?', 'Everything stays in writing: the AI chat, your project brief, threaded messages in your client portal, and email. Live conversations are AI meetings with Alex, so every decision is documented and searchable.'],
 ];
 export const steps = [
   { t: 'Brief', title: 'Brief', d: 'You send a written brief. The page shows an estimate range. We reply within 1 business day.' },
@@ -137,7 +137,7 @@ export const homeFaqs: [string, string][] = [
   ['How long does it take?', `Delivery depends on the package: ${pkg('launch-site').timeline} for a Launch Site, ${pkg('mvp').timeline} for an MVP, ${pkg('mobile-app').timeline} for a mobile app. The proposal states the delivery range.`],
   ['How do invoices work?', paymentTerms + '. Paying the deposit does not mark the invoice paid until the payment provider confirms it. The final invoice is the proposal price minus what was actually paid.'],
   ['Who owns the code?', 'You do, from the first commit. The repository, hosting and payment accounts are yours. We do not keep the product on a host you cannot leave.'],
-  ['Do you work with clients outside Pakistan?', 'Yes. The studio is remote and works with clients in North America, Europe, the Gulf and Pakistan. Invoices are in USD or PKR. Communication stays in writing: the brief, portal messages, chat and email.'],
+  ['Where do you work?', 'The studio is remote and works with clients worldwide. Invoices are in USD. Communication stays in writing: the brief, portal messages, chat and email.'],
   ['What is a care plan?', `${careNote} Plans start at ${usd(carePlans[0].min)}/month after the warranty, and only for a product we built.`],
 ];
 export const guarantees = [
@@ -166,7 +166,7 @@ export const marketRefs = [
 export const contact = {
   email: 'hello@valetrace.com',
   hours: 'Mon–Fri, 9:00–17:00 Pacific · replies within 1 business day',
-  location: 'Remote studio · clients in North America, Europe, the Gulf and Pakistan',
+  location: 'Remote studio · clients worldwide',
   legalName: 'Hameed Ullah, trading as Valetrace', tradingNote: 'Valetrace is a trading name of Hameed Ullah.', // replace with registered entity when incorporated
 };
 export type Case = { cat: string; ind: string; status: 'Live concept demo' | 'Concept design'; mobile: string; svcs: string[]; screens: [string, string][]; arch: [string, string][]; outcome: string; slug: string; name: string; kind: string; demo?: string; img: string; url: string; summary: string; problem: string; approach: string[]; built: string[]; stack: string[]; measured: [string, string][]; pkg: string; timeline: string };
@@ -199,7 +199,7 @@ export const cases: Case[] = [
     screens: [['v9/ledgerly', 'Cash overview, desktop']], arch: [['Frontend', 'Next.js app router'], ['Ledger', 'Postgres double-entry tables'], ['Payments', 'Stripe card + bank transfer'], ['Jobs', 'Reminder emails on a schedule']], outcome: 'A concept design with a scoped build plan. Not built or launched yet, so there are no measured results.' },
   { slug: 'parcelpath', name: 'ParcelPath', kind: 'Logistics dashboard + driver app', cat: 'Mobile app', ind: 'saas-tech', status: 'Concept design', img: 'v9/parcelpath', mobile: 'v9/m-parcelpath', url: 'dispatch.parcelpath.app', pkg: 'MVP Build', timeline: '6 weeks (planned)', svcs: ['mobile-apps', 'custom-software'],
     summary: 'Live dispatch for a regional courier: a web map for dispatchers and a phone app customers use to track their parcel.',
-    problem: 'Dispatchers juggle phone calls and a whiteboard to know where vans are. Customers have no idea when a parcel will arrive.',
+    problem: 'Dispatchers juggle a radio log and a whiteboard to know where vans are. Customers have no idea when a parcel will arrive.',
     approach: ['Stream vehicle positions to a live map', 'Flag at-risk routes before they are late', 'Give customers a tracking screen with an honest ETA', 'Keep the driver flow to two taps per stop'],
     built: ['Live map with route lines and stop markers', 'Active routes panel with progress', 'On-time and delay KPIs', 'Customer tracking screen on mobile'],
     stack: ['React', 'React Native', 'Workers + Durable Objects', 'Postgres', 'Mapbox'], measured: [['Core screens designed', '7'], ['Apps', 'Web + iOS/Android'], ['Planned timeline', '6 weeks']],

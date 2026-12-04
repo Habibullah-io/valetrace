@@ -1,0 +1,227 @@
+import { openRealtimeSession, type RealtimeHandle } from './realtime';
+
+const shell = document.querySelector<HTMLElement>('.meet-shell');
+const start = document.getElementById('meetStart') as HTMLButtonElement | null;
+const mute = document.getElementById('meetMute') as HTMLButtonElement | null;
+const end = document.getElementById('meetEnd') as HTMLButtonElement | null;
+const state = document.getElementById('meetState') as HTMLElement | null;
+const headline = document.getElementById('meetHeadline') as HTMLElement | null;
+const sub = document.getElementById('meetSub') as HTMLElement | null;
+const error = document.getElementById('meetError') as HTMLElement | null;
+const audio = document.getElementById('alexAudio') as HTMLAudioElement | null;
+const transcript = document.getElementById('meetTranscript') as HTMLElement | null;
+const transcriptStatus = document.getElementById('transcriptStatus') as HTMLElement | null;
+const confirm = document.getElementById('meetConfirm') as HTMLElement | null;
+const confirmTitle = document.getElementById('confirmTitle') as HTMLElement | null;
+const confirmDescription = document.getElementById('confirmDescription') as HTMLElement | null;
+const confirmYes = document.getElementById('confirmYes') as HTMLButtonElement | null;
+const confirmNo = document.getElementById('confirmNo') as HTMLButtonElement | null;
+if (shell && start && mute && end && state && headline && sub && error && audio && transcript && transcriptStatus && confirm && confirmTitle && confirmDescription && confirmYes && confirmNo) {
+  let voice: RealtimeHandle | null = null;
+  let pending: { callId: string; name: string; args: Record<string, unknown> } | null = null;
+  let closed = false;
+  let meetingId = '';
+  const consentAi = document.getElementById('consentAi') as HTMLInputElement | null;
+  const consentSave = document.getElementById('consentSave') as HTMLInputElement | null;
+  const noteList = document.getElementById('noteList');
+  const SERVER_TOOLS = new Set(['search_kb', 'get_pricing', 'get_project_status', 'add_note', 'demo_step', 'read_screen_result', 'propose_followup', 'end_meeting']);
+  const meetingToken = new URLSearchParams(location.search).get('token') || '';
+  let verifyTimer: number | undefined;
+  let closeTimer: number | undefined;
+  const status = (value: string, title: string, description: string, data = '') => {
+    state.textContent = value;
+    state.dataset.state = data;
+    headline.textContent = title;
+    sub.textContent = description;
+    shell.dataset.state = data;
+  };
+  const transcriptLines = new Map<string, { node: HTMLParagraphElement; body: Text }>();
+  const addTranscript = (speaker: string, text: string, append = false) => {
+    if (!text.trim()) return;
+    let line = transcriptLines.get(speaker);
+    if (!line || !append) {
+      const node = document.createElement('p'); const label = document.createElement('b'); label.textContent = `${speaker}: `; const body = document.createTextNode(text); node.append(label, body); transcript.append(node); line = { node, body }; transcriptLines.set(speaker, line);
+    } else line.body.appendData(text);
+    transcript.scrollTop = transcript.scrollHeight;
+    if (meetingId && consentSave?.checked) {
+      fetch('/api/meet/message', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ meetingId, id: `${speaker}-${line?.body.length || text.length}-${text.slice(0, 24)}`, role: speaker === 'Alex' ? 'assistant' : 'user', text: line?.body.textContent || text, kind: 'speech' }) }).catch(() => {});
+    }
+  };
+  const send = (event: Record<string, unknown>) => voice?.send(event);
+  const cleanup = () => {
+    closed = true;
+    if (closeTimer) window.clearTimeout(closeTimer); closeTimer = undefined;
+    confirm.hidden = true;
+    voice?.close(); voice = null;
+    start.disabled = false; mute.disabled = true; end.disabled = true; mute.textContent = 'Mute';
+    status('Ready when you are', 'Start a conversation', 'Allow microphone access when your browser asks. You can interrupt Alex naturally.');
+    if (transcriptStatus) transcriptStatus.textContent = 'Not recording';
+  };
+  const actionDetails = (name: string) => {
+    if (name === 'open_project_brief') return { title: 'Open your project brief?', description: 'Alex will carry the summary you discussed into the brief. You can review and edit it before sending.' };
+    if (name === 'open_client_portal') return { title: 'Open the client portal?', description: 'You will leave this meeting and go to the secure sign-in page.' };
+    if (name === 'open_portal_section') return { title: 'Open this portal section?', description: 'You will leave this meeting and navigate to the selected client portal area. Sign-in is required.' };
+    if (name === 'open_services') return { title: 'Explore our services?', description: 'You will leave this meeting and open the services overview.' };
+    if (name === 'request_scheduled_meeting') return { title: 'Book a discovery meeting?', description: 'This opens the available time slots. Confirming a slot creates a private voice-room link.' };
+    if (name === 'show_open_slots') return { title: 'Show the open times?', description: 'These are the real open slots from the studio calendar. Nothing is reserved until you confirm a time.' };
+    if (name === 'open_quote') return { title: 'Open the quote form?', description: 'Alex will carry your summary into the form. You can edit it before sending.' };
+    return { title: 'Continue with this action?', description: 'Alex wants to open a page for you.' };
+  };
+  const handleTool = (event: any) => {
+    if (event.type !== 'response.function_call_arguments.done') return;
+    let args: Record<string, unknown> = {};
+    try { args = JSON.parse(event.arguments || '{}'); } catch { return; }
+    if (SERVER_TOOLS.has(event.name)) {
+      fetch('/api/meet/tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ meetingId, name: event.name, args }) })
+        .then((r) => r.json())
+        .then((data) => {
+          if (event.name === 'add_note' && noteList && data.note) {
+            const li = document.createElement('li');
+            li.textContent = `${data.note.type}: ${data.note.text}`;
+            noteList.append(li);
+          }
+          send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: event.call_id, output: JSON.stringify(data) } });
+          send({ type: 'response.create' });
+        })
+        .catch(() => send({ type: 'response.create' }));
+      return;
+    }
+    pending = { callId: event.call_id, name: event.name, args };
+    const detail = actionDetails(event.name);
+    confirmTitle.textContent = detail.title; confirmDescription.textContent = detail.description;
+    confirm.hidden = false; confirmYes.focus();
+  };
+  const finishTool = (approved: boolean) => {
+    if (!pending) return;
+    const action = pending; pending = null; confirm.hidden = true;
+    send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: action.callId, output: JSON.stringify({ approved }) } });
+    if (!approved) { send({ type: 'response.create' }); return; }
+    let destination = '';
+    if (action.name === 'open_project_brief') {
+      const summary = String(action.args.summary || '').trim().slice(0, 1800);
+      destination = '/start' + (summary ? `?d=${encodeURIComponent(summary)}` : '');
+    } else if (action.name === 'open_client_portal') destination = '/portal';
+    else if (action.name === 'open_portal_section') {
+      const allowed = ['overview', 'build', 'approvals', 'timeline', 'messages', 'files', 'assistant', 'mobile', 'invoices', 'referrals', 'settings'];
+      const section = String(action.args.section || 'overview');
+      destination = `/portal#/${allowed.includes(section) ? section : 'overview'}`;
+    }
+    else if (action.name === 'open_services') destination = '/services';
+    else if (action.name === 'request_scheduled_meeting') destination = '/book';
+    else if (action.name === 'show_open_slots' || action.name === 'open_quote') {
+      const summary = String(action.args.summary || '').trim().slice(0, 1500);
+      const path = action.name === 'open_quote' ? '/quote' : '/book';
+      destination = path + (summary ? `?d=${encodeURIComponent(summary)}` : '');
+    }
+    if (destination) {
+      send({ type: 'response.create' });
+      status('Opening page', 'Taking you to the next step', 'Your conversation has not been submitted. You can review the destination before taking further action.');
+      window.setTimeout(() => location.assign(destination), 650);
+    } else send({ type: 'response.create' });
+  };
+  confirmYes.addEventListener('click', () => finishTool(true));
+  confirmNo.addEventListener('click', () => finishTool(false));
+  async function verifyMeeting() {
+    if (!meetingToken) return;
+    start.disabled = true;
+    status('Checking private room', 'Checking your meeting link…', 'Verifying that this scheduled room is active.');
+    try {
+      const response = await fetch(`/api/meeting/verify?token=${encodeURIComponent(meetingToken)}`, { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'This meeting link is invalid.');
+      if (data.can_join) { start.disabled = false; status('Room available', 'Your private room is ready', 'Press Start voice conversation when you are ready. The room is private to this booking.'); }
+      else { start.disabled = true; const opens = new Date(data.opens_at).toLocaleString(); status('Not open yet', 'Your meeting is scheduled', `The room opens 15 minutes before your slot. It will become available at ${opens}.`); }
+    } catch (cause) { start.disabled = true; status('Room unavailable', 'This meeting link cannot be used', cause instanceof Error ? cause.message : 'Contact the team for a new link.'); }
+  }
+  if (meetingToken) { verifyMeeting(); verifyTimer = window.setInterval(verifyMeeting, 30000); }
+  start.addEventListener('click', async () => {
+    if (voice || (meetingToken && start.disabled)) return;
+    if (consentAi && !consentAi.checked) { error.textContent = 'Confirm that you understand Alex is an AI.'; return; }
+    start.disabled = true; error.textContent = '';
+    status('Connecting', 'Connecting to Alex…', navigator.onLine ? 'Requesting microphone access and establishing a secure realtime audio connection.' : 'You appear to be offline. You can still type, and voice will wait for a connection.');
+    try {
+      const invite = new URLSearchParams(location.search).get('invite') || '';
+      const started = await fetch('/api/meet/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: invite ? 'project' : (meetingToken ? 'scheduled' : 'discovery'), token: meetingToken, invite, consent: { ai: true, transcript: !!consentSave?.checked } }) });
+      const startedBody = await started.json().catch(() => ({}));
+      if (started.ok) meetingId = String(startedBody.meetingId || '');
+      else if (started.status !== 503) throw new Error(startedBody.error || 'The meeting could not start.');
+      if (startedBody.textOnly) error.textContent = startedBody.reason || 'Voice is unavailable, so this meeting continues in text.';
+      transcriptLines.clear(); transcript.innerHTML = '';
+      closed = false;
+      const onEvent = (event: any) => {
+        handleTool(event);
+        if (event.type === 'session.closed') { cleanup(); return; }
+        if (event.type === 'input_audio_buffer.speech_started') status('Listening', 'Alex is listening', 'Speak naturally. You can pause or interrupt.', 'connected');
+        if (event.type === 'response.created') status('Alex is responding', 'Alex is speaking', 'You can interrupt at any time.', 'speaking');
+        if (event.type === 'response.output_audio_transcript.delta' || event.type === 'response.audio_transcript.delta') addTranscript('Alex', String(event.delta || ''), true);
+        if (event.type === 'conversation.item.input_audio_transcription.completed' || event.type === 'conversation.item.input_audio_transcription.updated') addTranscript('You', String(event.transcript || event.text || ''));
+        if (event.type === 'response.output_audio_transcript.done' || event.type === 'response.audio_transcript.done') status('Connected', 'Your conversation is live', 'Speak naturally. Alex can be interrupted at any time.', 'connected');
+      };
+      const onConnection = (next: string) => {
+        if (next === 'connected') {
+          status('Connected', 'You are connected to Alex', 'Start speaking. Alex can be interrupted at any time.', 'connected');
+          transcriptStatus.textContent = consentSave?.checked ? 'Live · saved for follow-up' : 'Live · not saved';
+          send({ type: 'response.create' });
+        } else if (next === 'playback') sub.textContent = 'Connection ready. If you cannot hear Alex, use your browser audio controls.';
+        else if (next === 'failed' || next === 'disconnected') error.textContent = 'The voice connection was interrupted. You can keep typing, or end the session and try again.';
+      };
+      if (startedBody.textOnly || startedBody.provider === 'text' || startedBody.provider === 'mock') {
+        status('Text meeting', 'Alex is here in text', startedBody.reason || 'Voice is not available, so this meeting continues in text.', 'connected');
+        end.disabled = false;
+        return;
+      }
+      if (startedBody.provider === 'xai' && startedBody.ephemeralToken) {
+        const { connectXai } = await import('./voice/xai');
+        voice = await connectXai({ token: startedBody.ephemeralToken, model: startedBody.sessionConfig?.model, config: startedBody.sessionConfig, audio, onEvent, onConnection });
+      } else {
+        voice = await openRealtimeSession({
+          audio,
+          headers: meetingToken ? { 'x-meeting-token': meetingToken } : {},
+          onConnection,
+          onEvent,
+        });
+      }
+      mute.disabled = false; end.disabled = false;
+      mute.textContent = 'Mute';
+    } catch (cause) {
+      error.textContent = cause instanceof Error ? cause.message : 'Voice session failed.';
+      cleanup();
+    }
+  });
+  mute.addEventListener('click', () => {
+    if (!voice) return;
+    const enabled = voice.micEnabled();
+    voice.setMicEnabled(!enabled);
+    mute.textContent = enabled ? 'Unmute' : 'Mute';
+    mute.setAttribute('aria-pressed', String(enabled));
+  });
+  end.addEventListener('click', () => {
+    if (!voice) { cleanup(); return; }
+    end.disabled = true; status('Ending', 'Closing your meeting…', 'Waiting for the final session event before releasing the microphone.');
+    voice.requestClose();
+    closeTimer = window.setTimeout(cleanup, 15000);
+  });
+  window.addEventListener('pagehide', () => { if (verifyTimer) window.clearInterval(verifyTimer); if (!closed) cleanup(); });
+  document.getElementById('meetText')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = document.getElementById('meetSay') as HTMLInputElement | null;
+    const text = input?.value.trim() || '';
+    if (!text) return;
+    if (input) input.value = '';
+    addTranscript('You', text);
+    voice?.send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
+    voice?.send({ type: 'response.create' });
+  });
+  document.getElementById('captionToggle')?.addEventListener('click', (event) => {
+    transcript.hidden = !transcript.hidden;
+    (event.currentTarget as HTMLButtonElement).textContent = transcript.hidden ? 'Show captions' : 'Hide captions';
+  });
+  addEventListener('offline', () => { error.textContent = 'You are offline. Captions stay on this page. Voice resumes when the connection returns.'; });
+  addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (event.key === 'Escape') { confirm.hidden = true; pending = null; }
+    if (event.key.toLowerCase() === 'm') mute.click();
+    if (event.key.toLowerCase() === 'c') document.getElementById('captionToggle')?.dispatchEvent(new Event('click'));
+  });
+}

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-const builds = ['Business website', 'E-commerce store', 'Web app / SaaS MVP', 'Mobile app (iOS + Android)', 'AI-powered product', 'Not sure yet'];
+const builds = ['Business website', 'E-commerce store', 'Web app / SaaS MVP', 'Mobile app (iOS + Android)', 'Product with AI features', 'Not sure yet'];
 import { budgetBands } from '../data/site';
 const budgets = budgetBands;
 ---
@@ -13,6 +13,7 @@ const budgets = budgetBands;
     <form id="qz" class="capture card !p-6 md:!p-8 mt-8 grid gap-4" novalidate>
       <div><label for="qb">What are we building?</label><select id="qb" name="build_type">{builds.map((b) => <option>{b}</option>)}</select></div>
       <div><label for="qbud">Budget range</label><select id="qbud" name="budget">{budgets.map((b) => <option>{b}</option>)}</select></div>
+      <p id="alexNote" class="hidden rounded-xl border border-[var(--line)] bg-[var(--bg2)] p-3 text-[13px]">Alex brought your notes. Review and edit them before you send.</p>
       <div><label for="qm">Project details *</label><textarea id="qm" name="message" required rows="5" maxlength="5000" placeholder="Who it is for, what it should do, and any deadline." aria-describedby="qme"></textarea><p id="qme" class="fe11" aria-live="polite"></p></div>
       <div class="grid sm:grid-cols-2 gap-4">
         <div><label for="qn">Name *</label><input id="qn" name="name" required autocomplete="name" maxlength="80" aria-describedby="qne" /><p id="qne" class="fe11" aria-live="polite"></p></div>
@@ -38,6 +39,11 @@ const budgets = budgetBands;
   const name = document.getElementById('qn') as HTMLInputElement;
   const email = document.getElementById('qe') as HTMLInputElement;
   const message = document.getElementById('qm') as HTMLTextAreaElement;
+  const pre = new URLSearchParams(location.search);
+  const carried = pre.get('d') || sessionStorage.getItem('vs_alex_ctx') || '';
+  if (carried && !message.value) { message.value = carried.slice(0, 5000); document.getElementById('alexNote')?.classList.remove('hidden'); }
+  const budget = pre.get('budget');
+  if (budget) { const sel = document.getElementById('qbud') as HTMLSelectElement; const hit = [...sel.options].find((o) => o.text === budget); if (hit) sel.value = hit.value; }
   const field = (el: HTMLInputElement | HTMLTextAreaElement, out: string, bad: boolean, msg: string) => { el.setAttribute('aria-invalid', String(bad)); document.getElementById(out)!.textContent = bad ? msg : ''; return !bad; };
   const idem = () => { const k = 'vs_lead_idem_quote'; let v = sessionStorage.getItem(k); if (!v) { v = (crypto.randomUUID?.() || (Date.now().toString(16) + Math.random().toString(16).slice(2))).replace(/-/g, ''); sessionStorage.setItem(k, v); } return v; };
   let sending = false;

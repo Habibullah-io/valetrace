@@ -2,7 +2,7 @@
 
 1. Launched VeriShipped: websites & apps at a fixed price, tested properly, launched on a date we put in writing. Built. Tested. Launched. → verishipped.com
 2. Hourly billing is a bet against you. Fixed scope, fixed price, every time.
-3. We take full new builds only. A written scope, a published price range, then design, build, verify and launch.
+3. **A written scope first.** A written scope, a published price range, then design, build, verify and launch.
 4. Our pre-launch checklist: mobile, cross-browser, forms, payments, Lighthouse, security headers. Every single project.
 5. Your code. Your GitHub. Your hosting. Your domain. Zero lock-in.
 6. What does a website cost in 2026? Real ranges + what moves the price: [link]

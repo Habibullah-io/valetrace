@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/name.test.mjs tests/leadCapture.test.mjs tests/phases.test.mjs tests/valetrace.test.mjs tests/publicExamples.test.mjs tests/employee.test.mjs",
+    "test": "node --test tests/name.test.mjs tests/leadCapture.test.mjs tests/phases.test.mjs tests/valetrace.test.mjs tests/alexExperience.test.mjs tests/realtime.test.mjs tests/phase4.test.mjs tests/handover.test.mjs tests/alexMeeting.test.mjs tests/emberFinish.test.mjs",
+    "check:lighthouse": "node scripts/lighthouse-budget.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"
@@ -19,6 +20,7 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/qrcode": "^1.5.6",
     "astro": "^5.18.2",

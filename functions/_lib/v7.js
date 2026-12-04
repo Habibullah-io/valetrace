@@ -1,6 +1,6 @@
 // v7: careers applications + editable team / clients / testimonials
 import { json, clip, isEmail, rateLimit, notify } from './util.js';
-const KINDS = ['team', 'client', 'testimonial'], ST = ['new', 'reviewing', 'interview', 'rejected', 'hired'];
+const KINDS = ['team', 'client', 'testimonial', 'case'], ST = ['new', 'reviewing', 'interview', 'rejected', 'hired'];
 const url = (u) => { u = clip(u, 400).trim(); return /^https:\/\/|^\/img\//.test(u) ? u : ''; };
 export async function public7(p, m, req, env, ip, body) {
   if (p === 'apply' && m === 'POST') {
@@ -29,7 +29,7 @@ export async function admin7(a, seg, m, req, env, body) {
   }
   if (seg[3] === 'delete') { await env.DB.prepare('DELETE FROM site_content WHERE id=?').bind(id).run(); return json({ ok: true }); }
   if (!KINDS.includes(d.kind) || !clip(d.name, 120).trim()) return json({ ok: false, error: 'Kind and name are required' }, 400);
-  const v = [d.kind, clip(d.name, 120), clip(d.role, 160), clip(d.body, 1500), url(d.image), url(d.url), parseInt(d.sort) || 0, d.published ? 1 : 0];
+  const v = [d.kind, clip(d.name, 120), clip(d.role, 160), clip(d.body, d.kind === 'case' ? 4000 : 1500), url(d.image), url(d.url), parseInt(d.sort) || 0, d.published ? 1 : 0];
   if (id) await env.DB.prepare('UPDATE site_content SET kind=?,name=?,role=?,body=?,image=?,url=?,sort=?,published=? WHERE id=?').bind(...v, id).run();
   else await env.DB.prepare('INSERT INTO site_content (kind,name,role,body,image,url,sort,published) VALUES (?,?,?,?,?,?,?,?)').bind(...v).run();
   return json({ ok: true });

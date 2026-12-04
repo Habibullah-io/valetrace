@@ -19,7 +19,7 @@ If you'd like, reply "scope" and I'll send a one-page scope + price range for {{
 
 ## C: A new product, not a takeover
 **E1** Subject: a new build for {{product}}
-Hi {{first}}, we only take full new builds: a written scope, a fixed price from the published packages, then design, build, verify and launch. We don't sell an audit or a rescue sprint. If {{product}} needs to be built properly from a spec, the ranges are here: verishipped.com/pricing
+A written scope, a fixed price from the published packages, then design, build, verify and launch.
 **E2 (Day 4)** Subject: re: {{product}}
 The six packages cover a launch site, a business site, a shop, an MVP, an AI product and a mobile app. Reply "scope" and I'll send a one-page outline. Nothing is billed until you accept a proposal.
 **E3 (Day 9)** Subject: closing the loop

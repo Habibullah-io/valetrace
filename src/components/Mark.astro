@@ -1,0 +1,7 @@
+---
+interface Props { size?: number; draw?: boolean }
+const { size = 22, draw = false } = Astro.props;
+---
+<svg class:list={['bp-mark', draw && 'bp-mark--draw']} width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <path pathLength="1" d="M5 23 H9 L16 8 L23 23 H27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" />
+</svg>

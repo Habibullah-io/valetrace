@@ -7,8 +7,8 @@ import CTA from '../../components/CTA.astro';
 import Trust from '../../components/Trust.astro';
 import { services, pillars } from '../../data/services';
 ---
-<Base title="Services" description="Full builds only: websites, mobile apps, custom software, SaaS MVPs and e-commerce, with design and AI included, plus optional care plans for products we build. Published fixed prices.">
-  <PageHead eyebrow="Services" title="Full-cycle software services." dim="Published prices, written specs." lead="Complete new builds only, plus optional care plans for what we build. Each service has a defined process, a named stack, a list of deliverables and a starting price." />
+<Base title="Services" description="Websites, mobile apps, custom software, SaaS MVPs and e-commerce, with design and AI included, plus optional care plans for products we build. Published fixed prices.">
+  <PageHead eyebrow="Services" title="Full-cycle software services." dim="Published prices, written specs." lead="Each service has a defined process, a named stack, a list of deliverables and a published starting price. Optional care plans cover products we build." />
   <section class="wrap"><Trust v="services" /></section>
   {pillars.map((pl, i) => <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8">
     <div class="lg:col-span-4"><div class="num">0{i + 1} · Practice</div><h2 class="h2 mt-3">{pl.name}</h2><p class="mut mt-3">{pl.d}</p>

@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+---
+<Base title="Walk through your project" description="A live voice walkthrough of your finished project with Alex." noindex app>
+  <section class="wrap pt-8 pb-16">
+    <div class="flex flex-wrap justify-between items-end gap-3 mb-5">
+      <div><div class="eyebrow">Handover</div><h1 class="h2 mt-2">Walk through your finished project with Alex</h1></div>
+      <a class="btn btn-ghost btn-sm" id="hoBack" href="/portal">Back to the project</a>
+    </div>
+    <div id="handoverApp">
+      <p id="handoverBoot" class="mut">Loading your walkthrough…</p>
+      <div id="handoverGate" class="card !p-6 grid gap-3" hidden></div>
+      <div id="handoverRoom" class="ho-shell" hidden>
+        <div class="ho-preview">
+          <iframe id="previewFrame" title="Project preview" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+          <div id="previewFallback" class="ho-fallback">
+            <b>This preview opens in a tab.</b>
+            <p>The staging site does not allow embedding. Alex still narrates, and each step is written in the action log. Open the preview, then Alex can move it when the bridge script is on that deploy.</p>
+            <button type="button" class="btn btn-sig btn-sm" id="openPreview">Open preview</button>
+            <p class="mut">Add this to the preview site:</p>
+            <code id="bridgeNote"></code>
+          </div>
+        </div>
+        <aside class="ho-side">
+          <div class="ho-voice">
+            <div class="ho-top"><span class="ho-avatar"><Icon name="AudioWaveform" size={22}/></span><div><b>Alex</b><small>Knows this project already</small></div><span class="ho-live" id="hoState">Ready</span></div>
+            <p class="ho-state" id="hoHeadline">Ready when you are</p>
+            <p class="ho-sub" id="hoSub">Start now. Scheduling is optional.</p>
+            <div class="ho-confirm" id="hoConfirm" hidden>
+              <b id="confirmTitle">Run this demo?</b>
+              <p id="confirmDescription"></p>
+              <div class="ho-confirm-actions"><button type="button" class="btn btn-sig btn-sm" id="confirmYes">Continue</button><button type="button" class="btn btn-ghost btn-sm" id="confirmNo">Not now</button></div>
+            </div>
+            <div class="ho-controls">
+              <button type="button" class="btn btn-sig btn-sm" id="hoStart"><Icon name="Mic" size={15}/> Start walkthrough</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="hoMute" disabled>Mute</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="hoEnd" disabled>End and save recap</button>
+            </div>
+            <audio id="alexAudio" autoplay playsinline></audio>
+            <p id="hoError" class="ho-error" role="alert"></p>
+            <p class="mut text-[12.5px]">Voice uses the same live session as a meeting. <a id="hoSchedule" href="/book">Pick a time instead</a>.</p>
+          </div>
+          <div>
+            <b>What Alex is showing</b>
+            <ol id="hoLog" aria-live="polite"><li class="mut">Actions Alex takes show up here, with the time.</li></ol>
+            <div id="hoBuild" class="ho-build" hidden></div>
+          </div>
+          <div>
+            <div class="flex justify-between"><b>Transcript</b><span id="hoTranscriptStatus" class="mut text-[12px]">Not recording</span></div>
+            <div id="hoTranscript" aria-live="polite"></div>
+          </div>
+          <form id="hoQuestion" class="grid gap-2">
+            <label class="text-[14px] font-medium">Note a question for the studio<input name="question" maxlength="500" placeholder="Something Alex could not answer from the project record" /></label>
+            <button class="btn btn-ghost btn-sm justify-self-start" type="submit">Save as draft</button>
+            <p class="mut text-[12px]">A draft stays a draft until you confirm it. Alex cannot send it.</p>
+          </form>
+          <div id="hoRecap" class="ho-recap" hidden></div>
+          <div>
+            <b>Earlier on this project</b>
+            <div id="hoHistory" class="ho-history"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <script>
+    import '../../scripts/handover';
+  </script>
+  <style>
+    .ho-shell{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.82fr);gap:0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel);min-height:72vh}
+    .ho-preview{min-height:640px;background:#0e0f12;position:relative}
+    .ho-preview iframe{width:100%;height:100%;min-height:640px;border:0;background:#fff}
+    .ho-fallback{display:grid;gap:12px;align-content:center;padding:28px;color:#f4f4f5;max-width:46ch}
+    .ho-fallback[hidden],.ho-preview iframe[hidden],#handoverRoom[hidden],#handoverGate[hidden],.ho-confirm[hidden],#hoBuild[hidden],#hoRecap[hidden]{display:none}
+    .ho-fallback code{display:block;overflow:auto;padding:10px;border-radius:10px;background:#000;color:#f4f4f5;font-size:12px}
+    .ho-side{display:flex;flex-direction:column;gap:18px;padding:20px;border-left:1px solid var(--line);max-height:calc(100vh - 140px);overflow:auto}
+    .ho-top{display:flex;align-items:center;gap:10px}.ho-top>div{display:grid;gap:2px;min-width:0}
+    .ho-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--sig);color:#fff}
+    .ho-top small,.ho-live{color:var(--mut);font-size:12px}
+    .ho-live{margin-left:auto}
+    .ho-live[data-state="connected"]{color:#22a06b}
+    .ho-state{margin-top:14px;font-weight:600}
+    .ho-sub{color:var(--mut);font-size:13px;line-height:1.6}
+    .ho-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .ho-error{min-height:1.2em;color:#b42318;font-size:13px}
+    .ho-confirm{margin-top:12px;padding:12px;border:1px solid var(--sig);border-radius:12px}
+    .ho-confirm-actions{display:flex;gap:8px;margin-top:10px}
+    #hoLog,#hoTranscript,.ho-history{display:grid;gap:8px;margin-top:8px;max-height:180px;overflow:auto;font-size:13px}
+    #hoLog li,.ho-history li{display:flex;gap:8px;padding:8px 10px;border-radius:8px;background:var(--bg2)}
+    #hoLog time,.ho-history time{color:var(--mut);font-variant-numeric:tabular-nums}
+    #hoLog [data-failed]{outline:1px solid #b42318}
+    #hoTranscript p,.ho-history p{padding:8px 10px;border-radius:8px;background:var(--bg2)}
+    .ho-build,.ho-recap{padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+    .ho-history article{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+    @media(max-width:900px){.ho-shell{grid-template-columns:1fr}.ho-preview,.ho-preview iframe{min-height:420px}.ho-side{border-left:0;border-top:1px solid var(--line);max-height:none}}
+  </style>
+</Base>

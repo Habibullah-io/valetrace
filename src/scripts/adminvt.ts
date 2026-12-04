@@ -16,11 +16,11 @@ export function valetraceAdmin(x: any) {
     const rows: { ref: string; kind: string; who: string; preview: string; at: string; actions: string }[] = [];
     (d.leads || []).filter((l: any) => (l.stage || 'new') === 'new').forEach((l: any) => rows.push({
       ref: 'lead:' + l.id, kind: 'Lead', who: l.name || l.email, preview: l.message || l.note || l.build_type || '', at: l.created_at,
-      actions: `<button class="sb" data-aiq="${l.quote_id || ''}" data-ail="${l.id}">Draft Blueprint with AI</button> <button class="sb" data-qual="${l.id}">Mark qualified</button>`,
+      actions: `<button class="sb" data-aiq="${l.quote_id || ''}" data-ail="${l.id}">Generate draft</button> <button class="sb" data-qual="${l.id}">Mark qualified</button>`,
     }));
     (d.quotes || []).filter((q: any) => !q.status || q.status === 'new').forEach((q: any) => rows.push({
       ref: 'quote:' + q.id, kind: 'Brief', who: q.name || q.email, preview: q.description || '', at: q.created_at,
-      actions: `<button class="sb" data-aiq="${q.id}">Draft Blueprint with AI</button> <button class="sb" data-qarch="${q.id}">Archive</button>`,
+      actions: `<button class="sb" data-aiq="${q.id}">Generate draft</button> <button class="sb" data-qarch="${q.id}">Archive</button>`,
     }));
     (d.proposals || []).filter((p: any) => p.kind === 'blueprint' && p.client_approved_at && !p.admin_locked_at).forEach((p: any) => rows.push({
       ref: 'bp:' + p.id, kind: 'Blueprint', who: p.email, preview: p.title, at: p.client_approved_at,
@@ -32,7 +32,7 @@ export function valetraceAdmin(x: any) {
   function editor(seed: any = {}) {
     const bp = seed.blueprint || {};
     const opts = packages.map((p) => `<option value="${p.slug}" ${seed.package_type === p.slug ? 'selected' : ''}>${esc(p.name)} · $${p.min}–$${p.max}</option>`).join('');
-    return `<form class="grid gap-3" id="bpform"><div class="num">${seed.id ? 'Blueprint #' + seed.id : 'New Blueprint'}${seed.ai ? ' · AI draft — review every line' : ''}</div>
+    return `<form class="grid gap-3" id="bpform"><div class="num">${seed.id ? 'Blueprint #' + seed.id : 'New Blueprint'}${seed.ai ? ' · Draft: review every line' : ''}</div>
       <div class="grid grid-cols-2 gap-3"><label>Client email *<input name="email" type="email" required value="${esc(seed.email || '')}"/></label><label>Name<input name="name" value="${esc(seed.name || '')}"/></label></div>
       <label>Title *<input name="title" required value="${esc(seed.title || '')}"/></label>
       <label>Package<select name="package_type">${opts}</select></label>
@@ -127,7 +127,7 @@ export function valetraceAdmin(x: any) {
     }
     else if (sub === 'files') body = (bundle.files || []).map((f: any) => `<div class="py-2 border-t text-sm" style="border-color:var(--line)">${esc(f.name)}</div>`).join('') + `<form class="fup flex gap-2 mt-2" data-pid="${p.id}"><input type="file" name="file" required class="!py-1.5 text-xs"/><button class="sb">Upload</button></form>`;
     else if (sub === 'messages') body = `<div class="grid gap-2 max-h-60 overflow-auto">${(bundle.messages || []).map((m: any) => `<div class="p-2.5 text-sm" style="background:var(--bg2)"><div class="num">${esc(m.author)} · ${dt(m.created_at)}</div>${esc(m.body)}</div>`).join('')}</div><form class="msg flex gap-2 mt-2" data-pid="${p.id}"><input name="body" placeholder="Reply to client…" required class="!py-2 text-sm"/><button class="sb">Send</button></form>`;
-    else if (sub === 'ai') body = `<p class="num">${bundle.aiCount || 0} concierge messages on this project.</p>`;
+    else if (sub === 'ai') body = `<p class="num">${bundle.aiCount || 0} Alex messages on this project.</p>`;
     else if (sub === 'build') body = `<table class="adm"><tr><th>When</th><th>Summary</th><th>CI</th><th></th></tr>${(bundle.buildLog || []).map((r: any) => `<tr><td class="num">${dt(r.created_at)}</td><td>${esc(r.summary || r.raw_message || '(needs summary)')}</td><td class="num">${esc(r.ci_status || '')}${r.visible ? '' : ' · hidden'}</td><td><button class="sb" data-blog="${r.id}" data-vis="${r.visible ? 0 : 1}">${r.visible ? 'Hide' : 'Show'}</button> <button class="sb" data-brev="${r.id}" data-on="${r.human_reviewed ? 0 : 1}">${r.human_reviewed ? 'Unmark' : 'Reviewed'}</button></td></tr>`).join('')}</table><form id="blogadd" class="flex flex-wrap gap-2 mt-3"><input name="summary" placeholder="Plain-English update" required class="!py-2 text-sm !w-80"/><select name="ci_status" class="!w-auto !py-2"><option>pending</option><option>pass</option><option>fail</option></select><button class="sb">Add manual entry</button></form>`;
     else if (sub === 'checks') body = `<table class="adm"><tr><th>Kind</th><th>Name</th><th>Status</th></tr>${(bundle.checks || []).map((c: any) => `<tr><td>${esc(c.kind)}</td><td>${esc(c.name || '')}</td><td class="num">${esc(c.status)}</td></tr>`).join('')}</table><form id="chkadd" class="flex flex-wrap gap-2 mt-3"><select name="kind" class="!w-auto !py-2">${['tests', 'security', 'lighthouse', 'e2e', 'build'].map((k) => `<option>${k}</option>`).join('')}</select><input name="name" placeholder="Name" class="!py-2 text-sm !w-40"/><select name="status" class="!w-auto !py-2"><option>pass</option><option>fail</option><option>pending</option></select><button class="sb">Add result</button></form>`;
     else if (sub === 'qa') {

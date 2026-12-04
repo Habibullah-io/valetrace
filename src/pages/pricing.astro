@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { packages, addons, faqs, paymentTerms, rates } from '../data/site';
+import { packages, addons, faqs, paymentTerms } from '../data/site';
 import Care from '../components/Care.astro';
 const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
 const cmp = [
@@ -41,7 +41,7 @@ const cmp = [
   <section id="estimator" class="sec">
     <div class="wrap">
       <div class="max-w-[640px]"><div class="eyebrow">Estimator</div><h2 class="h2 mt-3">Get a ballpark in 30 seconds.</h2><p class="mut mt-3">The same logic we use for first-brief estimates. Your fixed price is confirmed in writing after a written Q&A.</p></div>
-      <form id="est" class="grid lg:grid-cols-12 gap-4 mt-10" data-pkr={rates.pkrPerUsd} onsubmit="return false">
+      <form id="est" class="grid lg:grid-cols-12 gap-4 mt-10" onsubmit="return false">
         <div class="lg:col-span-7 card grid gap-8">
           <fieldset><legend class="font-medium mb-3">What do you need?</legend>
             <div class="grid sm:grid-cols-2 gap-2">{packages.map((p, i) => (
@@ -69,7 +69,7 @@ const cmp = [
   <section class="sec !pt-0">
     <div class="wrap">
       <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">How we compare.</h2><p class="mut mt-3">General patterns, not claims about any specific company.</p></div>
-      <div class="md:hidden mt-8 grid gap-3">{cmp.map(([a, b, c, d]) => <div class="card !p-4"><div class="font-medium text-[15px]">{a}</div><div class="grid gap-2 mt-3 text-[13.5px]"><div class="rounded-lg p-2.5" style="background:#ff6a1f14;border:1px solid #ff6a1f44"><span class="mut text-[11.5px] block">Valetrace</span><span class="font-semibold block">{d}</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Freelancer</span><span class="block">{b}</span></div><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Agency</span><span class="block">{c}</span></div></div></div></div>)}</div>
+      <div class="md:hidden mt-8 grid gap-3">{cmp.map(([a, b, c, d]) => <div class="card !p-4"><div class="font-medium text-[15px]">{a}</div><div class="grid gap-2 mt-3 text-[13.5px]"><div class="rounded-lg p-2.5" style="background:rgba(79,168,255,.1);border:1px solid rgba(79,168,255,.45)"><span class="mut text-[11.5px] block">Valetrace</span><span class="font-semibold block">{d}</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Freelancer</span><span class="block">{b}</span></div><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Agency</span><span class="block">{c}</span></div></div></div></div>)}</div>
       <div class="hidden md:block mt-10 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)">
         <table class="w-full text-[14.5px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4 font-medium w-[34%]"></th><th class="p-4 font-medium mut">Typical freelancer</th><th class="p-4 font-medium mut">Typical agency</th><th class="p-4 font-semibold">Valetrace</th></tr></thead>
         <tbody>{cmp.map(([a, b, c, d]) => <tr class="border-t" style="border-color:var(--line)"><td class="p-4">{a}</td><td class="p-4 mut">{b}</td><td class="p-4 mut">{c}</td><td class="p-4 font-medium"><span class="check">{d}</span></td></tr>)}</tbody></table>
@@ -85,8 +85,7 @@ const cmp = [
 <style>.range{appearance:none;height:4px;border-radius:9px;background:linear-gradient(to right,var(--sig) var(--v,25%),var(--bg2) var(--v,25%))}.range::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh)}.range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line2)}</style>
 <script>
   const $ = (s: string) => document.querySelector(s) as HTMLInputElement;
-  const pkr = +(document.getElementById('est') as HTMLElement).dataset.pkr! || 280;
-  const fmt = (n: number) => document.documentElement.dataset.cur === 'PKR' ? 'Rs ' + (Math.round(n * pkr / 5000) * 5000).toLocaleString('en-PK') : '$' + (Math.round(n / 50) * 50).toLocaleString();
+  const fmt = (n: number) => '$' + (Math.round(n / 50) * 50).toLocaleString('en-US');
   const out = document.getElementById('out')!;
   function calc() {
     const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const min = +t.dataset.min!, max = +t.dataset.max!;

@@ -35,7 +35,7 @@ function group(list, key, limit) {
 export async function portalVT(env, uid, data) {
   const vt = {
     refCode: null, blueprints: [], draftPending: false, buildLog: {}, checks: {}, qa: {}, qaItems: {},
-    mobile: {}, readiness: {}, changeRequests: {}, referrals: [], github: {},
+    mobile: {}, readiness: {}, changeRequests: {}, approvalComments: {}, referrals: [], github: {},
   };
   try {
     const user = await one(env, 'SELECT ref_code FROM users WHERE id=?', uid);
@@ -80,6 +80,9 @@ export async function portalVT(env, uid, data) {
     const crs = await rows(env, `SELECT c.id, c.project_id, c.status, c.created_at, c.body FROM change_requests c JOIN projects p ON p.id=c.project_id
       WHERE p.user_id=? OR p.id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY c.id DESC`, uid, uid);
     vt.changeRequests = group(crs, 'project_id');
+    const notes = await rows(env, `SELECT c.* FROM approval_comments c JOIN projects p ON p.id=c.project_id
+      WHERE p.user_id=? OR p.id IN (SELECT project_id FROM project_members WHERE user_id=?) ORDER BY c.id`, uid, uid);
+    vt.approvalComments = group(notes, 'project_id');
     const refs = await rows(env, 'SELECT id, referred_email, status, credit_usd, created_at FROM referrals WHERE referrer_user_id=? ORDER BY id DESC', uid);
     vt.referrals = refs.map((r) => ({ id: r.id, maskedEmail: maskEmail(r.referred_email), status: r.status, credit_usd: r.credit_usd, created_at: r.created_at }));
     for (const p of data.projects || []) {
@@ -177,11 +180,33 @@ export async function publicVT(p, seg, m, req, env, ip, body, origin, waitUntil)
     if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
     return json({ ok: true, ...(await launchReadiness(env, id)) });
   }
+  if (seg[1] === 'projects' && seg[3] === 'approval-comments' && m === 'POST') {
+    const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
+    const id = int(seg[2]);
+    if (!(await projectVisible(env, s.user_id, id))) return bad('Not found', 404);
+    const d = await body(req, 8000);
+    const text = String(d.body || '').trim();
+    if (!text) return bad('Write a comment');
+    const subject = String(d.subject || 'approval').slice(0, 120);
+    try {
+      await env.DB.prepare('INSERT INTO approval_comments (project_id, subject, author, body) VALUES (?,?,?,?)').bind(id, subject, s.name || s.email, text.slice(0, 4000)).run();
+    } catch (e) {
+      if (missing(e)) return bad('Approval comments need migration 0012', 501);
+      throw e;
+    }
+    const { audit } = await import('./phases.js');
+    if (d.decision === 'approve' || d.decision === 'changes') {
+      const { approvalTrail } = await import('./phase4.js');
+      const trail = approvalTrail({ actor: s.name || s.email, decision: d.decision, subject, comment: text });
+      await audit(env, trail.actor, trail.action, 'project:' + id + ':' + trail.target, trail.detail);
+    } else await audit(env, s.name || s.email, 'approval.comment', 'project:' + id + ':' + subject, text.slice(0, 180));
+    return json({ ok: true });
+  }
   if (seg[1] === 'projects' && seg[3] === 'change-requests' && m === 'POST') {
     const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
     const id = int(seg[2]);
     const d = await body(req, 8000);
-    const r = await sendChangeRequest(env, { userId: s.user_id, projectId: id, body: d.body, source: d.source, author: s.name || s.email });
+    const r = await sendChangeRequest(env, { userId: s.user_id, projectId: id, body: d.body, source: d.source, author: s.name || s.email, draftId: int(d.draftId) || undefined });
     return r.error ? bad(r.error, r.status) : json(r);
   }
   if (seg[1] === 'projects' && seg[3] === 'mobile' && m === 'POST') {

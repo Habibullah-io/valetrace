@@ -32,5 +32,15 @@ const detail = [
       <div class="w-10 h-12 rounded-md border grid place-items-center text-[10px] font-semibold" style="border-color:var(--line2);color:var(--acc)">PDF</div>
       <h3 class="font-medium mt-5">{d.title}</h3><p class="mut text-[14.5px] mt-1.5 flex-1">{d.d}</p><span class="mt-5 text-[14px] font-medium">Download →</span></a>)}</div>
   </div></section>
+  <section class="sec !pt-0" id="proof"><div class="wrap"><div class="eyebrow">From the build log</div><h2 class="h2 mt-3">What the work looks like in writing.</h2><p class="mut mt-3 max-w-[62ch]">Excerpts below are anonymized lines from real, reviewed build updates. If none are published, the note says so. These are not screenshots of a fictional client.</p><div id="proofList" class="grid gap-3 mt-8" aria-busy="true"><div class="skel h-16"></div></div></div></section>
   <section class="wrap"><div class="card !p-8 md:!p-10 flex flex-wrap items-center justify-between gap-6"><div><h2 class="h3">Ready for step one?</h2><p class="mut mt-1">Send a project brief. You'll get an instant range and a written reply within 1 business day.</p></div><a href="/start" class="btn btn-sig">Start a project</a></div></section>
 </Base>
+<script>
+  const box = document.getElementById('proofList');
+  if (box) fetch('/api/proof').then((r) => r.json()).then((data) => {
+    box.removeAttribute('aria-busy');
+    const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
+    if (!data.excerpts?.length) { box.innerHTML = `<div class="empty"><b>Concept placeholder.</b><p class="mut mt-1">${esc(data.label || 'No consented build excerpts yet.')}</p></div>`; return; }
+    box.innerHTML = data.excerpts.map((row: any) => `<article class="card"><p>${esc(row.summary || '')}</p><p class="num mt-2">${esc(row.status || '')}</p></article>`).join('');
+  }).catch(() => { box.removeAttribute('aria-busy'); box.innerHTML = '<div class="empty" role="alert"><b>The excerpts did not load.</b><p class="mut mt-1">Reload to try again.</p></div>'; });
+</script>

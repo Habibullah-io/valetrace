@@ -3,14 +3,14 @@
 ## Upwork
 **Title:** Full-Stack Web & App Developer | Fixed-Price Websites, MVPs and Mobile Apps
 **Overview:**
-I build websites and web apps that are finished, tested and launched, at a fixed price with a written scope.
+I took a quick look at how product teams ship, and our team builds websites and web apps that are finished, tested and launched, at a fixed price with a written scope.
 
 What I do:
 • Launch sites and business websites
 • Shops with catalogue and checkout
 • MVPs and AI products
 • Mobile apps
-Full new builds only. No audit package and no rescue sprint.
+A written scope and a fixed price from the published packages.
 
 How I work: scope → fixed quote → design sign-off → weekly demos → QA checklist → launch → handoff docs + walkthrough. Includes a 14–30 day bug-fix warranty. You own all the code and accounts.
 

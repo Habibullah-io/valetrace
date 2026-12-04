@@ -15,7 +15,7 @@ export async function blueprintCopilot(env, { quote_id, lead_id, notes } = {}) {
   const chat = lead_id ? await one(env, 'SELECT transcript_json FROM presale_chats WHERE lead_id=? ORDER BY id DESC LIMIT 1', lead_id) : null;
   const files = quote_id ? await many(env, "SELECT name FROM attachments WHERE ctx='quote' AND ref=?", String(quote_id)) : [];
   const slugs = packages.map((p) => p.slug).join(', ');
-  const system = `You draft a Valetrace Blueprint for a human to edit. Reply as JSON with title, package_type, amount, timeline, and blueprint. package_type is one of: ${slugs}. amount is a whole USD number inside that package range. Full new builds only. Do not invent integrations the client did not mention; put unknowns in open_questions. Hosting must be client-owned. Do not offer a rescue, audit, takeover, or standalone QA.`;
+  const system = `You draft a Valetrace Blueprint for a human to edit. Reply as JSON with title, package_type, amount, timeline, and blueprint. package_type is one of: ${slugs}. amount is a whole USD number inside that package range. Quote a complete build from a written spec. Do not invent integrations the client did not mention; put unknowns in open_questions. Hosting must be client-owned.`;
   const user = JSON.stringify({
     notes: String(notes || '').slice(0, 2000),
     quote: quote ? { name: quote.name, company: quote.company, package: quote.package, budget: quote.budget, timeline: quote.timeline, description: String(quote.description || '').slice(0, 4000) } : null,

@@ -23,9 +23,13 @@ Migration `0009` adds `proposals.version`, `proposals.locked`, and the tables `p
 
 Public forms trim text on the server. Names go through `cleanName`. One submit creates one `leads` row; a retry with the same `idem_key` does not insert again or send a second admin email. Admin AI is read-only. The public assistant may create a lead and must not invent a price, timeline or guarantee.
 
-Contact is written: `/start`, `/quote`, and the assistant. There is no phone, WhatsApp or booking calendar. Buttons stay `#c93c00`. The theme is dark.
+Contact is available through `/start`, `/quote`, Alex text or voice, and `/book` for a scheduled AI meeting. Buttons use the v6 accent `#ff5a1f`. The theme is dark.
 
-`npm test` runs `tests/name.test.mjs`, `tests/leadCapture.test.mjs`, `tests/phases.test.mjs` and `tests/valetrace.test.mjs`. `npm run build` writes `dist/`. Production is whatever is on `main` through the GitHub–Cloudflare connection. Ship on a feature branch. Do not merge until a preview pass of the real site is clean.
+`npm test` runs the name, lead-capture, platform, Alex concierge, realtime booking, phase 4, handover and meeting suites. `npm run build` writes `dist/`. `npm run check:lighthouse` fails closed unless mobile reports in `reports/lighthouse` meet 95, or `LH_ALLOW_EMPTY=1` is set. Production is whatever is on `main` through the GitHub–Cloudflare connection. Ship on a feature branch. Do not merge until a preview pass of the real site is clean.
+
+Phase 4 adds the client pipeline, client-visible build log, approval comments, draft change requests, and a daily digest. Admin → Setup shows which of Stripe, Resend, R2, OpenAI, xAI and `SITE_URL` are configured, and can ping Stripe, Resend, OpenAI and xAI without revealing the keys. Apply `migrations/0013_phase4.sql` by hand to both databases. R2 stays commented out in `wrangler.toml` until the bucket exists. Alex answers price, timeline and trust questions from `site.ts` and live rows only, and does not offer a booking on the first reply.
+
+Launch marks a project `ready_for_handover`. The client can start a voice walkthrough at `/portal/[project]/handover`, which redirects to `/portal/handover/?project=ID`. Alex uses the blueprint, build log, and the feature map stored on the project. Apply `migrations/0014_handover.sql` by hand to both databases. The app still runs if that file has not been applied.
 
 The sections below are the older build log. Where they disagree with this section, this section is the one to trust.
 
@@ -94,7 +98,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 
 ## Images & concept work
 - Every image in `public/img/` is AI-generated for Valetrace (editorial still lifes). There are no stock photos and no third-party licences.
-- `/demos/*` are studio concept builds for fictional businesses. They are labelled as concepts on the site and excluded from the sitemap.
+- `src/pages/_internal/demos/*` contains internal concept references only and is not published as a public route. The public site does not present fictional client projects as portfolio work.
 
 ## Placeholders to replace before launch
 - Founder photo: `public/img/hameed.webp` (square, at least 800px). `src/components/Founder.astro` shows a placeholder until it exists.
@@ -109,7 +113,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 
 **Live:** https://verishipped.pages.dev · Cloudflare account: *Hu.habib.ullah.33@gmail.com's Account* (deploy with `CLOUDFLARE_ACCOUNT_ID=cf364cc8e68270621613e16a4c17cc0f`).
 
-**Art direction:** ink + safety-orange technical manifest, Geist-only giant type, raw WebGL contour shader (paused offscreen, single frame for reduced-motion), 12-col grid, mono labels, square buttons. AI stock images retired — every image is a real screenshot of the working portal, admin, booking page or concept demos.
+**Art direction:** ink + safety-orange technical manifest, Geist-only giant type, raw WebGL contour shader (paused offscreen, single frame for reduced-motion), 12-col grid, mono labels, square buttons. AI stock images retired — the public site uses product-interface details and abstract editorial visuals; fictional demo-project pages are not published.
 
 **Features (all on the free tier):**
 | Area | Route | Notes |
@@ -117,7 +121,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 | AI assistant | widget, `/api/chat` | Workers AI llama-3.1-8b, streamed, transcripts in admin |
 | Hero brief → quote | `/` → `/quote?d=` | B12-style "describe what you need" prompt box |
 | USD/PKR toggle | header | indicative Rs 280/USD; auto-PKR for Asia/Karachi timezone |
-| Booking | `/book` | 30-min slots, weekdays 9–4 PT, UNIQUE slot in D1 |
+| Booking | `/book` | Availability-driven slots, configured timezone/duration, unique D1 reservation and private voice-room link |
 | Client portal | `/portal` | magic link (30 min, single use, hashed), proposals accept/decline, project progress, milestones, files, messages, invoices |
 | Payments | `/api/invoices/:id/pay` | Stripe Checkout when `STRIPE_SECRET_KEY` set; otherwise an honest "not configured" message (no fake payments). Webhook `/api/stripe/webhook` verifies the signature |
 | Admin CRM | `/admin` | pipeline kanban (drag), quotes → proposal, projects, invoices, bookings, chats, blog CMS, subscribers CSV, analytics, setup/dev links |
@@ -138,9 +142,9 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 ## v5: full overhaul (Oct 2026)
 - **Design:** calm light theme by default plus a refined dark theme (system-aware, persisted). Geist type, a two-tone headline, a real product frame under the hero, and a "built on" stack row instead of fake logos.
 - **Reality:** concept work is labelled, plus a founder section, privacy and terms (`/legal` redirects with a 301 to `/terms`), a contact page and downloadable sample audit/spec/handover documents (`/process#documents`).
-- **Pages:** `/work/[slug]` case studies, `/contact`, `/privacy`, `/terms`, branded `404` and `500`, blog search (`/` shortcut), and skeleton, empty and error states on the portal, blog, booking and quote pages.
+- **Pages:** `/contact`, `/privacy`, `/terms`, `/meet`, `/book`, branded `404` and `500`, blog search, and skeleton, empty and error states on the portal, blog, booking and quote pages.
 - **Chat** (`src/scripts/chat.ts`, `src/styles/chat.css`, `functions/api/chat.js`): lazy-loaded on click or hover, or with Ctrl/Cmd+K. Streaming markdown, package/booking/lead/estimate cards from `[[card:…]]` markers, follow-ups from `[[s:…]]`, client-side fallbacks when the model forgets markers, `localStorage` persistence (`vs_chat_v5`), retry, Esc, a focus trap and a full-screen sheet on mobile.
-- **Emails:** `emailHtml()` in `functions/_lib/util.js` builds a branded HTML+text template. Quotes send a client confirmation with a "Book a call" button. Nothing sends until `RESEND_API_KEY` and `NOTIFY_FROM` are set.
+- **Emails:** `emailHtml()` in `functions/_lib/util.js` builds a branded HTML+text template. Quotes send a client confirmation with the next-step links. Nothing sends until `RESEND_API_KEY` and `NOTIFY_FROM` are set.
 - **Consent:** the cookie banner stores `consent=yes|no`. `/api/track` only fires after "Accept".
 - **Performance** (live, Lighthouse 12, mobile): 100/100/100/100 on home, pricing, services and blog. Home LCP median 1.2 s, CLS 0, about 3.5 KB of JS on first load. Reports are in `screenshots/v5/lighthouse/`.
 - **Tests:** `python3 /workspace/e2e5.py` covers 22 checks on live, including UI quote and contact forms, the admin CRM, portal, booking, blog CMS and search, and chat cards and persistence. Wipe the test data afterwards with `wrangler d1 execute verishipped-db --remote --file wipe.sql`.
@@ -151,6 +155,7 @@ Pages Functions in `functions/`, bindings declared in `wrangler.toml`:
 |---|---|
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Real invoice payments (today the portal shows an honest "not configured" message) |
 | `RESEND_API_KEY`, `NOTIFY_FROM`, `NOTIFY_TO` + a verified domain | Notification and confirmation emails, and magic-link emails (shown in admin until then) |
+| `OPENAI_API_KEY` | Alex realtime voice and private scheduled meeting rooms |
 | R2 bucket bound as `FILES` | Larger file uploads |
 | Custom domain (and `SITE_URL`) | Credibility, canonical URLs, email sending domain |
 | Turnstile site + secret keys | Bot protection on forms |
@@ -198,10 +203,10 @@ The backend is in `functions/_lib/admin6.js` and the schema in `migrations/0003_
 - Portal: timeline, deliverable approvals, two-way files, quotes, invoices, threaded messages, notifications, reviews → testimonials (consent + admin approval).
 - Migration: `migrations/0005_v8.sql`. Tests: `/workspace/e2e8.py` (27 checks).
 
-## v9: project-first, text-only
+## v9: project-first experience
 - No people: team, founder, careers, photo credits, avatars and the dedicated-team service removed. Imagery is generated project renders in `public/img/v9/` (`/workspace/mock9/gen.py`).
-- Portfolio: `src/components/Showcase.astro` (filters by category, live demo, industry), 9 cases in `src/data/site.ts` (3 live demos, 6 concept designs labelled honestly). Case pages show problem, stack, architecture, screens, scope and outcome.
-- Text-only: no phone, WhatsApp or booking. `/book`, `/careers`, `/credits` 301; `/api/slots` and `/api/book` return 410. Chat (`data-ask`) and `/start` are the primary CTAs.
+- Portfolio: the former public showcase is removed. Fictional concept pages are retained under `src/pages/_internal/demos/` for internal reference and are not published. The public site does not present sample clients as portfolio work.
+- Voice and booking: `/meet` provides instant realtime voice, while `/book` reads Admin Studio availability and creates a private scheduled meeting room. `/api/slots` and `/api/book` are active and require `OPENAI_API_KEY` before confirming a booking.
 - Tests: `/workspace/e2e9.py` (34 checks). Screenshots: `screenshots/v9/`.
 
 ## v10 — design leap
@@ -211,26 +216,15 @@ Editorial art direction: paper, ink and one cobalt signal, with an Instrument Se
 The v9 visual design is restored unchanged (the v10 source is kept in /tmp/src-v10). The new UX layer lives in `src/styles/v11.css` and `src/scripts/ux11.ts`, with small edits to Base, Showcase, the case, service and start pages, and chat.ts. Changes: active nav states, breadcrumbs, case prev/next and quick-jump with scroll-spy, sticky contextual CTAs, portfolio search with URL state and an empty state, brief wizard autosave, inline validation and clickable steps, a chat typing state, a kept draft and swipe-to-minimise, a mobile thumb bar with tap targets of at least 44px, and a navigation progress bar. Live E2E 45/45 passed.
 
 
-## Virtual employee (Alex)
+## Alex concierge and live voice
+- Public text concierge: `src/scripts/chat.ts` + `functions/api/chat.js`. Alex can guide visitors through services, pricing and the client portal; carry visitor-approved conversation context into `/start`; open the portal; and direct visitors to the instant voice room or scheduled booking page.
+- Instant voice: `/meet` uses browser WebRTC and `POST /api/realtime/session`. Apply `migrations/0011_meeting_join_tokens.sql` to the production D1 database (`verishipped-db`) and demo D1 database (`verishipped-demo`), then configure `OPENAI_API_KEY` as a Cloudflare Pages secret. Use Node.js 22.19 or newer for local install/build. The standard key remains server-side; the server creates the Realtime call and returns only the SDP answer.
+- Realtime tool actions are restricted to five allowlisted navigation actions: open the project brief, client portal overview/section, services, or scheduled booking page. Each action requires a visible confirmation in the meeting UI. The brief is not submitted automatically.
+- Scheduled discovery: `/book` reads live availability from Admin Studio, reserves a unique slot in D1, stores only a SHA-256 hash of the private room token, and emails a unique `/meet?token=...` join link. The room is joinable from 15 minutes before until 15 minutes after the configured meeting duration; cancelled or completed bookings cannot join.
+- Live voice uses the Realtime API model `gpt-realtime-2.1` and voice `marin`. A real API key and a browser with microphone support are required. The browser does not store the transcript; it is rendered in the current page only.
+- Verify voice manually after adding the secret: check microphone permission, two-way audio, interruption, mute, end-session cleanup, tool confirmation, and failed-connection recovery.
 
-The public `/meet` route provides a browser-based, text-first conversation with Alex, Valetrace's virtual studio representative. Visitors must explicitly consent before a transcript is stored. Browser speech recognition can fill the message composer where supported; browser speech synthesis can read replies aloud. Text chat remains available in every browser. This is not a human call or meeting.
-
-### Database migration
-
-Apply the additive D1 migration before enabling the feature:
-
-```bash
-npx wrangler d1 migrations apply verishipped-db --remote
-```
-
-The migration is `0011_ai_employee.sql`. It creates `ai_meetings` and `ai_meeting_messages`; it does not alter existing project, invoice or authentication tables.
-
-### AI provider configuration
-
-Set one or more server-side Cloudflare secrets: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`. Alex tries Anthropic, then OpenAI, then Gemini, then the existing Cloudflare Workers AI binding. Optional model overrides are `ANTHROPIC_MEET_MODEL`, `OPENAI_MEET_MODEL`, and `GEMINI_MEET_MODEL`. Do not place provider keys in browser code or commit them to `.env` files. Without a provider, the page and text fallback remain available, but responses are limited.
-
-### Admin review
-
-Open Admin Studio → Clients → AI meetings. The view lists conversations, provider, contact details, linked CRM lead and status. Open a transcript to review the complete text. A lead is created or updated when the visitor supplies contact details and completes a relevant enquiry.
-
-Transcripts are removed after 12 months when the meeting service is next used. Voice recognition is handled by the visitor's browser speech service; Valetrace stores only the resulting text transcript after consent.
+## Public-site design update
+- The homepage hero now presents the delivery method rather than a fictional named client project.
+- The public navigation and footer no longer promote a sample-project gallery. Concept demo sources are retained under `_internal` for internal reference and are not published as public routes.
+- Added reduced-motion-aware micro-interactions and an editorial delivery-system visual.

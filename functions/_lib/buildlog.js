@@ -147,6 +147,29 @@ export async function listBuildLog(env, projectId, after = 0) {
   return rows;
 }
 
+const buildLogMissing = (e) => /no such (column|table)|has no column|no column named/i.test(String(e?.message || e));
+
+export async function listClientBuildLog(env, projectId) {
+  const out = [];
+  let after = 0;
+  for (let page = 0; page < 8; page++) {
+    let batch = [];
+    try {
+      batch = (await env.DB.prepare(`SELECT id, summary, ci_status, human_reviewed, created_at, url, visible, COALESCE(internal,0) AS internal, source
+        FROM build_log WHERE project_id=? AND id>? ORDER BY id ASC LIMIT 50`).bind(projectId, after).all()).results || [];
+    } catch (e) {
+      if (!buildLogMissing(e)) throw e;
+      try { batch = await listBuildLog(env, projectId, after); }
+      catch (err) { if (buildLogMissing(err)) return out; throw err; }
+    }
+    if (!batch.length) break;
+    out.push(...batch);
+    after = batch[batch.length - 1].id;
+    if (batch.length < 50) break;
+  }
+  return out;
+}
+
 async function insertCheck(env, projectId, name, status, sha, url) {
   const kind = checkKindFromName(name);
   await env.DB.prepare('INSERT INTO check_results (project_id, kind, name, status, url, commit_sha, source) VALUES (?,?,?,?,?,?,?)').bind(projectId, kind, clip(name, 160), status, url || null, sha || null, 'github').run();

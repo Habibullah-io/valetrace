@@ -6,7 +6,7 @@ import CTA from '../components/CTA.astro';
 import { docs } from '../data/site';
 const posts = Object.values(import.meta.glob('./blog/*.md', { eager: true })) as any[];
 posts.sort((a, b) => +new Date(b.frontmatter.date) - +new Date(a.frontmatter.date));
-const guides = [['Fixed price vs hourly', '/blog/fixed-price-vs-hourly', 'How to choose a pricing model for your build.'], ['What a website costs in 2026', '/blog/website-cost-2026', 'Ranges, drivers and red flags.'], ['Launch checklist', '/blog/launch-checklist', 'What to check before you go live.']];
+const guides = [['Fixed price vs hourly', '/blog/fixed-price-vs-hourly', 'How to choose a pricing model for your build.'], ['What a website costs in 2026', '/blog/website-cost-2026', 'Ranges, drivers and red flags.'], ['Launch checklist', '/blog/launch-checklist', 'What to check before you go live.'], ['Fixed-scope custom software', '/blog/fixed-scope-custom-software', 'What a written spec includes before a custom build.'], ['Care after launch', '/blog/care-after-launch', 'What an optional care plan covers, and what it does not.']];
 ---
 <Base title="Resources" description="Blog posts, buying guides and sample deliverables from Valetrace.">
   <PageHead eyebrow="Resources" title="Insights, guides and samples." lead="See exactly what you receive before you hire us: sample reports, specs and checklists, plus practical writing on buying software." />

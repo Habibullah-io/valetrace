@@ -1,24 +1,23 @@
 // Valetrace assistant v5 — lazy-loaded. Markdown, streaming, rich cards, persistence, a11y.
 import '../styles/chat.css';
-import { estimateAddons, packages, pkg, rates } from '../data/site';
+import { estimateAddons, packages, pkg } from '../data/site';
 type Msg = { role: 'user' | 'assistant'; content: string; t: number; err?: boolean };
 const KEY = 'vs_chat_v5', esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
 const st: { session: string; msgs: Msg[] } = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '') } catch { return { session: crypto.randomUUID(), msgs: [] } } })();
 const save = () => localStorage.setItem(KEY, JSON.stringify({ session: st.session, msgs: st.msgs.slice(-40) }));
-const RATE = rates.pkrPerUsd, cur = () => 'USD';
-const money = (n: number) => (cur() === 'PKR' ? 'Rs ' + (Math.round((n * RATE) / 1000) * 1000).toLocaleString('en-PK') : '$' + n.toLocaleString('en-US'));
+const money = (n: number) => '$' + n.toLocaleString('en-US');
 const range = (a: number, b: number) => `${money(a)} – ${money(b)}`;
 const tm = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const I = { x: '<path d="M6 6l12 12M18 6L6 18"/>', exp: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>', send: '<path d="M5 12h13M13 6l6 6-6 6"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', new: '<path d="M12 5v14M5 12h14"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="1.5"/>', retry: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>' };
 const ic = (p: string, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const STARTERS = [['What does an MVP cost?', 'What would an MVP for my startup cost?'], ['My app is half-built', 'A previous developer left my app half-built. What are my options?'], ['See your projects', 'Show me projects similar to mine.'], ['Estimate my project', 'Can you estimate my project?']];
+const STARTERS = [['Shape my idea', 'I have an idea but need help defining the scope.'], ['Explore services', 'Help me choose the right type of software for my business.'], ['Understand pricing', 'How do pricing and project milestones work?'], ['I am an existing client', 'Help me find my way around the client portal.']];
 
 // ---------- markdown (safe subset) ----------
 function inline(s: string) {
   return esc(s).replace(/`([^`]+)`/g, (_m, a) => '<code>' + a + '</code>').replace(/\*\*([^*]+)\*\*/g, (_m, a) => '<strong>' + a + '</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g, (_m, a, b) => a + '<em>' + b + '</em>')
     .replace(/\[([^\]]+)\]\(((?:\/|https?:\/\/|mailto:)[^)\s]+)\)/g, (_m, t, u) => `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
-    .replace(/(^|\s)(\/(?:services\/[\w-]+|pricing(?:#\w+)?|quote|book|process|work|about|guarantee|contact|portal))(?=[\s.,;!?)]|$)/g, (_m, a, b) => a + '<a href="' + b + '">' + b + '</a>');
+    .replace(/(^|\s)(\/(?:services\/[\w-]+|pricing(?:#\w+)?|quote|book|meet|process|work|about|guarantee|contact|portal))(?=[\s.,;!?)]|$)/g, (_m, a, b) => a + '<a href="' + b + '">' + b + '</a>');
 }
 function md(src: string) {
   const out: string[] = []; let list: string | null = null;
@@ -33,7 +32,7 @@ function md(src: string) {
   }
   close(); return out.join('');
 }
-// markers: [[card:package:slug]] [[card:book]] [[card:lead]] [[card:estimate]] [[s:Follow-up]]
+// markers: [[card:package:slug]] [[card:brief]] [[card:meeting]] [[card:portal]] [[card:lead]] [[card:estimate]] [[s:Follow-up]]
 function parse(text: string, final = false) {
   const cards: string[][] = [], sugg: string[] = [];
   let body = text.replace(/\[\[\s*card\s*:\s*([\w-]+)(?:\s*:\s*([\w-]+))?\s*\]\]/gi, (_m, k, a) => { cards.push([k.toLowerCase(), (a || '').toLowerCase()]); return ''; })
@@ -42,8 +41,8 @@ function parse(text: string, final = false) {
   if (final) { // deterministic fallbacks: small models forget markers
     if (!cards.some(c => c[0] === 'package')) { const hit = packages.find(p => body.includes(p.name)); if (hit && cards.length < 2) cards.push(['package', hit.slug]); }
     const lastU = [...st.msgs].reverse().find((m) => m.role === 'user')?.content || '';
-    if (!cards.some(c => c[0] === 'brief') && /\b(call|calls|meeting|phone|zoom|video chat|talk to)\b/i.test(body + ' ' + lastU)) { cards.unshift(['brief', '']); cards.length = Math.min(cards.length, 2); }
-    if (!sugg.length) sugg.push('What does a typical project cost?', 'How do payments work?', 'Show me similar projects');
+    if (!cards.some(c => ['brief','meeting'].includes(c[0])) && /\b(call|calls|meeting|phone|zoom|video chat|talk to)\b/i.test(body + ' ' + lastU)) { cards.unshift(['meeting', '']); cards.length = Math.min(cards.length, 2); }
+    if (!sugg.length) sugg.push('Help me define my project scope', 'How do milestones and payments work?');
   }
   return { body, cards: cards.slice(0, 2), sugg: [...new Set(sugg)].slice(0, 3) };
 }
@@ -53,7 +52,7 @@ const root = document.createElement('div'); root.id = 'vsChat'; root.className =
 root.innerHTML = `
 <div class="vc-head">
   <div class="vc-av">${LOGO}</div>
-  <div class="vc-ttl"><div class="vc-name">Quick question</div><div class="vc-sub"><span class="vc-dot"></span>Assistant · Text-only · written replies within 1 business day</div></div>
+  <div class="vc-ttl"><div class="vc-name">Alex</div><div class="vc-sub"><span class="vc-dot"></span>Virtual employee · client meetings</div></div>
   <button class="vc-ib" data-a="new" title="New conversation" aria-label="Start a new conversation">${ic(I.new)}</button>
   <button class="vc-ib vc-hide-m" data-a="exp" title="Expand" aria-label="Expand Quick question">${ic(I.exp)}</button>
   <button class="vc-ib" data-a="close" title="Minimise (Esc) — your conversation is kept" aria-label="Minimise Quick question">${ic(I.x)}</button>
@@ -82,8 +81,8 @@ form.addEventListener('submit', () => sessionStorage.removeItem('vs_chat_draft')
 function welcome() {
   log.innerHTML = `<div class="vc-wel">
     <div class="vc-av vc-av-l">${LOGO}</div>
-    <h2>Hi, I'm the Valetrace assistant.</h2>
-    <p>I can explain our packages, estimate a project, show you similar projects, or start your brief. Everything happens here in writing.</p>
+    <h2>Hi, I’m Alex.</h2>
+    <p>I can help you work out what to build, understand the process, find your way around the client portal, and turn an early idea into a clear project brief.</p>
     <div class="vc-starters">${STARTERS.map(([l, q]) => `<button type="button" class="vc-st" data-q="${esc(q)}"><span>${esc(l)}</span>${ic(I.send, 14)}</button>`).join('')}</div>
     <div class="vc-trust"><span>Fixed prices</span><span>You own the code</span><span>Bug-fix warranty</span></div>
   </div>`;
@@ -114,13 +113,43 @@ function card(kind: string, arg: string): HTMLElement {
       <ul class="vc-inc">${p.includes.slice(0, 4).map((x) => `<li>${ic(I.ok, 13)}${esc(x)}</li>`).join('')}</ul>
       <div class="vc-acts"><a class="vc-btn" href="/start?package=${p.slug}">Start a project</a><a class="vc-btn vc-gh" href="/services/${p.slug}">Details</a></div>`;
   } else if (kind === 'book' || kind === 'brief') briefCard(c);
+  else if (kind === 'slots') slotsCard(c);
+  else if (kind === 'meeting') meetingCard(c);
+  else if (kind === 'portal') portalCard(c);
   else if (kind === 'lead') leadCard(c);
   else estCard(c);
   return c;
 }
-function briefCard(c: HTMLElement) {
-  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Text-only, by design</span></div><div class="vc-cn">Start with a written brief</div><p class="vc-cd">We don't do calls. Send a project brief and get a written scope and estimate within 1 business day, or keep asking here.</p><div class="vc-acts"><a class="vc-btn" href="/start">Start a project brief</a><a class="vc-btn vc-gh" href="/work">See projects</a></div>`;
+function alexQuery() {
+  const context = st.msgs.filter((m) => m.role === 'user').map((m) => m.content.trim()).filter(Boolean).slice(-8).join('\n');
+  const summary = context ? `Context from my conversation with Alex:\n${context}`.slice(0, 1500) : '';
+  try { if (summary) sessionStorage.setItem('vs_alex_ctx', summary); } catch { /* private mode */ }
+  return summary ? `?d=${encodeURIComponent(summary)}` : '';
 }
+function briefCard(c: HTMLElement) {
+  const q = alexQuery();
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Guided next step</span></div><div class="vc-cn">Turn the idea into a brief</div><p class="vc-cd">I can carry the points you have already shared into the project brief, the quote form, or a booking. You can review and edit everything before sending.</p><div class="vc-acts"><a class="vc-btn" href="/start${q}">Continue with my brief</a><a class="vc-btn vc-gh" href="/quote${q}">Open quote</a><a class="vc-btn vc-gh" href="/book${q}">See times</a></div>`;
+}
+function slotsCard(c: HTMLElement) {
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Live availability</span></div><div class="vc-cn">Open times</div><p class="vc-cd vc-slot-status">Checking the studio calendar…</p><div class="vc-acts"></div>`;
+  const status = c.querySelector('.vc-slot-status') as HTMLElement;
+  const acts = c.querySelector('.vc-acts') as HTMLElement;
+  fetch('/api/slots', { cache: 'no-store' }).then((r) => r.json()).then((data) => {
+    const slots = Array.isArray(data.slots) ? data.slots : [];
+    if (!data.ok) throw new Error(data.error || 'Could not load times');
+    if (!slots.length) { status.textContent = 'No open times right now. You can still send a brief, and the studio will suggest a time in writing.'; acts.innerHTML = `<a class="vc-btn" href="/start${alexQuery()}">Continue with my brief</a>`; return; }
+    status.textContent = `${slots.length} open ${slots.length === 1 ? 'time' : 'times'} in ${data.tz || 'the studio timezone'}. Nothing is held until you confirm.`;
+    const q = alexQuery();
+    acts.innerHTML = slots.slice(0, 4).map((slot: string) => `<a class="vc-btn vc-gh" href="/book${q ? q + '&' : '?'}slot=${encodeURIComponent(slot)}">${esc(new Date(slot).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</a>`).join('') + `<a class="vc-btn" href="/book${q}">Choose a time</a>`;
+  }).catch(() => { status.textContent = 'The calendar did not load. You can open the booking page and try again.'; acts.innerHTML = `<a class="vc-btn" href="/book${alexQuery()}">Open booking</a>`; });
+}
+function meetingCard(c: HTMLElement) {
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Discovery</span></div><div class="vc-cn">Choose how to talk</div><p class="vc-cd">Start an instant live voice conversation with Alex, or request a scheduled discovery meeting. Choose an available time and receive a unique private voice-room link.</p><div class="vc-acts"><a class="vc-btn" href="/meet">Talk to Alex now</a><a class="vc-btn vc-gh" href="/book">Book a meeting</a></div>`;
+}
+function portalCard(c: HTMLElement) {
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Existing clients</span></div><div class="vc-cn">Your project workspace</div><p class="vc-cd">Sign in to access the areas enabled for your project: progress, milestones, files, messages, approvals and invoices. Alex can guide you to the right section, but cannot see or change private records without your account permissions.</p><div class="vc-acts"><a class="vc-btn" href="/portal">Open client portal</a><a class="vc-btn vc-gh" href="/contact">Get account help</a></div>`;
+}
+
 function leadCard(c: HTMLElement) {
   c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Get a written reply</span><span class="vc-tag">1 business day</span></div>
     <form class="vc-mini"><input name="name" required placeholder="Your name" autocomplete="name" aria-label="Your name"><input name="email" type="email" required placeholder="Email" autocomplete="email" aria-label="Email"><textarea name="note" rows="2" placeholder="Anything else? (optional)" aria-label="Notes"></textarea><button class="vc-btn">Send message</button><p class="vc-tz">We'll only use this to reply. No newsletter unless you ask.</p></form>`;
@@ -152,6 +181,14 @@ function estCard(c: HTMLElement) {
   c.addEventListener('change', calc); calc();
 }
 document.addEventListener('vs:cur', () => root.querySelectorAll<HTMLElement>('.vc-price[data-min]').forEach((e) => (e.textContent = range(+e.dataset.min!, +e.dataset.max!))));
+addEventListener('pagehide', () => {
+  const blob = st.msgs.map((m) => m.content).join('\n');
+  const email = (blob.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0];
+  if (!email || sessionStorage.getItem('vs_followup') === email) return;
+  sessionStorage.setItem('vs_followup', email);
+  const topic = st.msgs.filter((m) => m.role === 'user').at(-1)?.content.slice(0, 160) || 'a project';
+  navigator.sendBeacon?.('/api/chat/leave', new Blob([JSON.stringify({ email, topic, session: st.session, path: location.pathname })], { type: 'application/json' }));
+});
 
 // ---------- attachments ----------
 let pend: { token: string; name: string }[] = [], sendAtt: string[] = [];

@@ -10,12 +10,17 @@ import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilest
 import { clientApproveBlueprint } from '../_lib/blueprint.js';
 import { adminVT, portalVT, publicVT } from '../_lib/valetrace.js';
 import { milestonesFor, packageKey, LEAD_STAGES } from '../_lib/workflow.js';
-import { publicEmployee, adminEmployee } from '../_lib/employee.js';
+import { describeHealth, migrateLargeFiles, openaiSelfTest, resendSelfTest, storeAttachment, stripeSelfTest, xaiSelfTest, R2_FILE_MAX } from '../_lib/golive.js';
+import { anonymizeExcerpt, runDigests } from '../_lib/phase4.js';
+import { endHandoverSession, handoverPayload, noteHandoverQuestion, recordHandoverAction, saveFeatureMap, startHandoverSession } from '../_lib/handover.js';
+import { followupAllowed, followupEmail } from '../_lib/alex4.js';
+import { adminMeet, publicMeet } from '../_lib/meetings.js';
+import { voiceReady } from '../_lib/ai/providers.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
-const MAX_FILE = 1.5 * 1024 * 1024; // D1 fallback cap; R2 (FILES binding) allows 25MB
+const MAX_FILE = 1.5 * 1024 * 1024; // D1 fallback cap; R2 (FILES binding) allows 32MB
 const STAGES = LEAD_STAGES;
 
 async function upsertUser(env, email, name = '', company = '') {
@@ -29,29 +34,29 @@ async function hmac(secret, msg) {
 async function ownsProject(env, uid, pid) { return projectVisible(env, uid, pid); }
 async function saveFile(env, pid, f, by, milestoneId = 0) {
   if (!f || typeof f === 'string') throw new Error('No file');
-  const lim = env.FILES ? 25 * 1024 * 1024 : MAX_FILE; if (f.size > lim) throw new Error(`File too large (max ${Math.round(lim / 1048576 * 10) / 10}MB)`);
+  const lim = env.FILES ? R2_FILE_MAX : MAX_FILE; if (f.size > lim) throw new Error(`File too large (max ${Math.round(lim / 1048576 * 10) / 10}MB)`);
   const name = clip(f.name, 120).replace(/[^\w.\- ]/g, '_'), buf = await f.arrayBuffer(), mid = milestoneId > 0 ? milestoneId : null;
-  const put = async (store) => {
+  const stored = await storeAttachment(env, { key: `p${pid}/${rand(8)}-${name}`, bytes: buf, type: f.type, size: f.size });
+  if (stored.error) throw new Error(stored.error);
+  const put = async (store, data) => {
     if (!mid) return false;
     try {
       if (store.startsWith('r2:')) await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,uploaded_by,milestone_id) VALUES (?,?,?,?,?,?,?)').bind(pid, name, f.size, f.type, store, by, mid).run();
-      else await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,data,uploaded_by,milestone_id) VALUES (?,?,?,?,?,?,?,?)').bind(pid, name, f.size, f.type, store, buf, by, mid).run();
+      else await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,data,uploaded_by,milestone_id) VALUES (?,?,?,?,?,?,?,?)').bind(pid, name, f.size, f.type, store, data, by, mid).run();
       return true;
     } catch (e) { if (!/no such column/i.test(String(e && e.message || e))) throw e; return false; }
   };
-  if (env.FILES) {
-    const key = `p${pid}/${rand(8)}-${name}`;
-    await env.FILES.put(key, buf, { httpMetadata: { contentType: f.type } });
-    if (await put('r2:' + key)) return;
-    await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,uploaded_by) VALUES (?,?,?,?,?,?)').bind(pid, name, f.size, f.type, 'r2:' + key, by).run();
+  if (stored.store.startsWith('r2:')) {
+    if (await put(stored.store)) return;
+    await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,uploaded_by) VALUES (?,?,?,?,?,?)').bind(pid, name, f.size, f.type, stored.store, by).run();
   } else {
-    if (await put('d1')) return;
-    await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,data,uploaded_by) VALUES (?,?,?,?,?,?,?)').bind(pid, name, f.size, f.type, 'd1', buf, by).run();
+    if (await put('d1', stored.data)) return;
+    await env.DB.prepare('INSERT INTO files (project_id,name,size,type,store,data,uploaded_by) VALUES (?,?,?,?,?,?,?)').bind(pid, name, f.size, f.type, 'd1', stored.data, by).run();
   }
 }
 async function sendFile(env, id) {
   const f = await env.DB.prepare('SELECT * FROM files WHERE id=?').bind(id).first(); if (!f) return bad('Not found', 404);
-  let data = f.data; if (f.store?.startsWith('r2:')) { const o = await env.FILES?.get(f.store.slice(3)); if (!o) return bad('Missing', 404); data = o.body; }
+  let data = f.data; if (f.store?.startsWith('r2:')) { let o = null; try { o = await env.FILES?.get(f.store.slice(3)); } catch { o = null; } if (!o) return bad(f.data ? 'Stored copy is unavailable' : 'File storage is briefly unavailable', 404); data = o.body; }
   else data = new Uint8Array(data);
   return new Response(data, { headers: { 'content-type': f.type || 'application/octet-stream', 'content-disposition': `attachment; filename="${f.name}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
 }
@@ -80,10 +85,10 @@ async function handle(ctx) {
   const waitUntil = typeof ctx.waitUntil === 'function' ? ctx.waitUntil.bind(ctx) : (p) => p;
   const url = new URL(req.url), m = req.method, seg = [].concat(params.path || []), p = seg.join('/'), ip = ipOf(req), origin = url.origin;
   try {
-    const employeeRoute = await publicEmployee(p, m, req, env); if (employeeRoute) return employeeRoute;
     // ---------- public ----------
     { const rvt = await publicVT(p, seg, m, req, env, ip, body, origin, waitUntil); if (rvt) return rvt; }
     { const r15 = await public15(p, seg, m, req, env, ip, body); if (r15) return r15; }
+    { const rMeet = await publicMeet(p, m, req, env, ip, body); if (rMeet) return rMeet; }
     { const r8 = await public8(p, m, req, env, ip, body); if (r8) return r8; }
     if (p === 'auth/request' && m === 'POST') {
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
@@ -130,7 +135,8 @@ async function handle(ctx) {
       }
       const vn = cleanName(s.name);
       const data = await portal8(env, s.user_id, await portalData(env, s.user_id));
-      try { await portalVT(env, s.user_id, data); } catch { data.vt = { blueprints: [], draftPending: false, buildLog: {}, checks: {}, qa: {}, qaItems: {}, mobile: {}, readiness: {}, changeRequests: {}, referrals: [], github: {}, refCode: null }; }
+      try { await portalVT(env, s.user_id, data); } catch { data.vt = { blueprints: [], draftPending: false, buildLog: {}, checks: {}, qa: {}, qaItems: {}, mobile: {}, readiness: {}, changeRequests: {}, approvalComments: {}, referrals: [], github: {}, refCode: null, loadError: true }; }
+      waitUntil(runDigests(env, { userId: s.user_id }).catch(() => {}));
       return json({ ok: true, care: await careForUser(env, s.user_id), user: { email: s.email, name: vn || '', rawName: s.name || '', company: s.company, needName: !vn }, csrf: s.csrf, payments: !!env.STRIPE_SECRET_KEY, ...data, ...(await portalExtras(env, s.user_id)) }, 200, { 'cache-control': 'no-store' });
     }
     if (p === 'me/prefs' && m === 'POST') {
@@ -163,6 +169,37 @@ async function handle(ctx) {
       const b = clip((await body(req)).body, 4000).trim(); if (!b) return bad('Empty message');
       await env.DB.prepare('INSERT INTO messages (project_id,author,body) VALUES (?,?,?)').bind(pid, s.name || s.email, b).run();
       await notify(env, 'New client message', `${s.email} on project ${pid}:\n\n${b}`); return json({ ok: true });
+    }
+    if (seg[0] === 'projects' && seg[2] === 'handover') {
+      const writing = m === 'POST';
+      const s = await session(req, env, writing); if (!s) return bad('Unauthorized', 401);
+      const pid = int(seg[1]); if (!(await ownsProject(env, s.user_id, pid))) return bad('Not found', 404);
+      if (!writing && seg.length === 3) {
+        const r = await handoverPayload(env, pid);
+        return r.error ? bad(r.error, r.status) : json({ ...r, csrf: s.csrf });
+      }
+      if (writing && seg.length === 3) {
+        if (!(await rateLimit(env, `ho:${s.user_id}`, 20, 3600))) return bad('Slow down', 429);
+        const r = await startHandoverSession(env, pid, s.email || s.name || 'client');
+        return r.error ? bad(r.error, r.status) : json(r);
+      }
+      if (writing && seg[3] === 'action') {
+        if (!(await rateLimit(env, `hoa:${s.user_id}`, 240, 3600))) return bad('Slow down', 429);
+        const d = await body(req);
+        const r = await recordHandoverAction(env, { projectId: pid, sessionId: int(d.session_id), action: { name: d.name, path: d.path, selector_or_label: d.selector_or_label, id: d.id }, actor: s.email || 'alex' });
+        return r.error ? bad(r.error, r.status || 403) : json(r);
+      }
+      if (writing && seg[3] === 'question') {
+        if (!(await rateLimit(env, `hoq:${s.user_id}`, 20, 3600))) return bad('Slow down', 429);
+        const r = await noteHandoverQuestion(env, { projectId: pid, userId: s.user_id, question: (await body(req)).question });
+        return r.error ? bad(r.error, r.status) : json(r);
+      }
+      if (writing && seg[3] === 'end') {
+        if (!(await rateLimit(env, `hoe:${s.user_id}`, 20, 3600))) return bad('Slow down', 429);
+        const d = await body(req, 60000);
+        const r = await endHandoverSession(env, { projectId: pid, sessionId: int(d.session_id), userId: s.user_id, questions: d.questions || [], transcript: d.transcript || [], actor: s.email || 'client' });
+        return r.error ? bad(r.error, r.status) : json(r);
+      }
     }
     if (seg[0] === 'projects' && seg[2] === 'files' && m === 'POST') {
       const s = await session(req, env, true); if (!s) return bad('Unauthorized', 401);
@@ -239,7 +276,12 @@ async function handle(ctx) {
       const d = await body(req, 2000); if (!(await rateLimit(env, `tr:${ip}`, 120, 3600))) return json({ ok: true });
       const ref = (() => { try { return new URL(d.ref).hostname; } catch { return ''; } })();
       const k = String(d.kind || 'view'); const kind = k === 'view' ? 'view' : /^conv:[a-z]{2,12}$/.test(k) ? k : 'view'; const u = d.utm || {};
-      await env.DB.prepare('INSERT INTO events (day,path,ref,kind,sid,utm_source,utm_medium,utm_campaign) VALUES (?,?,?,?,?,?,?,?)').bind(new Date().toISOString().slice(0, 10), clip(d.path, 200), ref === url.hostname ? '' : ref, kind, clip(d.sid, 40) || null, clip(u.source, 60) || null, clip(u.medium, 60) || null, clip(u.campaign, 80) || null).run();
+      const variant = clip(d.variant, 40) || null;
+      try {
+        await env.DB.prepare('INSERT INTO events (day,path,ref,kind,sid,utm_source,utm_medium,utm_campaign,variant) VALUES (?,?,?,?,?,?,?,?,?)').bind(new Date().toISOString().slice(0, 10), clip(d.path, 200), ref === url.hostname ? '' : ref, kind, clip(d.sid, 40) || null, clip(u.source, 60) || null, clip(u.medium, 60) || null, clip(u.campaign, 80) || null, variant).run();
+      } catch {
+        await env.DB.prepare('INSERT INTO events (day,path,ref,kind,sid,utm_source,utm_medium,utm_campaign) VALUES (?,?,?,?,?,?,?,?)').bind(new Date().toISOString().slice(0, 10), clip(d.path, 200), ref === url.hostname ? '' : ref, kind, clip(d.sid, 40) || null, clip(u.source, 60) || null, clip(u.medium, 60) || null, clip(u.campaign, 80) || null).run();
+      }
       return json({ ok: true });
     }
     if (p === 'presale' && m === 'POST') {
@@ -250,6 +292,37 @@ async function handle(ctx) {
       const r = await handleDeployHook(env, await body(req), req.headers.get('x-deploy-token') || '');
       return r.error ? bad(r.error, r.status) : json(r);
     }
+    if (p === 'proof' && m === 'GET') {
+      let rows = [];
+      try { rows = (await env.DB.prepare("SELECT summary, ci_status, visible, human_reviewed, internal FROM build_log WHERE visible=1 AND human_reviewed=1 AND COALESCE(internal,0)=0 AND summary!='' ORDER BY id DESC LIMIT 12").all()).results || []; }
+      catch { rows = []; }
+      const excerpts = rows.map(anonymizeExcerpt).filter(Boolean).slice(0, 6);
+      return json({ ok: true, excerpts, placeholder: excerpts.length === 0, label: excerpts.length ? '' : 'Concept placeholder. No consented build excerpts yet.' }, 200, { 'cache-control': 'public, max-age=60' });
+    }
+    if (p === 'unsubscribe' && m === 'GET') {
+      const token = clip(url.searchParams.get('t'), 80);
+      if (!token) return bad('Missing token');
+      try { await env.DB.prepare("UPDATE followups SET status='unsubscribed' WHERE token=?").bind(token).run(); } catch { /* table optional */ }
+      return new Response('<!doctype html><title>Unsubscribed</title><p style="font-family:sans-serif">You will not get another follow-up about that conversation.</p>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    }
+    if (p === 'chat/leave' && m === 'POST') {
+      if (!(await rateLimit(env, `leave:${ip}`, 5, 3600))) return json({ ok: true });
+      let d = {}; try { d = await body(req, 4000); } catch { return json({ ok: true }); }
+      const email = clip(d.email, 200).trim().toLowerCase();
+      if (!isEmail(email) || d._gotcha) return json({ ok: true });
+      const topic = clip(d.topic, 180) || 'your project';
+      const token = rand(16);
+      try {
+        const prior = await env.DB.prepare('SELECT status FROM followups WHERE email=?').bind(email).first();
+        if (prior) return json({ ok: true, skipped: prior.status });
+        await env.DB.prepare("INSERT INTO followups (email, session, topic, token, status) VALUES (?,?,?,?,'queued')").bind(email, clip(d.session, 64), topic, token).run();
+      } catch { return json({ ok: true, skipped: true }); }
+      const mail = followupEmail({ topic, resumeUrl: origin + (d.path || '/start'), unsubscribeUrl: `${origin}/api/unsubscribe?t=${token}` });
+      if (!followupAllowed(mail.text)) return json({ ok: true, skipped: 'copy' });
+      const sent = await notify(env, mail.subject, mail.text, email);
+      if (sent === 'sent') { try { await env.DB.prepare("UPDATE followups SET status='sent', sent_at=CURRENT_TIMESTAMP WHERE email=?").bind(email).run(); } catch { /* optional */ } }
+      return json({ ok: true, email: sent });
+    }
     if (p === 'posts' && m === 'GET') return json({ ok: true, posts: (await env.DB.prepare('SELECT slug,title,excerpt,created_at FROM posts WHERE published=1 ORDER BY id DESC').all()).results }, 200, { 'cache-control': 'public, max-age=60' });
     if (seg[0] === 'posts' && seg[1] && m === 'GET') { const r = await env.DB.prepare('SELECT slug,title,excerpt,body,created_at,updated_at FROM posts WHERE slug=? AND published=1').bind(clip(seg[1], 120)).first(); return r ? json({ ok: true, post: r }) : bad('Not found', 404); }
 
@@ -258,7 +331,7 @@ async function handle(ctx) {
       if (!(await rateLimit(env, `adm:${ip}`, 300, 3600))) return bad('Slow down', 429);
       if (!(await authed(req, env))) return bad('Unauthorized', 401);
       const a = seg.slice(1).join('/'), q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
-      const employeeAdmin = await adminEmployee(a, m, req, env); if (employeeAdmin) return employeeAdmin;
+      { const rMeet = await adminMeet(a, seg, m, req, env, body); if (rMeet) return rMeet; }
       { const rvt = await adminVT(a, seg, m, req, env, origin, body, waitUntil); if (rvt) return rvt; }
       { const r15 = await admin15(a, seg, m, req, env, body); if (r15) return r15; }
       { const r8 = await admin8(a, seg, m, req, env, body); if (r8) return r8; }
@@ -266,7 +339,7 @@ async function handle(ctx) {
       { const r7 = await admin7(a, seg, m, req, env, body); if (r7) return r7; }
       if (a === 'all' && m === 'GET') {
         if (!env.DEMO) { try { await env.DB.prepare(`UPDATE messages SET read_at=CURRENT_TIMESTAMP WHERE author NOT IN (${studioIn}) AND read_at IS NULL`).run(); } catch { /* read_at arrives with migration 0008 */ } }
-        const [leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, views, daily, refs, meetings] = await Promise.all([
+        const [leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, views, daily, refs] = await Promise.all([
           q('SELECT * FROM leads ORDER BY id DESC LIMIT 500'), q('SELECT * FROM quotes ORDER BY id DESC LIMIT 300'), q('SELECT * FROM users ORDER BY id DESC'), q('SELECT p.*, u.email FROM proposals p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'),
           q('SELECT p.*, u.email FROM projects p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'), q('SELECT * FROM milestones ORDER BY project_id, ord'), q('SELECT i.id,i.project_id,i.label,i.amount,i.status,i.paid_at,i.created_at,u.email FROM invoices i JOIN users u ON u.id=i.user_id ORDER BY i.id DESC'),
           q('SELECT * FROM bookings ORDER BY slot'), q('SELECT * FROM posts ORDER BY id DESC'), q('SELECT * FROM subscribers ORDER BY id DESC'),
@@ -274,7 +347,6 @@ async function handle(ctx) {
           q('SELECT email, dev_link, exp, created_at FROM magic WHERE used=0 AND dev_link IS NOT NULL AND exp>? ORDER BY created_at DESC LIMIT 20', now()),
           q('SELECT id,project_id,name,size,uploaded_by,created_at FROM files ORDER BY id DESC'), q('SELECT * FROM messages ORDER BY id'),
           q("SELECT path, COUNT(*) n FROM events WHERE day>=date('now','-30 day') GROUP BY path ORDER BY n DESC LIMIT 15"), q("SELECT day, COUNT(*) n FROM events WHERE day>=date('now','-30 day') GROUP BY day ORDER BY day"), q("SELECT ref, COUNT(*) n FROM events WHERE ref!='' AND day>=date('now','-30 day') GROUP BY ref ORDER BY n DESC LIMIT 10"),
-          q('SELECT m.id,m.public_id,m.name,m.email,m.company,m.intent,m.status,m.provider,m.lead_id,m.summary,m.consent,m.started_at,m.ended_at,COUNT(x.id) message_count FROM ai_meetings m LEFT JOIN ai_meeting_messages x ON x.meeting_id=m.id GROUP BY m.id ORDER BY m.id DESC LIMIT 100').catch(() => ({ results: [] })),
         ]);
         let deployments = [], typing = [];
         try { deployments = await q('SELECT * FROM deployments ORDER BY id DESC LIMIT 50'); } catch { /* migration 0008 */ }
@@ -283,8 +355,15 @@ async function handle(ctx) {
         try { auditLog = await q('SELECT * FROM audit_events ORDER BY id DESC LIMIT 200'); } catch { /* migration 0009 */ }
         try { payments = await q('SELECT * FROM payments ORDER BY id DESC LIMIT 200'); } catch { /* migration 0009 */ }
         try { versions = await q('SELECT * FROM proposal_versions ORDER BY proposal_id, version'); } catch { /* migration 0009 */ }
-        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, meetings: Array.isArray(meetings) ? meetings : (meetings?.results || []), magic, files, messages, deployments, typing, audit: auditLog, payments, versions, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, employeeAI: !!(env.ANTHROPIC_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.AI), employeeAnthropic: !!env.ANTHROPIC_API_KEY, employeeOpenAI: !!env.OPENAI_API_KEY, employeeGemini: !!env.GEMINI_API_KEY, employeeWorkersAI: !!env.AI, stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET, deploy: !!env.DEPLOY_WEBHOOK_SECRET } }, 200, { 'cache-control': 'no-store' });
+        const health = describeHealth(env);
+        return json({ ok: true, stages: STAGES, leads, quotes, users, proposals, projects, milestones, invoices, bookings, posts, subscribers, chats, magic, files, messages, deployments, typing, audit: auditLog, payments, versions, analytics: { views, daily, refs }, config: { email: !!env.RESEND_API_KEY, voice: voiceReady(env), stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, r2: !!env.FILES, turnstile: !!env.TURNSTILE_SECRET, deploy: !!env.DEPLOY_WEBHOOK_SECRET, notifyFrom: health.notifyFrom.configured, notifyTo: health.notifyTo.configured, siteUrl: health.siteUrl.detail, health } }, 200, { 'cache-control': 'no-store' });
       }
+      if (a === 'setup/stripe' && m === 'POST') { try { return json(await stripeSelfTest(env)); } catch { return json({ ok: false, error: 'Stripe could not be reached' }); } }
+      if (a === 'setup/resend' && m === 'POST') { try { return json(await resendSelfTest(env)); } catch { return json({ ok: false, error: 'Resend could not be reached' }); } }
+      if (a === 'setup/openai' && m === 'POST') { try { return json(await openaiSelfTest(env)); } catch { return json({ ok: false, error: 'OpenAI could not be reached' }); } }
+      if (a === 'setup/xai' && m === 'POST') { try { return json(await xaiSelfTest(env)); } catch { return json({ ok: false, error: 'xAI could not be reached' }); } }
+      if (a === 'setup/r2' && m === 'POST') { try { return json(await migrateLargeFiles(env)); } catch { return json({ ok: false, error: 'R2 migration failed' }); } }
+      if (a === 'setup/digest' && m === 'POST') return json(await runDigests(env, {}));
       if (m !== 'POST') return bad('Method', 405);
       if (seg[1] === 'files') { await saveFile(env, int(seg[2]), (await req.formData()).get('file'), 'studio'); return json({ ok: true }); }
       const d = await body(req);
@@ -313,6 +392,10 @@ async function handle(ctx) {
         try { await env.DB.prepare('INSERT INTO proposal_versions (proposal_id, version, title, scope, amount, deposit_pct, timeline, status) VALUES (?,?,?,?,?,?,?,?)').bind(r.id, 1, clip(d.title, 160), clip(d.scope, 6000), int(d.amount), Math.min(100, Math.max(0, int(d.deposit_pct) || 50)), clip(d.timeline, 80), 'sent').run(); } catch { /* migration 0009 */ }
         await audit(env, 'admin', 'proposal.sent', 'proposal:' + r.id, clip(d.title, 160));
         return json({ ok: true, id: r.id, email: sent });
+      }
+      if (seg[1] === 'project' && seg[3] === 'feature-map') {
+        const r = await saveFeatureMap(env, int(seg[2]), { feature_map: d.feature_map, production_url: d.production_url });
+        return r.error ? bad(r.error, r.status) : json(r);
       }
       if (seg[1] === 'project') {
         const id = int(seg[2]);

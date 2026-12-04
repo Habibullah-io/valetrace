@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { referral, usd } from '../data/site';
+---
+<Base title="Refer a project" description="Refer a project to Valetrace. The credit is applied after the referred project pays its deposit.">
+  <PageHead eyebrow="Referrals" title={`Refer a project. ${usd(referral.creditUsd)} credit.`} dim={referral.note} />
+  <section class="sec !pt-0"><div class="wrap max-w-[720px] grid gap-4">
+    <article class="card"><h2 class="h3">How it works</h2><ol class="grid gap-3 mt-4 text-[15.5px]"><li>Share your portal link, or send someone to the project brief.</li><li>If they start a project and pay the deposit, the credit is {usd(referral.creditUsd)}.</li><li>{referral.note}</li></ol><a class="btn btn-sig mt-6" href="/portal#/referrals">Get your link in the portal</a></article>
+    <p class="mut text-[14px]">The credit is the amount in the studio price list. It is not a discount on someone else's invoice, and it is not paid out as cash.</p>
+  </div></section>
+</Base>

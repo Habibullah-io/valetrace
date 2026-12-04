@@ -1,4 +1,20 @@
+import { filterClientBuildLog, formatTimelineEvent, pipelineSteps } from '../../functions/_lib/phase4.js';
+
 type Esc = (s: string) => string;
+
+const WAIT: Record<string, string> = { you: 'Waiting on you', studio: 'Waiting on the studio', done: 'Done' };
+
+export function pipelineTracker(p: any, D: any, esc: Esc) {
+  if (!p) return '<div class="empty15"><b>No project yet.</b><p class="mut mt-1">The pipeline appears when a project starts.</p></div>';
+  if (D?.vt?.loadError) return '<div class="empty15" role="alert"><b>The pipeline did not load.</b><p class="mut mt-1">Reload the portal to try again.</p></div>';
+  const lead = (D.leads || []).find((l: any) => l.email && D.user?.email && l.email === D.user.email);
+  const steps = pipelineSteps({
+    projectStatus: p.status, leadStage: lead?.stage, dates: { blueprint: p.created_at, launch: p.launched_at, care: p.warranty_expires_at },
+    links: { blueprint: `#/overview/${p.id}`, design: `#/files/${p.id}`, build: `#/build/${p.id}`, verify: `#/approvals/${p.id}`, launch: p.staging_url || `#/build/${p.id}`, handover: (p.handover_state || p.status === 'ready_for_handover') ? `/portal/${p.id}/handover` : `#/files/${p.id}`, care: `#/invoices/${p.id}` },
+    ctx: { blueprintSigned: !!(D.vt?.blueprints || []).some((b: any) => b.client_approved_at), stagingApproved: !(p.milestones || []).some((m: any) => /staging/i.test(m.title) && (m.state || '') === 'client_review'), reviewRequested: !!(D.reviews || []).some((r: any) => r.project_id === p.id && r.status === 'requested') },
+  });
+  return `<ol class="vt-pipeline" aria-label="Project pipeline">${steps.map((s) => `<li data-state="${s.state}" data-wait="${esc(s.waitingOn || '')}"><b>${esc(s.label)}</b><span class="vt-wait">${esc(s.waitingOn ? WAIT[s.waitingOn] || '' : '')}</span>${s.enteredAt ? `<time>${esc(String(s.enteredAt).slice(0, 10))}</time>` : ''}${s.href ? `<a href="${esc(s.href)}">${s.href.startsWith('http') ? 'Open' : 'View'}</a>` : ''}</li>`).join('')}</ol>`;
+}
 
 export function clientStage(p: any, invoices: any[] = []) {
   if (!p) return 'Discovery';
@@ -36,7 +52,9 @@ export function commandView(p: any, D: any, esc: Esc, ago: (t: string) => string
   }).join('');
   const feed = rows.map((row: any) => `<article class="vt-feed-row"><i class="vt-ci" data-ci="${esc(row.ci_status || 'pending')}"></i><div><p>${esc(row.summary || '')}</p><p class="mut text-[12px] mt-1">${esc(ago(row.created_at || ''))}${row.human_reviewed ? ' · Human-reviewed' : ''}</p></div></article>`).join('');
   const deploy = (D.deployments || []).find((d: any) => d.project_id === p.id);
-  return `${banner}<ol class="vt-stepper">${steps}</ol>
+  const handoverReady = p.handover_state === 'ready_for_handover' || p.handover_state === 'in_handover' || p.handover_state === 'complete' || p.status === 'ready_for_handover';
+  const handover = handoverReady ? `<article class="vt-card mt-3" data-handover="${esc(p.handover_state || p.status)}"><h3>Walk through your finished project with Alex</h3><p class="mut text-[14px] mt-2">Alex already knows the blueprint, what shipped, and what changed along the way. Start now, or pick a time.</p><div class="flex flex-wrap gap-2 mt-3"><a class="btn btn-sig btn-sm" href="/portal/${p.id}/handover">${p.handover_state === 'complete' ? 'Open the walkthrough' : 'Start walkthrough'}</a><a class="btn btn-ghost btn-sm" href="/book?topic=${encodeURIComponent(`Handover: ${String(p.name || 'project').slice(0, 48)}`.slice(0, 60))}">Pick a time</a></div></article>` : '';
+  return `${banner}${handover}${pipelineTracker(p, D, esc)}<ol class="vt-stepper">${steps}</ol>
     <div class="grid md:grid-cols-2 gap-3 mt-4">
       <article class="vt-card"><h3>Latest deploy</h3>${deploy ? `<p>${esc(deploy.commit_message || deploy.status || 'Deploy')}</p><p class="mut text-[12.5px]">${esc(String(deploy.deployed_at || '').slice(0, 16))}</p>` : '<p class="mut">No deploy recorded yet.</p>'}${p.staging_url ? `<a class="btn btn-ghost btn-sm mt-3" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Open staging</a>` : ''}</article>
       <article class="vt-card"><h3>Payments · ${plan}</h3><div class="vt-meter" style="--n:${pct}%"><i></i></div><p class="mut text-[13px] mt-2">${usd(paid)} paid of ${usd(invoices.reduce((s: number, i: any) => s + Number(i.amount || 0), 0))}</p></article>
@@ -57,7 +75,9 @@ export function approvalRoom(p: any, D: any, esc: Esc, usd: (n: number) => strin
     : (p.staging_url ? `<a class="btn btn-sig" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Open staging</a>` : '<p class="mut">No preview link yet.</p>');
   const waiting = (p.milestones || []).filter((m: any) => (m.state || '') === 'client_review');
   const why = !ready.ready && !ready.legacy ? `<p class="mut text-[13.5px]">Approve stays locked: ${esc((ready.missing || []).join(', '))}</p>` : '';
-  const decisions = waiting.map((m: any) => `<div class="mt-3"><b>${esc(m.title)}</b><div class="mt-2"><button class="btn btn-sig btn-sm" data-msok="${m.id}" ${!ready.ready && !ready.legacy ? 'disabled' : ''}>Approve</button></div></div>`).join('') || '<p class="mut">Nothing is waiting for your approval.</p>';
+  const comments = ((D.vt?.approvalComments || {})[p.id] || []) as any[];
+  const thread = comments.length ? comments.map((c) => `<p class="text-[14px] mt-2"><b>${esc(c.author)}</b> <span class="mut">${esc(String(c.created_at || '').slice(0, 16))}</span><br>${esc(c.body)}</p>`).join('') : '<p class="mut text-[13.5px]">No comments on this approval yet.</p>';
+  const decisions = waiting.map((m: any) => `<div class="mt-3" data-wait="you"><b>${esc(m.title)}</b><div class="mt-2"><button class="btn btn-sig btn-sm" data-msok="${m.id}" ${!ready.ready && !ready.legacy ? 'disabled' : ''}>Approve</button></div></div>`).join('') || '<p class="mut">Nothing is waiting for your approval.</p>';
   return `<div class="vt-sample">Sample controls stay labelled. Approving staging issues the final invoice. Launch is done by Valetrace after payment.</div>
     <div class="vt-room mt-4">
       <section class="vt-card"><h3>Preview</h3>${preview}</section>
@@ -65,6 +85,7 @@ export function approvalRoom(p: any, D: any, esc: Esc, usd: (n: number) => strin
         <p class="mt-3 text-[14px]">QA ${items.filter((i: any) => i.done).length} / ${items.length}${signed ? ` · Signed by Valetrace on ${esc(String(signed).slice(0, 10))}` : ''}</p>
         <ul class="mt-2 grid gap-1 text-[13.5px]">${items.map((i: any) => `<li>${i.done ? '●' : '○'} ${esc(i.label)}</li>`).join('')}</ul></section>
       <section class="vt-card"><h3>Decision</h3>${why}${decisions}
+        <div class="mt-4"><h3>Comments</h3>${thread}<form class="apcom grid gap-2 mt-3" data-pid="${p.id}" data-subject="staging"><label class="font-medium text-[14px]">Comment on this approval<textarea name="body" rows="3" maxlength="4000" placeholder="Tied to this approval, not the general thread"></textarea></label><button class="btn btn-ghost btn-sm justify-self-start" type="submit">Add comment</button></form></div>
         <form class="crf grid gap-2 mt-4" data-pid="${p.id}"><label class="font-medium text-[14px]">Request a change<textarea name="body" rows="3" maxlength="4000" placeholder="What should change?"></textarea></label><button class="btn btn-ghost btn-sm justify-self-start" type="submit">Request changes</button></form>
         <p class="mut text-[12.5px] mt-3">Approving staging issues the final invoice. Launch is done by Valetrace after payment.</p></section>
     </div>`;
@@ -85,13 +106,15 @@ export function mobilePanel(p: any, vt: any, esc: Esc) {
     <button class="btn btn-sig btn-sm justify-self-start">Save readiness</button></form>`;
 }
 
-export function conciergeView(p: any, credits: string) {
-  return `<form class="aif card !p-5 grid gap-3" data-pid="${p.id}"><p class="mut text-[14px]">The concierge can explain and draft. It cannot approve, pay, change scope or dates.</p>
+export function conciergeView(p: any, vt: any, esc: Esc, credits: string) {
+  const drafts = ((vt?.changeRequests || {})[p.id] || []).filter((c: any) => c.status === 'draft');
+  const draftCards = drafts.length ? drafts.map((c: any) => `<article class="vt-card" data-wait="you"><h3>Draft change request</h3><p class="mt-2 whitespace-pre-wrap">${esc(c.body || '')}</p><p class="mut text-[13px] mt-2">This stays a draft until you confirm it. Alex does not send it.</p><button class="btn btn-sig btn-sm mt-3" type="button" data-confirmdraft="${c.id}" data-p="${p.id}">Confirm and send</button></article>`).join('') : '';
+  return `${draftCards}<form class="aif card !p-5 grid gap-3" data-pid="${p.id}"><p class="mut text-[14px]">Alex can explain and draft notes for the team. Alex cannot approve, pay, change scope or dates, and does not build the project.</p>
     <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-ghost btn-sm" data-chip="What happened this week?">What happened this week?</button><button type="button" class="btn btn-ghost btn-sm" data-chip="What do you need from me?">What do you need from me?</button><button type="button" class="btn btn-ghost btn-sm" data-chip="Draft a change request">Draft a change request</button></div>
     <textarea name="message" rows="4" maxlength="2000" placeholder="Ask about this project" aria-label="Question"></textarea>
     <div class="flex flex-wrap items-center gap-3"><button class="btn btn-sig btn-sm">Ask</button><span class="cred mut text-[12.5px]">${credits}</span><span class="prov mut text-[12px]"></span></div>
     <div class="airep mt-2 text-[14.5px] whitespace-pre-wrap" aria-live="polite"></div>
-    <div class="draft hidden grid gap-2"><label class="font-medium text-[14px]">Draft<textarea class="dbody" rows="4" maxlength="1500"></textarea></label><div class="flex flex-wrap gap-2"><button type="button" class="btn btn-sig btn-sm" data-senddraft>Send draft to Valetrace</button><button type="button" class="btn btn-ghost btn-sm" data-copydraft>Copy</button><button type="button" class="btn btn-ghost btn-sm" data-dropdraft>Discard</button></div></div></form>`;
+    <div class="draft hidden grid gap-2" data-wait="you"><label class="font-medium text-[14px]">Draft to confirm<textarea class="dbody" rows="4" maxlength="1500"></textarea></label><p class="mut text-[12.5px]">Nothing is sent until you confirm.</p><div class="flex flex-wrap gap-2"><button type="button" class="btn btn-sig btn-sm" data-senddraft>Confirm and send</button><button type="button" class="btn btn-ghost btn-sm" data-copydraft>Copy</button><button type="button" class="btn btn-ghost btn-sm" data-dropdraft>Discard</button></div></div></form>`;
 }
 
 export function referralsView(vt: any, esc: Esc, note: string) {
@@ -101,7 +124,8 @@ export function referralsView(vt: any, esc: Esc, note: string) {
 }
 
 export function buildLogView(p: { id: number }, vt: any, esc: Esc, ago: (t: string) => string) {
-  const rows = (vt?.buildLog?.[p.id] || []) as any[];
+  if (vt?.loadError) return '<div class="empty15" role="alert"><b>The build log did not load.</b><p class="mut mt-1">This is usually a network blip. Reload to try again.</p></div>';
+  const rows = filterClientBuildLog((vt?.buildLog?.[p.id] || []) as any[]).map((row) => ({ ...row, ...formatTimelineEvent(row), summary: formatTimelineEvent(row).summary || row.summary }));
   const invited = !!vt?.github?.[p.id]?.invited;
   const chips = [['all', 'All'], ['pass', 'Passing'], ['fail', 'Needs attention']];
   const feed = rows.length

@@ -1,0 +1,68 @@
+---
+import { site } from '../data/site';
+const path = Astro.url.pathname;
+const home = path === '/';
+const href = (hash: string, page: string) => (home ? hash : page);
+---
+<header class="nav" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label={`${site.name} home`}><i></i>{site.name}</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href={href('#services', '/services')} aria-current={path.startsWith('/services') ? 'page' : undefined}>Services</a></li>
+        <li><a href={href('#ai', '/services/ai-integration')}>AI</a></li>
+        <li><a href={href('#process', '/process')} aria-current={path.startsWith('/process') ? 'page' : undefined}>How it works</a></li>
+        <li><a href={href('#pricing', '/pricing')} aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a></li>
+        <li><a href={href('#faq', '/#faq')}>FAQ</a></li>
+        <li><a href={href('#alex', '/meet')}>Meet Alex <span class="tagai">Virtual employee</span></a></li>
+      </ul>
+    </nav>
+    <a class="btn-p mag desk" href="/start">Start a project</a>
+    <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">☰</button>
+  </div>
+</header>
+<div class="sheet" id="mnav" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <a href={href('#services', '/services')}>Services</a>
+    <a href={href('#ai', '/services/ai-integration')}>AI</a>
+    <a href={href('#process', '/process')}>How it works</a>
+    <a href={href('#pricing', '/pricing')}>Pricing</a>
+    <a href={href('#faq', '/#faq')}>FAQ</a>
+    <a href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
+    <a href="/portal">Client portal</a>
+    <a class="btn-p" href="/start">Start a project</a>
+    <button type="button" id="menuClose" class="btn-g" style="margin-top:12px">Close</button>
+  </div>
+</div>
+<script>
+  const btn = document.getElementById('menuBtn');
+  const sheet = document.getElementById('mnav');
+  const closeBtn = document.getElementById('menuClose');
+  const hdr = document.getElementById('hdr');
+  const onS = () => hdr?.classList.toggle('scrolled', scrollY > 30);
+  onS();
+  addEventListener('scroll', onS, { passive: true });
+  let last: HTMLElement | null = null;
+  const setOpen = (open: boolean) => {
+    if (!btn || !sheet) return;
+    sheet.hidden = !open;
+    sheet.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.documentElement.classList.toggle('m11', open);
+    if (open) { last = btn; (sheet.querySelector('a') as HTMLElement | null)?.focus(); }
+    else last?.focus();
+  };
+  btn?.addEventListener('click', () => setOpen(sheet?.hidden !== false));
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  sheet?.addEventListener('click', (e) => { if (e.target === sheet || (e.target as HTMLElement).closest('a')) setOpen(false); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sheet && !sheet.hidden) setOpen(false);
+    if (e.key !== 'Tab' || !sheet || sheet.hidden) return;
+    const nodes = [...sheet.querySelectorAll<HTMLElement>('a,button')];
+    if (!nodes.length) return;
+    const first = nodes[0], lastN = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastN.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastN) { e.preventDefault(); first.focus(); }
+  });
+</script>

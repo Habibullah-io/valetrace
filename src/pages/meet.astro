@@ -1,23 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
-import '@fontsource/instrument-serif/latin-400-italic.css';
-import '../styles/employee.css';
 ---
-<Base title="Meet Alex · Virtual studio representative" description="Talk through your software idea with Alex, Valetrace's virtual studio representative.">
-  <section class="meet-shell" aria-labelledby="meet-title">
-    <div class="meet-grid">
-      <aside class="meet-intro"><div class="meet-eyebrow"><i></i> VIRTUAL STUDIO REPRESENTATIVE</div><h1 id="meet-title">Meet <em>Alex.</em></h1><p class="meet-lede">A practical first conversation about what you want to build, what it involves, and what the next step should be.</p><div class="meet-person"><div class="meet-avatar" aria-hidden="true"><span>A</span><i></i></div><div><b>Alex Morgan</b><span>Virtual studio representative</span></div></div><div class="meet-points"><div><span>01</span><p><b>Explore the idea</b><small>Explain the problem and who it serves.</small></p></div><div><span>02</span><p><b>Shape the scope</b><small>Discuss features, integrations and priorities.</small></p></div><div><span>03</span><p><b>Get a clear next step</b><small>Send a conversation summary to the studio.</small></p></div></div><p class="meet-disclaimer">Alex is AI, not a human employee. Responses may be imperfect. No call is being recorded; the text transcript is stored only after your consent.</p></aside>
-      <div class="meet-card">
-        <div class="meet-card-head"><div><span class="meet-status"><i></i> READY WHEN YOU ARE</span><h2>Your project conversation</h2></div><div class="meet-head-icon"><Icon name="Sparkles" size={18} /></div></div>
-        <div id="meet-consent" class="meet-consent"><p>Before starting, choose whether to share your details and allow Valetrace to store this text conversation so the team can follow up.</p><form id="meet-start"><label>Your name <span>(optional)</span><input name="name" autocomplete="name" maxlength="120" placeholder="How should Alex address you?" /></label><label>Work email <span>(optional)</span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@company.com" /></label><label>Company <span>(optional)</span><input name="company" autocomplete="organization" maxlength="120" placeholder="Company or project name" /></label><label class="meet-check"><input type="checkbox" name="consent" required /><span>I agree to store this text transcript and, if I provide contact details, use them to respond to my enquiry. <a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a>.</span></label><button class="meet-primary" type="submit">Start conversation <span>→</span></button><p id="meet-start-error" class="meet-error" role="alert"></p></form></div>
-        <div id="meet-chat" class="meet-chat" hidden><div id="meet-messages" class="meet-messages" aria-live="polite" aria-relevant="additions text"><div class="meet-msg alex"><span class="meet-msg-name">ALEX · VALETRACE</span><p>Hi. I’m Alex, Valetrace’s virtual studio representative. What are you thinking of building?</p></div></div><div class="meet-tools"><button type="button" id="meet-voice" class="meet-tool" aria-pressed="false" title="Use voice input"><Icon name="Mic" size={14} /><span>Voice input</span></button><span id="meet-voice-status" class="meet-voice-status">Text is always available</span><button type="button" id="meet-speak" class="meet-tool" aria-pressed="false" title="Read replies aloud"><Icon name="Volume2" size={14} /><span>Read replies</span></button></div><form id="meet-send" class="meet-compose"><textarea name="message" rows="1" maxlength="2400" required placeholder="Tell Alex what you want to build…" aria-label="Your message"></textarea><button type="submit" aria-label="Send message"><Icon name="ArrowUp" size={18} /></button></form><div class="meet-chat-foot"><span>AI-assisted · Text transcript · No human call</span><button type="button" id="meet-finish">Finish & send summary →</button></div><p id="meet-chat-error" class="meet-error" role="alert"></p></div>
-        <div id="meet-done" class="meet-done" hidden><div class="meet-done-icon"><Icon name="Check" size={22} /></div><h2>Conversation saved.</h2><p>Your summary has been saved for the Valetrace team. If you shared an email address, the team can use it to follow up.</p><a href="/start" class="meet-primary">Complete a project brief <span>→</span></a><a href="/" class="meet-secondary">Return to Valetrace</a></div>
+<Base title="Meet Alex — Valetrace" description="Meet Alex, Valetrace's virtual employee for client meetings. Alex is an AI assistant and hands notes to the engineering team.">
+  <PageHead eyebrow="Live discovery" title="Talk it through with Alex." dim="A real-time voice conversation to help shape your idea, understand the process and find the right next step." />
+  <section class="sec !pt-0">
+    <div class="wrap max-w-[1040px]">
+      <div class="meet-shell">
+        <div class="meet-main">
+          <div class="meet-top"><span class="meet-avatar"><Icon name="AudioWaveform" size={26}/></span><div><b>Alex</b><small>Virtual employee · client meetings</small></div><span class="meet-live" id="meetState"><i></i>Ready when you are</span></div>
+          <div class="meet-stage" id="meetStage">
+            <div class="meet-orb" id="meetOrb"><span></span><span></span><span></span></div>
+            <p class="meet-state" id="meetHeadline">Start a conversation</p>
+            <p class="meet-sub" id="meetSub">Allow microphone access when your browser asks. You can interrupt Alex naturally.</p>
+            <div class="meet-confirm" id="meetConfirm" hidden>
+              <div><b id="confirmTitle">Alex wants to take an action</b><p id="confirmDescription">Review the action before continuing.</p></div>
+              <div class="meet-confirm-actions"><button type="button" class="btn btn-sig" id="confirmYes">Continue</button><button type="button" class="btn btn-ghost" id="confirmNo">Not now</button></div>
+            </div>
+          </div>
+          <form id="meetJoin" class="meet-join">
+            <p>You are talking to an AI.</p>
+            <label><input id="consentAi" type="checkbox" required /> I understand Alex is an AI</label>
+            <label><input id="consentSave" type="checkbox" /> This meeting is transcribed and saved for Valetrace to follow up. Audio is not recorded.</label>
+            <a href="/privacy">Privacy</a>
+          </form>
+          <div class="meet-controls">
+            <button type="button" class="meet-control meet-start" id="meetStart"><Icon name="Mic" size={17}/> Start voice conversation</button>
+            <button type="button" class="meet-control" id="meetMute" disabled><Icon name="MicOff" size={17}/> Mute</button>
+            <button type="button" class="meet-control meet-end" id="meetEnd" disabled><Icon name="PhoneOff" size={17}/> End</button>
+          </div>
+          <audio id="alexAudio" autoplay playsinline></audio>
+          <form id="meetText" class="meet-text">
+            <label for="meetSay">Message Alex</label>
+            <input id="meetSay" type="text" maxlength="1000" autocomplete="off" placeholder="Type if you cannot use a microphone" />
+            <button type="submit">Send</button>
+          </form>
+          <p class="meet-error" id="meetError" role="alert"></p>
+        </div>
+        <aside class="meet-side">
+          <div><p class="eyebrow">What Alex can do</p><ul class="meet-capabilities"><li><Icon name="Compass" size={16}/> Help define the product and scope</li><li><Icon name="PanelsTopLeft" size={16}/> Guide you around the website and portal</li><li><Icon name="FileText" size={16}/> Prepare a project brief draft</li><li><Icon name="CalendarClock" size={16}/> Open a scheduled meeting request</li><li><Icon name="ArrowUpRight" size={16}/> Navigate to relevant services</li></ul></div>
+          <div class="meet-privacy"><Icon name="ShieldCheck" size={17}/><div><b>Privacy and control</b><p>Microphone access starts only when you press Start. Alex cannot submit a brief or confirm a meeting without your action. Do not share passwords, payment details or API keys.</p></div></div>
+          <div class="meet-transcript"><div class="flex items-center justify-between"><b>Captions</b><button type="button" id="captionToggle">Hide captions</button><span id="transcriptStatus">Not recording</span></div><div id="meetTranscript" aria-live="polite"><p>Captions appear here. Nothing is stored until you consent.</p></div></div>
+          <div id="meetNotes"><b>Notes</b><ul id="noteList"><li class="mut">Feature requests, questions and action items show up here.</li></ul></div>
+          <p class="meet-fallback">Prefer text? <button type="button" data-ask="Help me define my project idea and prepare a brief.">Chat with Alex</button>. Want a scheduled conversation? <a href="/book">Request a meeting</a>.</p>
+        </aside>
       </div>
     </div>
-    
   </section>
   <script>
-    import '../scripts/employee.ts';
+    import '../scripts/meet';
   </script>
+  <style>
+    .meet-shell{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 28px 80px -54px rgba(0,0,0,.5)}
+    .meet-main{min-width:0;border-right:1px solid var(--line)}.meet-top{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}.meet-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--sig);color:#fff}.meet-top>div{display:grid;gap:3px}.meet-top b{font-size:14px}.meet-top small{font-size:12px;color:var(--mut)}.meet-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mut)}.meet-live i{width:7px;height:7px;border-radius:50%;background:#9ca3af}.meet-live[data-state="connected"] i{background:#22a06b;box-shadow:0 0 0 4px #22a06b1c}
+    .meet-stage{min-height:370px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 55%)}.meet-orb{position:relative;width:132px;height:132px;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:50%;display:grid;place-items:center;margin-bottom:28px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 20%,var(--panel)),var(--panel) 70%);box-shadow:inset 0 0 40px color-mix(in srgb,var(--acc) 10%,transparent),0 0 70px color-mix(in srgb,var(--acc) 8%,transparent)}.meet-orb:before,.meet-orb:after{content:"";position:absolute;inset:-12px;border:1px solid color-mix(in srgb,var(--acc) 20%,transparent);border-radius:50%;transform:scale(.94);opacity:.65}.meet-orb:after{inset:-24px;opacity:.3}.meet-orb span{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.8}.meet-orb span:nth-child(1){transform:translate(-25px,-12px)}.meet-orb span:nth-child(2){transform:translate(22px,20px);opacity:.5}.meet-orb span:nth-child(3){transform:translate(5px,-35px);opacity:.35}.meet-shell[data-state="connected"] .meet-orb{animation:meet-breathe 2.8s ease-in-out infinite}.meet-shell[data-state="speaking"] .meet-orb{animation:meet-speaking .8s ease-in-out infinite alternate}.meet-state{font-size:18px;font-weight:600;letter-spacing:-.02em}.meet-sub{max-width:390px;margin-top:8px;font-size:13px;line-height:1.7;color:var(--mut)}.meet-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 20px;border-top:1px solid var(--line)}.meet-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px;font-weight:600;transition:transform .18s ease,background .18s ease,border-color .18s ease}.meet-control:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}.meet-control:focus-visible,.meet-confirm button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:3px}.meet-control:active:not(:disabled){transform:scale(.98)}.meet-control:disabled{opacity:.42;cursor:not-allowed}.meet-start{background:var(--sig);color:#fff;border-color:var(--sig)}.meet-end{color:#b42318}.meet-error{min-height:22px;padding:0 20px 12px;color:#b42318;font-size:12px;text-align:center}.meet-side{display:flex;flex-direction:column;gap:24px;padding:24px}.meet-capabilities{display:grid;gap:14px;margin-top:16px}.meet-capabilities li{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}.meet-capabilities svg{color:var(--acc);flex:none}.meet-privacy{display:flex;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}.meet-privacy>svg{flex:none;color:var(--acc)}.meet-privacy b{font-size:12px}.meet-privacy p{margin-top:5px;font-size:11px;line-height:1.65;color:var(--mut)}.meet-transcript{border-top:1px solid var(--line);padding-top:16px}.meet-transcript b{font-size:12px}.meet-transcript span{font-size:10px;color:var(--mut)}#meetTranscript{display:grid;gap:10px;max-height:150px;overflow:auto;margin-top:12px;font-size:11px;line-height:1.6;color:var(--mut)}#meetTranscript p{padding:8px 10px;border-radius:8px;background:var(--bg2)}.meet-fallback{font-size:11px;line-height:1.8;color:var(--mut)}.meet-fallback button,.meet-fallback a{color:var(--txt);text-decoration:underline;text-underline-offset:3px}.meet-confirm{width:min(100%,420px);margin-top:22px;padding:16px;text-align:left;border:1px solid var(--acc);border-radius:14px;background:var(--panel);box-shadow:0 16px 40px -25px #0006}.meet-confirm b{font-size:13px}.meet-confirm p{margin-top:5px;font-size:11px;line-height:1.6;color:var(--mut)}.meet-confirm-actions{display:flex;gap:8px;margin-top:14px}.meet-confirm-actions button{min-height:40px;font-size:11px}.meet-confirm[hidden]{display:none}
+    @keyframes meet-breathe{to{box-shadow:inset 0 0 50px color-mix(in srgb,var(--acc) 18%,transparent),0 0 90px color-mix(in srgb,var(--acc) 16%,transparent)}}@keyframes meet-speaking{to{transform:scale(1.07);filter:brightness(1.12)}}@media(max-width:800px){.meet-shell{grid-template-columns:1fr}.meet-main{border-right:0;border-bottom:1px solid var(--line)}.meet-stage{min-height:320px}.meet-side{padding:20px}}@media(prefers-reduced-motion:reduce){.meet-shell[data-state] .meet-orb{animation:none}.meet-control{transition:none}}
+  </style>
 </Base>

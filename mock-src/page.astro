@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/geist';
-import '../../styles/global.css';
+import '../../src/styles/system.css';
 import Icon from '../../components/Icon.astro';
 import { mocks } from '../../../mock-src/mocks';
 export function getStaticPaths() { return mocks.map((m) => ({ params: { id: m.id }, props: { m } })); }

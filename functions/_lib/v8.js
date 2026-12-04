@@ -1,8 +1,9 @@
 // v8: attachments, brief wizard, availability-driven booking, portal approvals/threads/notifications/reviews
-import { json, clip, isEmail, rateLimit, notify, rand, session, STUDIO } from './util.js';
+import { json, clip, isEmail, rateLimit, notify, rand, sha, session, STUDIO } from './util.js';
 import { createLead } from './leadCapture.js';
 import { projectVisible, requestReview, urgentSms } from './phases.js';
 import { recordReferralLead } from './growth.js';
+import { voiceReady } from './ai/providers.js';
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const MAXF = 1.5 * 1024 * 1024;
@@ -11,6 +12,12 @@ const safeName = (n) => clip(n, 120).replace(/[^\w.\- ]/g, '_') || 'file';
 const all = (env, s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
 const one = (env, s, ...b) => env.DB.prepare(s).bind(...b).first();
 const run = (env, s, ...b) => env.DB.prepare(s).bind(...b).run();
+async function bookingByToken(env, hash) {
+  try { return { row: await one(env, 'SELECT slot,status,duration,name,topic FROM bookings WHERE join_token_hash=?', hash) }; }
+  catch (error) { if (!/no such column|join_token_hash/i.test(String(error?.message || error))) throw error; }
+  try { return { row: await one(env, 'SELECT b.slot, b.status, j.duration, b.name, b.topic FROM bookings b JOIN booking_join j ON j.booking_id=b.id WHERE j.join_token_hash=?', hash) }; }
+  catch (error) { if (/no such (table|column)/i.test(String(error?.message || error))) return { setup: false }; throw error; }
+}
 function checkFile(f) {
   if (!f || typeof f === 'string') throw new Error('No file');
   if (f.size > MAXF) throw new Error('File too large (max 1.5MB per file — share bigger files as a link)');
@@ -57,10 +64,25 @@ export async function public8(p, m, req, env, ip, body) {
     await run(env, 'INSERT INTO attachments (token,name,size,type,data,ip) VALUES (?,?,?,?,?,?)', token, name, f.size, f.type || 'application/octet-stream', await f.arrayBuffer(), ip);
     return json({ ok: true, token, name, size: f.size });
   }
-  if (p === 'slots' || p === 'book') return json({ ok: false, error: 'We work by text only: send a project brief at /start or message us in the chat.' }, 410);
+  if (p === 'meeting/verify' && m === 'GET') {
+    const token = clip(new URL(req.url).searchParams.get('token'), 80);
+    if (!/^[a-f0-9]{48}$/i.test(token)) return bad('Meeting link is invalid', 404);
+    const found = await bookingByToken(env, await sha(token));
+    if (found.setup === false) return bad('Meeting room setup is incomplete. Apply migration 0012_meeting_tokens.', 503);
+    const booking = found.row;
+    if (!booking || booking.status === 'cancelled' || booking.status === 'done') return bad('Meeting link is invalid or no longer active', 404);
+    const start = Date.parse(booking.slot), end = start + Math.max(15, Math.min(60, Number(booking.duration) || 30)) * 60000, now = Date.now(), canJoin = now >= start - 15 * 60000 && now <= end + 15 * 60000;
+    return json({ ok: true, can_join: canJoin, slot: booking.slot, opens_at: new Date(start - 15 * 60000).toISOString(), expires_at: new Date(end + 15 * 60000).toISOString() }, 200, { 'cache-control': 'no-store' });
+  }
   if (p === 'slots' && m === 'GET') {
-    const taken = new Set((await all(env, "SELECT slot FROM bookings WHERE status!='cancelled'")).map((r) => r.slot)), a = await getAvail(env);
-    return json({ ok: true, tz: a.tz, slots: (await slots8(env)).filter((s) => !taken.has(s)) }, 200, { 'cache-control': 'no-store' });
+    let takenRows;
+    try { takenRows = await all(env, "SELECT slot FROM bookings WHERE status!='cancelled'"); }
+    catch (error) {
+      if (/no such table|D1_ERROR/i.test(String(error?.message || error))) return bad('Scheduling is temporarily unavailable. Please try again shortly.', 503);
+      throw error;
+    }
+    const taken = new Set(takenRows.map((r) => r.slot)), a = await getAvail(env);
+    return json({ ok: true, voice_ready: voiceReady(env), tz: a.tz, duration: a.step, slots: (await slots8(env)).filter((s) => !taken.has(s)) }, 200, { 'cache-control': 'no-store' });
   }
   if (p === 'book' && m === 'POST') {
     const d = await body(req); if (d._gotcha) return json({ ok: true });
@@ -68,13 +90,24 @@ export async function public8(p, m, req, env, ip, body) {
     if (!name || !isEmail(email)) return bad('Name and a valid email are required');
     if (!(await slots8(env)).includes(slot)) return bad('That slot is not available');
     if (!(await rateLimit(env, `book:${ip}`, 4, 3600))) return bad('Too many bookings', 429);
-    try { await run(env, 'INSERT INTO bookings (slot,name,email,topic,notes) VALUES (?,?,?,?,?)', slot, name, email, clip(d.topic, 60), clip(d.notes, 1500)); }
-    catch { return bad('Sorry, that slot was just taken — pick another', 409); }
+    const joinToken = rand(24), duration = Math.max(15, Math.min(60, Number((await getAvail(env)).step) || 30)), tokenHash = await sha(joinToken);
+    try { await run(env, 'INSERT INTO bookings (slot,name,email,topic,notes,join_token_hash,duration) VALUES (?,?,?,?,?,?,?)', slot, name, email, clip(d.topic, 60), clip(d.notes, 1500), tokenHash, duration); }
+    catch (error) {
+      if (!/no such column|join_token_hash/i.test(String(error?.message || error))) return bad('Sorry, that slot was just taken — pick another', 409);
+      try {
+        const created = await one(env, 'INSERT INTO bookings (slot,name,email,topic,notes) VALUES (?,?,?,?,?) RETURNING id', slot, name, email, clip(d.topic, 60), clip(d.notes, 1500));
+        await run(env, 'INSERT INTO booking_join (booking_id, join_token_hash, duration) VALUES (?,?,?)', created.id, tokenHash, duration);
+      } catch (inner) {
+        if (/no such table/i.test(String(inner?.message || inner))) return bad('Meeting setup is incomplete. Apply migration 0012_meeting_tokens before accepting bookings.', 503);
+        return bad('Sorry, that slot was just taken — pick another', 409);
+      }
+    }
+    const joinUrl = new URL('/meet?token=' + joinToken, req.url).toString();
     await run(env, "INSERT INTO leads (name,email,source,note,stage) VALUES (?,?,'booking',?,'call')", name, email, `Call ${slot}: ${clip(d.topic, 60)} ${clip(d.notes, 300)}`);
     await linkAtt(env, d.attachments, 'booking', email);
-    await notify(env, `New call booked ${slot}`, `${name} <${email}>\n${d.topic || ''}\n${d.notes || ''}`);
-    await notify(env, 'Your Valetrace call is booked', `Hi ${name},\n\nYour call is confirmed for ${slot} (UTC). We'll send a video link before the call.\n\n— Hameed, Valetrace`, email);
-    return json({ ok: true, slot });
+    await notify(env, `New discovery meeting booked ${slot}`, `${name} <${email}>\n${d.topic || ''}\n${d.notes || ''}\n\nPrivate room: ${joinUrl}`);
+    await notify(env, 'Your Valetrace discovery meeting is confirmed', `Hi ${name},\n\nYour discovery meeting is confirmed for ${slot} (UTC). Join the private voice room shortly before the scheduled time: ${joinUrl}\n\nThe room opens 15 minutes before the meeting and closes 15 minutes after the booked duration.\n\n— Valetrace`, email);
+    return json({ ok: true, slot, join_url: joinUrl });
   }
   if (p === 'brief' && m === 'POST') {
     const d = await body(req, 30000); if (d._gotcha) return json({ ok: true });

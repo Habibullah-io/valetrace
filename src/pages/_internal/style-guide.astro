@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Mark from '../../components/Mark.astro';
+---
+<Base title="Ember Editorial" description="Design tokens for the Ember Editorial system." noindex>
+  <section class="wrap sec">
+    <p class="eyebrow">Style guide</p>
+    <h1 class="h1">Ember Editorial</h1>
+    <p class="lead mt-4">Black paper, ember orange, and Instrument Serif italics. The same tokens drive the public site and the app.</p>
+
+    <h2 class="h2 mt-16">Color</h2>
+    <div class="grid gap-3 mt-6">
+      <div class="bp-swatch"><i style="background:#0B1F3A"></i><div><b>--ink-deep</b> #0B1F3A<span class="bp-note"> Page base.</span></div></div>
+      <div class="bp-swatch"><i style="background:#142B4D"></i><div><b>--ink-mid</b> #142B4D<span class="bp-note"> Panels on the dark sheet.</span></div></div>
+      <div class="bp-swatch"><i style="background:#4FA8FF"></i><div><b>--line-cyan</b> #4FA8FF<span class="bp-note"> 6.7:1 on navy. Large type, rules, and active marks. 2.3:1 on paper, so it is not used for small text there.</span></div></div>
+      <div class="bp-swatch"><i style="background:#C5DEFF"></i><div><b>--line-cyan-soft</b> #C5DEFF<span class="bp-note"> Small labels on navy. About 12:1.</span></div></div>
+      <div class="bp-swatch"><i style="background:#0C4E96"></i><div><b>--line-cyan-ink</b> #0C4E96<span class="bp-note"> Links and rules on paper. About 7.5:1.</span></div></div>
+      <div class="bp-swatch"><i style="background:#F3F6FA"></i><div><b>--paper</b> #F3F6FA<span class="bp-note"> Chalk on navy, about 15:1. Also the portal and form surface, with navy text.</span></div></div>
+      <div class="bp-swatch"><i style="background:#FFB648"></i><div><b>--flag-amber</b> #FFB648<span class="bp-note"> Pending only. Approvals, invoices, failed checks.</span></div></div>
+      <div class="bp-swatch"><i style="background:#3DDC97"></i><div><b>--shipped-green</b> #3DDC97<span class="bp-note"> Done only. Shipped steps and passing checks.</span></div></div>
+    </div>
+
+    <h2 class="h2 mt-16">Type</h2>
+    <p class="h1 mt-6">Space Grotesk for the sheet title</p>
+    <p class="h2">A second line, same face, same color</p>
+    <p class="lead mt-4">Geist carries the sentences, the navigation, and the forms. It stays out of the headlines.</p>
+    <p class="bp-note mt-3">VT-0042 · 12 Apr 2026 · 148 ms</p>
+
+    <h2 class="h2 mt-16">Mark</h2>
+    <div class="flex items-center gap-6 mt-6">
+      <Mark size={64} draw />
+      <div><b style="font-family:var(--display);font-size:28px;font-weight:500">Verishipped</b><p class="bp-note mt-1">The V is the dimension bracket. The same strokes are the favicon and the loader.</p></div>
+    </div>
+
+    <h2 class="h2 mt-16">Dimension bracket</h2>
+    <p class="mt-4 max-w-[52ch]">Used when the line is a real measurement. This one marks the five delivery stages, not a decoration.</p>
+    <div class="bp-bracket mt-6">
+      <svg width="160" height="18" viewBox="0 0 160 18" aria-hidden="true"><path d="M2 9 H158 M2 4 V14 M158 4 V14" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
+      <span>5 stages · brief to launch</span>
+    </div>
+
+    <h2 class="h2 mt-16">Exploded diagram</h2>
+    <p class="mt-4 max-w-[52ch]">A piece of the product, pulled apart just enough that a leader can name it. Used for what gets built, not for every list.</p>
+    <div class="bp-explode-demo mt-8">
+      <div class="card !p-5">
+        <p class="bp-note">Preview</p>
+        <p class="mt-2" style="font-family:var(--display);font-size:28px;line-height:1.1">A client room with the build log open.</p>
+      </div>
+      <div class="bp-bracket"><svg width="48" height="16" viewBox="0 0 48 16" aria-hidden="true"><path d="M0 8 H48" fill="none" stroke="currentColor" stroke-width="1.25"/></svg><span>The relationship: this screen is the live record of the build.</span></div>
+    </div>
+
+    <h2 class="h2 mt-16">Controls</h2>
+    <div class="flex flex-wrap gap-3 mt-6">
+      <button class="btn" type="button">Primary</button>
+      <button class="btn btn-ghost" type="button">Quiet</button>
+    </div>
+    <form class="grid gap-3 mt-8 max-w-md">
+      <label>Project name<input placeholder="What should we call it" /></label>
+      <p class="bp-note">Focus draws a short leader from the label. An invalid field turns amber, not a red glow.</p>
+    </form>
+  </section>
+</Base>

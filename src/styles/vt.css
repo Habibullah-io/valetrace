@@ -2,7 +2,7 @@
 .vt-display{font-size:clamp(48px,8.2vw,124px);line-height:.94;letter-spacing:-.055em;font-weight:600}
 .vt-glow{position:absolute;inset:0;pointer-events:none}
 .vt-glow::before,.vt-glow::after{content:"";position:absolute;inset:0}
-.vt-glow::before{background:radial-gradient(60% 50% at 0% 0%,#c93c0033,transparent 70%)}
+.vt-glow::before{background:radial-gradient(60% 50% at 0% 0%,#ff5a1f33,transparent 70%)}
 .vt-glow::after{background:radial-gradient(50% 40% at 100% 100%,#ff4f001f,transparent 70%)}
 .vt-hdr{max-width:1200px;margin:12px auto 0;border-radius:999px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line2)}
 .vt-pill{display:inline-flex;align-items:center;border-radius:999px;padding:6px 6px 6px 18px;gap:12px;background:var(--sig);color:#fff;text-decoration:none;font-weight:600}
@@ -38,7 +38,20 @@
 .vt-sample{border-left:3px solid var(--sig);padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--mut)}
 .vt-shell{display:grid;gap:20px}
 @media (min-width:900px){.vt-shell{grid-template-columns:220px minmax(0,1fr);align-items:start}}
+.vt-pipeline{display:flex;gap:8px;overflow:auto;list-style:none;padding:0;margin:0 0 16px}
+.vt-pipeline li{min-width:148px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;background:var(--panel)}
+.vt-pipeline li[data-state=done]{box-shadow:inset 3px 0 0 var(--ok)}
+.vt-pipeline li[data-state=current][data-wait=you]{box-shadow:inset 3px 0 0 var(--sig)}
+.vt-pipeline li[data-state=current][data-wait=studio]{box-shadow:inset 3px 0 0 var(--warn,#d4a017)}
+.vt-pipeline time,.vt-wait{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.vt-pipeline a{min-height:44px;display:inline-flex;align-items:center}
+.vt-thumb{display:none}
+@media (max-width:820px){
+  .vt-thumb{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 4px;background:var(--bg);z-index:5}
+  .vt-thumb a{min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-size:13px}
+  .vt-thumb a[aria-current]{box-shadow:inset 0 -2px 0 var(--sig)}
+}
 @media (prefers-reduced-motion:reduce){
-  .vt-ci[data-ci=pending],.vt-glow{animation:none}
+  .vt-ci[data-ci=pending],.vt-glow,.vt-pipeline li{animation:none;transition:none}
   .vt-pill .vt-arc{transition:none}
 }

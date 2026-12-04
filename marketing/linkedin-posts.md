@@ -4,7 +4,7 @@
 
 2. **Fixed price.** Hourly billing rewards slow work. Every VeriShipped project has a written scope and one fixed price before we start. Changes are quoted up front, so there are no surprise invoices.
 
-3. **Full builds only.** We don't take over a half-finished app, and there is no audit or rescue package. If the product needs to be built, we write a scope and a fixed price first, then design, build, verify and launch.
+3. **A written scope first.** We write a scope and a fixed price, then design, build, verify and launch.
 
 4. **What "tested" means.** Before handoff, every build goes through: cross-browser checks, mobile checks, form and payment tests, Lighthouse performance, basic security headers, and a written QA checklist you can see. "It works on my machine" isn't a deliverable.
 

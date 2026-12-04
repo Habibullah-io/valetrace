@@ -1,31 +1,25 @@
 ---
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
-import '../styles/global.css';
-import '../styles/v6.css';
-import '../styles/v11.css';
-import '../styles/v13.css';
-import '../styles/v15.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/system.css';
 import '../styles/vt.css';
-import '../styles/chrome.css';
-import { site, contact, priceSpan, serviceGroups } from '../data/site';
-import { services } from '../data/services';
-import { industries } from '../data/industries';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Mark from '../components/Mark.astro';
+import { site, contact, priceSpan } from '../data/site';
 import Icon from '../components/Icon.astro';
 import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean; app?: boolean }
-const { title, description = site.description, schema, noindex = false, app = false } = Astro.props;
-const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — Websites and apps, built, tested and shipped at a fixed price`;
+const { title, description = 'Websites, apps and AI features, built by our engineering team, in the open.', schema, noindex = false, app = false } = Astro.props;
+const fullTitle = title ? (title.includes(site.name) ? title : `${title} — ${site.name}`) : `${site.name} — Software development company`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
-const company = [['About', '/about', 'Mission, values and standards'], ['Work', '/#examples', 'Our demos, with fictional sample data'], ['Engagement models', '/engagement-models', 'Fixed price or phased builds'], ['Technologies', '/technologies', 'The stack, by category'], ['Process', '/process', 'Brief through launch, in writing'], ['Contact', '/contact', 'Brief, portal, chat or email']];
-const res = [['Sample client room', '/portal?demo=client', 'Explore a fictional project, read-only'], ['Pricing', '/pricing', 'All six published package ranges'], ['Blog', '/blog', 'Notes on building software'], ['Guides and samples', '/resources', 'Sample proposal and launch checklist'], ['Care plans', '/services/care-plans', 'Updates and support after launch'], ['Guarantee', '/guarantee', 'Warranty and ownership']];
-const year = new Date().getFullYear();
 ---
 <!doctype html>
-<html lang="en" class="dark" style="color-scheme:dark;background:#08090a">
+<html lang="en" class="dark" style="color-scheme:dark;background:#0b0a09">
 <head>
 <meta charset="utf-8" /><script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__fx)d.classList.add("rv-all")},2500)})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{fullTitle}</title>
@@ -34,72 +28,20 @@ const year = new Date().getFullYear();
 <link rel="canonical" href={canonical} />
 <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#08090a" /><meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0a09" /><meta name="color-scheme" content="dark" />
 <meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body data-app={app ? '1' : undefined}>
+<body class={path === '/' ? 'home' : undefined} data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
-<header id="hdr" class="sh">
-  <div class="sh-in">
-    <a href="/" class="sh-logo" aria-label={`${site.name} home`}>
-      <span class="sh-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 32 32"><polyline points="6,21 13,14 18,19 26,9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span>{site.name}</span>
-    </a>
-    <nav aria-label="Main" class="sh-nav mm">
-      <div class="mi"><a href="/services" aria-haspopup="true" aria-current={path.startsWith('/services') ? 'page' : undefined}>Services <Icon name="ChevronDown" size={12} /></a>
-        <div class="mp sh-mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[540px]">{serviceGroups.map((g) => <li><a href={g.href} class="sh-ml"><span class="sh-mi"><Icon name={g.icon} size={16} /></span><span><b>{g.name}</b><small>{g.summary}</small></span></a></li>)}</ul><div class="sh-mfoot"><a href="/services">All services →</a><a href="/industries">By industry →</a></div></div></div>
-      <a href="/#ai">AI</a>
-      <a href="/meet" aria-current={path.startsWith('/meet') ? 'page' : undefined}>Meet Alex</a>
-      <a href="/process" aria-current={path.startsWith('/process') ? 'page' : undefined}>Process</a>
-      <a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
-      <div class="mi"><a href="/about" aria-haspopup="true" aria-current={['/about', '/engagement', '/technologies', '/contact', '/resources', '/blog', '/guarantee'].some((x) => path.startsWith(x)) ? 'page' : undefined}>Company <Icon name="ChevronDown" size={12} /></a>
-        <div class="mp mp-r sh-mp" role="menu"><ul class="grid grid-cols-2 gap-1 w-[480px]">{[...company, ...res].filter(([, h]) => h !== '/pricing' && h !== '/process').map(([l, h, d]) => <li><a href={h} class="sh-ml"><span><b>{l}</b><small>{d}</small></span></a></li>)}</ul></div></div>
-    </nav>
-    <div class="sh-right">
-      <a href="/portal" id="acctLogin" class="sh-link hidden md:inline-flex">Sign in</a><div id="acct" class="acct15 hidden"><button type="button" id="acctBtn" class="sh-link inline-flex items-center gap-1.5" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><span class="acct15-av" aria-hidden="true"></span><span>My portal</span><Icon name="ChevronDown" size={13} /></button><div id="acctMenu" class="acct15-m" role="menu" hidden><div class="acct15-n mut text-[12.5px] px-3 pt-2 pb-1">Signed in as <b id="acctName"></b></div><a role="menuitem" href="/portal">Overview</a><a role="menuitem" href="/portal#/messages">Messages</a><a role="menuitem" href="/portal#/invoices">Invoices</a><a role="menuitem" href="/portal#/settings">Settings</a><a role="menuitem" href="/portal?logout=1">Sign out</a></div></div>
-      <a href="/start" class="sh-cta hidden sm:inline-flex">Start a project</a>
-      <button id="menuBtn" class="burger sh-burger lg:hidden" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="block"><span></span><span></span></span></button>
-    </div>
-  </div>
-  <nav id="mnav" aria-label="Mobile" class="lg:hidden sh-mnav">
-    <details class="acc"><summary>Services</summary><div>{serviceGroups.map((g) => <a href={g.href}>{g.name}</a>)}<a href="/services">All services</a></div></details>
-    <a href="/#ai" class="sh-mlink">AI</a>
-    <a href="/meet" class="sh-mlink">Meet Alex</a>
-    <a href="/process" class="sh-mlink">Process</a>
-    <a href="/pricing" class="sh-mlink" aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a>
-    <details class="acc"><summary>Company</summary><div>{[...company, ...res].filter(([, h]) => h !== '/pricing' && h !== '/process').map(([l, h]) => <a href={h}>{l}</a>)}</div></details>
-    <a href="/portal" class="sh-mlink">Sign in</a>
-    <a href="/start" class="sh-cta sh-cta--lg mt-5">Start a project</a>
-  </nav>
-</header>
+{!app && <SiteHeader />}
+<div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>
 <main id="main"><slot /></main>
-<nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#examples"><Icon name="LayoutGrid" size={18} /><span>Demos</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Quick question</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
-<footer class="sf" hidden={app}>
-  <div class="sf-in">
-    <div class="sf-top">
-      <div class="sf-brand">
-        <a href="/" class="sh-logo" aria-label={`${site.name} home`}><span class="sh-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 32 32"><polyline points="6,21 13,14 18,19 26,9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>{site.name}</span></a>
-        <p>Websites, apps and AI products, built in the open at a fixed price.</p>
-        <a class="sf-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
-        <form id="nlF" class="sf-nl" aria-label="Newsletter" novalidate>
-          <input name="email" type="email" required placeholder="Monthly notes, by email" aria-label="Email address for the newsletter" autocomplete="email" />
-          <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <button aria-label="Subscribe"><Icon name="ArrowRight" size={15} /></button>
-        </form>
-      </div>
-      <div class="sf-col"><h2>Build</h2><ul>{serviceGroups.map((g) => <li><a href={g.href}>{g.name}</a></li>)}</ul></div>
-      <div class="sf-col"><h2>Company</h2><ul>{[['About', '/about'], ['Process', '/process'], ['Industries', '/industries'], ['Technologies', '/technologies'], ['Engagement models', '/engagement-models'], ['Contact', '/contact']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
-      <div class="sf-col"><h2>Resources</h2><ul>{[['Sample client room', '/portal?demo=client'], ['Pricing', '/pricing'], ['Guarantee', '/guarantee'], ['Care plans', '/services/care-plans'], ['Guides', '/resources'], ['Blog', '/blog']].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></div>
-      <div class="sf-col"><h2>Clients</h2><ul><li><a href="/start">Start a project</a></li><li><a href="/quote">Request a quote</a></li><li><a href="/portal">Client portal</a></li><li><button data-ask="">Quick question</button></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><button id="ccOpen">Cookie settings</button></li></ul></div>
-    </div>
-    <div class="sf-word" aria-hidden="true">{site.name}</div>
-    <div class="sf-bot"><span>© {year} {site.name}. {contact.tradingNote}</span><span class="inline-flex items-center gap-2"><i class="sf-dot"></i>Remote, worldwide · replies within one business day</span></div>
-  </div>
-</footer>
+<nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#process"><Icon name="Workflow" size={18} /><span>Process</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Ask Alex</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
+{!app && <SiteFooter />}
 
 <!-- cookie consent (only analytics; essential cookies are for sign-in) -->
 <div id="cc" class="card !p-5 hidden" role="dialog" aria-labelledby="ccT" aria-live="polite">
@@ -108,9 +50,9 @@ const year = new Date().getFullYear();
   <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
 </div>
 
-<button id="chatBtn" hidden={app || path.startsWith('/meet')} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
-  <span class="relative w-7 h-7 rounded-full grid place-items-center" style="background:#f5f5f4;color:#08090a"><svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true"><polyline points="7,21 13,15 17,19 24,10" fill="none" stroke="#08090a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.1" fill="#08090a"/></svg><span class="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2" style="background:#22c55e;border-color:#141418"></span></span>
-  <span>Quick question</span>
+<button id="chatBtn" hidden={app} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+  <Mark size={18} />
+  <span>Ask Alex</span>
 </button>
 
 <div id="prog8" aria-hidden="true"></div>
@@ -131,22 +73,17 @@ const year = new Date().getFullYear();
   import '../scripts/motion13';
   const root = document.documentElement;
   // header state
-  const hdr = document.getElementById('hdr')!; const onS = () => hdr.classList.toggle('scrolled', scrollY > 8); onS(); addEventListener('scroll', onS, { passive: true });
-  const mb = document.getElementById('menuBtn')!, mn = document.getElementById('mnav')!;
-  const setM = (o: boolean) => { mn.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o)); mb.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); document.documentElement.classList.toggle('m11', o); };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && mn.classList.contains('open')) { setM(false); mb.focus(); } });
-  mn.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setM(false); });
-  mb.addEventListener('click', () => { const o = mn.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); mb.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
-  // signed-in hint (non-secret cookie set at sign-in) → account menu instead of "Client login"
+  const hdr = document.getElementById('hdr');
+  if (hdr && !hdr.dataset.bound) { hdr.dataset.bound = '1'; }
+  const ac = document.getElementById('acct'), bt = document.getElementById('acctBtn'), mu = document.getElementById('acctMenu');
   { const m = document.cookie.match(/(?:^|; )vs_in=([^;]*)/), nm = m && m[1] ? decodeURIComponent(m[1]) : '';
-    if (nm) { const ac = document.getElementById('acct')!, bt = document.getElementById('acctBtn')!, mu = document.getElementById('acctMenu')!;
-      document.getElementById('acctLogin')!.remove(); ac.classList.remove('hidden'); ac.classList.add('hidden', 'md:block');
-      const first = nm === '1' ? '' : nm.split(' ')[0]; document.getElementById('acctName')!.textContent = nm === '1' ? 'your account' : nm; (ac.querySelector('.acct15-av') as HTMLElement).textContent = (first[0] || '•').toUpperCase();
-      document.querySelectorAll<HTMLAnchorElement>('[data-login]').forEach((a) => (a.textContent = 'My portal'));
+    if (nm && ac && bt && mu) {
+      document.getElementById('acctLogin')?.remove(); ac.classList.remove('hidden');
+      const first = nm === '1' ? '' : nm.split(' ')[0]; const name = document.getElementById('acctName'); if (name) name.textContent = nm === '1' ? 'your account' : nm; (ac.querySelector('.acct15-av') as HTMLElement | null)?.replaceChildren(document.createTextNode((first[0] || '•').toUpperCase()));
       const set = (o: boolean) => { mu.hidden = !o; bt.setAttribute('aria-expanded', String(o)); };
       bt.addEventListener('click', (e) => { e.stopPropagation(); set(mu.hidden); });
       document.addEventListener('click', (e) => { if (!ac.contains(e.target as Node)) set(false); });
-      ac.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); bt.focus(); } }); } }
+    } }
   // prices: USD only, worldwide
   root.dataset.cur = 'USD'; try { localStorage.removeItem('cur'); } catch {}
   document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0; e.textContent = b ? `$${a.toLocaleString('en-US')}–${b.toLocaleString('en-US')}` : `$${a.toLocaleString('en-US')}`; });
@@ -158,8 +95,9 @@ const year = new Date().getFullYear();
   // consent + analytics
   const cc = document.getElementById('cc')!; const consent = localStorage.getItem('consent');
   const sp = new URLSearchParams(location.search); if (sp.get('utm_source')) sessionStorage.setItem('utm', JSON.stringify({ source: sp.get('utm_source'), medium: sp.get('utm_medium'), campaign: sp.get('utm_campaign') }));
+  if (sp.get('v')) sessionStorage.setItem('vs_variant', sp.get('v')!.slice(0, 40));
   const sid = () => { let s = sessionStorage.getItem('vs_sid'); if (!s) { s = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('vs_sid', s); } return s; };
-  const beacon = (kind = 'view') => { if (localStorage.getItem('consent') !== 'yes' || (navigator.webdriver && !location.search.includes('track'))) return; navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify({ path: location.pathname, ref: document.referrer, kind, sid: sid(), utm: JSON.parse(sessionStorage.getItem('utm') || '{}') })], { type: 'application/json' })); };
+  const beacon = (kind = 'view') => { if (localStorage.getItem('consent') !== 'yes' || (navigator.webdriver && !location.search.includes('track'))) return; navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify({ path: location.pathname, ref: document.referrer, kind, sid: sid(), variant: sessionStorage.getItem('vs_variant') || '', utm: JSON.parse(sessionStorage.getItem('utm') || '{}') })], { type: 'application/json' })); };
   const track = () => beacon('view'); (window as any).vsConv = (k: string) => beacon('conv:' + k);
   if (!consent) setTimeout(() => cc.classList.remove('hidden'), 1200); else if (consent === 'yes') track();
   document.addEventListener('vs:conv', (e: any) => beacon('conv:' + e.detail));
