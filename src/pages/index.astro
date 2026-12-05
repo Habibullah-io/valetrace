@@ -13,12 +13,12 @@ const split = (title: string) => {
   <section class="hero" id="top">
     <div class="wrap">
       <div>
-        <span class="mono live" data-r="load" data-d=".15">Software development company · Worldwide · Fixed USD prices</span>
-        <h1 data-split="load">Software, built by<br><em>engineers, in the open.</em></h1>
-        <p class="lead" data-r="load" data-d=".6">Our engineering team designs, builds and tests web apps, mobile apps, websites and the AI features inside them. You get a written Blueprint with one fixed price before any code. Then you watch the team build it live in your client room, and launch only when you approve it.</p>
+        <span class="mono live" data-r="load" data-d=".15">Independent digital studio · Worldwide · Fixed USD prices</span>
+        <h1 data-split="load">We engineer<br><em>what comes next.</em></h1>
+        <p class="lead" data-r="load" data-d=".6">Valetrace designs and builds digital products, custom software and intelligent features for ambitious businesses. Start with a clear Blueprint, agree one fixed price, then follow the work from first commit to launch.</p>
         <div class="cta" data-r="load" data-d=".75">
           <a class="btn-p mag" href="/start" data-cursor="Start">Start a project <span class="ar">→</span></a>
-          <a class="btn-g mag" href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
+          <a class="btn-g mag" href="/meet">Explore capabilities <span class="tagai">What we build</span></a>
         </div>
         <div class="facts" data-r="load" data-d=".9">
           <span>From <b>{usd(pkg('launch-site').min)}</b></span>
@@ -27,7 +27,7 @@ const split = (title: string) => {
         </div>
       </div>
       <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
-        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
+        <div class="map-top"><span class="mono">Delivery architecture / 001</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Illustrative system</span></div>
         <svg aria-hidden="true"></svg>
         <div class="tip"><b></b><p></p><small></small></div>
         <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
@@ -37,7 +37,7 @@ const split = (title: string) => {
 
   <section class="sec" id="why" style="padding-top:60px">
     <div class="wrap">
-      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Trust built into the <em>process,</em> not the pitch.</h2><p data-r>No logos or borrowed reviews. Four commitments that are written into every project and that you can check yourself.</p></div></div>
+      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Trust is an engineering <em>decision.</em></h2><p data-r>We do not ask you to trust a pitch. We make the scope, ownership, approvals and delivery visible throughout the project.</p></div></div>
       <div class="why" data-r>
         {promises.map(([t, d], i) => <div><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
       </div>
@@ -51,7 +51,7 @@ const split = (title: string) => {
 
   <section class="sec" id="services" style="padding-top:40px">
     <div class="wrap">
-      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">One team, <em>idea to launch.</em></h2><p data-r>Designers, engineers and QA on one project team. Every engagement starts with a written scope, and the Blueprint turns it into one fixed price.</p></div></div>
+      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">Complex ideas. <em>Engineered into products.</em></h2><p data-r>Designers, engineers and QA on one project team. Every engagement starts with a written scope, and the Blueprint turns it into one fixed price.</p></div></div>
       <div class="svc">
         {services.map((s) => {
           const { a, b } = split(s.title);
@@ -85,7 +85,7 @@ const split = (title: string) => {
   </section>
 
   <section class="sec proc" id="process" style="padding-top:40px">
-    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">Six steps, <em>run by our team.</em></h2><p data-r>Each step is owned by a person on your project team and has a clear output you can open in your client room.</p></div></div></div>
+    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">From first brief <em>to working software.</em></h2><p data-r>Each step is owned by a person on your project team and has a clear output you can open in your client room.</p></div></div></div>
     <div class="track" id="track">
       {steps.map((st) => <div class="step"><span class="big">{st.n}</span><h4>{st.t}</h4><p>{st.d}</p><span class="get">You get <b>{st.get}</b></span></div>)}
     </div>
@@ -94,7 +94,7 @@ const split = (title: string) => {
 
   <section class="sec" id="pricing">
     <div class="wrap">
-      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Published ranges. <em>One fixed price.</em></h2><p data-r>Every package has a public USD range. Your Blueprint turns it into one fixed price, and nothing is billed until you accept it.</p></div></div>
+      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Clear ranges. <em>No surprise invoices.</em></h2><p data-r>Every package has a public USD range. Your Blueprint turns it into one fixed price, and nothing is billed until you accept it.</p></div></div>
       <div class="pgrid">
         {priced.map((p) => <a class:list={['pk', { ai: p.slug === 'ai-product' }]} href={`/pricing#${p.slug}`} data-r><div class="tp" style="display:flex;justify-content:space-between;align-items:center"><h3>{p.name}</h3>{p.slug === 'ai-product' && <span class="bd">AI</span>}</div><div class="pr">{usd(p.min)} <span>– {usd(p.max)}</span></div><p>{p.short}</p><div class="meta"><span><b>{p.timeline}</b></span><span>{p.warranty} warranty</span></div></a>)}
       </div>
@@ -118,7 +118,7 @@ const split = (title: string) => {
       <div class="head">
         <span class="mono">06 — Meet Alex</span>
         <div>
-          <h2 data-split="scroll">Meet Alex, our <em>virtual employee.</em></h2>
+          <h2 data-split="scroll">Meet Alex, <em>the first conversation.</em></h2>
           <p data-r>Alex is our virtual employee for client meetings. Alex takes first meetings, walks you through live demos, answers questions and takes feedback notes, then hands everything to our team. Alex doesn't build anything or write code: our engineering team builds your project and replies by email within one business day.</p>
           <div class="alexpts" data-r><span>Says it's an AI, every time</span><span>Asks before saving anything</span><span>Hands every meeting to the team</span></div>
         </div>
@@ -148,7 +148,7 @@ const split = (title: string) => {
 
   <section class="sec" id="faq" style="padding-top:40px">
     <div class="wrap faq">
-      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">Answers, <em>in writing.</em></h2><p data-r>Anything else? Email <a href={`mailto:${contact.email}`}>{contact.email}</a> for a written reply within one business day.</p></div>
+      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">Clarity is part <em>of the work.</em></h2><p data-r>Anything else? Email <a href={`mailto:${contact.email}`}>{contact.email}</a> for a written reply within one business day.</p></div>
       <div data-r>
         {faq.map(([q, a], i) => <details open={i === 0}><summary>{q}<i></i></summary><div class="faq-a">{a}</div></details>)}
       </div>
@@ -159,7 +159,7 @@ const split = (title: string) => {
     <div class="glow" data-par="-20"></div>
     <div class="wrap" style="position:relative">
       <span class="mono">08 — Start</span>
-      <h2 data-split="scroll" style="margin-top:22px">Tell us what<br>to <em>build.</em></h2>
+      <h2 data-split="scroll" style="margin-top:22px">Have an idea?<br><em>Let's engineer it.</em></h2>
       <p data-r>Describe it in a sentence. You'll get a written Blueprint and a fixed USD price, usually within two business days.</p>
       <form class="ask" action="/start" method="get" data-r>
         <label for="askd" class="mono" style="position:absolute;left:-9999px">Describe your project</label>

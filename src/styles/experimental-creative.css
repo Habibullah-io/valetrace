@@ -1,0 +1,93 @@
+/* Experimental Creative Technology — scoped public marketing design layer */
+body[data-marketing="true"]{
+--bg:#101216;--bg-2:#171b23;--bg-3:#202632;--bg-4:#293140;
+--line:rgba(226,233,248,.12);--line-2:rgba(226,233,248,.22);
+--fg:#f3f1eb;--fg-2:#b6bdca;--fg-3:#858e9d;
+--ember:#afc3ff;--ember-deep:#526cba;--ember-glow:#d0dcff;--ember-soft:rgba(175,195,255,.10);
+--shadow:0 24px 72px -34px rgba(0,0,0,.78);--glow:0 0 0 1px rgba(175,195,255,.18),0 18px 54px -28px rgba(91,119,202,.34);
+color-scheme:dark
+}
+body[data-marketing="true"]::after{opacity:.025;animation:none}
+body[data-marketing="true"] .mono{color:#9ca8bd;letter-spacing:.12em}
+body[data-marketing="true"] .logo i{background:linear-gradient(145deg,#d9e2ff,#829de8 48%,#4c5e9d);box-shadow:0 0 26px rgba(130,157,232,.22);clip-path:polygon(50% 0,100% 28%,82% 100%,18% 100%,0 28%)}
+body[data-marketing="true"] .nav.s,body[data-marketing="true"] .nav.scrolled{background:rgba(16,18,22,.84);border-color:var(--line);backdrop-filter:blur(18px) saturate(1.2)}
+body[data-marketing="true"] .nav ul a:after{background:var(--ember)}
+body[data-marketing="true"] .btn-p{background:#b8c9ff;color:#101216;box-shadow:0 10px 28px -18px rgba(175,195,255,.7);font-weight:600}
+body[data-marketing="true"] .btn-p:before{background:#f3f1eb}
+body[data-marketing="true"] .btn-g{border-color:var(--line-2);color:var(--fg)}
+body[data-marketing="true"] .tagai{background:rgba(175,195,255,.12);color:#c5d3ff}
+body[data-marketing="true"] .hero{min-height:100svh;padding:142px 0 76px}
+body[data-marketing="true"] .hero:before{width:66vw;height:66vw;right:-8%;top:-12%;background:radial-gradient(closest-side,rgba(91,119,202,.19),rgba(141,123,234,.08) 42%,transparent 72%);filter:blur(34px);animation:none}
+body[data-marketing="true"] .hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(175,195,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(175,195,255,.11) 1px,transparent 1px);background-size:80px 80px;mask-image:linear-gradient(90deg,transparent 4%,#000 58%,transparent 100%)}
+body[data-marketing="true"] .hero .wrap{z-index:1;grid-template-columns:minmax(0,.92fr) minmax(440px,1.08fr);gap:clamp(36px,6vw,96px)}
+body[data-marketing="true"] .hero h1{font-size:clamp(54px,6.2vw,100px);line-height:.91;letter-spacing:-.075em;font-weight:500;max-width:10ch}
+body[data-marketing="true"] .hero h1 em{color:#b8c9ff;font-size:1.02em}
+body[data-marketing="true"] .live:before{background:#b8c9ff;box-shadow:0 0 0 5px rgba(184,201,255,.10);animation:none}
+body[data-marketing="true"] .lead{max-width:560px;color:#c0c6d1;font-size:clamp(17px,1.4vw,19px);line-height:1.7}
+body[data-marketing="true"] .facts{border-color:var(--line);color:#929bad}
+body[data-marketing="true"] .facts b{color:#f3f1eb}
+body[data-marketing="true"] .facts span:before{background:#afc3ff}
+body[data-marketing="true"] .map{border-radius:4px;background:linear-gradient(145deg,rgba(32,38,50,.94),rgba(18,22,29,.98));border-color:rgba(175,195,255,.24);box-shadow:0 38px 100px -55px rgba(0,0,0,.9)}
+body[data-marketing="true"] .map:before{background-image:linear-gradient(rgba(175,195,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(175,195,255,.12) 1px,transparent 1px);background-size:36px 36px;mask:linear-gradient(135deg,#000,transparent 90%)}
+body[data-marketing="true"] .map-top,body[data-marketing="true"] .map-bot{border-color:var(--line)}
+body[data-marketing="true"] .map-bot .dot{background:#b8c9ff;box-shadow:0 0 12px rgba(184,201,255,.6)}
+body[data-marketing="true"] .tip{background:rgba(25,31,42,.96);border-color:rgba(175,195,255,.24)}
+body[data-marketing="true"] .tip small{color:#c2d0ff}
+body[data-marketing="true"] .sec{padding:clamp(88px,10vw,144px) 0}
+body[data-marketing="true"] .head{grid-template-columns:170px minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-bottom:clamp(44px,6vw,80px)}
+body[data-marketing="true"] .head h2,body[data-marketing="true"] .faq h2{font-size:clamp(42px,5.7vw,82px);letter-spacing:-.065em;line-height:.96;font-weight:500}
+body[data-marketing="true"] .head h2 em,body[data-marketing="true"] .faq h2 em,body[data-marketing="true"] .fin h2 em{color:#b8c9ff}
+body[data-marketing="true"] .head p{color:#aeb6c4;line-height:1.7}
+body[data-marketing="true"] .why,body[data-marketing="true"] .why div,body[data-marketing="true"] .svc,body[data-marketing="true"] a.row,body[data-marketing="true"] details{border-color:var(--line)}
+body[data-marketing="true"] .why .n,body[data-marketing="true"] a.row.ai .n{color:#b8c9ff}
+body[data-marketing="true"] .why div:after{background:#b8c9ff}
+body[data-marketing="true"] .proofline a:hover{color:#c8d5ff;border-color:#afc3ff}
+body[data-marketing="true"] a.row{grid-template-columns:64px minmax(190px,1.1fr) minmax(200px,1.5fr) 120px 40px;gap:24px}
+body[data-marketing="true"] a.row:before{background:linear-gradient(90deg,rgba(175,195,255,.10),transparent 76%)}
+body[data-marketing="true"] a.row h3{font-size:clamp(25px,2.5vw,34px)}
+body[data-marketing="true"] a.row:hover h3 em{color:#c8d5ff}
+body[data-marketing="true"] a.row .go{border-color:var(--line-2)}
+body[data-marketing="true"] a.row:hover .go{background:#b8c9ff;border-color:#b8c9ff;color:#101216}
+body[data-marketing="true"] .card,body[data-marketing="true"] .pk{background:linear-gradient(145deg,#1b202a,#151920);border:1px solid var(--line);border-radius:4px;box-shadow:none}
+body[data-marketing="true"] .caps b:before{background:#b8c9ff}
+body[data-marketing="true"] .flow div{border-radius:3px;background:#171d27;border-color:var(--line)}
+body[data-marketing="true"] .flow .dot{background:#afc3ff}
+body[data-marketing="true"] .flow .hl{border-color:rgba(175,195,255,.5);background:rgba(175,195,255,.07)}
+body[data-marketing="true"] .step{border-color:var(--line)}
+body[data-marketing="true"] .step .big{color:#b8c9ff}
+body[data-marketing="true"] .prog i{background:#b8c9ff}
+body[data-marketing="true"] .pk{transition:transform .25s ease,border-color .25s ease}
+body[data-marketing="true"] .pk:hover{transform:translateY(-4px);border-color:rgba(175,195,255,.42)}
+body[data-marketing="true"] .incl{border-color:var(--line)}
+body[data-marketing="true"] .alex{border-color:var(--line);background:#171c25}
+body[data-marketing="true"] details[open] summary{color:#d6e0ff}
+body[data-marketing="true"] .fin{background:#171d28}
+body[data-marketing="true"] .site-foot{border-color:var(--line);background:#0d1015}
+body[data-marketing="true"] .site-foot a:hover{color:#c8d5ff}
+body[data-marketing="true"] :focus-visible{outline-color:#c8d5ff}
+@media(max-width:980px){
+body[data-marketing="true"] .hero .wrap{grid-template-columns:1fr;gap:38px}
+body[data-marketing="true"] .hero h1{max-width:12ch;font-size:clamp(54px,10vw,84px)}
+body[data-marketing="true"] .map{max-width:760px}
+body[data-marketing="true"] a.row{grid-template-columns:48px 1fr 36px;gap:16px}
+body[data-marketing="true"] a.row p{grid-column:2;grid-row:2}
+body[data-marketing="true"] a.row .tm{display:none}
+body[data-marketing="true"] a.row .go{grid-column:3;grid-row:1}
+}
+@media(max-width:720px){
+body[data-marketing="true"] .wrap{padding:0 22px}
+body[data-marketing="true"] .hero{padding:112px 0 54px;min-height:auto}
+body[data-marketing="true"] .hero h1{font-size:clamp(48px,13vw,70px)}
+body[data-marketing="true"] .head{grid-template-columns:1fr;gap:18px;margin-bottom:40px}
+body[data-marketing="true"] .head h2,body[data-marketing="true"] .faq h2{font-size:clamp(40px,11vw,60px)}
+body[data-marketing="true"] .why{grid-template-columns:1fr 1fr}
+body[data-marketing="true"] .why div{padding:24px 18px 24px 0}
+body[data-marketing="true"] .why div+div{padding-left:18px}
+body[data-marketing="true"] .why div:nth-child(2){border-right:0}
+body[data-marketing="true"] .why div:nth-child(3){padding-left:0}
+body[data-marketing="true"] .ai-grid,body[data-marketing="true"] .faq{grid-template-columns:1fr}
+body[data-marketing="true"] .caps{grid-template-columns:1fr}
+body[data-marketing="true"] .pgrid{grid-template-columns:1fr}
+body[data-marketing="true"] .alex{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){body[data-marketing="true"] .pk,body[data-marketing="true"] a.row{transition:none}}

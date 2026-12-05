@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/system.css';
 import '../styles/vt.css';
+import '../styles/experimental-creative.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Mark from '../components/Mark.astro';
@@ -17,6 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
+const marketing = !app && !/^\/(admin|portal)(\/|$)/.test(path);
 ---
 <!doctype html>
 <html lang="en" class="dark" style="color-scheme:dark;background:#0b0a09">
@@ -35,7 +37,7 @@ const path = Astro.url.pathname;
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body class={path === '/' ? 'home' : undefined} data-app={app ? '1' : undefined}>
+<body class={path === '/' ? 'home' : undefined} data-app={app ? '1' : undefined} data-marketing={marketing ? 'true' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
 {!app && <SiteHeader />}
 <div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>
