@@ -38,7 +38,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: cf364cc8e68270621613e16a4c17cc0f
-        run: npx wrangler pages deploy dist --project-name verishipped --branch main --commit-dirty=true
+        run: npx wrangler pages deploy dist --project-name verishipped --branch master --commit-dirty=true
 
 
 
