@@ -1,11 +1,12 @@
-/** Lenis + GSAP reveals. Static under reduced motion, save-data, or a low core count. */
+/** Lenis + GSAP reveals. Static only under reduced motion or save-data; low-core devices keep reveals (Lenis is skipped on 2 cores or fewer). */
 export async function startMotion() {
   const html = document.documentElement;
   if (html.dataset.fxMotion) return;
   html.dataset.fxMotion = '1';
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  const low = (navigator.hardwareConcurrency || 8) <= 4 || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const low = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const weak = (navigator.hardwareConcurrency || 8) <= 2;
   html.classList.add(rm || low ? 'rm' : 'motion');
   if (fine && !rm) html.classList.add('fine');
   const $$ = (s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s));
@@ -28,7 +29,7 @@ export async function startMotion() {
     walk(el);
   });
   const tones: Record<string, string> = {
-    ink: '#0b0a09', lift: '#14110f', warm: '#24160f', ember: '#3a140c', cool: '#101820', bone: '#f3efe8', sand: '#e4cbb3',
+    black: '#000000', paper: '#f4f1ec', ink: '#0b0a09', lift: '#14110f', warm: '#24160f', ember: '#3a140c', cool: '#101820', bone: '#f3efe8', sand: '#e4cbb3',
   };
   const bands = $$('[data-tone]');
   if (bands.length) {
@@ -61,14 +62,18 @@ export async function startMotion() {
     import('lenis'),
   ]);
   gsap.registerPlugin(ScrollTrigger);
-  const lenis = new Lenis({ duration: 1.15, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+  const lenis = weak || html.classList.contains('lenis') ? null : new Lenis({ duration: 1.15, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+  if (lenis) {
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    (window as unknown as { __lenis?: unknown }).__lenis = lenis;
+  }
   document.addEventListener('visibilitychange', () => { if (document.hidden) gsap.globalTimeline.pause(); else gsap.globalTimeline.resume(); });
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const t = document.querySelector((a as HTMLAnchorElement).getAttribute('href') || '');
     if (!t) return;
+    if (!lenis) return;
     e.preventDefault();
     lenis.scrollTo(t as HTMLElement, { offset: -64 });
   }));

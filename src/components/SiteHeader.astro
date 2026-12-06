@@ -2,37 +2,41 @@
 import { site } from '../data/site';
 import Mark from './Mark.astro';
 const path = Astro.url.pathname;
-const home = path === '/';
-const href = (hash: string, page: string) => (home ? hash : page);
+const links: [string, string][] = [['Services', '/services'], ['Process', '/process'], ['Pricing', '/pricing'], ['Work', '/work'], ['About', '/about']];
 ---
-<header class="nav" id="hdr">
-  <div class="wrap">
-    <a class="logo" href="/" aria-label={`${site.name} home`}><span class="logo-mark"><Mark size={18} /></span><span class="logo-type">{site.name}<small>Fixed price · In the open</small></span></a>
-    <nav aria-label="Primary">
-      <ul>
-        <li><a href={href('#services', '/services')} aria-current={path.startsWith('/services') ? 'page' : undefined}>Services</a></li>
-        <li><a href={href('#ai', '/services/ai')}>AI</a></li>
-        <li><a href={href('#process', '/process')} aria-current={path.startsWith('/process') ? 'page' : undefined}>How it works</a></li>
-        <li><a href={href('#pricing', '/pricing')} aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a></li>
-        <li><a href={href('#faq', '/#faq')}>FAQ</a></li>
-        <li><a href={href('#alex', '/meet')}>Meet Alex <span class="tagai">Virtual employee</span></a></li>
-      </ul>
-    </nav>
-    <a class="btn-p mag desk" href="/start">Start a project</a>
-    <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span></button>
+<header class="hd" id="hdr">
+  <a class="hd-logo" href="/" aria-label={`${site.name} home`}>
+    <span class="hd-mark"><Mark size={20} /></span>
+    <span class="hd-word">{site.name}</span>
+  </a>
+  <nav class="hd-nav" aria-label="Primary">
+    {links.map(([label, href]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <div class="hd-end">
+    <a class="hd-talk" href="/contact">Let’s talk</a>
+    <button class="hd-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
+      <span class="hd-menu-t">Menu</span>
+      <span class="hd-menu-i" aria-hidden="true"><i></i><i></i></span>
+    </button>
   </div>
 </header>
-<div class="sheet" id="mnav" hidden>
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
-    <a href={href('#services', '/services')}>Services</a>
-    <a href={href('#ai', '/services/ai')}>AI</a>
-    <a href={href('#process', '/process')}>How it works</a>
-    <a href={href('#pricing', '/pricing')}>Pricing</a>
-    <a href={href('#faq', '/#faq')}>FAQ</a>
-    <a href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
-    <a href="/portal">Client portal</a>
-    <a class="btn-p" href="/start">Start a project</a>
-    <button type="button" id="menuClose" class="btn-g" style="margin-top:12px">Close</button>
+<div class="mn" id="mnav" hidden>
+  <div class="mn-panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mn-top"><span class="mn-l">Menu</span><button type="button" id="menuClose" class="mn-x">Close</button></div>
+    <nav class="mn-links" aria-label="Menu">
+      <a href="/services">Services</a>
+      <a href="/process">Process</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/work">Work</a>
+      <a href="/about">About</a>
+      <a href="/meet">Meet Alex <small>Virtual employee</small></a>
+    </nav>
+    <div class="mn-foot">
+      <a class="mn-cta" href="/start">Start a project →</a>
+      <a href="/contact">Contact</a>
+      <a href="/portal">Client sign-in</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
   </div>
 </div>
 <script>
@@ -40,14 +44,14 @@ const href = (hash: string, page: string) => (home ? hash : page);
   const sheet = document.getElementById('mnav');
   const closeBtn = document.getElementById('menuClose');
   const hdr = document.getElementById('hdr');
-  const onS = () => hdr?.classList.toggle('scrolled', scrollY > 30);
+  const onS = () => hdr?.classList.toggle('is-scrolled', scrollY > 40);
   onS();
   addEventListener('scroll', onS, { passive: true });
   let last: HTMLElement | null = null;
   const setOpen = (open: boolean) => {
     if (!btn || !sheet) return;
     sheet.hidden = !open;
-    sheet.classList.toggle('open', open);
+    requestAnimationFrame(() => sheet.classList.toggle('open', open));
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     document.documentElement.classList.toggle('m11', open);

@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import { guarantees } from '../data/site';
 ---
 <Base title="Our guarantee" description="Fixed price, tests, security checks, a 14–30 day bug-fix warranty and full ownership on every Valetrace project.">
-  <PageHead eyebrow="Guarantee" title="What we promise, in the contract." dim="Not on a banner." lead="These six commitments are written into every spec you sign." />
+  <PageHead eyebrow="Guarantee" title="Our promises are in the contract." dim="Not on a banner." lead="Six commitments, written into every Blueprint you sign." />
   <section class="sec"><div class="wrap grid md:grid-cols-2 lg:grid-cols-3 gap-4">{guarantees.map((g, i) => <article class="card"><span class="num">{String(i + 1).padStart(2, '0')}</span><h2 class="h3 mt-4">{g.title}</h2><p class="mut mt-2">{g.d}</p></article>)}</div></section>
   <section class="sec !pt-0"><div class="wrap-n prose">
     <h2>Warranty terms</h2>
