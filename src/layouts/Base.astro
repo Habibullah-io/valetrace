@@ -36,7 +36,7 @@ const path = Astro.url.pathname;
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body class={path === '/' ? 'home public-site' : 'public-site'} data-app={app ? '1' : undefined}>
+<body class={app ? undefined : path === '/' ? 'home public-site' : 'public-site'} data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
 {!app && <SiteHeader />}
 <div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>
