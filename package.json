@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/name.test.mjs tests/leadCapture.test.mjs tests/phases.test.mjs tests/valetrace.test.mjs tests/alexExperience.test.mjs tests/realtime.test.mjs tests/phase4.test.mjs tests/handover.test.mjs tests/alexMeeting.test.mjs tests/emberFinish.test.mjs",
+    "test": "node --test tests/name.test.mjs tests/leadCapture.test.mjs tests/phases.test.mjs tests/valetrace.test.mjs tests/alexExperience.test.mjs tests/realtime.test.mjs tests/phase4.test.mjs tests/handover.test.mjs tests/alexMeeting.test.mjs tests/emberFinish.test.mjs tests/workersVoice.test.mjs",
     "check:lighthouse": "node scripts/lighthouse-budget.mjs",
     "dev": "astro dev",
     "build": "astro build",

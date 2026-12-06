@@ -4,6 +4,11 @@ import { validateToolCall } from './ai/tools.js';
 import { STUDIO_KB, rankEntries } from './ai/kb.js';
 import { allowedAmounts, ungroundedClaims } from './ai/guard.js';
 import { packages, carePlans, rates } from '../../src/data/site.ts';
+import { ALEX_DISCLOSURE } from './ai/identity.js';
+import {
+  LIMITS, QUOTA_MESSAGE, TIME_MESSAGE, audioResponse, budgetAllows, disclosureAudio, estimate, kvLimit,
+  spendNeurons, splitForSpeech, spokenReply, synthesize, transcribe, voiceMaxMinutes, voiceSystem,
+} from './ai/voice.js';
 
 const bad = (message, status = 400) => json({ ok: false, error: message }, status);
 const missing = (error) => /no such (table|column)/i.test(String(error?.message || error));
@@ -70,6 +75,57 @@ async function openMeeting(env, fields) {
   return created?.meeting_id || null;
 }
 
+// --- KV meeting store -------------------------------------------------------
+// Used when the D1 meeting tables are not there yet (migration 0015 not applied).
+// One record per meeting holds the meta, consented transcript and voice state.
+// Records without transcript consent expire after six hours.
+const KV_ID = /^k[a-f0-9]{16}$/;
+const kvKey = (id) => `meet:k:${id}`;
+const KV_TTL = (meeting) => (meeting.consent_at ? 30 * 86400 : 6 * 3600);
+
+async function openKvMeeting(env, fields) {
+  if (!env.KV) return null;
+  const id = `k${rand(8)}`;
+  const record = { ...fields, meeting_id: id, started_at: new Date().toISOString(), transcript: [], notes: [], history: [], turns: 0, say: null };
+  await env.KV.put(kvKey(id), JSON.stringify(record), { expirationTtl: KV_TTL(record) });
+  return id;
+}
+
+async function commitKv(env, meeting) {
+  const { _kv, ...record } = meeting;
+  record.transcript = (record.transcript || []).slice(-300);
+  record.history = (record.history || []).slice(-12);
+  await env.KV.put(kvKey(meeting.meeting_id), JSON.stringify(record), { expirationTtl: KV_TTL(record) });
+}
+
+/** Voice state (recent history, turn count, the reply being spoken). */
+async function voiceState(env, meeting) {
+  if (meeting._kv) return { state: meeting, save: () => commitKv(env, meeting) };
+  const key = `meet:v:${meeting.meeting_id}`;
+  let state = null;
+  try { state = env.KV ? JSON.parse(await env.KV.get(key) || 'null') : null; } catch { state = null; }
+  state = state || { history: [], turns: 0, say: null };
+  return { state, save: async () => { if (env.KV) await env.KV.put(key, JSON.stringify({ history: state.history.slice(-12), turns: state.turns, say: state.say }), { expirationTtl: 6 * 3600 }); } };
+}
+
+/** Store transcript rows only with consent. Ids make retries idempotent. */
+async function appendTranscript(env, meeting, rows) {
+  if (!meeting.consent_at) return;
+  if (meeting._kv) {
+    const seen = new Set((meeting.transcript || []).map((row) => row.id));
+    for (const row of rows) if (!seen.has(row.id)) meeting.transcript.push({ ...row, created_at: new Date().toISOString() });
+    return;
+  }
+  for (const row of rows) {
+    await db(env).run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, cites, kind) VALUES (?,?,?,?,?,?)', row.id, meeting.meeting_id, row.role, row.text, JSON.stringify(row.cites || []), row.kind || 'speech');
+  }
+}
+
+async function addNote(env, meeting, type, text, severity) {
+  if (meeting._kv) { meeting.notes.push({ type, text, severity, at: new Date().toISOString() }); return; }
+  await db(env).run('INSERT INTO meeting_notes (meeting_id, type, text, severity) VALUES (?,?,?,?)', meeting.meeting_id, type, text, severity);
+}
+
 async function secretOk(req, body, meeting) {
   const given = req.headers.get('x-meeting-secret') || body?.secret || body?.meetingSecret || '';
   if (!meeting?.secret_hash || !given) return false;
@@ -91,7 +147,9 @@ export async function publicMeet(p, m, req, env, ip, readBody) {
     if (action === 'tool' && m === 'POST') return await runTool(req, env, readBody);
     if (action === 'message' && m === 'POST') return await saveMessage(req, env, readBody);
     if (action === 'end' && m === 'POST') return await endMeeting(req, env, readBody);
-    if (action === 'reply' && m === 'POST') return await replyMeeting(req, env, readBody);
+    if (action === 'reply' && m === 'POST') return await replyMeeting(req, env, readBody, ip);
+    if (action === 'voice/turn' && m === 'POST') return await voiceTurn(req, env, ip);
+    if (action === 'voice/speak' && m === 'POST') return await voiceSpeak(req, env, ip, readBody);
     return null;
   } catch (error) {
     console.error('meet', error);
@@ -136,8 +194,9 @@ async function startMeeting(req, env, ip, readBody) {
   }
   const secret = rand(24);
   const voiceBlocked = await spendBlocksVoice(env);
-  const voice = voiceBlocked ? { provider: 'text', reason: 'The daily voice allowance is used up. This meeting continues in text.', sessionConfig: sessionConfig(env) } : await createVoiceSession(env);
-  const meetingId = await openMeeting(env, {
+  let voice = voiceBlocked ? { provider: 'text', reason: 'The daily voice allowance is used up. This meeting continues in text.', sessionConfig: sessionConfig(env) } : await createVoiceSession(env);
+  if (voice.provider === 'workers' && !(await budgetAllows(env, 900))) voice = { provider: 'text', reason: QUOTA_MESSAGE, sessionConfig: sessionConfig(env) };
+  const fields = {
     kind: invite ? 'project' : (booking ? 'scheduled' : kind),
     project_id: projectId,
     booking_id: booking?.id || null,
@@ -148,10 +207,15 @@ async function startMeeting(req, env, ip, readBody) {
     consent_at: body.consent.transcript ? new Date().toISOString() : null,
     agenda: agendaFor(invite ? 'project' : kind),
     secret_hash: await sha(secret),
-  });
+  };
+  let meetingId = await openMeeting(env, fields);
+  if (!meetingId && env.KV) meetingId = await openKvMeeting(env, fields);
   if (!meetingId) return bad('Meeting storage is not ready yet. Apply migration 0015_meetings_v2.', 503);
+  const caps = voice.provider === 'workers'
+    ? { maxMinutes: voiceMaxMinutes(env), warnBeforeMinutes: 1 }
+    : { maxMinutes: invite || kind === 'project' ? 60 : 30, warnBeforeMinutes: 2 };
   if (invite?.single_use) await store.run('UPDATE meeting_invites SET used_at=CURRENT_TIMESTAMP WHERE id=? AND used_at IS NULL', invite.id);
-  if (!body.consent.transcript) await store.run("INSERT INTO meeting_transcript (id, meeting_id, role, text, kind) VALUES (?,?,?,?,?)", `local-${meetingId}`, meetingId, 'system', 'Visitor chose not to store this transcript.', 'system');
+  if (!body.consent.transcript && typeof meetingId === 'number') await store.run("INSERT INTO meeting_transcript (id, meeting_id, role, text, kind) VALUES (?,?,?,?,?)", `local-${meetingId}`, meetingId, 'system', 'Visitor chose not to store this transcript.', 'system');
   return json({
     ok: true,
     meetingId,
@@ -162,11 +226,17 @@ async function startMeeting(req, env, ip, readBody) {
     textOnly: voice.provider === 'text',
     reason: voice.reason || '',
     meetingSecret: secret,
-    caps: { maxMinutes: invite || kind === 'project' ? 60 : 30, warnBeforeMinutes: 2 },
+    caps,
   });
 }
 
 async function loadMeeting(env, meetingId) {
+  if (KV_ID.test(String(meetingId || ''))) {
+    if (!env.KV) return null;
+    let record = null;
+    try { record = JSON.parse(await env.KV.get(kvKey(meetingId)) || 'null'); } catch { record = null; }
+    return record ? { ...record, meeting_id: String(meetingId), _kv: true } : null;
+  }
   const id = Number(meetingId);
   if (!id) return null;
   const store = db(env);
@@ -244,6 +314,14 @@ async function saveMessage(req, env, readBody) {
   const id = clip(body.id || rand(8), 80);
   const text = clip(body.text, 4000);
   if (!text) return bad('Empty transcript item');
+  if (meeting._kv) {
+    const role = clip(body.role, 20) || 'user';
+    await appendTranscript(env, meeting, [{ id, role, text, kind: clip(body.kind, 20) || 'text' }]);
+    const flagged = ungroundedClaims(text, { amounts: allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min)]) });
+    if (role === 'assistant' && flagged.flagged) await addNote(env, meeting, 'question', `Price or date check flagged: ${[...flagged.money, ...flagged.dates].join(', ')}`, 'high');
+    await commitKv(env, meeting);
+    return json({ ok: true, stored: true, id });
+  }
   const existing = await db(env).first('SELECT id FROM meeting_transcript WHERE id=?', id);
   if (!existing) {
     await db(env).run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, cites, kind) VALUES (?,?,?,?,?,?)', id, meeting.meeting_id, clip(body.role, 20) || 'user', text, JSON.stringify(body.cites || []), clip(body.kind, 20) || 'text');
@@ -266,15 +344,26 @@ async function endMeeting(req, env, readBody) {
     try { parsed = JSON.parse(meeting.summary_json || '{}'); } catch { parsed = {}; }
     return json({ ok: true, summary: parsed, cost_cents: meeting.cost_cents || 0, followup: 'pending' });
   }
-  const lines = await db(env).all('SELECT role, text FROM meeting_transcript WHERE meeting_id=? ORDER BY created_at', meeting.meeting_id);
+  const lines = meeting._kv ? (meeting.transcript || []) : await db(env).all('SELECT role, text FROM meeting_transcript WHERE meeting_id=? ORDER BY created_at', meeting.meeting_id);
   const transcript = lines.map((line) => `${line.role}: ${line.text}`).join('\n');
-  const summary = await summarize(env, transcript);
+  const workersVoice = meeting.provider === 'workers';
+  // Nothing consented means nothing to summarise; skip the model call.
+  const summary = lines.length ? await summarize(env, transcript) : { text: '' };
+  if (workersVoice && lines.length) await spendNeurons(env, estimate.llm(Math.min(transcript.length, 12000) + 400, 400));
   let parsed = null;
   try { parsed = JSON.parse(summary.text.slice(summary.text.indexOf('{'), summary.text.lastIndexOf('}') + 1)); } catch { parsed = { summary: summary.text || 'Summary unavailable.', sentiment: 'neutral' }; }
   const cap = meeting.kind === 'project' || meeting.kind === 'handover' ? 60 : 30;
   const started = Date.parse(meeting.started_at || '') || Date.now();
-  const minutes = Math.min(cap, Math.max(0, (Date.now() - started) / 60000));
-  const cost = Math.round(minutes * 8);
+  const minutes = Math.min(meeting.provider === 'workers' ? voiceMaxMinutes(env) + 1 : cap, Math.max(0, (Date.now() - started) / 60000));
+  // Workers AI voice runs on the free neuron allowance, tracked separately.
+  const cost = meeting.provider === 'workers' ? 0 : Math.round(minutes * 8);
+  if (meeting._kv) {
+    Object.assign(meeting, { summary_json: JSON.stringify(parsed).slice(0, 8000), sentiment: parsed.sentiment || 'neutral', minutes, cost_cents: cost, ended_at: new Date().toISOString(), history: [], say: null });
+    if (parsed.followup_email) meeting.notes.push({ type: 'followup', text: String(parsed.followup_email).slice(0, 4000), at: meeting.ended_at });
+    await commitKv(env, meeting);
+    return json({ ok: true, summary: parsed, cost_cents: cost, minutes: Math.round(minutes * 10) / 10, followup: 'pending' });
+  }
+  if (env.KV) await env.KV.delete(`meet:v:${meeting.meeting_id}`);
   await db(env).run('UPDATE ai_meeting_meta SET summary_json=?, sentiment=?, minutes=?, cost_cents=?, ended_at=CURRENT_TIMESTAMP, provider=? WHERE meeting_id=?', JSON.stringify(parsed).slice(0, 8000), parsed.sentiment || 'neutral', minutes, cost, meeting.provider, meeting.meeting_id);
   await rememberSpend(env, cost);
   if (parsed.followup_email) {
@@ -284,7 +373,21 @@ async function endMeeting(req, env, readBody) {
   return json({ ok: true, summary: parsed, cost_cents: cost, followup: 'pending' });
 }
 
-async function replyMeeting(req, env, readBody) {
+const BUILD_QUESTION = /will you build|do you build|build my app|are you (?:going to )?(?:build|code)|write the code/i;
+const BUILD_ANSWER = 'No, our engineering team builds it. I take meetings and pass your notes to them.';
+
+/** Shared guards for every Alex reply: the build question and unpublished prices or dates. */
+async function guardReply(env, meeting, userText, say) {
+  if (BUILD_QUESTION.test(userText)) return BUILD_ANSWER;
+  const flagged = ungroundedClaims(say, { amounts: allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min)]) });
+  if (flagged.flagged) {
+    await addNote(env, meeting, 'question', `Price or date check flagged: ${[...flagged.money, ...flagged.dates].join(', ')}`, 'high');
+    return "I'll confirm that figure with our engineering team.";
+  }
+  return say;
+}
+
+async function replyMeeting(req, env, readBody, ip = '') {
   let body = {};
   try { body = await readBody(req); } catch { return bad('Invalid reply'); }
   const meeting = await loadMeeting(env, body.meetingId);
@@ -292,14 +395,23 @@ async function replyMeeting(req, env, readBody) {
   if (!(await secretOk(req, body, meeting))) return bad('Meeting secret required.', 403);
   const text = clip(body.text, 2000);
   if (!text) return bad('Empty message');
+  if (env.KV && ip && !(await kvLimit(env, `meetreply:${ip}`, 40, 300))) return bad('You are sending messages very fast. Please wait a moment.', 429);
+  if (!(await budgetAllows(env, 120))) return json({ ok: false, quota: true, error: "Today's free AI allowance is used up. The team still has your notes and will follow up." }, 429);
   const store = db(env);
-  await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, kind) VALUES (?,?,?,?,?)', 'u-' + rand(6), meeting.meeting_id, 'user', text, 'text');
-  const history = (await store.all('SELECT role, text FROM meeting_transcript WHERE meeting_id=? ORDER BY created_at DESC LIMIT 20', meeting.meeting_id)).reverse();
-  const messages = history.map((line) => ({ role: line.role === 'assistant' ? 'assistant' : 'user', content: line.text }));
+  const { state, save } = await voiceState(env, meeting);
+  let messages;
+  if (meeting._kv || env.KV) messages = [...(state.history || []).slice(-10), { role: 'user', content: text }];
+  else {
+    if (meeting.consent_at) await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, kind) VALUES (?,?,?,?,?)', 'u-' + rand(6), meeting.meeting_id, 'user', text, 'text');
+    const history = meeting.consent_at ? (await store.all('SELECT role, text FROM meeting_transcript WHERE meeting_id=? ORDER BY created_at DESC LIMIT 20', meeting.meeting_id)).reverse() : [{ role: 'user', text }];
+    messages = history.map((line) => ({ role: line.role === 'assistant' ? 'assistant' : 'user', content: line.text }));
+  }
   const cites = [];
   let say = '';
+  const system = sessionConfig(env).instructions;
   for (let round = 0; round < 4; round++) {
-    const result = await textComplete(env, { system: sessionConfig(env).instructions, messages });
+    const result = await textComplete(env, { system, messages });
+    if (result.provider === 'workers') await spendNeurons(env, estimate.llm(system.length + messages.reduce((n, m) => n + String(m.content).length, 0), Math.ceil(String(result.text).length / 4)));
     let parsed = null;
     try { parsed = JSON.parse(result.text); } catch { parsed = null; }
     if (parsed && parsed.tool === 'search_kb') {
@@ -311,14 +423,103 @@ async function replyMeeting(req, env, readBody) {
     say = (parsed && parsed.say) || result.text || "I'll confirm that with our engineering team.";
     break;
   }
-  if (/will you build|do you build|build my app/i.test(text)) say = "No, our engineering team builds it. I take meetings and pass your notes to them.";
-  const flagged = ungroundedClaims(say, { amounts: allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min)]) });
-  if (flagged.flagged) {
-    await store.run('INSERT INTO meeting_notes (meeting_id, type, text, severity) VALUES (?,?,?,?)', meeting.meeting_id, 'question', `Price or date check flagged: ${[...flagged.money, ...flagged.dates].join(', ')}`, 'high');
-    say = "I'll confirm that figure with our engineering team.";
+  say = await guardReply(env, meeting, text, say);
+  const turnId = rand(6);
+  if (meeting._kv || env.KV) {
+    await appendTranscript(env, meeting, [{ id: `t-${turnId}-u`, role: 'user', text, kind: 'text' }, { id: `t-${turnId}-a`, role: 'assistant', text: clip(say, 4000), cites, kind: 'text' }]);
+    state.history = [...(state.history || []), { role: 'user', content: text }, { role: 'assistant', content: clip(say, 1200) }].slice(-12);
+    await save();
+  } else if (meeting.consent_at) {
+    await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, cites, kind) VALUES (?,?,?,?,?,?)', 'a-' + turnId, meeting.meeting_id, 'assistant', clip(say, 4000), JSON.stringify(cites), 'text');
   }
-  await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, cites, kind) VALUES (?,?,?,?,?,?)', 'a-' + rand(6), meeting.meeting_id, 'assistant', clip(say, 4000), JSON.stringify(cites), 'text');
   return json({ ok: true, text: say, cites, notes: [] });
+}
+
+function meetingOver(env, meeting) {
+  if (meeting.ended_at) return true;
+  const started = Date.parse(meeting.started_at || '') || Date.now();
+  return Date.now() - started > voiceMaxMinutes(env) * 60000 + 30000;
+}
+
+async function voiceMeeting(req, env, body = {}) {
+  const meetingId = req.headers.get('x-meeting-id') || body.meetingId || '';
+  const meeting = await loadMeeting(env, meetingId);
+  if (!meeting) return { error: bad('Unknown meeting', 404) };
+  if (!(await secretOk(req, body, meeting))) return { error: bad('Meeting secret required.', 403) };
+  if (meeting.provider !== 'workers') return { error: bad('This meeting does not use the built-in voice.', 409) };
+  if (!env.AI || !env.KV) return { error: json({ ok: false, textOnly: true, error: 'Voice is unavailable right now. This meeting continues in text.' }, 503) };
+  if (meetingOver(env, meeting)) return { error: json({ ok: false, ended: true, error: TIME_MESSAGE }, 410) };
+  return { meeting };
+}
+
+/** One spoken turn: audio in, transcript and Alex's short reply out. Audio is never stored. */
+async function voiceTurn(req, env, ip) {
+  const { meeting, error } = await voiceMeeting(req, env);
+  if (error) return error;
+  const declared = Number(req.headers.get('content-length') || 0);
+  if (declared > LIMITS.maxAudioBytes) return bad('That clip is too long. Speak in shorter turns.', 413);
+  const type = (req.headers.get('content-type') || '').split(';')[0].trim();
+  if (!/^audio\//.test(type)) return bad('Expected audio.', 415);
+  if (!(await kvLimit(env, `meetturn:${ip}`, LIMITS.turnsPerIpPer5Min, 300))) return bad('You are speaking very fast. Please wait a moment.', 429);
+  const { state, save } = await voiceState(env, meeting);
+  if ((state.turns || 0) >= LIMITS.maxTurnsPerMeeting) return json({ ok: false, ended: true, error: TIME_MESSAGE }, 410);
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.length > LIMITS.maxAudioBytes) return bad('That clip is too long. Speak in shorter turns.', 413);
+  if (bytes.length < LIMITS.minAudioBytes) return json({ ok: true, heard: '', reply: '', parts: 0 });
+  const sttCost = estimate.stt(bytes.length);
+  if (!(await budgetAllows(env, sttCost + estimate.llm(4000) + estimate.tts(LIMITS.maxReplyChars)))) return json({ ok: false, quota: true, error: QUOTA_MESSAGE }, 429);
+  let heard = '';
+  try { heard = await transcribe(env, bytes); } catch (cause) { console.error('meet stt', cause?.message || cause); return json({ ok: false, retry: true, error: "Alex didn't catch that. Please say it again." }, 502); }
+  if (!heard) { await spendNeurons(env, sttCost); return json({ ok: true, heard: '', reply: '', parts: 0 }); }
+  let say;
+  let llmCost = 0;
+  if (BUILD_QUESTION.test(heard)) say = BUILD_ANSWER;
+  else {
+    const hits = rankEntries(await kbEntries(env, meeting.project_id), heard).slice(0, 3);
+    const system = voiceSystem({ hits, pricing: pricingSnapshot() });
+    const result = await spokenReply(env, system, state.history || [], heard);
+    llmCost = result.neurons;
+    say = result.text || "Sorry, I lost my train of thought. Could you say that once more?";
+  }
+  say = await guardReply(env, meeting, heard, say);
+  const parts = splitForSpeech(say);
+  const spoken = parts.join(' ');
+  const turnId = rand(6);
+  state.turns = (state.turns || 0) + 1;
+  state.history = [...(state.history || []), { role: 'user', content: heard }, { role: 'assistant', content: spoken }].slice(-12);
+  state.say = { id: turnId, parts, at: Date.now() };
+  await appendTranscript(env, meeting, [
+    { id: `v-${turnId}-u`, role: 'user', text: heard, kind: 'speech' },
+    { id: `v-${turnId}-a`, role: 'assistant', text: spoken, kind: 'speech' },
+  ]);
+  await save();
+  // TTS for this reply is charged now, so playback does not need another write.
+  await spendNeurons(env, sttCost + llmCost + estimate.tts(spoken.length));
+  const started = Date.parse(meeting.started_at || '') || Date.now();
+  return json({ ok: true, heard, reply: spoken, sayId: turnId, parts: parts.length, secondsLeft: Math.max(0, Math.round((started + voiceMaxMinutes(env) * 60000 - Date.now()) / 1000)) });
+}
+
+/** Speak the disclosure line, or one part of the reply Alex just gave. Never arbitrary text. */
+async function voiceSpeak(req, env, ip, readBody) {
+  let body = {};
+  try { body = await readBody(req); } catch { return bad('Invalid speak request'); }
+  const { meeting, error } = await voiceMeeting(req, env, body);
+  if (error) return error;
+  if (!(await kvLimit(env, `meetspeak:${ip}`, LIMITS.speaksPerIpPer5Min, 300))) return bad('Too many audio requests. Please wait a moment.', 429);
+  try {
+    if (body.disclosure) {
+      const { bytes } = await disclosureAudio(env);
+      return audioResponse(bytes);
+    }
+    const { state } = await voiceState(env, meeting);
+    const part = Number(body.part);
+    if (!state.say || state.say.id !== String(body.sayId || '') || !Number.isInteger(part) || part < 0 || part >= state.say.parts.length) return bad('Nothing to say.', 404);
+    if (Date.now() - Number(state.say.at || 0) > 5 * 60000) return bad('That reply has expired.', 410);
+    return audioResponse(await synthesize(env, state.say.parts[part]));
+  } catch (cause) {
+    console.error('meet tts', cause?.message || cause);
+    return json({ ok: false, error: 'Alex could not speak that line. The caption is still on screen.' }, 502);
+  }
 }
 
 export async function adminMeet(a, seg, m, req, env, readBody) {

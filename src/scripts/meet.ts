@@ -18,6 +18,8 @@ const confirmYes = document.getElementById('confirmYes') as HTMLButtonElement | 
 const confirmNo = document.getElementById('confirmNo') as HTMLButtonElement | null;
 if (shell && start && mute && end && state && headline && sub && error && audio && transcript && transcriptStatus && confirm && confirmTitle && confirmDescription && confirmYes && confirmNo) {
   let voice: RealtimeHandle | null = null;
+  // 'realtime' = xAI/OpenAI (the browser saves captions), 'workers' and 'text' = the server saves them.
+  let voiceMode: 'realtime' | 'workers' | 'text' = 'text';
   let pending: { callId: string; name: string; args: Record<string, unknown> } | null = null;
   let closed = false;
   let meetingId = '';
@@ -38,14 +40,14 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
     shell.dataset.state = data;
   };
   const transcriptLines = new Map<string, { node: HTMLParagraphElement; body: Text }>();
-  const addTranscript = (speaker: string, text: string, append = false) => {
+  const addTranscript = (speaker: string, text: string, append = false, persist = voiceMode === 'realtime') => {
     if (!text.trim()) return;
     let line = transcriptLines.get(speaker);
     if (!line || !append) {
       const node = document.createElement('p'); const label = document.createElement('b'); label.textContent = `${speaker}: `; const body = document.createTextNode(text); node.append(label, body); transcript.append(node); line = { node, body }; transcriptLines.set(speaker, line);
     } else line.body.appendData(text);
     transcript.scrollTop = transcript.scrollHeight;
-    if (meetingId && consentSave?.checked && !append) {
+    if (persist && meetingId && consentSave?.checked && !append) {
       fetch('/api/meet/message', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ meetingId, id: `${speaker}-${text.slice(0, 40)}`, role: speaker === 'Alex' ? 'assistant' : 'user', text: line?.body.textContent || text, kind: 'speech' }) }).catch(() => {});
     }
   };
@@ -54,7 +56,7 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
     closed = true;
     if (closeTimer) window.clearTimeout(closeTimer); closeTimer = undefined;
     confirm.hidden = true;
-    voice?.close(); voice = null;
+    voice?.close(); voice = null; voiceMode = 'text';
     start.disabled = false; mute.disabled = true; end.disabled = true; mute.textContent = 'Mute';
     status('Ready when you are', 'Start a conversation', 'Allow microphone access when your browser asks. You can interrupt Alex naturally.');
     if (transcriptStatus) transcriptStatus.textContent = 'Not recording';
@@ -182,10 +184,38 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
         end.disabled = false;
         return;
       }
-      if (startedBody.provider === 'xai' && startedBody.ephemeralToken) {
+      if (startedBody.provider === 'workers' && meetingId) {
+        const { connectWorkers } = await import('./voice/workers');
+        voiceMode = 'workers';
+        const toText = (message: string) => {
+          voice?.close(); voice = null; voiceMode = 'text';
+          mute.disabled = true; end.disabled = false;
+          status('Text meeting', 'Alex is here in text', message, 'connected');
+          error.textContent = message;
+        };
+        voice = await connectWorkers({
+          meetingId, secret: meetingSecret, audio,
+          disclosure: startedBody.sessionConfig?.disclosure,
+          maxMinutes: Number(startedBody.caps?.maxMinutes) || 10,
+          onUser: (text) => addTranscript('You', text, false, false),
+          onAlex: (text) => addTranscript('Alex', text, false, false),
+          onState: (next, message) => {
+            if (next === 'listening') status('Listening', 'Your turn', message || 'Speak naturally. Talk over Alex any time to interrupt.', 'connected');
+            else if (next === 'hearing') status('Listening', 'Alex is listening', 'Pause when you are done.', 'listening');
+            else if (next === 'thinking') status('Thinking', 'Alex is thinking', 'One moment.', 'thinking');
+            else if (next === 'speaking') status('Speaking', 'Alex is speaking', 'Start talking to interrupt.', 'speaking');
+            else if (next === 'quota') toText(message || 'The free voice allowance for today is used up. Keep going in text.');
+            else if (next === 'ended') toText(message || 'This voice meeting reached its time limit. You can keep typing, or end the meeting.');
+            else if (next === 'error' && message) error.textContent = message;
+          },
+        });
+        transcriptStatus.textContent = consentSave?.checked ? 'Live · saved for follow-up' : 'Live · not saved';
+      } else if (startedBody.provider === 'xai' && startedBody.ephemeralToken) {
+        voiceMode = 'realtime';
         const { connectXai } = await import('./voice/xai');
         voice = await connectXai({ token: startedBody.ephemeralToken, model: startedBody.sessionConfig?.model, config: startedBody.sessionConfig, audio, onEvent, onConnection });
       } else {
+        voiceMode = 'realtime';
         voice = await openRealtimeSession({
           audio,
           headers: meetingToken ? { 'x-meeting-token': meetingToken } : {},
@@ -220,19 +250,20 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
     if (!text) return;
     if (input) input.value = '';
     addTranscript('You', text);
-    if (voice) {
+    if (voice && voiceMode === 'realtime') {
       voice.send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
       voice.send({ type: 'response.create' });
       return;
     }
     if (!meetingId) { error.textContent = 'Join the meeting first.'; return; }
-    status('Alex is responding', 'Alex is writing', 'The reply stays in this room.', 'speaking');
+    const typedInVoice = voiceMode === 'workers';
+    if (!typedInVoice) status('Alex is responding', 'Alex is writing', 'The reply stays in this room.', 'speaking');
     try {
       const response = await fetch('/api/meet/reply', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ meetingId, text }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Alex could not reply.');
       addTranscript('Alex', String(data.text || ''));
-      status('Text meeting', 'Alex is here in text', 'Keep going. Notes go to the engineering team.', 'connected');
+      if (!typedInVoice) status('Text meeting', 'Alex is here in text', 'Keep going. Notes go to the engineering team.', 'connected');
     } catch (cause) {
       error.textContent = cause instanceof Error ? cause.message : 'Alex could not reply.';
     }

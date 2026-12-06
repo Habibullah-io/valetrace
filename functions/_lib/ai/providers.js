@@ -2,16 +2,26 @@ import { llm } from '../ai.js';
 import { toolDefinitions } from './tools.js';
 import { ALEX_DISCLOSURE, ALEX_IDENTITY } from './identity.js';
 import { ALEX_DISCOVERY } from './discovery.js';
+import { VOICE_MODELS, speakerFor } from './voice.js';
 
 const DISCLOSURE = ALEX_DISCLOSURE;
 
+const workersReady = (env = {}) => !!(env.AI && typeof env.AI.run === 'function' && env.KV);
+
+/**
+ * Which voice stack a meeting uses. Workers AI (free models on the AI binding)
+ * is the default and needs no key. xAI is used when XAI_API_KEY is set, unless
+ * AI_VOICE_PROVIDER pins a provider ('workers', 'xai', 'openai', 'text').
+ */
 export function voiceProvider(env = {}) {
   const chosen = String(env.AI_VOICE_PROVIDER || '').toLowerCase();
   if (chosen === 'mock') return 'mock';
-  if (chosen === 'xai') return env.XAI_API_KEY ? 'xai' : 'none';
+  if (chosen === 'workers') return workersReady(env) ? 'workers' : 'none';
+  if (chosen === 'xai') return env.XAI_API_KEY ? 'xai' : (workersReady(env) ? 'workers' : 'none');
   if (chosen === 'openai') return env.OPENAI_API_KEY ? 'openai' : 'none';
   if (chosen === 'none' || chosen === 'text') return 'none';
   if (env.XAI_API_KEY) return 'xai';
+  if (workersReady(env)) return 'workers';
   if (env.OPENAI_API_KEY) return 'openai';
   return 'none';
 }
@@ -121,6 +131,10 @@ export async function createVoiceSession(env = {}, fetchImpl = globalThis.fetch)
   const provider = voiceProvider(env);
   const config = sessionConfig(env);
   if (provider === 'mock') return { provider: 'mock', ephemeralToken: 'mock-token', sessionConfig: config };
+  if (provider === 'workers') {
+    const speaker = speakerFor(env);
+    return { provider: 'workers', model: VOICE_MODELS.llm, voice: speaker, sessionConfig: { ...config, voice: speaker, model: VOICE_MODELS.llm, models: VOICE_MODELS, transport: 'turns' } };
+  }
   if (provider === 'openai') return { provider: 'openai', transport: 'webrtc', sessionConfig: config };
   if (provider !== 'xai') return { provider: 'text', reason: 'No voice provider is configured. This meeting continues in text.', sessionConfig: config };
   let res;
