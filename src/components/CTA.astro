@@ -4,7 +4,7 @@ interface Props { title?: string; lead?: string }
 const { title = 'Tell us what you need to build.', lead = 'Get a written, fixed-price proposal within one business day. NDA available on request.' } = Astro.props;
 ---
 <section class="wrap mt-24"><div class="ph7 ph-shade relative min-h-[380px] flex items-end">
-  <Photo k="v9/arch" class="absolute inset-0 !h-full" sizes="100vw" />
+  <Photo k="m13/ind-saas-tech" class="absolute inset-0 !h-full" sizes="100vw" />
   <div class="relative z-[1] p-8 md:p-14 max-w-[720px] text-white"><div class="eyebrow">Start in writing</div><h2 class="h2 mt-3" style="color:#fff">{title}</h2><p class="mt-4 text-[17px]" style="color:#d4d4d8">{lead}</p>
     <div class="mt-7 flex flex-wrap gap-3"><a href="/start" class="btn btn-sig mag8">Start a project</a><button class="btn btn-ghost" style="color:#fff;border-color:#ffffff40" data-ask="">Quick question</button></div>
     <ol class="mt-8 grid sm:grid-cols-3 gap-4 text-[13.5px]" style="color:#d4d4d8"><li><b class="text-white">1.</b> Share your idea or brief</li><li><b class="text-white">2.</b> Written Q&A in chat or portal</li><li><b class="text-white">3.</b> Fixed-price proposal</li></ol></div>

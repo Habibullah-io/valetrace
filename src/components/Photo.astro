@@ -1,9 +1,26 @@
 ---
-// v9: renders a project visual (UI render of a concept build). No stock photos of people.
-import { vis } from '../lib/vis';
 interface Props { k: string; alt?: string; class?: string; eager?: boolean; sizes?: string }
 const { k, alt = '', class: c = '', eager = false, sizes = '(max-width: 800px) 100vw, 50vw' } = Astro.props;
-const b = vis(k);
-const av = b.includes('/m13/');
+const images: Record<string, string> = {
+  'v9/keystone': 'photo-1764755932155-dabbee87df7e',
+  'v9/ledgerly': 'photo-1758951995614-1a223f1512e4',
+  'v9/cartwise': 'photo-1764755932155-dabbee87df7e',
+  'v9/learnloop': 'photo-1754825653354-968ebe7b5a6a',
+  'v9/parcelpath': 'photo-1754825653354-968ebe7b5a6a',
+  'v9/opsdesk': 'photo-1772001936267-b6058748eff4',
+  'v9/arch': 'photo-1772001936267-b6058748eff4',
+  'demo-clinic': 'photo-1764755932155-dabbee87df7e',
+  'demo-saas': 'photo-1772001936267-b6058748eff4',
+  'm13/ind-legal': 'photo-1758951995614-1a223f1512e4',
+  'm13/ind-travel': 'photo-1754825653354-968ebe7b5a6a',
+  'm13/ind-construction': 'photo-1754825653354-968ebe7b5a6a',
+  'm13/ind-saas-tech': 'photo-1772001936267-b6058748eff4',
+  'm13/ind-ecommerce': 'photo-1764755932155-dabbee87df7e',
+  'm13/ind-healthcare': 'photo-1764755932155-dabbee87df7e',
+  'm13/ind-education': 'photo-1772001936267-b6058748eff4',
+  'm13/portal-overview': 'photo-1772001936267-b6058748eff4'
+};
+const id = images[k] || images['v9/ledgerly'];
+const src = (w: number) => 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=' + w + '&q=84';
 ---
-<picture>{av && <source type="image/avif" srcset={`${b}-800.avif 800w, ${b}-1600.avif 1600w`} sizes={sizes} />}<img src={`${b}-1600.webp`} srcset={`${b}-800.webp 800w, ${b}-1600.webp 1600w`} sizes={sizes} alt={alt} class={`object-cover object-top ${c}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1600" height="1000" /></picture>
+<picture><img src={src(1600)} srcset={src(800) + ' 800w, ' + src(1600) + ' 1600w'} sizes={sizes} alt={alt} class={['object-cover', 'object-center', c].filter(Boolean).join(' ')} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1600" height="1000" /></picture>
