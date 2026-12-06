@@ -10,7 +10,7 @@ function loadReel(video: HTMLVideoElement) {
   video.dataset.loaded = '1';
   const small = innerWidth < 768;
   const srcs: [string, string][] = small
-    ? [[video.dataset.srcSm || '', 'video/mp4']]
+    ? [[video.dataset.srcSmWebm || '', 'video/webm'], [video.dataset.srcSm || '', 'video/mp4']]
     : [[video.dataset.srcWebm || '', 'video/webm'], [video.dataset.srcMp4 || '', 'video/mp4']];
   for (const [src, type] of srcs) {
     if (!src) continue;

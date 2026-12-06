@@ -1,7 +1,7 @@
 # Hero reel and service images
 
 All footage is from Pexels (https://www.pexels.com/license/): free for commercial use, no attribution required.
-Clips were trimmed, darkened and cut into one 12 s montage (`reel-720.*`, `reel-480.mp4`). Stills (`svc-*.webp`, `reel-poster.*`) are frames from the same clips.
+Clips were trimmed, darkened and cut into one 12 s montage (`reel-720.*`, `reel-480.*`). Stills (`svc-*.webp`, `reel-poster.*`) are frames from the same clips.
 
 | Pexels video id | Used for |
 | --- | --- |
