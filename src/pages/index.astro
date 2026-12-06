@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Photo from '../components/Photo.astro';
 import { services, aiCaps, steps, promises, faq } from '../data/landing';
 import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
 const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
@@ -30,14 +29,8 @@ const split = (title: string) => {
           {['Your idea', 'Discovery', 'Blueprint', 'Design', 'Build', 'QA', 'Launch', 'Support'].map((label, i) => <li style={`--i:${i}`}><b>0{i + 1}</b>{label}</li>)}
         </ol>
       </div>
-      <div class="hero-visual" data-r="load" data-d=".35">
-        <Photo k="m13/ind-healthcare" alt="Sunlit workspace with a laptop, keyboard, plant and geometric window light" eager sizes="(max-width: 900px) 100vw, 52vw" />
-        <div class="hero-visual-shade" aria-hidden="true"></div>
-      </div>
-    </div>
-    <div class="wrap hero-map-wrap">
       <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
-        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">One clear path</span></div>
+        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
         <svg aria-hidden="true"></svg>
         <div class="tip"><b></b><p></p><small></small></div>
         <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
@@ -106,47 +99,6 @@ const split = (title: string) => {
           return <a class:list={['row', { ai: s.id === 'ai' }]} href={s.href} data-r data-cursor="Explore"><span class="n">/{s.n}</span><h3>{a} {b && <em>{b}</em>}<small>{s.kicker}</small></h3><p>{s.desc}</p><span class="tm">{timeLabel}</span><span class="rowpop"><b>{usd(lo)}–{usd(hi)}</b><small>{band.length > 1 ? 'All published packages in this row' : `Published range · ${s.time}`}</small></span><span class="go">↗</span></a>;
         })}
       </div>
-    </div>
-  </section>
-
-
-  <section class="public-gallery" id="work" aria-labelledby="gallery-title">
-    <div class="wrap">
-      <div class="gallery-head">
-        <div>
-          <span class="mono">Visual studies · 01—03</span>
-          <h2 id="gallery-title">Good work starts with <em>considered details.</em></h2>
-          <p>A visual language built around clarity, craft and thoughtful engineering. These photographs set the atmosphere; they are not presented as client work or product screenshots.</p>
-        </div>
-        <div class="gallery-controls" aria-label="Scroll visual studies">
-          <button type="button" data-gallery-prev aria-label="Previous photograph">←</button>
-          <button type="button" data-gallery-next aria-label="Next photograph">→</button>
-        </div>
-      </div>
-      <div class="gallery-track" data-gallery-track tabindex="0" aria-label="Photography gallery">
-        <a class="gallery-card" href="/services/webapps">
-          <div class="gallery-image">
-            <Photo k="m13/ind-legal" alt="Golden light reflected across a contemporary glass building facade" sizes="(max-width: 720px) 82vw, 34vw" />
-            
-          </div>
-          <div class="gallery-meta"><div><b>Ideas become tangible</b><span>Architecture · Structure · Detail</span></div><span class="gallery-go">↗</span></div>
-        </a>
-        <a class="gallery-card" href="/services/web">
-          <div class="gallery-image">
-            <Photo k="m13/ind-travel" alt="Sculptural concrete staircase and sweeping architectural lines" sizes="(max-width: 720px) 82vw, 34vw" />
-            
-          </div>
-          <div class="gallery-meta"><div><b>Clarity through structure</b><span>Form · Balance · Precision</span></div><span class="gallery-go">↗</span></div>
-        </a>
-        <a class="gallery-card" href="/services/ai">
-          <div class="gallery-image">
-            <Photo k="m13/ind-saas-tech" alt="Quiet modern office interior with glass walls and reflections" sizes="(max-width: 720px) 82vw, 34vw" />
-            
-          </div>
-          <div class="gallery-meta"><div><b>Space for focused work</b><span>Light · Reflection · Technology</span></div><span class="gallery-go">↗</span></div>
-        </a>
-      </div>
-      <div class="gallery-foot"><span>Concept visuals · Directional examples</span><a href="/services">Explore services <span aria-hidden="true">↗</span></a></div>
     </div>
   </section>
 
@@ -277,12 +229,6 @@ const split = (title: string) => {
     </div>
   </section>
 </Base>
-<script>
-  const galleryTrack = document.querySelector<HTMLElement>('[data-gallery-track]');
-  const galleryStep = () => galleryTrack?.querySelector<HTMLElement>('.gallery-card')?.getBoundingClientRect().width ?? 360;
-  document.querySelector('[data-gallery-prev]')?.addEventListener('click', () => galleryTrack?.scrollBy({ left: -galleryStep() - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-  document.querySelector('[data-gallery-next]')?.addEventListener('click', () => galleryTrack?.scrollBy({ left: galleryStep() + 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-</script>
 <script>
   import { startMotion } from '../scripts/motion';
   import { initSystemMap } from '../scripts/system-map';

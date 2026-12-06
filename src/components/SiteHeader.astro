@@ -12,14 +12,13 @@ const href = (hash: string, page: string) => (home ? hash : page);
       <ul>
         <li><a href={href('#services', '/services')} aria-current={path.startsWith('/services') ? 'page' : undefined}>Services</a></li>
         <li><a href={href('#ai', '/services/ai')}>AI</a></li>
-        <li><a href={href('#work', '/work')} aria-current={path.startsWith('/work') ? 'page' : undefined}>Work</a></li>
         <li><a href={href('#process', '/process')} aria-current={path.startsWith('/process') ? 'page' : undefined}>How it works</a></li>
         <li><a href={href('#pricing', '/pricing')} aria-current={path.startsWith('/pricing') ? 'page' : undefined}>Pricing</a></li>
         <li><a href={href('#faq', '/#faq')}>FAQ</a></li>
         <li><a href={href('#alex', '/meet')}>Meet Alex <span class="tagai">Virtual employee</span></a></li>
       </ul>
     </nav>
-    <div class="nav-actions desk"><a class="portal-link" href="/portal">Client room <span aria-hidden="true">↗</span></a><a class="btn-p mag" href="/start">Start a project <span class="ar">→</span></a></div>
+    <a class="btn-p mag desk" href="/start">Start a project</a>
     <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span></button>
   </div>
 </header>
@@ -27,7 +26,6 @@ const href = (hash: string, page: string) => (home ? hash : page);
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
     <a href={href('#services', '/services')}>Services</a>
     <a href={href('#ai', '/services/ai')}>AI</a>
-    <a href={href('#work', '/work')}>Work</a>
     <a href={href('#process', '/process')}>How it works</a>
     <a href={href('#pricing', '/pricing')}>Pricing</a>
     <a href={href('#faq', '/#faq')}>FAQ</a>

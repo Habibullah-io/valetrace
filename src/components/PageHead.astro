@@ -1,14 +1,10 @@
 ---
 interface Props { eyebrow: string; title: string; dim?: string; lead?: string }
 const { eyebrow, title, dim, lead } = Astro.props;
-import Photo from './Photo.astro';
-const e = eyebrow.toLowerCase();
-const visual = e.includes('pric') ? 'v9/ledgerly' : e.includes('work') ? 'v9/cartwise' : e.includes('process') ? 'v9/opsdesk' : e.includes('service') || e.includes('build') ? 'v9/keystone' : 'v9/learnloop';
 ---
 <section class="phx -mt-[68px] pt-[68px]">
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="phgrid" aria-hidden="true"></div>
-  <div class="phx-art" aria-hidden="true"><Photo k={visual} alt="" sizes="(max-width: 800px) 100vw, 48vw" /></div>
   <div class="wrap relative pt-16 md:pt-24 pb-14 md:pb-20">
     <div class="max-w-[820px]"><div class="eyebrow">{eyebrow}</div>
     <h1 class="h1 mt-5" style="font-size:clamp(40px,5.2vw,76px);letter-spacing:-.045em;line-height:.98">{title}</h1>
