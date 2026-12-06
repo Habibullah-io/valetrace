@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/system.css';
 import '../styles/vt.css';
+import '../styles/public-refresh.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Mark from '../components/Mark.astro';
@@ -35,7 +36,7 @@ const path = Astro.url.pathname;
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body class={path === '/' ? 'home' : undefined} data-app={app ? '1' : undefined}>
+<body class={path === '/' ? 'home public-site' : 'public-site'} data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
 {!app && <SiteHeader />}
 <div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
 import { services, aiCaps, steps, promises, faq } from '../data/landing';
 import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
 const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
@@ -29,11 +30,18 @@ const split = (title: string) => {
           {['Your idea', 'Discovery', 'Blueprint', 'Design', 'Build', 'QA', 'Launch', 'Support'].map((label, i) => <li style={`--i:${i}`}><b>0{i + 1}</b>{label}</li>)}
         </ol>
       </div>
-      <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
+      <div class="hero-visual" data-r="load" data-d=".35">
+        <Photo k="v9/keystone" alt="Concept interface for a modern property platform, shown as a responsive product screen" eager sizes="(max-width: 900px) 100vw, 52vw" />
+        <div class="hero-visual-shade" aria-hidden="true"></div>
+        <div class="hero-float hero-float-top"><span class="hero-float-dot"></span><span><b>BUILT IN THE OPEN</b><small>Progress you can actually see</small></span></div>
+        <div class="hero-float hero-float-bottom"><span class="hero-float-icon">✓</span><span><b>Design approved</b><small>Next: engineering build</small></span><span class="hero-float-arrow">↗</span></div>
+        <div class="hero-image-caption"><span>SELECTED INTERFACE</span><span>01 / PRODUCT DESIGN</span></div>
+        <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
         <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
         <svg aria-hidden="true"></svg>
         <div class="tip"><b></b><p></p><small></small></div>
         <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
+      </div>
       </div>
     </div>
   </section>
@@ -99,6 +107,47 @@ const split = (title: string) => {
           return <a class:list={['row', { ai: s.id === 'ai' }]} href={s.href} data-r data-cursor="Explore"><span class="n">/{s.n}</span><h3>{a} {b && <em>{b}</em>}<small>{s.kicker}</small></h3><p>{s.desc}</p><span class="tm">{timeLabel}</span><span class="rowpop"><b>{usd(lo)}–{usd(hi)}</b><small>{band.length > 1 ? 'All published packages in this row' : `Published range · ${s.time}`}</small></span><span class="go">↗</span></a>;
         })}
       </div>
+    </div>
+  </section>
+
+
+  <section class="public-gallery" id="work" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <div class="gallery-head">
+        <div>
+          <span class="mono">Selected interface studies · 01—03</span>
+          <h2 id="gallery-title">Digital products should <em>feel considered.</em></h2>
+          <p>From the first screen to the smallest interaction, we design the experience before we write the code. These are concept interfaces—not client claims or fabricated case studies.</p>
+        </div>
+        <div class="gallery-controls" aria-label="Scroll interface studies">
+          <button type="button" data-gallery-prev aria-label="Previous interface study">←</button>
+          <button type="button" data-gallery-next aria-label="Next interface study">→</button>
+        </div>
+      </div>
+      <div class="gallery-track" data-gallery-track tabindex="0" aria-label="Interface concept gallery">
+        <a class="gallery-card" href="/services/webapps">
+          <div class="gallery-image">
+            <Photo k="v9/keystone" alt="Concept dashboard interface for a real-estate product" sizes="(max-width: 720px) 82vw, 34vw" />
+            <span class="gallery-index">01 / WEB PLATFORM</span>
+          </div>
+          <div class="gallery-meta"><div><b>Products with a point of view</b><span>Dashboards · SaaS · Client portals</span></div><span class="gallery-go">↗</span></div>
+        </a>
+        <a class="gallery-card" href="/services/web">
+          <div class="gallery-image">
+            <Photo k="v9/cartwise" alt="Concept ecommerce storefront interface" sizes="(max-width: 720px) 82vw, 34vw" />
+            <span class="gallery-index">02 / COMMERCE</span>
+          </div>
+          <div class="gallery-meta"><div><b>Commerce built to convert</b><span>Stores · Checkout · Content systems</span></div><span class="gallery-go">↗</span></div>
+        </a>
+        <a class="gallery-card" href="/services/ai">
+          <div class="gallery-image">
+            <Photo k="v9/ledgerly" alt="Concept fintech interface with transaction analytics" sizes="(max-width: 720px) 82vw, 34vw" />
+            <span class="gallery-index">03 / INTELLIGENT SOFTWARE</span>
+          </div>
+          <div class="gallery-meta"><div><b>Useful intelligence, not AI theatre</b><span>AI features · Search · Automation</span></div><span class="gallery-go">↗</span></div>
+        </a>
+      </div>
+      <div class="gallery-foot"><span>Concept visuals · Directional examples</span><a href="/work">Explore all work <span aria-hidden="true">↗</span></a></div>
     </div>
   </section>
 
@@ -229,6 +278,12 @@ const split = (title: string) => {
     </div>
   </section>
 </Base>
+<script>
+  const galleryTrack = document.querySelector<HTMLElement>('[data-gallery-track]');
+  const galleryStep = () => galleryTrack?.querySelector<HTMLElement>('.gallery-card')?.getBoundingClientRect().width ?? 360;
+  document.querySelector('[data-gallery-prev]')?.addEventListener('click', () => galleryTrack?.scrollBy({ left: -galleryStep() - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  document.querySelector('[data-gallery-next]')?.addEventListener('click', () => galleryTrack?.scrollBy({ left: galleryStep() + 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+</script>
 <script>
   import { startMotion } from '../scripts/motion';
   import { initSystemMap } from '../scripts/system-map';
