@@ -1,0 +1,19 @@
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+export default defineConfig({
+  site: process.env.SITE_URL || 'https://valetrace.com',
+  output: 'static',
+  integrations: [sitemap({ filter: (p) => !/\/(admin|portal|_internal|style-guide|sample-demo)(\/|$)/.test(new URL(p).pathname) && !p.includes('/demos/') })],
+  vite: { plugins: [tailwindcss(), {
+    name: 'handover-rewrite',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const url = req.url || '';
+        const match = url.match(/^\/portal\/(\d+)\/handover\/?(\?.*)?$/);
+        if (match) req.url = `/portal/handover/?project=${match[1]}`;
+        next();
+      });
+    },
+  }] },
+});

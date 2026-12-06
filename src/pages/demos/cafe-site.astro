@@ -1,0 +1,67 @@
+---
+import Demo from '../../layouts/Demo.astro';
+const menu = [
+  ['Coffee', 'Flat white', 4.2, 'Double ristretto, silky whole milk', '#c8a27a', ''], ['Coffee', 'Cortado', 3.8, 'Equal parts espresso and warm milk', '#a87b52', ''], ['Coffee', 'Cold brew', 4.5, '18-hour steep, served over ice', '#5b3a22', 'V'],
+  ['Bakery', 'Sourdough toast', 6.5, 'House levain, cultured butter, sea salt', '#d9b37c', 'V'], ['Bakery', 'Cardamom bun', 4.0, 'Swedish-style knot, pearl sugar', '#e2b86b', 'V'], ['Bakery', 'Almond croissant', 4.8, 'Twice-baked, frangipane, toasted almonds', '#d6a157', ''],
+  ['Brunch', 'Shakshuka', 13.5, 'Baked eggs, spiced tomato, labneh, flatbread', '#c2410c', 'GF'], ['Brunch', 'Ricotta pancakes', 12.0, 'Honeycomb butter, seasonal fruit', '#e9c46a', 'V'], ['Brunch', 'Avocado & feta', 11.5, 'On sourdough, chilli oil, soft egg', '#7c9a4e', 'V'],
+];
+---
+<Demo title="Hearth Café" bg="#f6efe6" fg="#2b1d14">
+<style is:global>
+.hc-nav{max-width:1160px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;font-size:14px}.hc-nav b{font-family:Georgia,serif;font-weight:400;font-size:22px}.hc-nav a{text-decoration:none}.hc-nav nav{display:flex;gap:22px;color:#7a5d48}
+.hc-hero{max-width:1160px;margin:8px auto 0;padding:0 20px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.hc-hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(46px,7vw,92px);line-height:.98;margin:12px 0 18px;letter-spacing:-.025em}.hc-hero p{color:#7a5d48;font-size:18px;max-width:44ch;line-height:1.5}
+.hc-k{display:inline-flex;gap:8px;align-items:center;font-size:13px;background:#fff;padding:6px 12px;border-radius:99px;color:#7a5d48}.hc-k i{width:7px;height:7px;border-radius:50%;background:#16a34a}
+.hc-art{aspect-ratio:4/3.3;border-radius:28px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#f3c98b 0,#d98e48 38%,#8a4a22 72%,#3b2415 100%)}
+.hc-art::before{content:'';position:absolute;width:62%;aspect-ratio:1;left:19%;top:18%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#f5e6d0 0 30%,#c69465 31% 36%,#6b3d1f 37% 55%,#f8efe3 56% 66%,#e9dccb 67% 100%);box-shadow:0 30px 60px -20px #0007}
+.hc-art::after{content:'Flat white · \24 4.20';position:absolute;left:18px;bottom:18px;background:#fffffff0;color:#2b1d14;font-size:13px;padding:8px 12px;border-radius:12px}
+.hc-cta{display:flex;gap:10px;margin-top:26px}.hc-b{border:0;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:500;text-decoration:none;display:inline-block}.hc-b1{background:#2b1d14;color:#f6efe6}.hc-b2{background:transparent;color:#2b1d14;border:1.5px solid #2b1d1430}
+.hc-strip{max-width:1160px;margin:42px auto 0;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px 36px;font-size:14px;color:#7a5d48;border-top:1px solid #2b1d1418;border-bottom:1px solid #2b1d1418}.hc-strip b{color:#2b1d14;font-weight:500}
+.hc-w{max-width:1160px;margin:auto;padding:44px 20px 80px;display:grid;grid-template-columns:1fr 340px;gap:32px}
+.hc-w h2{font-family:Georgia,serif;font-weight:400;font-size:38px;margin:0 0 18px;letter-spacing:-.02em}
+.hc-f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.hc-f button{border:1px solid #2b1d1426;background:#fffdf9;color:#2b1d14;padding:8px 16px;border-radius:99px;font-size:14px;transition:all .15s}.hc-f button:hover{border-color:#2b1d14}.hc-f button.on{background:#2b1d14;color:#f6efe6;border-color:#2b1d14}
+.hc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.hc-it{background:#fffdf9;border:1px solid #2b1d1412;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;animation:hcIn .35s ease both;transition:transform .2s,box-shadow .2s}.hc-it:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px #2b1d1455}
+@keyframes hcIn{from{opacity:0;transform:translateY(6px)}}
+.hc-ph{aspect-ratio:16/10;border-radius:12px;position:relative;overflow:hidden}.hc-ph::after{content:'';position:absolute;width:46%;aspect-ratio:1;left:27%;top:12%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff8 0 12%,transparent 40%),var(--c);box-shadow:0 14px 24px -10px #0006}
+.hc-tag{position:absolute;top:8px;left:8px;z-index:1;font-size:11px;font-weight:600;background:#fff;padding:2px 7px;border-radius:6px;color:#2b1d14}
+.hc-it h3{margin:0;font-size:17px;font-weight:600}.hc-it p{margin:2px 0 0;font-size:13.5px;color:#7a5d48;line-height:1.45}
+.hc-row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}.hc-row b{font-variant-numeric:tabular-nums}
+.hc-add{border:0;background:#c2410c;color:#fff;height:34px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:500;transition:transform .15s,background .15s}.hc-add:hover{background:#9a3412}.hc-add:active{transform:scale(.94)}
+.hc-cart{background:#fff;border-radius:20px;padding:20px;position:sticky;top:56px;align-self:start;box-shadow:0 1px 0 #2b1d1410,0 20px 40px -24px #2b1d1440}
+.hc-cart h2{font-family:inherit;font-size:18px;font-weight:600;margin:0 0 12px;letter-spacing:0}
+.hc-line{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:9px 0;border-bottom:1px solid #2b1d1410}
+.hc-q{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}.hc-q button{border:1px solid #2b1d1420;background:#fff;border-radius:8px;width:26px;height:26px}
+.hc-tot{display:flex;justify-content:space-between;font-weight:600;margin:14px 0 4px}.hc-sub{font-size:12.5px;color:#7a5d48}
+.hc-cart select,.hc-go{width:100%;padding:12px;border-radius:12px;margin-top:12px;border:1px solid #2b1d1420;font:inherit;background:#fff;color:#2b1d14}.hc-go{background:#2b1d14;color:#fff;border:0;font-weight:500}.hc-go:disabled{opacity:.35;cursor:not-allowed}
+.hc-empty{color:#6f5a4a;font-size:14px;padding:18px 0;text-align:center;border:1.5px dashed #2b1d1418;border-radius:12px}
+.hc-ok{display:none;margin-top:12px;font-size:14px;background:#ecfdf3;color:#15803d;padding:12px;border-radius:12px}
+.hc-mbar{display:none}
+@media(max-width:900px){.hc-hero{grid-template-columns:1fr}.hc-nav nav{display:none}.hc-w{grid-template-columns:1fr}.hc-cart{position:static}
+  .hc-mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;background:#2b1d14;color:#fff;border-radius:14px;padding:14px 18px;justify-content:space-between;font-weight:500;text-decoration:none;box-shadow:0 14px 30px -10px #0008}.hc-mbar[hidden]{display:none}}
+</style>
+<header class="hc-nav"><b>Hearth</b><nav><a href="#menu">Menu</a><a href="#visit">Visit</a><a href="#menu">Order ahead</a></nav></header>
+<section class="hc-hero">
+  <div><span class="hc-k"><i></i>Open now · until 4pm</span><h1>Wood-fired bread, slow coffee.</h1><p>Order ahead and skip the morning queue. Your order is ready at the counter when you arrive.</p>
+    <div class="hc-cta"><a href="#menu" class="hc-b hc-b1">Order for pickup</a><a href="#visit" class="hc-b hc-b2">Find us</a></div></div>
+  <div class="hc-art" role="img" aria-label="Illustration of a flat white"></div>
+</section>
+<div class="hc-strip" id="visit"><span><b>Hours</b> Mon–Sun · 7am–4pm</span><span><b>Address</b> 12 Mill Lane (fictional)</span><span><b>Pickup</b> ready in 15 minutes</span><span><b>0% commission</b>, no delivery-app markup</span></div>
+<div class="hc-w" id="menu">
+  <div><h2>Menu</h2><div class="hc-f" id="f" role="group" aria-label="Filter menu"><button class="on" data-c="All">All</button><button data-c="Coffee">Coffee</button><button data-c="Bakery">Bakery</button><button data-c="Brunch">Brunch</button></div><div id="m" class="hc-g"></div></div>
+  <aside class="hc-cart" id="cart" aria-live="polite"><h2>Your order</h2><div id="ci"></div><div class="hc-tot"><span>Total</span><span id="tot">0.00</span></div><div class="hc-sub">Pay at pickup or by card. Prices include tax.</div>
+    <select id="pt" aria-label="Pickup time"><option>Ready in 15 min</option><option>Ready in 30 min</option><option>Ready in 45 min</option></select><button class="hc-go" id="go" disabled>Place order</button>
+    <p class="hc-ok" id="done">✓ Order placed (demo). In a real build this goes straight to the kitchen screen and texts you when it's ready.</p></aside>
+</div>
+<a href="#cart" class="hc-mbar" id="mbar" hidden><span id="mbc">0 items</span><span id="mbt">View order</span></a>
+<script define:vars={{ menu }}>
+const cart={};let cat='All';const m=document.getElementById('m');const $=(i)=>document.getElementById(i);
+function render(){m.innerHTML=menu.filter(x=>cat==='All'||x[0]===cat).map(([c,n,p,d,col,t])=>`<article class="hc-it"><div class="hc-ph" style="--c:${col};background:linear-gradient(135deg,${col}33,${col}66)">${t?`<span class="hc-tag">${t}</span>`:''}</div><div><h3>${n}</h3><p>${d}</p></div><div class="hc-row"><b>$${p.toFixed(2)}</b><button class="hc-add" aria-label="Add ${n} to order" data-n="${n}">Add</button></div></article>`).join('');
+m.querySelectorAll('.hc-add').forEach(b=>b.onclick=()=>{cart[b.dataset.n]=(cart[b.dataset.n]||0)+1;b.textContent='Added';setTimeout(()=>b.textContent='Add',900);cr()})}
+function cr(){const ks=Object.keys(cart).filter(k=>cart[k]>0);let t=0,n=0;$('ci').innerHTML=ks.length?ks.map(k=>{const p=menu.find(x=>x[1]===k)[2];t+=p*cart[k];n+=cart[k];return `<div class="hc-line"><span>${k}</span><span class="hc-q"><button data-k="${k}" data-d="-1" aria-label="Remove one ${k}">−</button>${cart[k]}<button data-k="${k}" data-d="1" aria-label="Add one ${k}">+</button></span></div>`}).join(''):'<div class="hc-empty">Your order is empty.<br>Add something from the menu.</div>';
+$('tot').textContent='$'+t.toFixed(2);$('go').disabled=!ks.length;$('mbar').hidden=!ks.length;$('mbc').textContent=n+' item'+(n===1?'':'s');$('mbt').textContent='View order · $'+t.toFixed(2);
+document.querySelectorAll('.hc-q button').forEach(b=>b.onclick=()=>{cart[b.dataset.k]+=+b.dataset.d;cr()})}
+document.querySelectorAll('#f button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#f button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.c;render()});
+$('go').onclick=()=>{$('done').style.display='block';for(const k in cart)cart[k]=0;cr()};render();cr();
+</script>
+</Demo>

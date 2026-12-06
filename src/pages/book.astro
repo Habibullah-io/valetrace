@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Book a meeting with Alex" description="Book a meeting with Alex, our virtual employee for client meetings. Alex is an AI assistant and hands notes to the engineering team.">
+  <PageHead eyebrow="Meet Alex" title="Book a meeting with Alex." dim="Alex is our virtual employee for client meetings, an AI assistant. Pick a time. The room opens in text if voice is not available." />
+  <section class="sec !pt-0"><div class="wrap max-w-[760px]">
+    <div class="book-card">
+      <div class="book-card-head"><span class="book-icon"><Icon name="CalendarClock" size={22}/></span><div><b>Meeting with Alex</b><small><span id="bookDuration">30 minutes</span> · virtual employee · AI assistant</small></div><span class="book-secure"><Icon name="ShieldCheck" size={14}/> Private link</span></div>
+      <form id="bookingForm" class="book-form">
+        <div class="book-field full"><label for="slot">Available time</label><select id="slot" name="slot" required disabled><option value="">Loading available times…</option></select><p class="book-help" id="slotHelp">Times are shown in the studio's configured timezone.</p></div>
+        <div class="book-field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="120" placeholder="Full name"/></div>
+        <div class="book-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com"/></div>
+        <div class="book-field full"><label for="topic">What would you like to discuss?</label><input id="topic" name="topic" maxlength="60" placeholder="e.g. SaaS product, business automation, mobile app"/></div>
+        <div class="book-field full"><label for="notes">A little context <span>(optional)</span></label><textarea id="notes" name="notes" rows="3" maxlength="1500" placeholder="What are you trying to achieve? Any important constraints or questions?"></textarea><p class="book-help">Do not include passwords, payment details or API keys.</p></div>
+        <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+        <div class="book-submit full"><button class="btn btn-sig" id="bookSubmit" type="submit" disabled>Confirm meeting <Icon name="ArrowRight" size={16}/></button><span id="bookStatus" role="status" aria-live="polite"></span></div>
+      </form>
+      <div class="book-confirmed" id="bookConfirmed" hidden><span class="book-confirm-icon"><Icon name="CheckCircle2" size={24}/></span><div><b>Your meeting is confirmed.</b><p id="bookConfirmedText">Your private meeting link is ready.</p><a id="bookJoin" class="btn btn-sig" href="/meet">Open private meeting room <Icon name="ArrowUpRight" size={15}/></a><p class="book-help">The room opens 15 minutes before your slot and closes 15 minutes after the configured meeting duration. A confirmation email is sent when email credentials are configured.</p></div></div>
+    </div>
+    <p class="book-foot">Need help before booking? <a href="/meet">Talk to Alex now</a> or <a href="/contact">contact the team</a>.</p>
+  </div></section>
+  <script>
+    import '../scripts/book';
+  </script>
+  <style>
+    .book-card{overflow:hidden;border:1px solid rgba(242,237,228,.12);border-radius:24px;background:#131110}.book-card-head{display:flex;align-items:center;gap:14px;padding:22px 24px;border-bottom:1px solid var(--line)}.book-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--ember);color:#110904}.book-card-head>div{display:grid;gap:4px}.book-card-head b{font-size:16px}.book-card-head small{font-size:13px;color:var(--fg-3)}.book-secure{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--fg-3);font-size:12px}.book-form{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px}.book-field{min-width:0}.book-field.full,.book-submit.full{grid-column:1/-1}.book-field label{display:block;margin-bottom:7px;font-size:14px;font-weight:600}.book-field label span{color:var(--fg-3);font-weight:400}.book-field input,.book-field select,.book-field textarea{width:100%;min-height:48px;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;background:#0b0a09;color:var(--fg);font:inherit;font-size:16px}.book-field textarea{resize:vertical}.book-field input:focus,.book-field select:focus,.book-field textarea:focus{outline:2px solid var(--ember);outline-offset:2px;border-color:var(--ember)}.book-help{margin-top:6px;font-size:13px;color:var(--fg-3);line-height:1.5}.book-submit{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.book-submit span{font-size:13px;color:var(--fg-3)}.book-confirmed{display:flex;gap:16px;padding:28px}.book-confirmed[hidden]{display:none}.book-confirm-icon{color:var(--ok)}.book-confirmed b{font-size:18px}.book-confirmed p{margin:8px 0 16px;color:var(--fg-2);font-size:15px;line-height:1.6}.book-foot{margin-top:18px;text-align:center;font-size:14px;color:var(--fg-3)}.book-foot a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}@media(max-width:620px){.book-form{grid-template-columns:1fr;padding:18px}.book-field.full,.book-submit.full{grid-column:auto}.book-card-head{padding:18px}.book-secure{font-size:0}.book-secure svg{width:18px;height:18px}}
+  </style>
+</Base>

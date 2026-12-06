@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Split from '../../components/Split.astro';
+import CTA from '../../components/CTA.astro';
+import { industries } from '../../data/industries';
+import { services } from '../../data/services';
+export function getStaticPaths() { return industries.map((i) => ({ params: { slug: i.slug }, props: { i } })); }
+const { i } = Astro.props;
+const svc = services.filter((s) => i.services.includes(s.slug));
+---
+<Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
+  <section class="relative overflow-hidden" data-tone="ink"><div class="mesh13" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid13" aria-hidden="true"></div>
+    <div class="wrap relative z-[1] grid lg:grid-cols-12 gap-10 items-center pt-12 md:pt-16 pb-12">
+      <div class="lg:col-span-5"><nav class="text-[13.5px] mut" aria-label="Breadcrumb"><a href="/industries" class="nl">Industries</a> / {i.name}</nav>
+        <span class="it13i mt-6"><Icon name={i.icon} size={22} /></span><h1 class="h1 mt-5" style="font-size:clamp(38px,5vw,64px)"><Split mode="load" text={`${i.name} software,`} /> <span class="grad13"><Split mode="load" start={3} text="built in full." /></span></h1><p class="lead mt-5 max-w-[60ch]">{i.intro}</p>
+        <div class="mt-8 flex gap-3 flex-wrap"><a href={`/start?industry=${encodeURIComponent(i.name)}`} class="btn btn-sig shine13">Brief a {i.name.toLowerCase()} build</a><button class="btn btn-ghost" data-ask="">Quick question</button></div></div>
+      <div class="lg:col-span-7"><div class="industry-detail-panel"><div class="idp-top"><span class="mono">SYSTEMS / {i.name.toUpperCase()}</span><span>Custom-built</span></div><div class="idp-orbit"><span class="idp-orbit-core"><Icon name={i.icon} size={30}/></span><i></i><i></i><i></i></div><div class="idp-bottom"><b>Designed around the way your team works.</b><p>Connected workflows, clear permissions, reliable data and interfaces that fit the people using them.</p></div></div></div>
+    </div></section>
+  <section class="sec" data-tone="bone" style="padding-top:48px"><div class="wrap">
+    <div class="head"><span class="mono">01 — Challenges</span><div><h2 data-split="scroll">What we hear from <em>{i.name.toLowerCase()}</em> teams.</h2><p data-r>{i.challenges.length} pressures are written for this sector. They come from the brief, not from a client count.</p></div></div>
+    <div class="grid md:grid-cols-3 gap-4">{i.challenges.map(([t, d], n) => <div class="card lift13" data-r style={`--d:${n * 70}ms`}><div class="num">0{n + 1}</div><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[15px]">{d}</p></div>)}</div>
+  </div></section>
+  <section class="sec" data-tone="warm" style="padding-top:20px"><div class="wrap">
+    <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">Systems we can <em>shape.</em></h2><p data-r>{i.solutions.length} building blocks are listed for {i.name}. A written Blueprint decides which ones are in scope.</p></div></div>
+    <div class="grid lg:grid-cols-2 gap-12 items-start">
+    <div data-r><ul class="grid gap-3 text-[16px]">{i.solutions.map((x) => <li class="check">{x}</li>)}</ul>
+      <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security & compliance</div><p class="mut mt-2">{i.compliance}</p></div></div>
+    <div class="industry-detail-panel idp-list" data-r><div class="idp-top"><span class="mono">POSSIBLE BUILDING BLOCKS</span><span><b data-count={i.solutions.length}>{i.solutions.length}</b> areas</span></div>{i.solutions.slice(0, 5).map((x, n) => <div class="idp-row"><span class="mono">0{n + 1}</span><b>{x}</b><Icon name="ArrowUpRight" size={14}/></div>)}</div>
+  </div></div></section>
+  <section class="sec" data-tone="lift" style="padding-top:20px"><div class="wrap">
+    <div class="head"><span class="mono">03 — Relevant services</span><div><h2 data-split="scroll">Published packages <em>that fit.</em></h2><p data-r>Prices below are the published starting amounts for those services.</p></div></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{svc.map((s) => <a href={`/services/${s.slug}`} class="svc" data-r><span class="mic"><Icon name={s.icon} size={16} /></span><div class="font-medium">{s.name}</div><p class="mut text-[14px]">{s.tagline}</p><span class="mt-auto text-[14px] font-medium" data-usd={s.from}>${s.from.toLocaleString()}</span></a>)}</div>
+  </div></section>
+  <section class="sec" data-tone="sand" style="padding-top:20px"><div class="wrap">
+    <div class="head"><span class="mono">04 — Also</span><div><h2 data-split="scroll">Other <em>sectors.</em></h2></div></div>
+    <div class="flex flex-wrap gap-2" data-r>{industries.filter((x) => x.slug !== i.slug).map((x) => <a href={`/industries/${x.slug}`} class="tag no-underline !h-9 !px-4 !text-[14px]">{x.name}</a>)}</div>
+  </div></section>
+  <CTA />
+<style>
+.industry-detail-panel{position:relative;overflow:hidden;min-height:390px;padding:24px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 75% 30%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 42%),linear-gradient(145deg,var(--panel),var(--bg2))}.idp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mut);font-size:10px;letter-spacing:.08em}.idp-orbit{position:relative;display:grid;place-items:center;width:210px;height:210px;margin:28px auto}.idp-orbit:before,.idp-orbit:after{content:"";position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--acc) 28%,var(--line));border-radius:50%}.idp-orbit:after{inset:28px;border-style:dashed;opacity:.7}.idp-orbit-core{z-index:1;display:grid;place-items:center;width:76px;height:76px;border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));border-radius:24px;background:var(--panel);color:var(--acc);box-shadow:0 16px 50px -24px var(--acc)}.idp-orbit i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--acc)}.idp-orbit i:nth-child(2){top:20px;left:55px}.idp-orbit i:nth-child(3){right:16px;top:90px}.idp-orbit i:nth-child(4){bottom:18px;left:65px}.idp-bottom{max-width:430px;margin:0 auto;text-align:center}.idp-bottom b{font-size:16px}.idp-bottom p{margin-top:8px;color:var(--mut);font-size:13px;line-height:1.7}.idp-list{min-height:0}.idp-row{display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid var(--line);font-size:13px}.idp-row:first-of-type{margin-top:18px}.idp-row span{color:var(--acc)}.idp-row b{flex:1;font-weight:500}.idp-row svg{color:var(--mut)}
+</style>
+</Base>

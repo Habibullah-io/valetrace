@@ -1,0 +1,29 @@
+---
+const pics = [
+  ['1 — The room wakes', '/alex-pics/alex-excite-1-wakes.jpg', 'The orb lights up and Alex types the first line.'],
+  ['2 — Your sentence', '/alex-pics/alex-excite-2-sentence.jpg', 'You type what to build. The notes fill from that.'],
+  ['3 — One decision', '/alex-pics/alex-excite-3-decision.jpg', 'One black row. The word Approve is white.'],
+];
+---
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alex layout options</title>
+<style>
+  body{margin:0;background:#0b0a09;color:#f2ede4;font:16px/1.4 system-ui,sans-serif}
+  h1{font-weight:500;letter-spacing:-.03em;padding:28px 24px 8px;margin:0}
+  .lead{color:#b8b0a4;margin:0 24px 24px}
+  figure{margin:0 24px 40px}
+  figcaption{margin-bottom:10px}
+  figcaption b{display:block;font:600 13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#ff8a4c}
+  figcaption span{color:#b8b0a4}
+  img{width:min(1100px,100%);height:auto;border-radius:16px;border:1px solid rgba(242,237,228,.12);display:block;background:#161311}
+</style>
+</head>
+<body>
+  <h1>Three ideas. Pick 1, 2, or 3.</h1>
+  <p class="lead">These are pictures of the motion, not the finished section. Reply with the number.</p>
+  {pics.map(([label, src, note]) => <figure><figcaption><b>{label}</b><span>{note}</span></figcaption><img src={src} alt={label} /></figure>)}
+</body>
+</html>

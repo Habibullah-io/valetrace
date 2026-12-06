@@ -1,0 +1,37 @@
+---
+import Demo from '../../layouts/Demo.astro';
+---
+<Demo title="Northwind Metrics" bg="#0b0d12" fg="#e8ebf2">
+<style is:global>
+.l{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 36px)}@media(max-width:800px){.l{grid-template-columns:1fr}.sb{display:none}}
+.sb{border-right:1px solid #ffffff14;padding:24px 16px}.sb a{display:block;padding:9px 12px;border-radius:8px;color:#9aa3b5;text-decoration:none;font-size:14px}.sb a.on{background:#ffffff0d;color:#fff}
+.mn{padding:28px;min-width:0}@media(max-width:600px){.mn{padding:16px}}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.rg button{background:#ffffff0a;border:1px solid #ffffff14;color:#c9cfdc;padding:7px 12px;border-radius:8px;margin-left:4px}.rg button.on{background:#6b5cff;border-color:#6b5cff;color:#fff}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}@media(max-width:900px){.k{grid-template-columns:repeat(2,1fr)}}
+.c{background:#12151c;border:1px solid #ffffff12;border-radius:14px;padding:18px}.c small{color:#8b93a7}.c b{display:block;font-size:26px;margin-top:6px}.up{color:#3ccf8e;font-size:13px}
+svg text{fill:#8b93a7;font-size:11px}#tip{position:absolute;pointer-events:none;background:#fff;color:#000;padding:4px 8px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .15s}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #ffffff0f}th{color:#8b93a7;font-weight:500;cursor:pointer}
+.bar{height:6px;border-radius:3px;background:linear-gradient(90deg,#6b5cff,#3ccf8e)}
+</style>
+<div class="l"><aside class="sb"><b style="display:block;padding:0 12px 18px">◆ Northwind</b><a class="on" href="#">Overview</a><a href="#">Revenue</a><a href="#">Customers</a><a href="#">Churn</a><a href="#">Settings</a></aside>
+<main class="mn"><div class="top"><h1>Overview</h1><div class="rg" id="rg"><button data-n="7">7d</button><button data-n="30" class="on">30d</button><button data-n="90">90d</button></div></div>
+<div class="k" id="kpi"></div>
+<div class="c" style="position:relative"><small>Revenue (USD)</small><svg id="ch" viewBox="0 0 800 260" style="width:100%;height:auto;margin-top:10px"></svg><div id="tip"></div></div>
+<div class="c" style="margin-top:14px"><small>Top plans</small><div style="overflow-x:auto"><table><thead><tr><th data-k="0">Plan</th><th data-k="1">Customers ↕</th><th data-k="2">MRR ↕</th><th>Share</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</main></div>
+<script>
+let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+const all=Array.from({length:90},(_,i)=>Math.round(3000+i*28+Math.sin(i/5)*400+rnd()*500));
+const ch=document.getElementById('ch')!,tip=document.getElementById('tip')!;
+function draw(n:number){const d=all.slice(-n),mx=Math.max(...d)*1.05,mn=Math.min(...d)*.9,W=800,H=230,x=(i:number)=>40+i*(W-50)/(d.length-1),y=(v:number)=>H-(v-mn)/(mx-mn)*(H-20);
+const p=d.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+ch.innerHTML=`<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5cff" stop-opacity=".45"/><stop offset="1" stop-color="#6b5cff" stop-opacity="0"/></linearGradient></defs>`+[0,1,2,3].map(k=>{const v=mn+(mx-mn)*k/3;return `<line x1="40" x2="790" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff10"/><text x="0" y="${y(v)+4}">${(v/1000).toFixed(1)}k</text>`}).join('')+`<path d="${p}L${x(d.length-1)},${H}L40,${H}Z" fill="url(#f)"/><path d="${p}" fill="none" stroke="#8b7dff" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" to="0" dur=".9s" fill="freeze"/></path><circle id="dot" r="5" fill="#3ccf8e" opacity="0"/><rect width="800" height="260" fill="transparent" id="hit"/>`;
+const dot=ch.querySelector('#dot')!;ch.querySelector('#hit')!.addEventListener('mousemove',(e:any)=>{const r=ch.getBoundingClientRect(),sx=(e.clientX-r.left)*800/r.width,i=Math.max(0,Math.min(d.length-1,Math.round((sx-40)/((W-50)/(d.length-1)))));dot.setAttribute('cx',String(x(i)));dot.setAttribute('cy',String(y(d[i])));dot.setAttribute('opacity','1');tip.style.opacity='1';tip.style.left=(x(i)*r.width/800+10)+'px';tip.style.top=(y(d[i])*r.width/800+20)+'px';tip.textContent=`Day ${i+1}: $${d[i].toLocaleString()}`});
+const sum=d.reduce((a,b)=>a+b,0);document.getElementById('kpi')!.innerHTML=[['Revenue','$'+sum.toLocaleString(),'+12.4%'],['Active customers',String(Math.round(sum/41)),'+4.1%'],['Avg. order','$'+(41+n/30).toFixed(2),'+1.8%'],['Churn','2.3%','−0.4%']].map(([a,b,c])=>`<div class="c"><small>${a}</small><b>${b}</b><span class="up">${c} vs prev.</span></div>`).join('')}
+document.querySelectorAll<HTMLButtonElement>('#rg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw(+b.dataset.n!)});
+draw(30);
+let rows:[string,number,number][]=[['Starter',412,8240],['Growth',236,18880],['Business',88,17600],['Enterprise',14,9800]];let dir=1;
+function tb(){const t=rows.reduce((a,r)=>a+r[2],0);document.getElementById('tb')!.innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>$${r[2].toLocaleString()}</td><td style="width:30%"><div class="bar" style="width:${(r[2]/t*100).toFixed(0)}%"></div></td></tr>`).join('')}
+let sk=1;dir=-1;document.querySelectorAll<HTMLElement>('th[data-k]').forEach(h=>{h.tabIndex=0;h.setAttribute('role','button');h.style.cursor='pointer';const go=()=>{const k=+h.dataset.k!;dir=sk===k?-dir:(k===0?1:-1);sk=k;rows.sort((a,b)=>(a[k]>b[k]?1:-1)*dir);document.querySelectorAll('th[data-k]').forEach(x=>x.removeAttribute('aria-sort'));h.setAttribute('aria-sort',dir>0?'ascending':'descending');tb()};h.onclick=go;h.onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});tb();
+</script>
+</Demo>

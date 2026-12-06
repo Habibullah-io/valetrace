@@ -1,0 +1,9 @@
+---
+import SubView from '../../../components/SubView.astro';
+import { services as categories } from '../../../data/landing';
+export function getStaticPaths() {
+  return categories.flatMap((c) => c.subs.map((item) => ({ params: { slug: c.id, sub: item.slug }, props: { c, item } })));
+}
+const { c, item } = Astro.props;
+---
+<SubView c={c} item={item} />

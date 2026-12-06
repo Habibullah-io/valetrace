@@ -1,0 +1,373 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Client portal" description="Sign in to your Valetrace client portal with a magic link." noindex app>
+  <section class="wrap pt-12 md:pt-16 min-h-[70vh]">
+    <div class="flex flex-wrap justify-between items-end gap-4"><div><div class="eyebrow">Client portal</div><h1 class="h2 mt-3" id="hi">Your project room</h1></div><button id="out" class="btn btn-ghost btn-sm hidden">Sign out</button></div>
+
+    <div id="boot" class="grid gap-4 mt-10" aria-busy="true" aria-label="Loading"><div class="skel h-28"></div><div class="skel h-64"></div></div>
+
+    <div id="login" class="hidden mt-10 grid md:grid-cols-12 gap-8">
+      <div class="md:col-span-5 md:col-start-1 card !p-7">
+        <h2 class="h3">Sign in</h2>
+        <p id="devnote" class="hidden text-[13px] mt-3 rounded-[10px] px-3 py-2" style="background:rgba(255,182,72,.12);border:1px solid #FFB648;color:#8A5A10" role="note"><b>Development sign-in.</b> Enter any email to open its portal. No link is sent.</p><p id="lintro" class="mut text-[15px] mt-2">No password needed. Enter the email you use with us and we'll send a one-time sign-in link, valid for 30 minutes.</p>
+        <form id="lf" class="grid gap-3 mt-6" novalidate><label for="le" class="font-medium text-[14.5px]">Email</label><input id="le" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button class="btn btn-sig">Email me a sign-in link</button><div class="demo-or hidden"><span>or</span></div><button type="button" id="cdemo" class="btn btn-ghost hidden" aria-hidden="true" tabindex="-1">Enter client demo</button>
+          <p id="lerr" role="alert" class="text-[14px]" style="color:var(--bad)"></p>
+          <div id="sent" class="hidden rounded-[var(--r)] p-4 text-[14.5px]" style="background:var(--bg2)" role="status"><b class="font-medium">Check your inbox.</b> <span class="mut">If that email has a project or proposal with us, a one-time link is on its way. It expires in 30 minutes and works once. You can request another link after 60 seconds. Look in spam if it is not there within a minute.</span></div></form>
+      </div>
+      <div class="md:col-span-7 grid gap-3 content-start">
+        <div class="card !p-5">
+          <div class="num">Your project room</div>
+          <ol class="dash-steps">{['Proposal', 'Design', 'Build', 'Approval', 'Launch'].map((s, i) => <li><b>0{i + 1}</b><span>{s}</span></li>)}</ol>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">{[['Proposals', 'Review the spec and price, then accept online.'], ['Timeline & approvals', 'Follow milestones and approve deliverables in one click.'], ['Files & threads', 'Share files both ways and keep threaded conversations.'], ['Invoices', 'Pay securely by card or bank transfer.']].map(([t, d]) => <div class="card !p-4"><div class="font-medium">{t}</div><p class="mut text-[14px] mt-1">{d}</p></div>)}</div>
+        <p class="mut text-[13.5px] mt-2">Not a client yet? <a href="/start" class="underline">Start a project</a> and you'll get access with your proposal.</p>
+      </div>
+    </div>
+
+    <div id="fail" class="hidden empty mt-10"><b>We couldn't load your portal.</b><p class="mut mt-1">This is usually a network blip.</p><button class="btn btn-sm mt-4" onclick="location.reload()">Try again</button></div>
+
+    <div id="demobar" class="demobar hidden mt-6" role="status"><b>Demo mode, sample data.</b> <span>This project, its files, quotes and invoices are fictional and read-only; nothing you do is saved.</span></div>
+    <div id="app" class="hidden mt-8 pgrid15">
+      <div><nav id="pnav" class="pnav15" aria-label="Portal sections"></nav><p class="mut text-[12.5px] mt-4 px-2">Every approval and payment here is timestamped and logged.</p></div>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><ol id="crumb" class="crumb15" aria-label="Breadcrumb"></ol><label id="pswl" class="hidden items-center gap-2 text-[13.5px]"><span class="mut">Project</span><select id="psw" class="!py-1.5 !w-auto"></select></label></div>
+        <div id="pv" tabindex="-1" class="outline-none"></div>
+        <nav id="thumb" class="vt-thumb" aria-label="Portal shortcuts"></nav>
+      </div>
+    </div>
+    <dialog id="namedlg" class="dlg15" aria-labelledby="ndt"><form id="nf" class="grid gap-3" novalidate><h2 id="ndt" class="h3">What should we call you?</h2><p class="mut text-[14.5px]">Add your full name so proposals, invoices and messages are addressed properly.</p>
+      <label for="nn" class="font-medium text-[14px]">Full name</label><input id="nn" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="e.g. Sara Ahmed" aria-describedby="nerr" />
+      <label for="nc" class="font-medium text-[14px]">Company <span class="mut font-normal">(optional)</span></label><input id="nc" name="company" autocomplete="organization" maxlength="120" />
+      <p id="nerr" role="alert" class="text-[13.5px]" style="color:var(--bad)"></p><button class="btn btn-sig">Save and continue</button></form></dialog>
+  </section>
+</Base>
+<style is:global>
+  .pst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--bg2);text-transform:capitalize}
+  .pst::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pst-ok{color:var(--ok)}.pst-warn{color:var(--warn)}.pst-mut{color:var(--mut)}
+  .pgrid15,#app.pgrid15{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;align-items:start}
+  #boot.hidden,#login.hidden,#fail.hidden,#app.hidden,#demobar.hidden{display:none!important}
+  .pnav15{position:sticky;top:88px;display:grid;gap:2px}
+  .pnav15 a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:14.5px;color:var(--txt2);text-decoration:none}
+  .pnav15 a span{width:18px;text-align:center;opacity:.8}.pnav15 a:hover{background:var(--bg2);color:var(--txt)}
+  .pnav15 a[aria-current]{background:transparent;color:var(--fg);box-shadow:inset 2px 0 0 var(--ember)}
+  #login .card{background:#131110;border-radius:20px;border:1px solid rgba(242,237,228,.12)}
+  #login h2{letter-spacing:-.03em}
+  .dash-steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 0;padding:0}
+  .dash-steps li{min-height:72px;padding:10px;border-radius:14px;background:#1b1816;border:1px solid rgba(242,237,228,.1);display:grid;align-content:space-between}
+  .dash-steps b{font:italic 18px/1 var(--serif);color:#ff8a4c}
+  .dash-steps span{font-size:13px}
+  @media (max-width:720px){.dash-steps{grid-template-columns:1fr 1fr}.dash-steps li{min-height:64px}}
+  .pnav15 em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;background:var(--sig);color:#000;border-radius:999px;padding:1px 7px}
+  @media (max-width:820px){.pgrid15{grid-template-columns:1fr;gap:20px}.pnav15{position:static;display:flex;overflow-x:auto;gap:4px;margin:0 -4px;padding:0 4px 4px;scrollbar-width:none}.pnav15 a{white-space:nowrap;padding:8px 12px;border:1px solid var(--line)}.pnav15 a[aria-current]{box-shadow:inset 0 -2px 0 var(--sig)}}
+  .crumb15{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--mut);list-style:none;padding:0;margin:0}.crumb15 li+li::before{content:'/';margin-right:6px;opacity:.6}.crumb15 a{color:var(--mut)}.crumb15 a:hover{color:var(--txt)}.crumb15 [aria-current]{color:var(--txt)}
+  .empty15{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center}
+  .steps15{display:grid;gap:18px;list-style:none;padding:0}.steps15 li{display:flex;gap:14px}.steps15 span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--bg2);border:1px solid var(--line);color:var(--sig)}
+  @media (min-width:900px){.steps15{grid-template-columns:repeat(3,1fr)}}
+  .ghost15{opacity:.75}.strip15{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;list-style:none;padding:0;font-size:12.5px;color:var(--mut)}.strip15 i{display:block;height:6px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);margin-bottom:8px}
+  .bar15{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden}.bar15>div{height:100%;background:var(--sig);border-radius:99px;transition:width .7s}
+  .dlg15{max-width:440px;width:calc(100% - 32px);background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:28px}.dlg15::backdrop{background:#000b;backdrop-filter:blur(4px)}
+  #pv:focus{outline:none;box-shadow:none}.ghost15 .pst{text-transform:none}
+  .ptab{font-size:12px;font-weight:500;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+  .msg8{padding:14px 16px;border-radius:16px;background:#1b1816;border:1px solid rgba(242,237,228,.08)}
+  .msg8.us{background:rgba(255,90,31,.08);border-color:rgba(255,90,31,.35)}
+  .msg8.rep{margin-left:28px}
+  .rep8{margin-top:8px;min-height:40px;color:var(--ember-glow);font-size:13px}
+  .tl8{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .tl8 li{display:grid;grid-template-columns:18px 1fr;gap:14px;padding:0 0 18px}
+  .tl8 i{width:12px;height:12px;margin-top:4px;border-radius:50%;border:2px solid var(--fg-3);background:#0b0a09}
+  .tl8 li.done i{border-color:var(--ok);background:var(--ok)}
+  .tl8 li.now i{border-color:var(--ember);background:var(--ember);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+  .dv8{padding:18px;border-radius:18px;background:#131110;border:1px solid rgba(242,237,228,.1)}
+  .dv8-pending{border-color:rgba(255,90,31,.45)}
+  .strip15 li{min-height:44px}
+  .bar15>div{background:linear-gradient(90deg,#ff5a1f,#ff8a4c)}
+  .ledger tr:hover td{background:rgba(255,90,31,.04)}
+  .dlg15 :focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+  #pv .btn{min-height:40px}
+</style>
+<script>
+  import { toast, esc } from '../scripts/fx';
+  import { approvalRoom, buildLogView, clientStage, commandView, conciergeView, isMobileProject, mobilePanel, referralsView } from '../scripts/portalvt';
+  import { nextClientAction } from '../../functions/_lib/workflow.js';
+  import { referral } from '../data/site';
+  const $ = (i: string) => document.getElementById(i)!;
+  const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
+  let csrf = '';
+  const DEMO = () => sessionStorage.getItem('vs_demo') === 'client';
+  const B = (u: string) => DEMO() ? u.replace('/api/', '/api/demo/') : u;
+  const post = async (u: string, b?: any, form?: FormData) => { if (sessionStorage.getItem('vs_sample') === '1') throw new Error('This is sample data for testing. Nothing is saved.'); const r = await fetch(B(u), { method: 'POST', headers: form ? { 'x-csrf': csrf } : { 'content-type': 'application/json', 'x-csrf': csrf }, body: form || JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed. Please try again.'); return j; };
+  let DEVL = false; fetch('/api/auth/config').then((r) => r.json()).then((j) => { if (j.devEmail) { DEVL = true; $('devnote').classList.remove('hidden'); $('lintro').textContent = 'Enter your email to open your client portal.'; (document.querySelector('#lf .btn-sig') as HTMLElement).textContent = 'Sign in'; } }).catch(() => {});
+  const q = new URLSearchParams(location.search);
+  if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
+  if (q.get('paid')) toast('Payment submitted. It shows as paid here only after Stripe confirms it.');
+  if (q.get('care')) toast('Subscription submitted. It shows as active only after Stripe confirms it.');
+  if (q.get('tab') && ['overview', 'command', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'build', 'assistant', 'mobile', 'referrals'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
+  $('lf').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('le') as HTMLInputElement; $('lerr').textContent = '';
+    if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); $('lerr').textContent = 'Enter a valid email address.'; em.focus(); return; } em.removeAttribute('aria-invalid');
+    const btn = (e.target as HTMLFormElement).querySelector('button')!; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    try { if (DEVL) { const r = await fetch('/api/auth/dev', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); location.href = '/portal' + location.hash; return; }
+      const r = await fetch('/api/auth/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value }) }); const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); $('sent').classList.remove('hidden'); btn.textContent = 'Link sent'; setTimeout(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = 'Email me a link'; }, 60000); return; }
+    catch (er: any) { $('lerr').textContent = er.message; } btn.disabled = false; btn.removeAttribute('aria-busy'); });
+  $('out').addEventListener('click', async () => { if (sessionStorage.getItem('vs_sample') === '1') { sessionStorage.removeItem('vs_sample'); location.href = '/portal'; return; } if (DEMO()) { await fetch('/api/demo/end', { method: 'POST' }).catch(() => {}); sessionStorage.removeItem('vs_demo'); } else await post('/api/auth/logout').catch(() => {}); location.href = '/portal'; });
+  $('cdemo').addEventListener('click', async () => { const r = await fetch('/api/demo/start?role=client', { method: 'POST' }); if (!r.ok) { $('lerr').textContent = 'Demo is unavailable right now.'; return; } sessionStorage.setItem('vs_demo', 'client'); $('login').classList.add('hidden'); load(); });
+  document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/api/files/"]'); if (a && DEMO()) a.href = a.getAttribute('href')!.replace('/api/', '/api/demo/'); }, true);
+  const cls: Record<string, string> = { sent: 'pst-warn', accepted: 'pst-ok', declined: 'pst-mut', paid: 'pst-ok', open: 'pst-warn', void: 'pst-mut', active: 'pst-warn', live: 'pst-ok', done: 'pst-ok', approved: 'pst-ok', withdrawn: 'pst-mut', cancelled: 'pst-mut', paused: 'pst-mut', kickoff: 'pst-warn' };
+  const pill = (s: string) => `<span class="pst ${cls[s] || 'pst-warn'}">${esc(s)}</span>`;
+  const ago = (t: string) => { const s = (Date.now() - Date.parse(t.replace(' ', 'T') + 'Z')) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+  let D: any = null, TAB = 'overview', PID = 0;
+  const TABS: [string, string, string][] = [['overview', 'Command', '◎'], ['build', 'Build log', '●'], ['approvals', 'Approval room', '✓'], ['timeline', 'Timeline', '↗'], ['messages', 'Messages', '✉'], ['files', 'Files', '▤'], ['assistant', 'Concierge', '✦'], ['mobile', 'Mobile', '▣'], ['invoices', 'Invoices', '$'], ['referrals', 'Referrals', '↗'], ['settings', 'Settings', '⚙']];
+  const NAME_RE = /^[\p{L}][\p{L}\p{M}' .\-]*$/u;
+  const validName = (v: string) => { const n = v.replace(/\s+/g, ' ').trim(); if (n.length < 2 || n.length > 80 || !NAME_RE.test(n) || (n.match(/\p{L}/gu) || []).length < 2) return ''; if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return ''; return n; };
+  const firstName = () => (D.user.name ? D.user.name.split(' ')[0] : D.user.email.split('@')[0]);
+  const proj = () => D.projects.find((p: any) => p.id === PID) || D.projects[0];
+  const route = () => { const pm = location.hash.match(/^#p(\d+)$/); if (pm) { history.replaceState(null, '', `#/approvals/${pm[1]}`); } let [t, p] = location.hash.replace(/^#\/?/, '').split('/'); if (t === 'live') t = 'build'; if (t === 'command') t = 'overview'; TAB = TABS.some((x) => x[0] === t) ? t : 'overview'; PID = +p || D?.projects[0]?.id || 0; };
+  const go = (t: string, pid?: number) => { location.hash = `#/${t}${pid || PID ? '/' + (pid || PID) : ''}`; };
+  window.addEventListener('hashchange', () => { if (D) { route(); render(); $('pv').focus({ preventScroll: true }); } });
+  const empty = (t: string, d: string, cta = '') => `<div class="empty15"><b>${t}</b><p class="mut mt-1 text-[14.5px]">${d}</p>${cta}</div>`;
+  const STEPS = ['Discovery', 'Design', 'Build', 'QA & launch', 'Handover'];
+  const zeroGuide = () => `<section class="card !p-6"><h2 class="h3">What happens next</h2><ol class="steps15 mt-5">${[['Send your brief', 'Tell us what you want to build. It takes about 5 minutes.'], ['Receive a proposal', 'A fixed scope, price and timeline, usually within 1 business day.'], ['Accept to start', 'Accept online and your project room opens here.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p class="mut text-[14px]">${d}</p></div></li>`).join('')}</ol>
+    <a href="/start" class="btn btn-sig mt-6">Start a project</a></section>
+    <section class="card !p-6 ghost15" aria-label="Project milestones, not started yet"><div class="flex justify-between items-center"><h2 class="text-[16px] font-semibold">Milestones</h2><span class="pst pst-mut">Not started yet</span></div><ol class="strip15 mt-4">${STEPS.map((s) => `<li><i></i>${s}</li>`).join('')}</ol></section>`;
+  const blueprintSec = () => {
+    const vt = D.vt || { blueprints: [], draftPending: false };
+    let h = '';
+    if (vt.draftPending) h += `<section class="card !p-5"><b>Your Blueprint is being drafted.</b><p class="mut text-[14.5px] mt-1">Nothing is billed until both of us sign it. You will see it here when it is sent.</p></section>`;
+    h += (vt.blueprints || []).map((b: any) => {
+      const bp = b.blueprint || {};
+      const you = !!b.client_approved_at, us = !!b.admin_locked_at;
+      const feats = (bp.features || []).map((f: any) => `<li><b>${esc(f.name)}</b> <span class="num">${esc(f.priority)}</span> — ${esc(f.detail || '')}</li>`).join('');
+      return `<article class="card !p-6 mb-3"><div class="ptab">Blueprint v${b.version} · ${esc(b.status)}</div><h3 class="text-[22px] font-semibold tracking-tight mt-1">${esc(b.title)}</h3>
+        <p class="mt-3 text-[15.5px]" style="color:var(--txt2)">${esc(bp.summary || '')}</p>
+        ${feats ? `<ul class="mt-4 grid gap-1 text-[14.5px]">${feats}</ul>` : ''}
+        <div class="text-[26px] font-semibold tracking-tight mt-4">${usd(b.amount)}</div>
+        <p class="num mt-2">You ${you ? '●' : '○'} · Valetrace ${us ? '●' : '○'}</p>
+        <p class="mut text-[13.5px] mt-2">Nothing is billed until both of us sign this Blueprint.</p>
+        ${(b.comments || []).map((c: any) => `<p class="text-[14.5px] mt-3"><b>${esc(c.author)}</b><span class="mut"> · ${ago(c.created_at || '')}</span><br>${esc(c.body)}</p>`).join('')}
+        <form class="bpcom grid gap-2 mt-4" data-bp="${b.id}"><label class="font-medium text-[14px]">Comment<textarea name="body" rows="2" maxlength="4000" placeholder="Ask a question about this Blueprint"></textarea></label><button class="btn btn-ghost btn-sm justify-self-start">Send comment</button></form>
+        ${b.status === 'sent' && !you ? `<button class="btn btn-sig mt-4" data-bpok="${b.id}" data-ver="${b.version}">Approve Blueprint</button>` : ''}</article>`;
+    }).join('');
+    return h;
+  };
+  const propsSec = () => { const rows = D.proposals.filter((p: any) => p.kind !== 'blueprint'); if (!rows.length && D.vt && ((D.vt.blueprints || []).length || D.vt.draftPending)) return ''; return `<section id="proposals" aria-labelledby="pq"><h2 id="pq" class="h3 mb-4">Quotes &amp; proposals</h2>` + (rows.length ? rows.map((p: any) => `
+      <article class="card mb-3"><div class="flex flex-wrap justify-between gap-4"><div><div class="ptab">Proposal #${p.id} · ${esc(p.created_at.slice(0, 10))}</div><h3 class="text-[20px] font-semibold tracking-tight mt-1.5">${esc(p.title)}</h3></div>
+      <div class="text-right"><div class="text-[26px] font-semibold tracking-tight tabular-nums">${usd(p.amount)}</div><div class="mut text-[13px]">${esc(p.timeline || '')} · ${p.deposit_pct}% deposit</div></div></div>
+      <p class="mt-4 whitespace-pre-wrap text-[15px]" style="color:var(--txt2)">${esc(p.scope)}</p>
+      ${(p.locked || p.status === 'accepted') ? '<p class="mut text-[13px] mt-3">Version ' + (p.version || 1) + ' is locked. A change becomes a new version, not an edit.</p>' : ''}
+      ${((D.versions || []).filter((v: any) => v.proposal_id === p.id).map((v: any) => `<p class="text-[13px] mt-1">v${v.version} · ${esc(v.status)} · ${esc(String(v.created_at || '').slice(0, 10))} · ${usd(v.amount)}</p>`).join(''))}
+      <div class="flex gap-2 items-center mt-6 pt-5 border-t" style="border-color:var(--line)">${p.status === 'sent' ? `<button class="btn btn-sig" data-acc="${p.id}">Accept proposal</button><button class="btn btn-ghost" data-dec="${p.id}">Decline</button>` : pill(p.status)}</div></article>`).join('') : empty('No proposals yet', 'When you send a brief, your proposal appears here to review and accept.', '<a href="/start" class="btn btn-ghost btn-sm mt-4">Send a brief</a>')) + '</section>'; };
+  const noProj = (what: string) => empty(`No ${what} yet`, `${what[0].toUpperCase() + what.slice(1)} appear here once a project starts. Accept a proposal to begin.`, D.proposals.some((p: any) => p.status === 'sent') ? `<button class="btn btn-ghost btn-sm mt-4" data-go="overview">Review your proposal</button>` : '<a href="/start" class="btn btn-ghost btn-sm mt-4">Start a project</a>');
+  const pendingOf = (p: any) => (p.deliverables || []).filter((d: any) => d.status === 'pending').length + (p.milestones || []).filter((m: any) => (m.state || (m.done ? 'approved' : 'pending')) === 'client_review').length;
+  const msState = (m: any) => m.state || (m.done ? 'approved' : 'pending');
+  const livePill = (id: number) => { const d = (D.deployments || []).find((x: any) => x.project_id === id); if (!d) return ''; const st = d.status || 'awaiting'; const label = st === 'building' ? 'Building' : st === 'live' ? 'Live' : st === 'down' ? 'Down' : 'Awaiting review'; return `<a class="status-live" data-state="${esc(st)}" href="#/live/${id}"><i></i>${label}</a>`; };
+  function overview() {
+    const un = D.notifications.filter((n: any) => !n.read).length, open = D.invoices.filter((i: any) => i.status === 'open');
+    const rq = D.reviews.find((r: any) => r.status === 'requested');
+    let h = '';
+    if (D.notifications.length) h += `<section class="card !p-5"><div class="flex justify-between items-center"><h2 class="text-[17px] font-semibold flex items-center gap-2">Notifications ${un ? `<span class="badge8">${un} new</span>` : ''}</h2>${un ? '<button class="btn btn-ghost btn-sm" id="nread">Mark all read</button>' : ''}</div>
+      <ul class="ntf8 mt-3">${D.notifications.slice(0, 6).map((n: any) => `<li class="${n.read ? '' : 'new'}"><a href="${esc(n.href || '#')}"><b>${esc(n.title)}</b>${n.body ? ` <span class="mut">— ${esc(n.body)}</span>` : ''}</a><span class="mut text-[12px] shrink-0">${ago(n.created_at)}</span></li>`).join('')}</ul></section>`;
+    if (rq) h += `<form id="rvf" class="card !p-6 rv8" data-id="${rq.id}"><h2 class="h3">How did we do?</h2><p class="mut text-[14.5px] mt-1">Two minutes of honest feedback helps us improve and, only if you allow it, helps other buyers.</p>
+      <div class="stars8 mt-4" role="radiogroup" aria-label="Rating">${[5, 4, 3, 2, 1].map((i) => `<label><input type="radio" name="rating" value="${i}" required /><span aria-label="${i} stars">★</span></label>`).join('')}</div>
+      <textarea name="body" rows="3" required minlength="10" maxlength="2000" class="mt-3" placeholder="What went well? What could be better?" aria-label="Your feedback"></textarea>
+      <div class="grid sm:grid-cols-2 gap-2 mt-2"><input name="name" aria-label="Name to show" placeholder="Name to show" value="${esc(D.user.name || '')}" /><input name="role" aria-label="Role and company" placeholder="Role & company (optional)" /></div>
+      <label class="flex gap-2 items-center text-[14px] mt-3"><input type="checkbox" name="consent" /> You may publish this as a testimonial on valetrace.com</label><button class="btn btn-sig mt-4">Send feedback</button></form>`;
+    const discovery = blueprintSec();
+    if (discovery) h += discovery;
+    if (!D.projects.length && !discovery) h += zeroGuide();
+    else if (D.projects.length) {
+      const current = proj();
+      if (current) {
+        const action = nextClientAction({
+          blueprints: D.vt?.blueprints || [], invoices: (D.invoices || []).filter((i: any) => i.project_id === current.id),
+          milestones: current.milestones || [], mobile: D.vt?.mobile?.[current.id], package_type: current.package_type,
+          isMobile: isMobileProject(current, D.vt), unread: (current.messages || []).some((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at),
+          githubRequested: !!current.github_repo, clientGithub: current.client_github,
+        });
+        h += commandView(current, D, esc, ago, usd, action);
+      }
+      h += `<section aria-labelledby="yp" class="mt-8"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
+      return `<article class="card !p-5"><div class="flex flex-wrap justify-between gap-3 items-start"><div><div class="ptab">VT-${String(p.id).padStart(4, '0')}</div><h3 class="text-[19px] font-semibold tracking-tight mt-1">${esc(p.name)}</h3></div><div class="flex gap-2 items-center">${livePill(p.id)}${pill(p.status)}</div></div>
+      <div class="mt-4"><div class="flex justify-between text-[13px] mut mb-2"><span>${nx ? 'Next: ' + esc(nx.title) + (nx.due ? ' · due ' + esc(nx.due) : '') : 'All milestones complete'}</span><span class="tabular-nums">${p.progress}%</span></div><div class="bar15" role="progressbar" aria-label="Progress" aria-valuenow="${p.progress}" aria-valuemin="0" aria-valuemax="100"><div style="width:${p.progress}%"></div></div></div>${p.warranty_expires_at ? `<p class="mut text-[13px] mt-2">Warranty through ${esc(String(p.warranty_expires_at).slice(0, 10))}</p>` : ''}
+      <div class="flex flex-wrap gap-2 mt-4">${pa ? `<button class="btn btn-sig btn-sm" data-go="approvals" data-p="${p.id}">${pa} awaiting approval</button>` : ''}<button class="btn btn-ghost btn-sm" data-go="timeline" data-p="${p.id}">Timeline</button><button class="btn btn-ghost btn-sm" data-go="messages" data-p="${p.id}">Messages</button><button class="btn btn-ghost btn-sm" data-go="files" data-p="${p.id}">Files</button>${p.staging_url ? `<a class="btn btn-ghost btn-sm" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Staging ↗</a>` : ''}</div></article>`; }).join('')}</div></section>`;
+    if (open.length) h += `<section class="card !p-5 flex flex-wrap justify-between items-center gap-3"><div><b>${open.length} open invoice${open.length > 1 ? 's' : ''}</b> <span class="mut">· ${usd(open.reduce((a: number, i: any) => a + i.amount, 0))} due</span></div><button class="btn btn-sm" data-go="invoices">View invoices</button></section>`;
+    }
+    return h + propsSec();
+  }
+  const timeline = (p: any) => { const ms = p.milestones || []; if (!ms.length) return empty('No milestones yet', 'Milestones appear once the spec is signed.');
+    return `<ol class="tl8">${ms.map((m: any) => { const st = msState(m); const label = st === 'approved' ? 'Completed' : st === 'client_review' ? 'Awaiting your approval' : st === 'in_progress' ? 'In progress' : 'Up next'; return `<li class="${st === 'approved' ? 'done' : st === 'pending' ? '' : 'now'}"><i></i><div><b>${esc(m.title)}</b><span class="mut">${label}${m.due ? ' · due ' + esc(m.due) : ''}</span>${st === 'client_review' ? `<div class="mt-2"><button class="btn btn-sig btn-sm" data-msok="${m.id}">Approve</button></div>` : ''}</div></li>`; }).join('')}</ol>`; };
+  const msApprovals = (p: any) => (p.milestones || []).filter((m: any) => msState(m) === 'client_review').map((m: any) => `<div class="card !p-5 mb-3"><b>${esc(m.title)}</b><p class="mut text-[14px] mt-1">This step is ready for you. Approving staging unlocks launch and issues the remaining balance.</p><button class="btn btn-sig btn-sm mt-3" data-msok="${m.id}">Approve</button></div>`).join('');
+  const delivs = (p: any) => (p.deliverables || []).length ? `<div class="grid gap-3">${p.deliverables.map((d: any) => `<div class="dv8 dv8-${d.status}"><div class="flex justify-between gap-2"><b>${esc(d.title)}</b>${pill(d.status === 'changes' ? 'changes requested' : d.status)}</div>
+      ${d.note ? `<p class="mut text-[13.5px] mt-1">${esc(d.note)}</p>` : ''}<div class="flex gap-3 text-[13.5px] mt-1.5">${d.url ? `<a class="underline" href="${esc(d.url)}" target="_blank" rel="noopener">Preview ↗</a>` : ''}${d.file_id ? `<a class="underline" href="/api/files/${d.file_id}">Download file</a>` : ''}</div>
+      ${d.status === 'pending' ? `<div class="flex gap-2 mt-3"><button class="btn btn-sig btn-sm" data-ok="${d.id}">Approve</button><button class="btn btn-ghost btn-sm" data-chg="${d.id}">Request changes</button></div>` : d.comment ? `<p class="text-[13px] mt-2">“${esc(d.comment)}”</p>` : ''}</div>`).join('')}</div>` : empty('Nothing to approve', 'When we share a design, build or document for sign-off, it shows up here.');
+  const files = (p: any) => `<div class="card !p-0 overflow-x-auto"><table class="ledger w-full"><tr><th>File</th><th>Size</th><th>From</th><th>Added</th><th></th></tr>${p.files.map((f: any) => { const ms = (p.milestones || []).find((m: any) => m.id === f.milestone_id); return `<tr><td><a class="underline" href="/api/files/${f.id}">${esc(f.name)}</a>${ms ? `<div class="mut text-[12px]">${esc(ms.title)}</div>` : ''}</td><td class="tabular-nums">${Math.max(1, Math.round(f.size / 1024))} KB</td><td>${String(f.uploaded_by).startsWith('studio') ? 'Valetrace' : 'You'}</td><td class="mut">${esc((f.created_at || '').slice(0, 10))}</td><td><button class="btn btn-ghost btn-sm" type="button" data-flink="${f.id}">10-min link</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="mut">No files yet. Upload logos, content or references below.</td></tr>'}</table></div>
+    <form class="up card !p-5 mt-4 grid gap-2" data-pid="${p.id}"><label class="font-medium text-[14px]" for="upf">Upload a file</label><input id="upf" type="file" name="file" required class="!py-2 text-[13px]" /><label class="font-medium text-[14px]" for="upm">Attach to a milestone</label><select id="upm" name="milestone_id"><option value="">Whole project</option>${(p.milestones || []).map((m: any) => `<option value="${m.id}">${esc(m.title)}</option>`).join('')}</select><span class="mut text-[12.5px]">Up to 1.5 MB here. A copied link expires in 10 minutes and only opens this file.</span><button class="btn btn-ghost btn-sm justify-self-start">Upload</button></form>`;
+  const thread = (p: any) => { const top = p.messages.filter((m: any) => !m.parent_id), kids = (id: number) => p.messages.filter((m: any) => m.parent_id === id);
+    const one = (m: any, r = false) => `<div class="msg8 ${['Valetrace', 'VeriShipped'].includes(m.author) ? 'us' : ''} ${r ? 'rep' : ''}"><div class="mut text-[12px] mb-1">${esc(m.author)} · ${ago(m.created_at)}${m.read_at ? ' · Read' : ''}</div><div class="whitespace-pre-wrap">${esc(m.body)}</div>${m.file_id ? `<a class="chip8" href="/api/files/${m.file_id}">📎 attachment</a>` : ''}${r ? '' : `<button class="rep8" data-rep="${m.id}">Reply</button>`}</div>`;
+    const typing = (D.typing || []).find((t: any) => t.project_id === p.id && t.actor === 'studio');
+    return `<div class="card !p-5" data-pid="${p.id}">${typing ? '<p class="status-live mb-3" data-state="building"><i></i>Valetrace is typing</p>' : ''}<div class="grid gap-2 max-h-[30rem] overflow-auto pr-1">${top.map((m: any) => one(m) + kids(m.id).map((k: any) => one(k, true)).join('')).join('') || '<p class="mut text-[14px]">No messages yet. Say hello.</p>'}</div>
+      <form class="msgf mt-4 grid gap-2"><input type="hidden" name="parent_id" /><div class="repto mut text-[12.5px] hidden"></div><textarea name="body" rows="3" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea>
+      <div class="flex items-center gap-2"><label class="btn btn-ghost btn-sm cursor-pointer" title="Attach a file">📎 Attach<input type="file" name="file" hidden /></label><label class="text-[13px] mut flex items-center gap-2"><input class="!w-4" type="checkbox" name="urgent" /> Urgent</label><span class="fname mut text-[12.5px] truncate"></span><button class="btn btn-sm ml-auto">Send</button></div></form></div>`; };
+  const creditsLeft = () => { const c = D.aiCredits; if (!c) return '5 credits a day'; const today = new Date().toISOString().slice(0, 10); const used = c.reset_at === today ? Number(c.used_today) || 0 : 0; return `${Math.max(0, (Number(c.daily_limit) || 5) - used)} credits left today`; };
+  const liveView = (p: any) => { const rows = (D.deployments || []).filter((d: any) => d.project_id === p.id); const up = (D.uptime || []).find((u: any) => u.project_id === p.id); if (!rows.length) return empty('No deployment yet', 'A preview shows up here after a deploy is recorded.') + (p.staging_url ? `<p class="mt-4"><a class="btn btn-ghost btn-sm" href="${esc(p.staging_url)}" target="_blank" rel="noopener">Open staging</a></p>` : ''); return `<div class="grid gap-3">${up ? `<p class="status-live" data-state="${up.status === 'up' ? 'live' : 'down'}"><i></i>${up.status === 'up' ? 'Up' : 'Down'}${up.response_ms ? ` · ${up.response_ms} ms` : ''}</p>` : ''}${rows.map((d: any) => `<article class="card !p-5"><div class="status-live" data-state="${esc(d.status || 'awaiting')}"><i></i>${esc(d.status || 'awaiting')}</div><p class="mt-3">${esc(d.commit_message || 'Deployment')}</p>${d.preview_url ? `<a class="btn btn-ghost btn-sm mt-3" href="${esc(d.preview_url)}" target="_blank" rel="noopener">Open preview</a>` : ''}<p class="mut text-[12.5px] mt-2">${esc(String(d.deployed_at || '').replace('T', ' ').slice(0, 16))}</p></article>`).join('')}</div>`; };
+  const aiView = (p: any) => `<form class="aif card !p-5 grid gap-2" data-pid="${p.id}"><p class="mut text-[14px]">Questions stay on this project. A draft is not sent until you post it in Messages.</p><textarea name="message" rows="4" maxlength="2000" placeholder="Ask about a milestone, an invoice, or draft a change request" aria-label="Question"></textarea><div class="flex flex-wrap items-center gap-3"><button class="btn btn-sig btn-sm">Ask</button><span class="cred mut text-[12.5px]">${creditsLeft()}</span></div><div class="airep mt-2 text-[14.5px] whitespace-pre-wrap" aria-live="polite"></div></form>`;
+  const invoices = () => `<div class="card !p-0 overflow-x-auto"><table class="ledger w-full" id="invs"><tr><th>Invoice</th><th>Item</th><th>Amount</th><th>Status</th><th></th></tr>${D.invoices.map((i: any) => { const pays = (Array.isArray(D.ledger) ? D.ledger : []).filter((x: any) => x.invoice_id === i.id); return `<tr><td class="tabular-nums">INV-${String(i.id).padStart(4, '0')}</td><td>${esc(i.label)}${pays.map((pay: any) => `<div class="mut text-[12px]">${esc(pay.provider || 'payment')} · ${usd(pay.amount)} · ${esc(String(pay.created_at || '').slice(0, 16))}</div>`).join('') || (i.status === 'paid' ? '' : '<div class="mut text-[12px]">No confirmed payment yet</div>')}</td><td class="tabular-nums">${usd(i.amount)}</td><td>${pill(i.status)}</td><td class="text-right">${i.status === 'open' ? `<button class="btn btn-sm" data-pay="${i.id}">Pay ${usd(i.amount)}</button>` : `<span class="mut text-[13px]">${esc(i.paid_at?.slice(0, 10) || '')}</span>`}</td></tr>`; }).join('') || '<tr><td colspan="5" class="mut">No invoices yet. Your deposit invoice appears here when you accept a proposal.</td></tr>'}</table></div>
+    <p class="mut text-[13.5px] mt-3">${D.payments ? 'Card payments are processed securely by Stripe.' : 'Online card payment is being set up. Your invoice is also emailed with bank-transfer details.'}</p>
+    <h2 class="h3 mt-10 mb-4">Care plan</h2>${(D.care || []).length ? `<div class="grid gap-3">${D.care.map((c: any) => `<div class="card !p-5 flex flex-wrap justify-between gap-3"><div><b>${esc(c.plan)}</b> <span class="mut">· ${esc(c.project || '')}</span><div class="mut text-[13px] mt-1">Since ${esc(c.created_at.slice(0, 10))}</div></div><div class="text-right"><div class="tabular-nums font-semibold">${usd(c.price)}/mo</div>${pill(c.status)}${c.status === 'offered' && D.payments ? `<div class="mt-2"><button class="btn btn-sm" type="button" data-sub="${c.id}">Subscribe</button></div>` : ''}</div></div>`).join('')}</div>` : empty('No care plan', 'After launch you can add hosting, updates and support on a monthly plan.', '<a href="/services/care-plans" class="btn btn-ghost btn-sm mt-4">See care plans</a>')}`;
+  const settings = () => `<form id="sf" class="card !p-6 grid gap-3 max-w-xl" novalidate><h2 class="h3">Profile</h2>
+    <label for="sn" class="font-medium text-[14px]">Full name</label><input id="sn" name="name" autocomplete="name" value="${esc(D.user.name || D.user.rawName || '')}" ${DEMO() ? 'disabled' : ''} />
+    <label for="sc" class="font-medium text-[14px]">Company</label><input id="sc" name="company" autocomplete="organization" value="${esc(D.user.company || '')}" ${DEMO() ? 'disabled' : ''} />
+    <label for="se" class="font-medium text-[14px]">Email</label><input id="se" value="${esc(D.user.email)}" disabled /><span class="mut text-[12.5px] -mt-1">To change your email, message us from the Messages tab.</span>
+    <p id="serr" role="alert" class="text-[13.5px]" style="color:var(--bad)"></p><div class="flex gap-2">${DEMO() ? '<span class="mut text-[13.5px]">Settings are read-only in the demo.</span>' : '<button class="btn btn-sig">Save changes</button>'}</div></form>
+    <form id="pf" class="card !p-6 mt-4 grid gap-2 max-w-xl"><h2 class="text-[17px] font-semibold">Emails</h2><p class="mut text-[13.5px]">In-app notifications stay on. These switches are for email, and each event is sent once.</p>
+    ${[['invoice', 'Invoices'], ['message', 'Messages'], ['milestone', 'Milestones']].map(([k, l]) => { const r = (D.prefs || []).find((p: any) => p.category === k); return `<label class="flex gap-2 items-center text-[14px]"><input type="checkbox" name="${k}" ${!r || r.email_enabled ? 'checked' : ''} ${DEMO() ? 'disabled' : ''}/> ${l}</label>`; }).join('')}
+    ${DEMO() ? '' : '<button class="btn btn-ghost btn-sm mt-2 justify-self-start">Save email settings</button>'}</form>
+    <section class="card !p-6 mt-4 max-w-xl"><h2 class="text-[17px] font-semibold">Session</h2><p class="mut text-[14px] mt-1">Signed in as ${esc(D.user.email)}.</p><button class="btn btn-ghost btn-sm mt-4" id="out2">Sign out</button></section>`;
+  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approval room', files: 'Files', messages: 'Messages', build: 'Build log', assistant: 'Concierge', mobile: 'Mobile readiness', referrals: 'Referrals' };
+  function render() {
+    const p = proj(), pend = D.projects.reduce((a: number, x: any) => a + pendingOf(x), 0), open = D.invoices.filter((i: any) => i.status === 'open').length;
+    const unread = D.projects.reduce((n: number, x: any) => n + (x.messages || []).filter((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at).length, 0);
+    const badge: Record<string, number> = { approvals: pend, invoices: open, messages: unread };
+    const tabs = TABS.filter(([k]) => k !== 'mobile' || isMobileProject(p, D.vt));
+    const stage = p ? clientStage(p, D.invoices || []) : 'Discovery';
+    $('pnav').innerHTML = `<p class="num px-2 mb-2">Stage · ${esc(stage)}</p>` + tabs.map(([k, l, ic]) => `<a href="#/${k}${PID ? '/' + PID : ''}" ${TAB === k ? 'aria-current="page"' : ''} data-tab="${k}"><span aria-hidden="true">${ic}</span>${l}${badge[k] ? `<em aria-label="${badge[k]} pending">${badge[k]}</em>` : ''}</a>`).join('');
+    const thumb = document.getElementById('thumb');
+    if (thumb) thumb.innerHTML = [['overview', 'Project'], ['approvals', 'Approve'], ['messages', 'Messages'], ['invoices', 'Invoices']].map(([k, l]) => `<a href="#/${k}${PID ? '/' + PID : ''}" ${TAB === k ? 'aria-current="page"' : ''}>${l}${badge[k] ? ` (${badge[k]})` : ''}</a>`).join('');
+    const perProj = !!TITLES[TAB];
+    $('crumb').innerHTML = `<li><a href="#/overview">Portal</a></li>${perProj && p ? `<li><a href="#/overview">${esc(p.name)}</a></li>` : ''}<li aria-current="page">${TABS.find((t) => t[0] === TAB)![1]}</li>`;
+    $('pswl').classList.toggle('hidden', !(perProj && D.projects.length > 1)); $('pswl').classList.toggle('flex', perProj && D.projects.length > 1);
+    ($('psw') as HTMLSelectElement).innerHTML = D.projects.map((x: any) => `<option value="${x.id}" ${p && x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    const head = (t: string, d: string) => `<header class="mb-6"><h2 class="h3">${t}</h2><p class="mut text-[14.5px] mt-1">${d}</p></header>`;
+    let h = '';
+    if (TAB === 'overview') h = `<div class="grid gap-8">${overview()}</div>`;
+    else if (perProj && !p) h = head(TITLES[TAB], '') + noProj(TAB === 'approvals' ? 'approvals' : TAB);
+    else if (TAB === 'timeline') h = head('Timeline', `${esc(p.name)} · ${p.progress}% complete`) + `<div class="card !p-6">${timeline(p)}</div>`;
+    else if (TAB === 'approvals') h = head('Approval room', 'Preview, evidence, then your decision.') + approvalRoom(p, D, esc, usd) + ((p.deliverables || []).length ? delivs(p) : '');
+    else if (TAB === 'files') h = head('Files', 'Everything shared on this project, both ways.') + files(p);
+    else if (TAB === 'messages') h = head('Messages', 'Threaded conversation with the studio. We reply within one business day.') + thread(p);
+    else if (TAB === 'build') h = head('Build log', `${esc(p.name)} · plain-English updates from the work in progress`) + buildLogView(p, D.vt, esc, ago) + `<h3 class="text-[17px] font-semibold mt-8 mb-3">Deploys</h3>` + liveView(p);
+    else if (TAB === 'assistant') h = head('Alex', `${esc(p.name)} · one project, in writing`) + conciergeView(p, D.vt, esc, creditsLeft());
+    else if (TAB === 'mobile') h = head('Mobile readiness', 'Apple, Google Play, and a bundle id in your name.') + (isMobileProject(p, D.vt) ? mobilePanel(p, D.vt, esc) : empty('Web project', 'Mobile readiness appears only for app projects.'));
+    else if (TAB === 'referrals') h = head('Referrals', referral.note) + referralsView(D.vt, esc, referral.note);
+    else if (TAB === 'invoices') h = head('Invoices & payments', 'Deposits, milestone payments and your care plan.') + invoices();
+    else h = head('Settings', 'Your profile and session.') + settings();
+    $('pv').innerHTML = h; bind(); armPoll();
+  }
+  let poll = 0;
+  function armPoll() {
+    window.clearInterval(poll);
+    if (TAB !== 'build' || !PID) return;
+    poll = window.setInterval(async () => {
+      if (document.hidden || TAB !== 'build') return;
+      const rows = (D?.vt?.buildLog?.[PID] || []) as any[];
+      const after = rows.reduce((m: number, row: any) => Math.max(m, Number(row.id) || 0), 0);
+      try {
+        const r = await fetch(B(`/api/vt/projects/${PID}/build-log?after=${after}`), { cache: 'no-store' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (!j.rows?.length) return;
+        D.vt = D.vt || {};
+        D.vt.buildLog = D.vt.buildLog || {};
+        D.vt.buildLog[PID] = [...j.rows].reverse().concat(D.vt.buildLog[PID] || []);
+        render();
+      } catch { /* a missed poll just waits for the next one */ }
+    }, 30000);
+  }
+  function askName() { if (DEMO() || !D.user.needName) return; const dl = $('namedlg') as HTMLDialogElement; ($('nn') as HTMLInputElement).value = ''; ($('nc') as HTMLInputElement).value = D.user.company || ''; dl.showModal(); dl.addEventListener('cancel', (e) => e.preventDefault()); ($('nn') as HTMLInputElement).focus(); }
+  async function saveName(name: string, company: string, errEl: HTMLElement) {
+    const n = validName(name); if (!n) { errEl.textContent = 'Enter your full name (at least 2 letters, letters only).'; return false; }
+    try { await post('/api/me/profile', { name: n, company }); return true; } catch (e: any) { errEl.textContent = e.message; return false; } }
+  $('nf').addEventListener('submit', async (e) => { e.preventDefault(); const b = (e.target as HTMLFormElement).querySelector('button')!; b.disabled = true;
+    if (await saveName(($('nn') as HTMLInputElement).value, ($('nc') as HTMLInputElement).value, $('nerr'))) { ($('namedlg') as HTMLDialogElement).close(); toast('Thanks, ' + validName(($('nn') as HTMLInputElement).value).split(' ')[0] + '!'); await load(); } b.disabled = false; });
+  ($('psw') as HTMLSelectElement).addEventListener('change', (e) => go(TAB, +(e.target as HTMLSelectElement).value));
+  async function load() {
+    $('pv')?.setAttribute('aria-busy', 'true');
+    let r: Response; try { r = await fetch(B('/api/me'), { cache: 'no-store' }); } catch { showSample(); return; }
+    const kind = r.headers.get('content-type') || '';
+    $('boot').classList.add('hidden');
+    if (r.status === 401) { if (DEMO()) { sessionStorage.removeItem('vs_demo'); } $('login').classList.remove('hidden'); $('fail').classList.add('hidden'); $('app').classList.add('hidden'); $('pv')?.removeAttribute('aria-busy'); return; }
+    if (r.status === 404 || !kind.includes('json')) { showSample(); return; }
+    if (!r.ok) { $('fail').classList.remove('hidden'); $('app').classList.add('hidden'); $('pv')?.removeAttribute('aria-busy'); return; }
+    D = await r.json(); csrf = D.csrf; if (DEMO()) { $('demobar').classList.remove('hidden'); D.payments = false; $('out').textContent = 'Exit demo'; if (!D.user.name) D.user.name = D.user.rawName || ''; }
+    $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
+    $('hi').textContent = `Welcome back, ${firstName()}`;
+    route(); render(); $('pv')?.removeAttribute('aria-busy'); askName(); listen();
+  }
+  function showSample() {
+    sessionStorage.setItem('vs_sample', '1');
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    D = {
+      csrf: 'sample', payments: false, notifications: [], prefs: [], care: [], ledger: [], reviews: [], leads: [], versions: [], proposals: [], deployments: [], uptime: [], typing: [], aiCredits: null,
+      user: { name: 'Sample visitor', email: 'sample@example.com', needName: false },
+      invoices: [{ id: 1, project_id: 1, label: 'Deposit', amount: 600, status: 'open', kind: 'deposit', created_at: now }],
+      projects: [{ id: 1, name: 'Sample project', status: 'build', progress: 40, package_type: 'business-site', payment_plan: 'two', milestones: [
+        { id: 1, title: 'Blueprint', done: 1, state: 'approved' },
+        { id: 2, title: 'Design', done: 1, state: 'approved' },
+        { id: 3, title: 'Build', done: 0, state: 'in_progress' },
+        { id: 4, title: 'Staging review', done: 0, state: 'pending' },
+      ], messages: [{ id: 1, author: 'Valetrace', body: 'Sample update only. On the live site, sign-in opens that client’s own project.', created_at: now, read_at: null }], files: [], deliverables: [] }],
+      vt: { blueprints: [], buildLog: { 1: [{ summary: 'Sample build note. Not a real commit.', created_at: now, ci_status: 'passed', human_reviewed: 1 }] } },
+    };
+    $('boot').classList.add('hidden'); $('login').classList.add('hidden'); $('fail').classList.add('hidden');
+    $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('out').textContent = 'Back to sign-in';
+    $('demobar').classList.remove('hidden');
+    $('demobar').innerHTML = '<b>Testing sample.</b> <span>This preview has no sign-in API, so the room is sample data. On the live site, sign-in opens that client’s own project. Nothing here is saved.</span>';
+    $('hi').textContent = 'Sample project room';
+    route(); render(); $('pv')?.removeAttribute('aria-busy');
+  }
+  let streamOn = false;
+  function listen() {
+    if (streamOn || DEMO() || typeof EventSource === 'undefined') return;
+    streamOn = true;
+    const es = new EventSource(B('/api/notifications/stream'));
+    es.onmessage = (ev) => { es.close(); try { const j = JSON.parse(ev.data); const ids = new Set((D.notifications || []).map((n: any) => n.id)); const add = (j.notifications || []).filter((n: any) => !ids.has(n.id)); if (add.length) { D.notifications = j.notifications; render(); } } catch { /* snapshot is optional */ } };
+    es.onerror = () => es.close();
+  }
+  const withBusy = (b: HTMLElement, fn: () => Promise<any>) => async () => { b.setAttribute('aria-busy', 'true'); (b as HTMLButtonElement).disabled = true; try { await fn(); } catch (e: any) { toast(e.message, 'err'); } b.removeAttribute('aria-busy'); (b as HTMLButtonElement).disabled = false; };
+  function bind() {
+    document.querySelectorAll<HTMLElement>('[data-blf]').forEach((b) => (b.onclick = () => {
+      const want = b.dataset.blf || 'all';
+      document.querySelectorAll<HTMLElement>('[data-blf]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      document.querySelectorAll<HTMLElement>('.vt-feed-row').forEach((row) => { row.classList.toggle('hidden', want !== 'all' && row.dataset.ci !== want); });
+    }));
+    document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go!, +(b.dataset.p || 0) || undefined)));
+    document.querySelectorAll<HTMLElement>('[data-acc]').forEach((b) => (b.onclick = () => { if (!confirm('Accept this proposal? This starts the project and issues the deposit invoice.')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.acc}/accept`); toast('Proposal accepted. Welcome aboard.'); await load(); })(); }));
+    document.querySelectorAll<HTMLElement>('[data-bpok]').forEach((b) => (b.onclick = () => { if (!confirm('Approve this Blueprint? Nothing is billed until Valetrace locks it too.')) return; withBusy(b, async () => { await post(`/api/vt/blueprints/${b.dataset.bpok}/approve`, { version: Number(b.dataset.ver) }); toast('Blueprint approved.'); await load(); })(); }));
+    document.querySelectorAll<HTMLFormElement>('form.bpcom').forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); try { await post(`/api/vt/blueprints/${f.dataset.bp}/comments`, { body: new FormData(f).get('body') }); toast('Comment sent.'); await load(); } catch (er: any) { toast(er.message); } });
+    document.querySelectorAll<HTMLElement>('[data-dec]').forEach((b) => (b.onclick = () => { if (!confirm('Decline this proposal?')) return; withBusy(b, async () => { await post(`/api/proposals/${b.dataset.dec}/decline`); await load(); })(); }));
+    document.querySelectorAll<HTMLElement>('[data-pay]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/invoices/${b.dataset.pay}/pay`); location.href = j.url; })));
+    document.querySelectorAll<HTMLFormElement>('form.msgf').forEach((f) => { const fi = f.querySelector<HTMLInputElement>('input[type=file]')!; fi.onchange = () => (f.querySelector('.fname')!.textContent = fi.files?.[0]?.name || '');
+      let typed = 0; f.querySelector('textarea')!.addEventListener('input', () => { const n = Date.now(); if (n - typed < 3000) return; typed = n; const pid = f.closest<HTMLElement>('[data-pid]')!.dataset.pid; post(`/api/projects/${pid}/typing`, {}).catch(() => {}); });
+      f.onsubmit = (e) => { e.preventDefault(); const pid = f.closest<HTMLElement>('[data-pid]')!.dataset.pid; if (!(f.elements.namedItem('body') as HTMLTextAreaElement).value.trim() && !fi.files?.length) { toast('Write a message or attach a file', 'err'); return; } withBusy(f.querySelector('button.ml-auto')!, async () => { await post(`/api/projects/${pid}/thread`, null, new FormData(f)); toast('Message sent'); await load(); })(); }; });
+    document.querySelectorAll<HTMLElement>('[data-rep]').forEach((b) => (b.onclick = () => { const f = b.closest('[data-pid]')!.querySelector<HTMLFormElement>('form.msgf')!; (f.elements.namedItem('parent_id') as HTMLInputElement).value = b.dataset.rep!; const r = f.querySelector('.repto')!; r.classList.remove('hidden'); r.textContent = 'Replying in thread'; f.querySelector('textarea')!.focus(); }));
+    document.querySelectorAll<HTMLElement>('[data-ok]').forEach((b) => (b.onclick = withBusy(b, async () => { await post(`/api/deliverables/${b.dataset.ok}/decide`, { status: 'approved' }); toast('Approved, thank you!'); await load(); })));
+    document.querySelectorAll<HTMLElement>('[data-chg]').forEach((b) => (b.onclick = () => { const c = prompt('What should we change?'); if (!c) return; withBusy(b, async () => { await post(`/api/deliverables/${b.dataset.chg}/decide`, { status: 'changes', comment: c }); toast('Change request sent'); await load(); })(); }));
+    document.getElementById('nread')?.addEventListener('click', async () => { await post('/api/notifications/read'); await load(); });
+    document.getElementById('out2')?.addEventListener('click', () => $('out').click());
+    const rv = document.getElementById('rvf') as HTMLFormElement | null; if (rv) rv.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(rv); withBusy(rv.querySelector('button')!, async () => { await post(`/api/reviews/${rv.dataset.id}`, { rating: fd.get('rating'), body: fd.get('body'), name: fd.get('name'), role: fd.get('role'), consent: !!fd.get('consent') }); toast('Thank you for the feedback!'); await load(); })(); };
+    document.querySelectorAll<HTMLFormElement>('form.up').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); withBusy(f.querySelector('button')!, async () => { await post(`/api/projects/${f.dataset.pid}/files`, null, new FormData(f)); toast('File uploaded'); await load(); })(); }));
+    const sf = document.getElementById('sf') as HTMLFormElement | null; if (sf && !DEMO()) sf.onsubmit = (e) => { e.preventDefault(); $('serr').textContent = ''; withBusy(sf.querySelector('button')!, async () => { if (await saveName(($('sn') as HTMLInputElement).value, ($('sc') as HTMLInputElement).value, $('serr'))) { toast('Profile saved'); await load(); } })(); };
+    document.querySelectorAll<HTMLElement>('[data-msok]').forEach((b) => (b.onclick = withBusy(b, async () => { await post(`/api/milestones/${b.dataset.msok}/approve`); toast('Approved'); await load(); })));
+    document.querySelectorAll<HTMLElement>('[data-sub]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/care/${b.dataset.sub}/subscribe`); location.href = j.url; })));
+    document.querySelectorAll<HTMLElement>('[data-flink]').forEach((b) => (b.onclick = withBusy(b, async () => { const j = await post(`/api/files/${b.dataset.flink}/link`); try { await navigator.clipboard.writeText(j.url); toast('Link copied. It expires in 10 minutes.'); } catch { toast(j.url); } })));
+    document.querySelectorAll<HTMLFormElement>('form.aif').forEach((f) => {
+      f.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((c) => c.onclick = () => { (f.elements.namedItem('message') as HTMLTextAreaElement).value = c.dataset.chip || ''; });
+      const draft = f.querySelector('.draft') as HTMLElement;
+      const dbody = f.querySelector('.dbody') as HTMLTextAreaElement;
+      f.querySelector('[data-dropdraft]')?.addEventListener('click', () => draft.classList.add('hidden'));
+      f.querySelector('[data-copydraft]')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(dbody.value); toast('Copied'); } catch { toast(dbody.value); } });
+      f.querySelector('[data-senddraft]')?.addEventListener('click', () => withBusy(f.querySelector('[data-senddraft]') as HTMLElement, async () => { await post(`/api/vt/projects/${f.dataset.pid}/change-requests`, { body: dbody.value, source: 'assistant', draftId: f.dataset.draft || undefined }); toast('Confirmed. Valetrace will reply in writing with any price or date impact.'); draft.classList.add('hidden'); })());
+      f.onsubmit = (e) => { e.preventDefault(); const message = (f.elements.namedItem('message') as HTMLTextAreaElement).value.trim(); if (!message) { toast('Write a question', 'err'); return; } const box = f.querySelector('.airep') as HTMLElement; withBusy(f.querySelector('button.btn-sig')!, async () => { box.innerHTML = '<div class="skel mb-2"></div><div class="skel" style="width:60%"></div>'; try { const j = await post(`/api/projects/${f.dataset.pid}/ai`, { message }); box.textContent = j.answer || ''; const prov = f.querySelector('.prov'); if (prov) prov.textContent = j.provider || ''; if (j.draft) { dbody.value = j.draft; if (j.draftId) f.dataset.draft = String(j.draftId); draft.classList.remove('hidden'); } if (j.credits) { const left = f.querySelector('.cred'); if (left) left.textContent = `${Math.max(0, j.credits.limit - j.credits.used)} credits left today`; } } catch (er: any) { box.innerHTML = `<div class="empty15" role="alert"><b>That question did not go through.</b><p class="mut mt-1">${esc(er.message || 'Try again.')}</p></div>`; } })(); };
+    });
+    document.querySelectorAll<HTMLFormElement>('form.crf').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const body = String(new FormData(f).get('body') || '').trim(); if (!body) return; withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/change-requests`, { body, source: 'manual' }); toast('Change request sent'); await load(); })(); });
+    document.querySelectorAll<HTMLFormElement>('form.apcom').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const body = String(new FormData(f).get('body') || '').trim(); if (!body) return; withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/approval-comments`, { body, subject: f.dataset.subject || 'approval', decision: 'changes' }); toast('Comment saved'); await load(); })(); });
+    document.querySelectorAll<HTMLElement>('[data-confirmdraft]').forEach((b) => (b.onclick = withBusy(b, async () => { const card = b.closest('article'); const body = card?.querySelector('p')?.textContent || ''; await post(`/api/vt/projects/${b.dataset.p}/change-requests`, { body, source: 'assistant', draftId: b.dataset.confirmdraft }); toast('Confirmed'); await load(); })));
+    document.querySelectorAll<HTMLFormElement>('form.mobf').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(f); withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/mobile`, { apple_account: fd.get('apple_account'), play_console: fd.get('play_console'), bundle_id: fd.get('bundle_id') }); toast('Saved'); await load(); })(); });
+    document.getElementById('refget')?.addEventListener('click', async () => { try { const j = await post('/api/vt/referrals/code', {}); const el = document.getElementById('reflink'); if (el) el.textContent = j.link; try { await navigator.clipboard.writeText(j.link); toast('Link copied'); } catch { toast(j.link); } } catch (e: any) { toast(e.message); } });
+    document.querySelectorAll<HTMLCanvasElement>('canvas.vt-qr').forEach(async (c) => { const url = c.dataset.url; if (!url) return; const QR = await import('qrcode'); await QR.toCanvas(c, url, { width: 128, margin: 1, color: { dark: '#111416', light: '#ffffff' } }); });
+    const pf = document.getElementById('pf') as HTMLFormElement | null; if (pf && !DEMO()) pf.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(pf); withBusy(pf.querySelector('button')!, async () => { await post('/api/me/prefs', { invoice: !!fd.get('invoice'), message: !!fd.get('message'), milestone: !!fd.get('milestone') }); toast('Email settings saved'); await load(); })(); };
+  }
+  if (q.get('logout')) { (async () => { await fetch('/api/me').then((r) => r.json()).then((j) => j.csrf && fetch('/api/auth/logout', { method: 'POST', headers: { 'x-csrf': j.csrf } })).catch(() => {}); document.cookie = 'vs_in=; Path=/; Max-Age=0'; location.replace('/portal'); })(); }
+  else if (q.get('demo') === 'client' && !DEMO()) $('cdemo').click(); else load();
+</script>

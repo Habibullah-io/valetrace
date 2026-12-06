@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Sample demo app" description="A labelled sample product Alex can drive in a meeting. Concept, not a real client." noindex>
+  <section class="wrap sec">
+    <p class="eyebrow">Sample data</p>
+    <h1>Concept, not a real client</h1>
+    <p class="lead">This is an illustrative demo surface. Nothing here is a real account, payment, or message.</p>
+    <p><a data-demo="nav-tasks" href="/_internal/demo-app#tasks">Tasks</a></p>
+    <section id="tasks">
+      <h2>Tasks</h2>
+      <button type="button" data-demo="new-task">New sample task</button>
+      <label>Title <input data-demo="task-title" value="" /></label>
+      <p id="taskOut"></p>
+    </section>
+    <button type="button" data-demo="pay-invoice">Pay invoice</button>
+  </section>
+  <script is:inline>
+    document.querySelector('[data-demo="new-task"]').addEventListener('click', function () {
+      document.getElementById('taskOut').textContent = 'Sample task started';
+    });
+  </script>
+  <script is:inline src="/demo-bridge.js" data-origin=""></script>
+</Base>

@@ -1,0 +1,37 @@
+---
+import { contact, site } from '../data/site';
+import Mark from './Mark.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="/"><span class="logo-mark"><Mark size={18} /></span><span class="logo-type">{site.name}<small>Fixed price · In the open</small></span></a>
+        <p style="color:var(--fg-3);margin-top:14px;max-width:320px;font-size:15px">A remote software development company working with clients worldwide. Built by engineers, in the open, at a fixed price.</p>
+      </div>
+      <div>
+        <h2 style="font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 14px">Build</h2>
+        <a href="/services">Services</a>
+        <a href="/services/ai">AI development</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/work">Work</a>
+      </div>
+      <div>
+        <h2 style="font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 14px">Studio</h2>
+        <a href="/process">How it works</a>
+        <a href="/guarantee">Guarantee</a>
+        <a href="/meet">Meet Alex</a>
+        <a href="/portal">Client portal</a>
+      </div>
+      <div>
+        <h2 style="font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 14px">Contact</h2>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <button type="button" id="ccOpen" style="background:none;border:0;color:var(--fg-2);padding:0;font:inherit;cursor:pointer">Cookie settings</button>
+      </div>
+    </div>
+    <div class="legal"><span>© {year} {site.name} · Prices in USD</span><span>Remote · Worldwide</span></div>
+  </div>
+</footer>

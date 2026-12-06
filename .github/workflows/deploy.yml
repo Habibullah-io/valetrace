@@ -1,0 +1,41 @@
+# Auto-deploy to https://verishipped.pages.dev on every push to master.
+# The Pages project is Direct Upload (no Git provider), so this workflow
+# uploads dist with wrangler. It never runs D1 migrations.
+# Account is hardcoded to Hu.habib.ullah (cf364cc8). Never use Pmtracks (d5f05a78).
+name: deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check Cloudflare token
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Add the CLOUDFLARE_API_TOKEN repository secret, then re-run this workflow."
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy to Cloudflare Pages production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: cf364cc8e68270621613e16a4c17cc0f
+        run: npx wrangler pages deploy dist --project-name verishipped --branch main --commit-dirty=true

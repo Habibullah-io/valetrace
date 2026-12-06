@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { contact } from '../data/site';
+---
+<Base title="Privacy policy" description="What Valetrace collects, why, and how to have it deleted.">
+  <PageHead eyebrow="Legal" title="Privacy policy" lead="Last updated 29 October 2026. Plain-language summary first, details below." />
+  <section class="sec"><div class="wrap-n prose">
+    <div class="card not-prose text-[15px]"><b class="font-medium">In short:</b> <span class="mut">we collect what you send us (forms, chat, bookings) to reply and to run your project. Page-view counts are anonymous and only recorded if you accept analytics. We don't sell data, use ad trackers or share it beyond the services listed below.</span></div>
+    <h2>Alex meetings</h2>
+    <p>Meetings store, only when you consent: the transcript text, notes, the demo action log, minutes, and a hashed IP used for rate limits. Audio is not recorded. Processors: xAI for voice and text, and Cloudflare Workers AI as a fallback. Transcripts are kept for 12 months. Email {contact.email} to ask for a copy or deletion sooner.</p>
+    <h2>Who we are</h2><p>{contact.legalName} ("Valetrace", "we") runs this website and the client portal. Contact: <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <h2>What we collect</h2>
+    <ul><li><strong>Contact details you give us</strong>: name, email, company, and what you write in quote, contact, booking and newsletter forms.</li><li><strong>Chat messages</strong> sent to our website assistant, stored so we can follow up and improve answers.</li><li><strong>Client portal data</strong>: messages, files, proposals and invoices for your project.</li><li><strong>Anonymous analytics</strong> (only with consent): page path and referring site. No cookies, no IP-based profiles.</li><li><strong>Security logs</strong>: IP addresses, kept briefly for rate limiting and abuse prevention.</li></ul>
+    <h2>Cookies</h2><p>One essential cookie, <code>vs_sess</code>, keeps you signed in to the client portal. Your currency, cookie choice and chat history are stored in your browser's local storage, not on our servers. You can change your choice any time with "Cookie settings" in the footer.</p>
+    <h2>Why we use it</h2><p>To reply to you, deliver and invoice the work you hired us for (contract), keep the site secure (legitimate interest), and send the newsletter you subscribed to (consent).</p>
+    <h2>Who processes it</h2><ul><li>Cloudflare: hosting, database and the AI model behind the assistant</li><li>Stripe: card payments, if you pay online</li><li>Resend: transactional email</li></ul>
+    <h2>How long we keep it</h2><p>Enquiries that don't become projects: 12 months. Project records and invoices: as long as the law requires for accounting (typically 6 years). Chat logs: 12 months.</p>
+    <h2>Your rights</h2><p>You can ask for a copy of your data, a correction, or deletion, at any time. Email {contact.email} and we'll respond within 30 days.</p>
+  </div></section>
+</Base>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /_internal
+Disallow: /style-guide
+Disallow: /sample-demo
+Sitemap: https://verishipped.com/sitemap-index.xml

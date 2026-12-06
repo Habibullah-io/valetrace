@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS attachments (id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, ctx TEXT DEFAULT 'pending', ref TEXT, name TEXT NOT NULL, size INTEGER, type TEXT, data BLOB, ip TEXT, created_at TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS att_ctx ON attachments(ctx, ref);
+CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS deliverables (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, title TEXT NOT NULL, note TEXT, url TEXT, file_id INTEGER, status TEXT DEFAULT 'pending', comment TEXT, decided_at TEXT, created_at TEXT DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL, body TEXT, href TEXT, read INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS ntf_u ON notifications(user_id, read);
+CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, user_id INTEGER NOT NULL, rating INTEGER, body TEXT, name TEXT, role TEXT, consent INTEGER DEFAULT 0, status TEXT DEFAULT 'requested', created_at TEXT DEFAULT (datetime('now')), submitted_at TEXT);
+CREATE TABLE IF NOT EXISTS audits (id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT, email TEXT, score INTEGER, report TEXT, ip TEXT, created_at TEXT DEFAULT (datetime('now')));
+ALTER TABLE messages ADD COLUMN parent_id INTEGER;
+ALTER TABLE messages ADD COLUMN file_id INTEGER;
+CREATE TRIGGER IF NOT EXISTS n_inv AFTER INSERT ON invoices BEGIN INSERT INTO notifications (user_id,title,body,href) VALUES (NEW.user_id,'New invoice: ' || NEW.label,'$' || NEW.amount,'#invoices'); END;
+CREATE TRIGGER IF NOT EXISTS n_prop AFTER INSERT ON proposals BEGIN INSERT INTO notifications (user_id,title,body,href) VALUES (NEW.user_id,'New proposal to review: ' || NEW.title,'$' || NEW.amount,'#proposals'); END;
+CREATE TRIGGER IF NOT EXISTS n_ms AFTER UPDATE OF done ON milestones WHEN NEW.done=1 AND OLD.done=0 BEGIN INSERT INTO notifications (user_id,title,href) SELECT user_id,'Milestone completed: ' || NEW.title,'#p' || NEW.project_id FROM projects WHERE id=NEW.project_id; END;
+CREATE TRIGGER IF NOT EXISTS n_file AFTER INSERT ON files WHEN NEW.uploaded_by='studio' BEGIN INSERT INTO notifications (user_id,title,href) SELECT user_id,'New file shared: ' || NEW.name,'#p' || NEW.project_id FROM projects WHERE id=NEW.project_id; END;

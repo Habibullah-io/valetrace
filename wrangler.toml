@@ -1,0 +1,31 @@
+name = "verishipped"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-10-01"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "verishipped-db"
+database_id = "c15c3460-ca6b-41c2-bbdf-6bfac3d5d35f"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "4e62591dc97b48d79cad86d22b48d4b4"
+
+[vars]
+NOTIFY_TO = "hello@valetrace.com"
+NOTIFY_FROM = "Valetrace <onboarding@resend.dev>"
+
+# R2 is not enabled on this account yet (API 10042). Leave FILES unbound so a
+# deploy succeeds. storeAttachment keeps the D1 fallback until the bucket exists.
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "verishipped-files"
+
+[[d1_databases]]
+binding = "DEMO_DB"
+database_name = "verishipped-demo"
+database_id = "61ca6d1d-c724-41aa-bf15-43e4be2e9d37"

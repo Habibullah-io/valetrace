@@ -1,0 +1,15 @@
+---
+import ServiceOffer from '../../components/ServiceOffer.astro';
+import CategoryView from '../../components/CategoryView.astro';
+import { services as offers } from '../../data/services';
+import { services as categories } from '../../data/landing';
+export function getStaticPaths() {
+  return [
+    ...offers.map((s) => ({ params: { slug: s.slug }, props: { s, c: null } })),
+    ...categories.map((c) => ({ params: { slug: c.id }, props: { s: null, c } })),
+  ];
+}
+const { s, c } = Astro.props;
+---
+{s && <ServiceOffer s={s} />}
+{c && <CategoryView c={c} />}

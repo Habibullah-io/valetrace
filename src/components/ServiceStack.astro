@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+import { pkg, serviceGroups } from '../data/site';
+const copy: Record<string, [string, string]> = {
+  websites: ['Websites', 'Fast, custom sites that turn visitors into enquiries.'],
+  products: ['Web apps and SaaS', 'Accounts, payments, dashboards. The product itself.'],
+  mobile: ['iOS and Android apps', 'One codebase, published under your developer accounts.'],
+  shops: ['Online stores', 'Catalogue, checkout and payments on the platform you choose.'],
+  custom: ['Custom software', 'Portals, booking systems and internal tools.'],
+  ai: ['AI products', 'LLM apps, agents and assistants inside real products.'],
+};
+---
+<section class="lp-sec" id="build">
+  <div class="lp-wrap">
+    <div class="lp-hd-row">
+      <div class="lp-hd" data-rv>
+        <span class="lp-eyebrow"><b><Icon name="Layers" size={13} /></b>What we build</span>
+        <h2 class="lp-h2">Everything you need <span class="lp-dim blk">to launch.</span></h2>
+      </div>
+      <a href="/services" class="lp-more" data-rv style="--d:100ms">All services <Icon name="ArrowRight" size={15} /></a>
+    </div>
+    <div class="lp-svc">
+      {serviceGroups.map((g, i) => {
+        const p = pkg(g.packageId); const [t, d] = copy[g.id] || [g.name, g.summary];
+        return <a href={g.href} class:list={['lp-card', g.id === 'ai' && 'ai']} data-rv style={`--d:${(i % 3) * 80}ms`}>
+          <div class="lp-card-v" aria-hidden="true">
+            {g.id === 'websites' && <div class="mv"><i class="bar"></i><i class="hero"></i><div class="r3"><i></i><i></i><i></i></div></div>}
+            {g.id === 'products' && <div class="mv"><div class="row2"><div><i></i><i></i><i></i><i></i></div><div class="grid gap-[7px]"><div class="kp"><i></i><i></i><i></i></div><div class="ch">{[34, 48, 40, 58, 52, 70, 64, 86].map((h) => <s style={`height:${h}%`}></s>)}</div></div></div></div>}
+            {g.id === 'mobile' && <div class="mv-ph"><i></i><i></i><i></i><i></i><b></b></div>}
+            {g.id === 'shops' && <div class="mv"><div class="pr">{[0, 1, 2].map(() => <div><i></i><b></b><s></s></div>)}</div></div>}
+            {g.id === 'custom' && <div class="mv"><i class="bar"></i><div class="tbl"><i></i><i></i><i></i><i></i><i></i></div></div>}
+            {g.id === 'ai' && <div class="mv"><div class="bub me">Summarise this contract</div><div class="bub">Three renewal terms and one risk clause.<small>2 sources</small></div></div>}
+          </div>
+          <div class="lp-card-b">
+            <h3>{t}</h3><p>{d}</p>
+            <div class="lp-card-f"><span>From <b data-usd={p.min}>${p.min.toLocaleString('en-US')}</b> · {p.timeline}</span><Icon name="ArrowUpRight" size={16} /></div>
+          </div>
+        </a>;
+      })}
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.lp-card').forEach((t) => t.addEventListener('pointermove', (e) => { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - b.left}px`); t.style.setProperty('--my', `${e.clientY - b.top}px`); }, { passive: true }));
+</script>

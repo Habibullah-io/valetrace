@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CTA from '../../components/CTA.astro';
+import { services as categories } from '../../data/landing';
+import { services } from '../../data/services';
+import { pkg, rangeText } from '../../data/site';
+const also = services.filter((s) => s.slug === 'ui-ux-design' || s.slug === 'care-plans');
+---
+<Base title="Services" description="Five build categories: AI products, web apps and SaaS, iOS and Android apps, websites and stores, and custom software. Each category and subcategory has its own page. Published USD ranges.">
+  <PageHead eyebrow="Services" title="Five kinds of build." dim="Each one is its own page." lead="Open a category, then the specific shape. Every range is a published package. The Blueprint is the fixed price." />
+  <section class="sec"><div class="wrap">
+    <div class="svc" data-r>
+      {categories.map((c) => {
+        const price = pkg(c.packageId);
+        return <a class:list={['row', { ai: c.id === 'ai' }]} href={c.href}><span class="n">/{c.n}</span><h2>{c.title}<small>{c.kicker}</small></h2><p>{c.desc}</p><span class="tm">{rangeText(price.min, price.max)}</span><span class="go">↗</span></a>;
+      })}
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-3 mt-8" data-r>
+      {categories.map((c) => <div class="card !p-4"><div class="num">{c.title}</div><div class="flex flex-wrap gap-2 mt-3">{c.subs.map((item) => <a class="tag no-underline" href={`${c.href}/${item.slug}`}>{item.title}</a>)}</div></div>)}
+    </div>
+  </div></section>
+  <section class="sec !pt-0" data-r><div class="wrap">
+    <div class="num">With the build, and after</div>
+    <h2 class="h2 mt-3">Design is included. Care is optional.</h2>
+    <div class="grid sm:grid-cols-2 gap-4 mt-8">{also.map((x) => <a href={`/services/${x.slug}`} class="svc"><h3 class="h3">{x.name}</h3><p class="mut text-[14.5px]">{x.tagline}</p><div class="mt-auto pt-3"><span class="font-semibold tabular-nums" data-usd={x.from}>${x.from.toLocaleString()}</span></div></a>)}</div>
+  </div></section>
+  <CTA />
+</Base>

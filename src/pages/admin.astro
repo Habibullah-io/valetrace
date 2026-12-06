@@ -1,0 +1,37 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/system.css';
+import '../styles/admin.css';
+import '../styles/vt.css';
+import Icon from '../components/Icon.astro';
+---
+<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><title>Studio · Valetrace</title><link rel="icon" href="/favicon.svg" type="image/svg+xml" /></head>
+<body class="adm-body">
+<div id="lg" class="min-h-screen grid lg:grid-cols-[1.1fr_.9fr]">
+  <div class="flex flex-col justify-between gap-10 p-8 lg:p-12 lg-art relative overflow-hidden">
+    <div class="flex items-center gap-2.5 font-semibold relative"><span class="logo"><svg width="16" height="16" viewBox="0 0 32 32"><path d="M5 23 H9 L16 8 L23 23 H27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg></span>Valetrace Studio</div>
+    <div class="relative"><h2 class="text-[44px] leading-[1.05] font-semibold tracking-[-.04em]">Run the whole studio<br/>from one place.</h2><p class="mut mt-4 max-w-md">Pipeline, proposals, projects, invoices, bookings, SEO, marketing and an AI assistant over your live data.</p>
+      <div class="flex flex-wrap gap-2 mt-6">{['Kanban', 'Receipt', 'CalendarDays', 'SearchCheck', 'Megaphone', 'Sparkles'].map((i) => <span class="lgchip"><Icon name={i} size={16} /></span>)}</div></div>
+    <div class="mut text-xs relative">Secured · rate limited · read-only AI</div>
+  </div>
+  <div class="grid place-items-center p-6"><form id="lgf" class="w-full max-w-sm grid gap-3"><span class="logo !w-10 !h-10 mb-2"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M5 23 H9 L16 8 L23 23 H27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg></span><h1 class="text-3xl font-semibold tracking-tight">Welcome back</h1><p class="mut text-sm -mt-1 mb-2">Sign in to Valetrace Studio</p><label for="aem" class="!mb-0">Admin email</label><input id="aem" type="email" placeholder="hello@valetrace.com" autocomplete="username" required /><label for="pw" class="!mb-0">Admin password</label><input id="pw" type="password" placeholder="••••••••••" aria-label="Admin password" autocomplete="current-password" required /><div id="otpw" class="hidden grid gap-1.5"><label for="otp" class="!mb-0">Authentication code</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" /><span class="mut text-[12.5px]">From your authenticator app.</span></div><button class="btn btn-sig !py-3">Unlock studio <Icon name="ArrowRight" size={16} /></button><p id="er" role="alert" style="color:var(--bad)"></p><div class="demo-or hidden"><span>or</span></div><button type="button" id="admdemo" class="btn btn-ghost !py-3 hidden" aria-hidden="true" tabindex="-1">Enter admin demo</button></form></div>
+</div>
+<div id="app" class="hidden">
+  <div id="scrim" class="adm-scrim" hidden></div>
+  <aside id="side">
+    <div class="sh"><span class="logo"><svg width="15" height="15" viewBox="0 0 32 32"><path d="M5 23 H9 L16 8 L23 23 H27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg></span><div><div class="font-semibold text-[14px] leading-tight">Valetrace</div><div class="mut text-[11.5px]">Studio · Admin</div></div></div>
+    <nav id="tabs"></nav>
+    <div class="sf"><button id="rf" class="tab"><Icon name="RefreshCw" size={16} /><span>Refresh</span></button><button id="lo" class="tab"><Icon name="LogOut" size={16} /><span>Log out</span></button>
+      <div class="me"><span class="avt">HU</span><div class="min-w-0"><div class="text-[13px] font-medium">Hameed Ullah</div><div class="mut text-[11px] truncate">Owner</div></div></div></div>
+  </aside>
+  <div class="mainc">
+    <header class="top"><button id="mside" class="ib lg:hidden" aria-label="Menu"><Icon name="PanelLeft" size={18} /></button><div id="crumb" class="text-[13.5px]"></div>
+      <div class="ml-auto flex items-center gap-2"><button class="srch" data-go="assistant"><Icon name="Sparkles" size={15} /><span>Ask AI about your business…</span><kbd>⌘K</kbd></button><a href="/" target="_blank" class="ib" aria-label="Open site"><Icon name="ExternalLink" size={17} /></a><button id="bell" class="ib relative" aria-label="Notifications"><Icon name="Bell" size={17} /><span id="bellN" class="bn hidden"></span></button><div id="notes" class="notes hidden"></div></div></header>
+    <main class="p-4 md:p-8 min-w-0"><div id="view"></div></main>
+  </div>
+</div>
+<div id="modal" class="hidden fixed inset-0 z-50 grid place-items-center p-4"><div class="w-full max-w-xl max-h-[90vh] overflow-auto" id="mbox"></div></div>
+<div id="toast" class="hidden"></div>
+<script src="../scripts/admin.ts"></script>
+</body></html>

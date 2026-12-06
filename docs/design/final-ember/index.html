@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valetrace · Software development company · Built by engineers, in the open</title>
+<meta name="description" content="Valetrace is a software development company. Our engineering team builds web apps, mobile apps, websites and AI features at a fixed USD price in writing, live in your client room, and yours from the first commit.">
+<style>
+@font-face{font-family:Geist;src:url(../_assets/fonts/geist-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../_assets/fonts/geist-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Instrument Serif';font-style:italic;src:url(../_assets/fonts/instrument-serif-latin-400-italic.woff2) format('woff2');font-display:swap}
+:root{
+  --bg:#0b0a09;--bg-2:#131110;--bg-3:#1b1816;--bg-4:#242019;
+  --line:rgba(242,237,228,.10);--line-2:rgba(242,237,228,.18);
+  --fg:#f2ede4;--fg-2:#b8b0a4;--fg-3:#8a8277;
+  --ember:#ff5a1f;--ember-deep:#c93c00;--ember-glow:#ff8a4c;--ember-soft:rgba(255,90,31,.12);--ok:#7fd69b;
+  --sans:Geist,ui-sans-serif,system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;--mono:'Geist Mono',ui-monospace,monospace;
+  --r-sm:8px;--r:14px;--r-lg:22px;--r-xl:28px;--r-pill:999px;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 80px -30px rgba(0,0,0,.8);
+  --glow:0 0 0 1px rgba(255,90,31,.35),0 18px 60px -12px rgba(255,90,31,.45);
+  --ease:cubic-bezier(.16,1,.3,1);--wrap:1320px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{overflow-x:clip}
+html.motion.fine,html.motion.fine *{cursor:none}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0}
+::selection{background:var(--ember);color:#0b0a09}
+:focus-visible{outline:2px solid var(--ember-glow);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:200;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px}.skip:focus{top:12px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 40px}
+.mono{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.sw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}.swi{display:inline-block}
+body:after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+/* cursor */
+.cursor{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;transition:opacity .3s}
+.cursor.on{opacity:1}
+.cursor i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ember);transition:transform .4s var(--ease)}
+.cursor b{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,90,31,.6);transition:transform .5s var(--ease),background .3s}
+.cursor.big b{transform:scale(1.7);background:rgba(255,90,31,.08)}.cursor.big i{transform:scale(0)}
+.cursor-l{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#0b0a09;white-space:nowrap;opacity:0}
+.cursor.lab b{transform:scale(2.6);background:var(--ember);border-color:var(--ember)}.cursor.lab .cursor-l{opacity:1}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 24px;border-radius:var(--r-pill);font:500 15px var(--sans);position:relative;overflow:hidden;isolation:isolate;transition:color .4s var(--ease),border-color .3s;white-space:nowrap}
+.btn-p{background:var(--ember);color:#110904;box-shadow:var(--glow)}
+.btn-p:before{content:"";position:absolute;inset:0;background:var(--fg);border-radius:inherit;transform:translateY(101%);transition:transform .5s var(--ease);z-index:-1}
+.btn-p:hover:before{transform:none}
+.btn-g{border:1px solid var(--line-2);color:var(--fg)}.btn-g:hover{border-color:var(--ember);color:var(--ember-glow)}
+.btn .ar{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.15);transition:transform .5s var(--ease);font-size:13px}
+.btn:hover .ar{transform:rotate(-45deg)}
+.tagai{font:600 10px var(--mono);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--ember-soft);color:var(--ember-glow)}
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;padding:16px 0;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.s{background:rgba(11,10,9,.78);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:36px}
+.logo{font:600 19px var(--sans);letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 210deg,var(--ember-deep),var(--ember),var(--ember-glow),var(--ember-deep));box-shadow:0 0 18px rgba(255,90,31,.5)}
+.nav nav{margin-left:auto}.nav ul{display:flex;gap:28px;list-style:none;font-size:14px;color:var(--fg-2);align-items:center}
+.nav ul a{position:relative;display:inline-flex;gap:6px;align-items:center}.nav ul a:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:var(--ember);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.nav ul a:hover{color:var(--fg)}.nav ul a:hover:after{transform:none;transform-origin:left}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+.menu{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);place-items:center}
+/* hero */
+.hero{position:relative;min-height:100svh;padding:118px 0 48px;display:flex;align-items:center;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-12%;top:-18%;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.20),rgba(201,60,0,.07) 50%,transparent);filter:blur(20px);animation:breathe 9s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:scale(1.08) translate(-2%,3%)}}
+.hero .wrap{position:relative;width:100%;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.live{display:inline-flex;align-items:center;gap:10px}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 0 rgba(255,90,31,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,90,31,0)}100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}}
+h1{font:500 clamp(46px,5.1vw,86px)/.95 var(--sans);letter-spacing:-.055em;margin:24px 0 26px}
+h1 em{color:var(--ember);font-size:1.08em;letter-spacing:-.03em}
+.lead{font-size:18px;color:var(--fg-2);max-width:540px}
+.cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line);font:400 13px var(--mono);color:var(--fg-3)}
+.facts span{display:inline-flex;align-items:center;gap:8px}.facts b{color:var(--fg);font-weight:500}
+.facts span:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ember)}
+/* system map */
+.map{position:relative;border:1px solid var(--line-2);border-radius:var(--r-xl);background:radial-gradient(520px 360px at 60% 40%,rgba(255,90,31,.08),transparent 70%),linear-gradient(180deg,var(--bg-2),rgba(19,17,16,.6));box-shadow:var(--shadow);overflow:hidden}
+.map:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(242,237,228,.09) 1px,transparent 1px);background-size:22px 22px;mask:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%);pointer-events:none}
+.map-top,.map-bot{position:relative;display:flex;align-items:center;gap:12px;padding:14px 18px}
+.map-top{border-bottom:1px solid var(--line)}.map-bot{border-top:1px solid var(--line);font:400 13px var(--mono);color:var(--fg-2);min-height:50px}
+.map-top .pill{margin-left:auto;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:var(--r-pill);border:1px solid var(--line-2);color:var(--fg-3)}
+.lg{display:inline-flex;gap:14px;font:400 11px var(--mono);color:var(--fg-3)}.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.map-bot .k{color:var(--ember-glow)}.map-bot .dot{width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 10px var(--ember);flex:none}
+#sys{display:block;width:100%;height:auto;position:relative}
+#sys .e{fill:none;stroke:rgba(242,237,228,.16);stroke-width:1.3;transition:stroke .6s}
+#sys .e.done{stroke:rgba(255,90,31,.75);stroke-width:1.6}
+#sys .e.loop{stroke-dasharray:3 6;stroke:rgba(242,237,228,.22)}
+#sys .pk{fill:rgba(242,237,228,.5)}#sys .pk.hot{fill:var(--ember-glow);filter:url(#gl)}
+#sys .nd{cursor:pointer;outline:none}
+#sys .nd .bx{fill:#151311;stroke:rgba(242,237,228,.18);stroke-width:1;transition:stroke .5s,fill .5s}
+#sys .nd .nb{fill:var(--bg-4);transition:fill .5s}
+#sys .nd .nt{font:600 10px var(--mono);fill:var(--fg-3);transition:fill .5s}
+#sys .nd .t{font:600 14px var(--sans);fill:var(--fg);letter-spacing:-.01em}
+#sys .nd .s{font:400 10.5px var(--mono);fill:var(--fg-3)}
+#sys .nd.done .bx{stroke:rgba(255,90,31,.45)}#sys .nd.done .nb{fill:rgba(255,90,31,.2)}#sys .nd.done .nt{fill:var(--ember-glow)}
+#sys .nd.on .bx{stroke:var(--ember);fill:#1d1410}#sys .nd.on .nb{fill:var(--ember)}#sys .nd.on .nt{fill:#0b0a09}
+#sys .nd:hover .bx,#sys .nd:focus-visible .bx{stroke:var(--ember-glow)}
+#sys .nd.end .bx{fill:url(#emb);stroke:none}#sys .nd.end .t{fill:#140a04}#sys .nd.end .s{fill:rgba(20,10,4,.7)}#sys .nd.end .nb{fill:rgba(0,0,0,.18)}#sys .nd.end .nt{fill:#140a04}
+#sys .nd.end:not(.on):not(.done) .bx{fill:#151311;stroke:rgba(255,90,31,.45)}#sys .nd.end:not(.on):not(.done) .t{fill:var(--fg)}#sys .nd.end:not(.on):not(.done) .s{fill:var(--fg-3)}#sys .nd.end:not(.on):not(.done) .nt{fill:var(--fg-3)}
+#sys .ring{fill:none;stroke:rgba(255,90,31,.5);stroke-width:1}
+#sys .lbl{font:400 10px var(--mono);fill:var(--fg-3);letter-spacing:.06em}
+.tip{position:absolute;z-index:5;width:260px;padding:14px 16px;border-radius:var(--r);background:rgba(27,24,22,.94);backdrop-filter:blur(10px);border:1px solid var(--line-2);box-shadow:var(--shadow);pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 18px)) scale(.96);transition:opacity .25s,transform .35s var(--ease)}
+.tip.on{opacity:1;transform:translate(-50%,calc(-100% - 26px))}
+.tip b{display:block;font-size:15px}.tip p{font-size:13.5px;color:var(--fg-2);margin:4px 0 10px;line-height:1.5}
+.tip small{font:500 11px var(--mono);color:var(--ember-glow);letter-spacing:.04em}
+/* sections */
+section{position:relative}
+.sec{padding:140px 0}
+.head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:72px}
+.head h2{font:500 clamp(40px,5vw,76px)/.98 var(--sans);letter-spacing:-.045em;max-width:16ch}
+.head h2 em{color:var(--ember)}
+.head p{color:var(--fg-2);font-size:18px;max-width:580px;margin-top:24px}
+/* commitments */
+.why{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.why div{padding:36px 30px 36px 0;border-right:1px solid var(--line);position:relative}
+.why div+div{padding-left:30px}.why div:last-child{border-right:0}
+.why .n{font:500 12px var(--mono);color:var(--ember)}
+.why h3{font:500 22px/1.15 var(--sans);letter-spacing:-.025em;margin:18px 0 10px}
+.why p{color:var(--fg-2);font-size:15px}
+.why div:after{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--ember);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.why div:hover:after{transform:none}
+.proofline{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:28px;font-size:15px;color:var(--fg-2)}
+.proofline a{display:inline-flex;gap:8px;align-items:center;border-bottom:1px solid var(--line-2);padding-bottom:2px;transition:color .3s,border-color .3s}.proofline a:hover{color:var(--ember-glow);border-color:var(--ember)}
+/* services */
+.svc{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:70px 1.1fr 1.5fr 150px 40px;gap:28px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line);position:relative;transition:padding .6s var(--ease)}
+.row:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ember-soft),transparent 70%);opacity:0;transition:opacity .5s}
+.row:hover{padding-left:18px}.row:hover:before{opacity:1}
+.row .n{font:500 13px var(--mono);color:var(--fg-3)}
+.row h3{font:500 32px/1 var(--sans);letter-spacing:-.035em}.row:hover h3 em{color:var(--ember)}
+.row h3 small{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin-top:10px}
+.row p{color:var(--fg-2);position:relative}
+.row .tm{font:500 13px var(--mono);color:var(--fg);position:relative}
+.row .go{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;transition:all .5s var(--ease);position:relative}
+.row:hover .go{background:var(--ember);border-color:var(--ember);color:#0b0a09;transform:rotate(-45deg)}
+.row.ai h3{color:var(--fg)}.row.ai .n{color:var(--ember)}
+/* AI */
+.ai{display:grid;grid-template-columns:1fr 1.05fr;gap:20px;align-items:stretch}
+.card{position:relative;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:34px;overflow:hidden;transform-style:preserve-3d}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,90,31,.13),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.card:hover:before{opacity:1}
+.caps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:26px 28px}
+.caps b{display:flex;gap:10px;align-items:center;font:500 17px var(--sans);letter-spacing:-.02em}
+.caps b:before{content:"";width:6px;height:6px;border-radius:2px;background:var(--ember);transform:rotate(45deg)}
+.caps p{color:var(--fg-2);font-size:14.5px;margin-top:6px}
+.flow{display:flex;flex-direction:column;gap:10px;font:400 14px var(--mono);margin-top:22px}
+.flow div{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg-3);opacity:.35;transform:translateX(-8px);transition:all .6s var(--ease)}
+.flow div.on{opacity:1;transform:none}
+.flow div span{margin-left:auto;font-size:12px;color:var(--fg-3)}
+.flow .hl{border-color:rgba(255,90,31,.5);background:linear-gradient(90deg,rgba(255,90,31,.12),var(--bg-3))}
+.flow .hl span{color:var(--ember)}
+.flow .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.flow .hl .dot{background:var(--ember);box-shadow:0 0 12px var(--ember);animation:ping 2s infinite}
+.flow .ap{margin-left:auto;font:600 12px var(--sans);padding:6px 12px;border-radius:var(--r-pill);background:var(--ember);color:#0b0a09}
+.smp{position:absolute;right:18px;top:18px;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);border:1px solid var(--line-2);padding:4px 8px;border-radius:6px}
+/* process */
+.proc{overflow:hidden}
+.track{display:flex;gap:18px;width:max-content;padding:0 40px}
+.step{width:380px;min-height:400px;flex:none;border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg-2),var(--bg));transition:border-color .4s}
+.step:hover{border-color:rgba(255,90,31,.4)}
+.step .big{font:400 120px/.8 var(--serif);font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(255,90,31,.6);margin-bottom:auto;transition:color .6s var(--ease)}
+.step:hover .big{color:var(--ember)}
+.step h4{font:500 28px/1.05 var(--sans);letter-spacing:-.035em;margin:28px 0 10px}.step p{color:var(--fg-2);font-size:15.5px}
+.step .get{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font:500 12px var(--mono);color:var(--fg-2);display:flex;gap:8px}.step .get b{color:var(--ember-glow);font-weight:500}
+.prog{height:1px;background:var(--line);margin:48px 40px 0;position:relative}.prog i{position:absolute;inset:0;background:var(--ember);transform-origin:left;transform:scaleX(0)}
+html.rm .track{flex-wrap:wrap;width:auto;max-width:var(--wrap);margin:0 auto}html.rm .step{width:calc((100% - 36px)/3)}html.rm .prog{display:none}
+/* pricing */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pk{position:relative;padding:28px;border-radius:var(--r-lg);background:var(--bg-2);border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .4s,transform .5s var(--ease)}
+.pk:hover{border-color:rgba(255,90,31,.45);transform:translateY(-4px)}
+.pk .tp{display:flex;justify-content:space-between;align-items:center}
+.pk h3{font:500 21px var(--sans);letter-spacing:-.02em}
+.pk .bd{font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--ember-soft);color:var(--ember-glow)}
+.pk .pr{font:500 34px/1 var(--sans);letter-spacing:-.04em;margin:20px 0 6px}.pk .pr span{font-size:16px;color:var(--fg-3);letter-spacing:0}
+.pk p{color:var(--fg-2);font-size:14.5px}
+.pk .meta{display:flex;gap:16px;margin-top:auto;padding-top:20px;font:400 12px var(--mono);color:var(--fg-3)}.pk .meta b{color:var(--fg);font-weight:500}
+.pk.ai{border-color:rgba(255,90,31,.4);background:linear-gradient(180deg,rgba(255,90,31,.08),var(--bg-2) 60%)}
+.incl{margin-top:16px;display:grid;grid-template-columns:1.1fr 2fr;gap:30px;padding:30px;border-radius:var(--r-lg);border:1px dashed var(--line-2)}
+.incl h3{font:500 24px/1.1 var(--sans);letter-spacing:-.03em}.incl h3 em{color:var(--ember)}
+.incl ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+.incl li{display:flex;gap:10px;font-size:15px;color:var(--fg-2)}.incl li:before{content:"✓";color:var(--ember);font-weight:600}
+.pnote{margin-top:22px;font-size:14px;color:var(--fg-3)}.pnote a{color:var(--fg-2);border-bottom:1px solid var(--line-2)}
+/* alex */
+.alex{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid var(--line-2);border-radius:var(--r-xl);overflow:hidden;background:var(--bg-2);box-shadow:var(--shadow);--orb1:#ff5a1f;--orb2:#ffd2b3;--orbglow:rgba(255,90,31,.55)}
+.stage{position:relative;padding:26px;min-height:540px;display:flex;flex-direction:column;background:radial-gradient(600px 400px at 50% 45%,rgba(255,90,31,calc(.06 + var(--amp,0)*.12)),transparent 70%),var(--bg)}
+.bar{display:flex;align-items:center;gap:12px;font:500 12px var(--mono);color:var(--fg-3)}
+.bar .rec{display:inline-flex;gap:8px;align-items:center;color:var(--fg)}.bar .rec:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ember);animation:ping 2s infinite}
+.bar .pill{margin-left:auto;padding:6px 10px;border-radius:var(--r-pill);border:1px solid var(--line-2)}
+.alex-orb{flex:1;position:relative;display:grid;place-items:center}
+.alex-orb canvas{width:100%;height:300px}
+.alex-orb .nm{position:absolute;bottom:0;text-align:center}
+.alex-orb .nm b{display:block;font:500 18px var(--sans)}.alex-orb .nm span{font:400 12px var(--mono);color:var(--fg-3)}
+.alex-cap{min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;margin-top:18px}
+.alex-cap p{font-size:15px;color:var(--fg-3)}.alex-cap p:last-child{color:var(--fg);font-size:19px}
+.alex-cap b{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ember);margin-right:8px}.alex-cap p.u b{color:var(--fg-2)}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.ctrl span{width:46px;height:46px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--fg-2);font-size:13px}
+.ctrl .end{width:auto;padding:0 18px;border-radius:var(--r-pill);background:var(--fg);color:var(--bg);font:500 13px var(--sans)}
+.alex-bars{display:inline-flex;gap:3px;align-items:center;height:16px}.alex-bars i{width:3px;height:16px;border-radius:2px;background:var(--fg-2)}
+.side{border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr auto}
+.demo{padding:22px;border-bottom:1px solid var(--line)}
+.demo .scr{margin-top:12px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);padding:14px;display:grid;gap:8px}
+[data-demo]{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--bg-3);font-size:14px;color:var(--fg-3);opacity:.45;transform:translateX(-6px);transition:all .6s var(--ease)}
+[data-demo] i{width:8px;height:8px;border-radius:50%;background:var(--fg-3)}
+[data-demo].on{opacity:1;transform:none;color:var(--fg)}[data-demo].on i{background:var(--ember);box-shadow:0 0 10px var(--ember)}
+.notes{padding:22px}
+.alex-notes{list-style:none;margin-top:12px;display:grid;gap:10px}
+.alex-notes li{padding-left:20px;position:relative;font-size:15px;color:var(--fg-2);transition:all .6s var(--ease)}
+.alex-notes li:before{content:"";position:absolute;left:0;top:10px;width:8px;height:1px;background:var(--ember)}
+.alex-notes li.new{color:var(--ember-glow);transform:translateX(6px)}
+.side .go{padding:18px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--fg-2)}
+.alexpts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;font-size:14.5px;color:var(--fg-2)}.alexpts span:before{content:"✓ ";color:var(--ember)}
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:60px}
+.faq h2{font:500 clamp(40px,4.6vw,68px)/.98 var(--sans);letter-spacing:-.045em}.faq h2 em{color:var(--ember)}
+.faq .side-t p{color:var(--fg-2);margin-top:20px;max-width:360px}.faq .side-t a{color:var(--ember-glow)}
+details{border-bottom:1px solid var(--line)}details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font:500 18px/1.3 var(--sans);letter-spacing:-.015em;cursor:pointer;transition:color .3s}
+summary::-webkit-details-marker{display:none}summary:hover{color:var(--ember-glow)}
+summary i{width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line-2);position:relative;transition:transform .5s var(--ease),background .3s}
+summary i:before,summary i:after{content:"";position:absolute;left:50%;top:50%;width:10px;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}summary i:after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .4s var(--ease)}
+details[open] summary i{background:var(--ember);border-color:var(--ember);color:#0b0a09}details[open] summary i:after{transform:translate(-50%,-50%) rotate(0)}
+.faq-a{color:var(--fg-2);padding:0 50px 24px 0;font-size:16px}
+/* final cta */
+.fin{padding:150px 0 120px;text-align:center;position:relative;overflow:hidden}
+.fin h2{font:500 clamp(54px,8.6vw,140px)/.9 var(--sans);letter-spacing:-.06em}.fin h2 em{color:var(--ember)}
+.fin p{color:var(--fg-2);font-size:18px;margin:26px auto 36px;max-width:540px}
+.fin .glow{position:absolute;left:50%;top:60%;width:900px;height:500px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,90,31,.22),transparent);filter:blur(40px);pointer-events:none}
+.ask{position:relative;max-width:680px;margin:0 auto;display:flex;gap:8px;padding:8px;border-radius:var(--r-pill);background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);transition:border-color .3s,box-shadow .3s}
+.ask:focus-within{border-color:var(--ember);box-shadow:var(--glow)}
+.ask input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:400 16px var(--sans);padding:0 18px}
+.ask input::placeholder{color:var(--fg-3)}
+.alt{margin-top:22px;font-size:14px;color:var(--fg-3)}.alt a{color:var(--fg-2);border-bottom:1px solid var(--line-2)}
+footer{border-top:1px solid var(--line);padding:60px 0 32px}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.fgrid h5{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-bottom:14px}
+.fgrid a{display:block;color:var(--fg-2);margin-bottom:9px;font-size:15px;transition:color .3s}.fgrid a.logo{display:flex;color:var(--fg);font-size:19px}.fgrid a:hover{color:var(--ember)}
+.legal{display:flex;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font:400 12px var(--mono);color:var(--fg-3)}
+@media (max-width:1100px){.hero .wrap{grid-template-columns:1fr}.nav ul li.o{display:none}}
+@media (max-width:900px){
+  .wrap{padding:0 20px}.nav ul,.nav .btn{display:none}.menu{display:grid;margin-left:auto}
+  .hero{padding:104px 0 40px;min-height:auto}.hero .wrap{gap:36px}
+  h1{font-size:clamp(46px,13vw,64px)}.lead{font-size:17px}.cta{flex-direction:column}.cta .btn{width:100%}
+  .map-top .lg{display:none}
+  .tip{display:none}
+  .sec{padding:92px 0}.head{grid-template-columns:1fr;gap:10px;margin-bottom:44px}
+  .why{grid-template-columns:1fr 1fr}.why div{padding:26px 16px 26px 0!important;border-right:0;border-bottom:1px solid var(--line)}.why div:nth-child(odd){padding-right:16px;border-right:1px solid var(--line)}.why div:nth-child(even){padding-left:16px!important}
+  .row{grid-template-columns:1fr auto;gap:8px}.row .n,.row p,.row .go{display:none}.row h3{font-size:26px}
+  .ai{grid-template-columns:1fr}.caps{grid-template-columns:1fr}
+  .step{width:300px;min-height:360px}.step .big{font-size:90px}html.rm .step{width:100%}
+  .pgrid{grid-template-columns:1fr}.incl{grid-template-columns:1fr}.incl ul{grid-template-columns:1fr}
+  .alex{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line)}.stage{min-height:460px}
+  .faq{grid-template-columns:1fr;gap:30px}.faq-a{padding-right:0}
+  .ask{flex-direction:column;border-radius:var(--r-lg)}.ask input{height:52px}
+  .fgrid{grid-template-columns:1fr 1fr}.legal{flex-direction:column;gap:6px}
+  .cursor{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:480px){h1{font-size:42px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>
+<header class="nav" id="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Valetrace home"><i></i>Valetrace</a>
+  <nav aria-label="Primary"><ul><li><a href="#services">Services</a></li><li><a href="#ai">AI</a></li><li><a href="#process">How it works</a></li><li><a href="#pricing">Pricing</a></li><li class="o"><a href="#faq">FAQ</a></li><li><a href="#alex">Meet Alex <span class="tagai">Virtual employee</span></a></li></ul></nav>
+  <a class="btn btn-p mag" href="#start">Start a project</a>
+  <button class="menu" aria-label="Open menu">☰</button>
+</div></header>
+
+<main id="main">
+<!-- 1 HERO -->
+<section class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="mono live" data-r="load" data-d=".15">Software development company · Worldwide · Fixed USD prices</span>
+    <h1 data-split="load">Software, built by<br><em>engineers, in the open.</em></h1>
+    <p class="lead" data-r="load" data-d=".6">Our engineering team designs, builds and tests web apps, mobile apps, websites and the AI features inside them. You get a written Blueprint with one fixed price before any code. Then you watch the team build it live in your client room, and launch only when you approve it.</p>
+    <div class="cta" data-r="load" data-d=".75"><a class="btn btn-p mag" href="#start" data-cursor="Start">Start a project <span class="ar">→</span></a><a class="btn btn-g mag" href="#alex">Meet Alex <span class="tagai">Virtual employee</span></a></div>
+    <div class="facts" data-r="load" data-d=".9"><span>From <b>$299</b></span><span><b>Fixed price</b> in writing</span><span>You <b>own the code</b></span></div>
+  </div>
+  <div class="map" data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
+    <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span><i style="background:var(--ember)"></i>active</span><span><i style="background:rgba(255,90,31,.4)"></i>done</span></span><span class="pill">Sample project</span></div>
+    <svg id="sys" role="img" aria-hidden="true"></svg>
+    <div class="tip" id="tip"><b></b><p></p><small></small></div>
+    <div class="map-bot" aria-live="polite"><span class="dot"></span><span id="mapLog">Your idea · You get: a reply from the team</span></div>
+  </div>
+</div></section>
+
+<!-- 2 WHY TRUST US -->
+<section class="sec" id="why" style="padding-top:60px"><div class="wrap">
+  <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Trust built into the <em>process,</em> not the pitch.</h2><p data-r>No logos or borrowed reviews. Four commitments that are written into every project and that you can check yourself.</p></div></div>
+  <div class="why" data-r>
+    <div><span class="n">01</span><h3>Fixed price, in writing</h3><p>The price on your signed Blueprint is the price you pay. Changes are quoted before any work starts.</p></div>
+    <div><span class="n">02</span><h3>You own everything</h3><p>Repository, hosting, domains, app-store and payment accounts sit in your name from day one.</p></div>
+    <div><span class="n">03</span><h3>Built and checked by people</h3><p>Our engineers build and review the code, with automated tests and human QA on every release, then a bug-fix warranty.</p></div>
+    <div><span class="n">04</span><h3>Everything in writing</h3><p>Brief, Blueprint, approvals and messages live in your client room and email.</p></div>
+  </div>
+  <div class="proofline" data-r><a href="#">Open the live concept demos <span>↗</span></a><a href="#">Read the guarantee <span>↗</span></a><a href="#">See a sample client room <span>↗</span></a></div>
+</div></section>
+
+<!-- 3 SERVICES -->
+<section class="sec" id="services" style="padding-top:40px"><div class="wrap">
+  <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">One team, <em>idea to launch.</em></h2><p data-r>Designers, engineers and QA on one project team. Every engagement starts with a written scope, and the Blueprint turns it into one fixed price.</p></div></div>
+  <div class="svc">
+    <a class="row ai" href="#" data-r data-cursor="Explore"><span class="n">/01</span><h3>AI <em>products</em><small>LLM apps · Agents · RAG</small></h3><p>Assistants, agents and automations we build into your product, grounded on your data, with your people approving what matters.</p><span class="tm">2–4 weeks</span><span class="go">↗</span></a>
+    <a class="row" href="#" data-r data-cursor="Explore"><span class="n">/02</span><h3>Web apps <em>&amp; SaaS</em><small>Platforms · Dashboards · MVPs</small></h3><p>Accounts, roles, payments, dashboards and an admin, with automated tests on every flow that matters.</p><span class="tm">3–6 weeks</span><span class="go">↗</span></a>
+    <a class="row" href="#" data-r data-cursor="Explore"><span class="n">/03</span><h3>iOS <em>&amp; Android</em><small>One codebase · Two stores</small></h3><p>Native-feeling apps with push, payments and a back end, published under your own developer accounts.</p><span class="tm">5–8 weeks</span><span class="go">↗</span></a>
+    <a class="row" href="#" data-r data-cursor="Explore"><span class="n">/04</span><h3>Websites <em>&amp; stores</em><small>Marketing · E-commerce · CMS</small></h3><p>Fast, well-designed websites and online stores your team can edit without calling anyone.</p><span class="tm">5 days – 4 weeks</span><span class="go">↗</span></a>
+    <a class="row" href="#" data-r data-cursor="Explore"><span class="n">/05</span><h3>Custom <em>software</em><small>Portals · Internal tools · Integrations</small></h3><p>Booking systems, CRMs, client portals and internal tools, connected to the tools you already use.</p><span class="tm">3–6 weeks</span><span class="go">↗</span></a>
+  </div>
+</div></section>
+
+<!-- 4 AI -->
+<section class="sec" id="ai" style="padding-top:40px"><div class="wrap">
+  <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">AI features, <em>built into your product.</em></h2><p data-r>AI development is one of the services our engineers deliver for clients. We build AI into your product like any other feature: grounded on your data, measured with tests, and kept inside the limits you set. Hosted or open-source models, chosen per project and billed to your own account.</p></div></div>
+  <div class="ai">
+    <div class="card tilt" data-r><ul class="caps">
+      <li><b>LLM apps</b><p>Copilots, writing and analysis tools on hosted or open-source models.</p></li>
+      <li><b>Agents &amp; automations</b><p>Multi-step agents that read, decide and act across your tools, with approval gates.</p></li>
+      <li><b>Assistants</b><p>Support and sales assistants that answer from your content and hand off to a person.</p></li>
+      <li><b>RAG &amp; search</b><p>Answers over your documents, tickets and databases, with sources cited.</p></li>
+      <li><b>AI inside your app</b><p>Summaries, extraction, classification and smart forms where users already work.</p></li>
+      <li><b>Evals &amp; guardrails</b><p>Test prompts, usage limits and a human fallback ship with every AI feature.</p></li>
+    </ul></div>
+    <div class="card tilt" data-r id="agent"><span class="smp">Sample data</span>
+      <span class="mono">Example client feature · support agent</span>
+      <div class="flow">
+        <div><i class="dot"></i>Read new support request<span>inbox</span></div>
+        <div><i class="dot"></i>Search approved policy<span>2 sources</span></div>
+        <div><i class="dot"></i>Look up billing record<span>tool call</span></div>
+        <div><i class="dot"></i>Draft reply, cite policy §3<span>grounded</span></div>
+        <div class="hl"><i class="dot"></i>Refund one charge<b class="ap">Approve</b></div>
+      </div>
+      <p style="color:var(--fg-3);font-size:13.5px;margin-top:16px">An example of an AI feature we could build into your product. Anything that spends money, emails a customer or changes a record waits for one of your people.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="sec proc" id="process" style="padding-top:40px">
+  <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">Six steps, <em>run by our team.</em></h2><p data-r>Each step is owned by a person on your project team and has a clear output you can open in your client room.</p></div></div></div>
+  <div class="track" id="track">
+    <div class="step"><span class="big">01</span><h4>Blueprint</h4><p>Our team turns your brief into scope, screens, acceptance checks, timeline and one fixed price.</p><span class="get">You get <b>a versioned proposal</b></span></div>
+    <div class="step"><span class="big">02</span><h4>Sign-off</h4><p>You approve a locked version. New requests get their own written price.</p><span class="get">You get <b>a signed, locked scope</b></span></div>
+    <div class="step"><span class="big">03</span><h4>Design &amp; build</h4><p>Our designers get the design approved first. Then our engineers build it and post every change in plain English, linked to the commit.</p><span class="get">You get <b>a staging link + weekly updates</b></span></div>
+    <div class="step"><span class="big">04</span><h4>Tests + human QA</h4><p>Automated tests on every change, and a QA engineer checks every screen. Any AI features you ordered run their evals too.</p><span class="get">You get <b>a test checklist</b></span></div>
+    <div class="step"><span class="big">05</span><h4>Your approval</h4><p>You review the staging build and approve it in writing. Only then is the final invoice due.</p><span class="get">You get <b>the final say</b></span></div>
+    <div class="step"><span class="big">06</span><h4>Launch &amp; handover</h4><p>Our engineers ship to your hosting, stores and accounts, and hand over code, logins and docs.</p><span class="get">You get <b>everything, plus a warranty</b></span></div>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+</section>
+
+<!-- 6 PRICING -->
+<section class="sec" id="pricing"><div class="wrap">
+  <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Published ranges. <em>One fixed price.</em></h2><p data-r>Every package has a public USD range. Your Blueprint turns it into one fixed price, and nothing is billed until you accept it.</p></div></div>
+  <div class="pgrid">
+    <a class="pk ai" href="#" data-r><div class="tp"><h3>AI product</h3><span class="bd">AI</span></div><div class="pr">$800 <span>– $2,500</span></div><p>An assistant or automation inside a new product.</p><div class="meta"><span><b>2–4 weeks</b></span><span>30-day warranty</span></div></a>
+    <a class="pk" href="#" data-r><div class="tp"><h3>MVP Build</h3></div><div class="pr">$1,500 <span>– $4,000</span></div><p>Your product, built and launched.</p><div class="meta"><span><b>3–6 weeks</b></span><span>30-day warranty</span></div></a>
+    <a class="pk" href="#" data-r><div class="tp"><h3>Mobile App</h3></div><div class="pr">$2,000 <span>– $5,000</span></div><p>iOS and Android from one codebase.</p><div class="meta"><span><b>5–8 weeks</b></span><span>30-day warranty</span></div></a>
+    <a class="pk" href="#" data-r><div class="tp"><h3>Launch Site</h3></div><div class="pr">$299 <span>– $499</span></div><p>A fast, professional business website.</p><div class="meta"><span><b>5–7 days</b></span><span>14-day warranty</span></div></a>
+    <a class="pk" href="#" data-r><div class="tp"><h3>Business Website</h3></div><div class="pr">$600 <span>– $1,200</span></div><p>A complete 6–12 page site for your business.</p><div class="meta"><span><b>2–3 weeks</b></span><span>30-day warranty</span></div></a>
+    <a class="pk" href="#" data-r><div class="tp"><h3>Online store</h3></div><div class="pr">$800 <span>– $2,000</span></div><p>A store on the platform you choose.</p><div class="meta"><span><b>2–4 weeks</b></span><span>30-day warranty</span></div></a>
+  </div>
+  <div class="incl" data-r><h3>Every package <em>includes</em></h3><ul>
+    <li>Written Blueprint and acceptance checks</li><li>Approved design preview</li><li>Staging link and weekly updates</li><li>Automated tests and human QA</li><li>Deployed to your own accounts</li><li>Source code, logins and handover docs</li>
+  </ul></div>
+  <p class="pnote" data-r>Payments follow milestones: 50/50 under $3,000, 40/30/30 above. The last payment is due only after you approve the staging build. Optional care plans from $29/month. <a href="#">Compare every package →</a></p>
+</div></section>
+
+<!-- 7 MEET ALEX -->
+<section class="sec" id="alex" style="padding-top:40px"><div class="wrap">
+  <div class="head"><span class="mono">06 — Meet Alex</span><div><h2 data-split="scroll">Meet Alex, our <em>virtual employee.</em></h2><p data-r>Alex is our virtual employee for client meetings. Alex takes first meetings, walks you through live demos, answers questions and takes feedback notes, then hands everything to our team. Alex doesn't build anything or write code: our engineering team builds your project and replies by email within one business day.</p>
+    <div class="alexpts" data-r><span>Says it's an AI, every time</span><span>Asks before saving anything</span><span>Hands every meeting to the team</span></div></div></div>
+  <div class="alex" data-r>
+    <div class="stage">
+      <div class="bar"><span class="rec">Client meeting · Alex</span><span class="alex-timer">00:00</span><span class="pill">Virtual employee · notes with consent</span></div>
+      <div class="alex-orb"><canvas aria-hidden="true"></canvas><div class="nm"><b>Alex</b><span>Virtual employee · client meetings</span></div></div>
+      <div class="alex-cap" aria-live="polite"></div>
+      <div class="ctrl"><span title="Microphone"><span class="alex-bars"><i></i><i></i><i></i><i></i><i></i></span></span><span title="Type instead">Aa</span><span class="end">End &amp; get summary</span></div>
+    </div>
+    <div class="side">
+      <div class="demo"><span class="mono">Demo panel · plan sketch</span><div class="scr">
+        <div data-demo="1"><i></i>Inbox connector</div><div data-demo="2"><i></i>Refund drafts wait for approval</div><div data-demo="3"><i></i>Order lookup</div><div data-demo="4"><i></i>AI product · from $800</div>
+      </div></div>
+      <div class="notes"><span class="mono">Notes for the team</span><ul class="alex-notes"></ul></div>
+      <a class="go" href="#">Meet Alex before you talk to the team <span class="btn btn-p mag" style="min-height:40px;padding:0 16px;font-size:13px">Open room →</span></a>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 FAQ -->
+<section class="sec" id="faq" style="padding-top:40px"><div class="wrap faq">
+  <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">Answers, <em>in writing.</em></h2><p data-r>Anything else? Email <a href="mailto:hello@valetrace.com">hello@valetrace.com</a> for a written reply within one business day.</p></div>
+  <div data-r>
+    <details open><summary>What does a project cost?<i></i></summary><div class="faq-a">Every package has a published USD range, from $299 for a launch website to $5,000 for a mobile app. Your Blueprint turns that into one fixed price in writing, and nothing is billed until you accept it.</div></details>
+    <details><summary>Who actually builds my project?<i></i></summary><div class="faq-a">Our engineering team: designers, developers and QA working on your project, with one person accountable for delivery. They write and review the code, run the tests and ship it to your accounts. You can follow their work live in your client room.</div></details>
+    <details><summary>How long does it take?<i></i></summary><div class="faq-a">5–7 days for a launch website, 2–4 weeks for an AI product, 3–6 weeks for an MVP and 5–8 weeks for a mobile app. The Blueprint states the delivery range.</div></details>
+    <details><summary>If we order AI features, which models do you use?<i></i></summary><div class="faq-a">Our engineers choose per project: hosted models from the major providers, or open-source models when privacy or cost matters more. Every AI feature ships with test prompts, usage limits and a human fallback, and model usage is billed to your own account.</div></details>
+    <details><summary>Who owns the code and accounts?<i></i></summary><div class="faq-a">You do, from the first commit. The repository, hosting, domains and payment accounts are created in your name, on the platform you choose, so there is no lock-in.</div></details>
+    <details><summary>Is Alex a real person?<i></i></summary><div class="faq-a">No. Alex is our virtual employee for client meetings, an AI assistant. Alex says so at the start, asks for consent before anything is saved, answers questions, runs demos and takes notes, then hands everything to our team. Alex doesn't build your project or write code. Our engineering team designs, builds and tests it.</div></details>
+    <details><summary>How do payments work?<i></i></summary><div class="faq-a">Payments follow milestones: 50/50 for projects under $3,000 and 40/30/30 for larger ones. The last payment is due only after you approve the staging build.</div></details>
+    <details><summary>What if the scope grows?<i></i></summary><div class="faq-a">New requests become a written change with its own fixed price and timeline. Work on it starts only after you approve it.</div></details>
+    <details><summary>What happens after launch?<i></i></summary><div class="faq-a">A bug-fix warranty covers anything that misses the signed Blueprint. After that, optional care plans start at $29/month.</div></details>
+  </div>
+</div></section>
+
+<!-- 9 FINAL CTA -->
+<section class="fin" id="start"><div class="glow" data-par="-20"></div><div class="wrap" style="position:relative">
+  <span class="mono">08 — Start</span>
+  <h2 data-split="scroll" style="margin-top:22px">Tell us what<br>to <em>build.</em></h2>
+  <p data-r>Describe it in a sentence. You'll get a written Blueprint and a fixed USD price, usually within two business days.</p>
+  <form class="ask" action="#" onsubmit="return false" data-r><label for="d" class="mono" style="position:absolute;left:-9999px">Describe your project</label><input id="d" name="d" placeholder="An AI assistant that answers our customer emails…" autocomplete="off"><button class="btn btn-p mag" type="submit">Get a fixed price <span class="ar">→</span></button></form>
+  <p class="alt" data-r>Prefer email? <a href="mailto:hello@valetrace.com">hello@valetrace.com</a> · Or <a href="#alex">meet Alex, our virtual employee</a></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><a class="logo" href="#top"><i></i>Valetrace</a><p style="color:var(--fg-3);margin-top:14px;max-width:320px;font-size:15px">A remote software development company working with clients worldwide. Built by engineers, in the open, at a fixed price.</p></div>
+    <div><h5>Build</h5><a href="#services">Services</a><a href="#ai">AI development</a><a href="#pricing">Pricing</a><a href="#">Work</a></div>
+    <div><h5>Studio</h5><a href="#process">How it works</a><a href="#">Guarantee</a><a href="#alex">Meet Alex</a><a href="#">Client portal</a></div>
+    <div><h5>Contact</h5><a href="mailto:hello@valetrace.com">hello@valetrace.com</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+  </div>
+  <div class="legal"><span>© 2026 Valetrace · Prices in USD</span><span>Remote · Worldwide</span></div>
+</div></footer>
+
+<script src="../_assets/gsap.min.js"></script><script src="../_assets/ScrollTrigger.min.js"></script><script src="../_assets/lenis.min.js"></script>
+<script src="../_assets/core.js"></script><script src="../_assets/alex.js"></script>
+<script>
+if(UI.fine)document.documentElement.classList.add('fine');
+addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>30),{passive:true});
+
+/* ---------- Live system map ---------- */
+(function(){
+  const NS='http://www.w3.org/2000/svg',svg=document.getElementById('sys'),tip=document.getElementById('tip'),log=document.getElementById('mapLog'),card=svg.parentElement;
+  const N=[
+    {t:'Your idea',s:'A few lines by email',d:'Tell us what you want to build. A person on our team reads every request.',g:'a reply from the team'},
+    {t:'Discovery',s:'Questions + brief',d:'Our team asks the right questions and writes up your goals, users and must-haves.',g:'a written brief'},
+    {t:'Blueprint',s:'Scope + fixed USD price',d:'Our team writes the screens, features, acceptance checks, timeline and one fixed price.',g:'a versioned proposal'},
+    {t:'Design',s:'Clickable preview',d:'Our designers design the core screens, and you approve them before the build starts.',g:'an approved preview'},
+    {t:'Build',s:'By our engineers',d:'Our engineers build your product and post every change in plain English, linked to the commit.',g:'a staging link + weekly updates'},
+    {t:'QA & tests',s:'Automated + human',d:'Automated tests on every change, and a QA engineer checks every screen before you see it.',g:'a test checklist'},
+    {t:'Launch',s:'On your approval',end:1,d:'Our engineers ship to your hosting and accounts, then hand over code, logins and docs.',g:'live product + full handover'},
+    {t:'Support',s:'Warranty + care plans',d:'Our team fixes bugs under warranty, then offers optional care plans for updates.',g:'a bug-fix warranty'}
+  ];
+  const SAT={t:'Alex',s:'Virtual employee · optional',d:'Our virtual employee for client meetings. Takes your first meeting and notes, then hands everything to the team. Never builds or writes code.',g:'meeting notes, handed to the team'};
+  const L={desk:{w:640,h:500,p:[[104,80],[318,74],[528,100],[518,252],[316,266],[112,246],[176,412],[468,418]],sat:[150,164],sc:1},
+           mob:{w:360,h:560,p:N.map((_,i)=>[i%2?248:112,48+i*66]),sat:[306,170],sc:.8}};
+  let lay,nodes=[],edges=[],loopE,satE,sat,pks=[],k=0,hover=-1,ready=false,vis=true;
+  const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const x in a)e.setAttribute(x,a[x]);if(p)p.appendChild(e);return e};
+  function build(){
+    lay=card.clientWidth<560?L.mob:L.desk;svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${lay.w} ${lay.h}`);
+    const df=el('defs',{},svg);
+    const lg=el('linearGradient',{id:'emb',x1:0,x2:1},df);el('stop',{offset:0,'stop-color':'#ff8a4c'},lg);el('stop',{offset:1,'stop-color':'#ff5a1f'},lg);
+    const rg=el('radialGradient',{id:'orb',cx:.38,cy:.35,r:.7},df);el('stop',{offset:0,'stop-color':'#ffe1cc'},rg);el('stop',{offset:.45,'stop-color':'#ff7a3d'},rg);el('stop',{offset:1,'stop-color':'#c93c00'},rg);
+    const f=el('filter',{id:'gl',x:'-200%',y:'-200%',width:'500%',height:'500%'},df);el('feGaussianBlur',{stdDeviation:2.2,result:'b'},f);const m=el('feMerge',{},f);el('feMergeNode',{in:'b'},m);el('feMergeNode',{in:'SourceGraphic'},m);
+    const ge=el('g',{},svg),gp=el('g',{},svg),gn=el('g',{},svg);
+    edges=N.slice(1).map(()=>el('path',{class:'e'},ge));
+    loopE=el('path',{class:'e loop'},ge);
+    const ll=el('text',{class:'lbl','text-anchor':'middle'},ge);ll.textContent='FIX + RE-RUN';loopE.lbl=ll;
+    satE=el('path',{class:'e loop sat'},ge);
+    pks=[];edges.forEach((e,i)=>{for(let j=0;j<2;j++)pks.push({e,i,o:j*.5,c:el('circle',{r:3,class:'pk'},gp)})});
+    pks.push({e:loopE,i:-1,o:0,rev:1,c:el('circle',{r:2.2,class:'pk'},gp)});
+    nodes=N.map((n,i)=>{
+      const g=el('g',{class:'nd'+(n.end?' end':''),tabindex:0,role:'button','aria-label':`${n.t}: ${n.d}`},gn),inn=el('g',{class:'in'},g);
+      const sc=lay.sc;
+      if(n.orb){
+        const r1=el('circle',{class:'ring',r:30},inn),r2=el('circle',{class:'ring',r:30},inn);
+        el('circle',{r:26,fill:'url(#orb)',filter:'url(#gl)'},inn);
+        const t=el('text',{class:'t','text-anchor':'middle',y:48},inn);t.textContent=n.t;
+        const s=el('text',{class:'s','text-anchor':'middle',y:62},inn);s.textContent=n.s;
+        return {g,inn,n,orb:[r1,r2],x:0,y:0,ox:0,oy:0};
+      }
+      const bx=el('rect',{class:'bx',rx:14,height:52,y:-26},inn);
+      const nb=el('circle',{class:'nb',r:12},inn);const nt=el('text',{class:'nt','text-anchor':'middle',y:3.5},inn);nt.textContent=String(i+1).padStart(2,'0');
+      const t=el('text',{class:'t',y:-2},inn);t.textContent=n.t;const s=el('text',{class:'s',y:13},inn);s.textContent=n.s;
+      const w=Math.max(t.getBBox().width,s.getBBox().width)+60;
+      bx.setAttribute('x',-w/2);bx.setAttribute('width',w);nb.setAttribute('cx',-w/2+22);nt.setAttribute('x',-w/2+22);t.setAttribute('x',-w/2+42);s.setAttribute('x',-w/2+42);
+      return {g,inn,n,x:0,y:0,ox:0,oy:0,w};
+    });
+    {const g=el('g',{class:'nd sat',tabindex:0,role:'button','aria-label':`${SAT.t}: ${SAT.d}`},gn),inn=el('g',{class:'in'},g);
+      const r1=el('circle',{class:'ring',r:16},inn),r2=el('circle',{class:'ring',r:16},inn);el('circle',{r:13,fill:'url(#orb)',filter:'url(#gl)'},inn);
+      const mob=lay===L.mob;const t=el('text',{class:'t',x:mob?0:24,y:mob?32:-2,'text-anchor':mob?'middle':'start'},inn);t.textContent=SAT.t;
+      const s2=el('text',{class:'s',x:mob?0:24,y:mob?46:13,'text-anchor':mob?'middle':'start'},inn);s2.textContent=mob?'Virtual employee':SAT.s;
+      sat={g,inn,n:SAT,orb:[r1,r2],x:lay.sat[0],y:lay.sat[1],ox:0,oy:0,sat:1};inn.setAttribute('transform',`scale(${lay.sc})`);
+      const show=()=>{hover=99;showTip(sat)},hide=()=>{hover=-1;tip.classList.remove('on')};
+      g.addEventListener('pointerenter',show);g.addEventListener('pointerleave',hide);g.addEventListener('focus',show);g.addEventListener('blur',hide);g.addEventListener('click',()=>{show();log.innerHTML='<span class="k">Alex</span>&nbsp;· Virtual employee: first meeting, notes handed to the team'});}
+    nodes.forEach((d,i)=>{[d.x,d.y]=lay.p[i];d.inn.setAttribute('transform',`scale(${lay.sc})`);
+      const show=()=>{hover=i;setK(i,true);showTip(d)},hide=()=>{hover=-1;tip.classList.remove('on')};
+      d.g.addEventListener('pointerenter',show);d.g.addEventListener('pointerleave',hide);d.g.addEventListener('focus',show);d.g.addEventListener('blur',hide);
+      d.g.addEventListener('click',show);
+    });
+    geom();setK(UI.rm?N.length-1:0);
+  }
+  const curve=(a,b)=>{const dx=b.x+b.ox-(a.x+a.ox),dy=b.y+b.oy-(a.y+a.oy);const ax=a.x+a.ox,ay=a.y+a.oy,bx=b.x+b.ox,by=b.y+b.oy;
+    return Math.abs(dx)>Math.abs(dy)?`M${ax} ${ay}C${ax+dx*.5} ${ay},${bx-dx*.5} ${by},${bx} ${by}`:`M${ax} ${ay}C${ax} ${ay+dy*.55},${bx} ${by-dy*.55},${bx} ${by}`};
+  function geom(){
+    nodes.forEach(d=>d.g.setAttribute('transform',`translate(${(d.x+d.ox).toFixed(2)} ${(d.y+d.oy).toFixed(2)})`));
+    edges.forEach((e,i)=>e.setAttribute('d',curve(nodes[i],nodes[i+1])));
+    const a=nodes[5],b=nodes[4];const ax=a.x+a.ox,ay=a.y+a.oy,bx=b.x+b.ox,by=b.y+b.oy;
+    const mx=(ax+bx)/2,my=Math.max(ay,by)+78;
+    loopE.setAttribute('d',`M${ax} ${ay}Q${mx} ${my},${bx} ${by}`);
+    if(sat){sat.g.setAttribute('transform',`translate(${(sat.x+sat.ox).toFixed(2)} ${(sat.y+sat.oy).toFixed(2)})`);const d=nodes[1];satE.setAttribute('d',`M${sat.x+sat.ox} ${sat.y+sat.oy}Q${(sat.x+d.x)/2} ${d.y+d.oy+30},${d.x+d.ox} ${d.y+d.oy}`)}
+    loopE.lbl.setAttribute('x',mx);loopE.lbl.setAttribute('y',my-26);loopE.lbl.style.display=loopE.style.display=lay===L.desk?'':'none';
+  }
+  function setK(i,fromHover){k=i;nodes.forEach((d,j)=>{d.g.classList.toggle('done',j<k);d.g.classList.toggle('on',j===k)});
+    edges.forEach((e,j)=>e.classList.toggle('done',j<k));
+    log.innerHTML=`<span class="k">${N[k].t}</span>&nbsp;· You get: ${N[k].g}`;}
+  function showTip(d){if(innerWidth<900)return;const r=card.getBoundingClientRect(),m=d.g.getScreenCTM();const p=svg.createSVGPoint();p.x=0;p.y=d.n.orb?-34:-28;const q=p.matrixTransform(m);
+    tip.querySelector('b').textContent=d.n.t;tip.querySelector('p').textContent=d.n.d;tip.querySelector('small').textContent='YOU GET: '+d.n.g.toUpperCase();
+    tip.style.left=Math.min(r.width-140,Math.max(140,q.x-r.left))+'px';tip.style.top=(q.y-r.top)+'px';tip.classList.add('on')}
+  function place(t){pks.forEach(p=>{if(p.rev&&lay.w!==640){p.c.style.display='none';return}const L=p.e.getTotalLength();let f=((t*(p.rev?.22:.35)+p.o)%1);if(p.rev)f=1-f;const q=p.e.getPointAtLength(f*L);p.c.setAttribute('cx',q.x);p.c.setAttribute('cy',q.y);
+    const hot=p.i>=0?p.i<k:k>=5;p.c.classList.toggle('hot',hot);p.c.style.opacity=p.i>=0&&!hot?.5:1})}
+  build();let bw=card.clientWidth;addEventListener('resize',()=>{if(Math.abs(card.clientWidth-bw)>40||(card.clientWidth<560)!==(bw<560)){bw=card.clientWidth;build();ready=true;if(UI.rm)place(.3)}});
+  if(UI.rm){place(.3);return}
+  // intro: edges draw, nodes pop
+  edges.concat(loopE,satE).forEach(e=>{const l=e.getTotalLength();e.style.strokeDasharray=l;e.style.strokeDashoffset=l});
+  gsap.to(edges,{strokeDashoffset:0,duration:.7,ease:'power2.inOut',stagger:.14,delay:.7});
+  gsap.to([loopE,satE],{strokeDashoffset:0,duration:.8,delay:1.9,onComplete:()=>{edges.forEach(e=>{e.style.strokeDasharray='';e.style.strokeDashoffset=''});[loopE,satE].forEach(x=>{x.style.strokeDasharray='';x.style.strokeDashoffset=''});ready=true}});
+  gsap.from(nodes.concat(sat).map(d=>d.g.firstChild),{opacity:0,scale:.6*lay.sc,transformOrigin:'0 0',duration:.8,ease:'back.out(1.8)',stagger:.12,delay:.6,clearProps:'opacity',onComplete(){}});
+  pks.forEach(p=>p.c.style.opacity=0);setTimeout(()=>pks.forEach(p=>p.c.style.opacity=''),2000);
+  // stage cycle
+  let last=0;
+  // pointer attraction
+  let px=-9999,py=-9999;
+  svg.addEventListener('pointermove',e=>{const m=svg.getScreenCTM().inverse();const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m);px=q.x;py=q.y});
+  svg.addEventListener('pointerleave',()=>{px=py=-9999});
+  new IntersectionObserver(([e])=>vis=e.isIntersecting).observe(card);
+  document.addEventListener('visibilitychange',()=>vis=!document.hidden);
+  function loop(n){requestAnimationFrame(loop);if(!vis)return;const t=n/1000;
+    if(hover<0&&n-last>(k===N.length-1?3200:1500)&&n>2400){last=n;setK((k+1)%N.length)}
+    if(ready){nodes.concat(sat).forEach((d,i)=>{const dx=px-d.x,dy=py-d.y,dist=Math.hypot(dx,dy),f=Math.max(0,1-dist/190);
+      const tx=dx*f*.14+Math.sin(t*.8+i)*2,ty=dy*f*.14+Math.cos(t*.7+i*1.3)*2;d.ox+=(tx-d.ox)*.1;d.oy+=(ty-d.oy)*.1;
+      if(d.orb){d.orb.forEach((r,j)=>{const ph=(t*.6+j*.5)%1;r.setAttribute('r',28+ph*26);r.style.opacity=(1-ph)*.8})}});geom()}
+    place(t)}
+  requestAnimationFrame(loop);
+})();
+
+/* AI flow steps light up */
+(function(){const r=[...document.querySelectorAll('#agent .flow div')];if(UI.rm){r.forEach(x=>x.classList.add('on'));return}
+  ScrollTrigger.create({trigger:'#agent',start:'top 75%',once:true,onEnter:()=>r.forEach((x,i)=>setTimeout(()=>x.classList.add('on'),i*450))})})();
+
+/* Process: pinned horizontal track on desktop */
+(function(){
+  if(UI.rm||innerWidth<900)return;
+  const track=document.getElementById('track'),sec=document.getElementById('process');
+  const dist=()=>track.scrollWidth-innerWidth+80;
+  gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:sec,start:'top top',end:()=>'+='+dist(),scrub:1,pin:true,invalidateOnRefresh:true}});
+  gsap.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{trigger:sec,start:'top top',end:()=>'+='+dist(),scrub:true}});
+})();
+/* FAQ: one open at a time */
+document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('details').forEach(o=>o!==d&&(o.open=false))}));
+</script>
+</body>
+</html>

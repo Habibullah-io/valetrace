@@ -1,0 +1,296 @@
+---
+import Base from '../layouts/Base.astro';
+import { services, aiCaps, steps, promises, faq } from '../data/landing';
+import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
+const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
+const description = 'Valetrace is a software development company. Our engineering team builds web apps, mobile apps, websites and AI features at a fixed USD price in writing, live in your client room, and yours from the first commit.';
+const split = (title: string) => {
+  const i = title.indexOf(' ');
+  return i < 0 ? { a: title, b: '' } : { a: title.slice(0, i), b: title.slice(i + 1) };
+};
+---
+<Base title={`${site.name} · Software development company · Built by engineers, in the open`} description={description}>
+  <section class="hero" id="top" data-tone="ink">
+    <div class="wrap">
+      <div>
+        <span class="mono live" data-r="load" data-d=".15">Software development company · Worldwide · Fixed USD prices</span>
+        <h1 data-split="load">Software, built by<br><em>engineers, in the open.</em></h1>
+        <p class="lead" data-r="load" data-d=".6">Our engineers design, build and test websites, web apps, mobile apps and the AI features inside them. “In the open” means your private client room, not a public page: every change is posted there. A written Blueprint states one fixed USD price before any code, and you approve the staging build before the final invoice.</p>
+        <div class="cta" data-r="load" data-d=".75">
+          <a class="btn-p mag" href="/start" data-cursor="Start">Start a project <span class="ar">→</span></a>
+          <a class="btn-g mag" href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
+        </div>
+        <div class="facts" data-r="load" data-d=".9">
+          <span>Launch sites from <b>{usd(pkg('launch-site').min)}</b></span>
+          <span><b>Fixed price</b> in writing</span>
+          <span>You <b>own the code</b></span>
+        </div>
+        <ol class="buildrail" aria-label="A project, built in the open">
+          {['Your idea', 'Discovery', 'Blueprint', 'Design', 'Build', 'QA', 'Launch', 'Support'].map((label, i) => <li style={`--i:${i}`}><b>0{i + 1}</b>{label}</li>)}
+        </ol>
+      </div>
+      <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
+        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
+        <svg aria-hidden="true"></svg>
+        <div class="tip"><b></b><p></p><small></small></div>
+        <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marq" data-tone="ember" aria-hidden="true">
+    <div class="marq-track">
+      {[...services, ...services].map((s) => <span>{s.title}<i>{s.kicker}</i></span>)}
+    </div>
+  </div>
+
+  <section class="sec ix" id="build" data-tone="warm">
+    <div class="wrap">
+      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">One choice. <em>The sample follows.</em></h2><p data-r>Pick a service. The panel shows that package’s published USD range and timeline. The list is a sample of what a client room can hold, not a client’s project.</p></div></div>
+      <div class="ix-grid">
+        <div class="ix-tabs" role="tablist" aria-label="What we build">
+          {services.map((s, i) => {
+            const band = s.ranges.map((id) => pkg(id));
+            const lo = Math.min(...band.map((p) => p.min));
+            const hi = Math.max(...band.map((p) => p.max));
+            const when = band.length > 1 ? `from ${pkg(s.packageId).timeline}` : pkg(s.packageId).timeline;
+            return <button type="button" role="tab" id={`ix-tab-${s.id}`} aria-controls="ix-panel" aria-selected={i === 0 ? 'true' : 'false'} data-title={s.title} data-kicker={s.kicker} data-desc={s.desc} data-href={s.href} data-meta={`${usd(lo)}–${usd(hi)} · ${when}`} data-lines={s.points.slice(0, 4).join('|')} data-face={s.id}><b>{s.title}</b><small>{usd(lo)}–{usd(hi)}</small></button>;
+          })}
+        </div>
+        <div class="ix-panel" id="ix-panel" role="tabpanel" aria-labelledby="ix-tab-ai" data-face="ai">
+          <span class="smp">Sample room</span>
+          <p class="ix-k" id="ixKicker">{services[0].kicker}</p>
+          <h3 id="ixTitle">{services[0].title}</h3>
+          <p id="ixDesc">{services[0].desc}</p>
+          <p class="ix-meta" id="ixMeta">{usd(pkg(services[0].packageId).min)}–{usd(pkg(services[0].packageId).max)} · {pkg(services[0].packageId).timeline}</p>
+          <ol class="ix-room" id="ixRoom">
+            {services[0].points.slice(0, 4).map((line, i) => <li style={`--i:${i}`}><span></span>{line}</li>)}
+          </ol>
+          <a class="ix-go" id="ixLink" href={services[0].href}>Open this service <span>↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="why" data-tone="bone">
+    <div class="wrap">
+      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Four promises, <em>written down.</em></h2><p data-r>The same four are in the Blueprint, the client room and the guarantee. We do not publish client logos or reviews.</p></div></div>
+      <div class="why" data-r>
+        {promises.map(([t, d], i) => <div><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
+      </div>
+      <div class="proofline" data-r>
+        <a href="/work#concepts">Open the live concept demos <span>↗</span></a>
+        <a href="/guarantee">Read the guarantee <span>↗</span></a>
+        <a href="/portal">Client sign-in <span>↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="services" data-tone="ink">
+    <div class="wrap">
+      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">Five services, <em>one team.</em></h2><p data-r>Designers, engineers and QA stay on the same project. Hover a row for that package’s published USD range. The Blueprint turns the range into one fixed price.</p></div></div>
+      <div class="svc">
+        {services.map((s) => {
+          const { a, b } = split(s.title);
+          const band = s.ranges.map((id) => pkg(id));
+          const lo = Math.min(...band.map((p) => p.min));
+          const hi = Math.max(...band.map((p) => p.max));
+          const timeLabel = band.length > 1 ? `from ${s.time}` : s.time;
+          return <a class:list={['row', { ai: s.id === 'ai' }]} href={s.href} data-r data-cursor="Explore"><span class="n">/{s.n}</span><h3>{a} {b && <em>{b}</em>}<small>{s.kicker}</small></h3><p>{s.desc}</p><span class="tm">{timeLabel}</span><span class="rowpop"><b>{usd(lo)}–{usd(hi)}</b><small>{band.length > 1 ? 'All published packages in this row' : `Published range · ${s.time}`}</small></span><span class="go">↗</span></a>;
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="ai" data-tone="ember">
+    <div class="wrap">
+      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">AI features, <em>built into your product.</em></h2><p data-r>These are AI features our engineers can build into your product. The model is chosen per project and billed to your account. A person on your side approves anything that spends money, emails a customer or changes a record.</p></div></div>
+      <div class="ai-grid">
+        <div class="card tilt" data-r>
+          <ul class="caps">{aiCaps.map(([t, d, href]) => <li><a href={href}><b>{t}</b><p>{d}</p></a></li>)}</ul>
+        </div>
+        <div class="card tilt" data-r id="agent" style="position:relative">
+          <span class="smp">Sample data</span>
+          <span class="mono">Example client feature · support agent</span>
+          <div class="flow">
+            <div><span class="dot"></span>Read new support request<span style="margin-left:auto">inbox</span></div>
+            <div><span class="dot"></span>Search approved policy<span style="margin-left:auto">2 sources</span></div>
+            <div><span class="dot"></span>Look up billing record<span style="margin-left:auto">tool call</span></div>
+            <div><span class="dot"></span>Draft reply, cite policy §3<span style="margin-left:auto">grounded</span></div>
+            <div class="hl"><span class="dot"></span>Refund one charge<span class="ap">Approve</span></div>
+          </div>
+          <p style="color:var(--fg-3);font-size:13.5px;margin-top:16px">An example of an AI feature we could build into your product. Anything that spends money, emails a customer or changes a record waits for one of your people.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec proc" id="process" data-tone="lift">
+    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">Six delivery steps, <em>after the brief.</em></h2><p data-r>The map at the top is the whole path: your idea, discovery, Blueprint, design, build, QA, launch and support. Design and build are one step here, because you approve the design before engineering starts. Support is the warranty after launch.</p></div></div></div>
+    <ol class="ship" id="ship">
+      {steps.map((st, i) => <li class={i === 0 ? 'on' : ''}>
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="node">{st.n}</span>
+          <span>
+            <h4>{st.t}</h4>
+            <p>{st.d}</p>
+            <span class="get">You get <b>{st.get}</b></span>
+          </span>
+        </button>
+      </li>)}
+    </ol>
+  </section>
+
+  <section class="sec" id="pricing" data-tone="warm">
+    <div class="wrap">
+      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Published ranges. <em>One fixed price.</em></h2><p data-r>Every package has a public USD range. Your Blueprint turns it into one fixed price, and nothing is billed until you accept it.</p></div></div>
+      <div class="pgrid">
+        {priced.map((p) => <a class:list={['pk', 'mag', `pk-${p.slug}`, { ai: p.slug === 'ai-product' }]} href={`/pricing#${p.slug}`} data-r><div class="pk-bg" aria-hidden="true"></div><div class="tp" style="display:flex;justify-content:space-between;align-items:center"><h3>{p.name}</h3>{p.slug === 'ai-product' && <span class="bd">AI</span>}</div><div class="pr">{usd(p.min)} <span>– {usd(p.max)}</span></div><p>{p.short}</p><div class="meta"><span><b>{p.timeline}</b></span><span>{p.warranty} warranty</span></div></a>)}
+      </div>
+      <div class="incl" data-r>
+        <h3>Every package <em>includes</em></h3>
+        <ul>
+          <li>Written Blueprint and acceptance checks</li>
+          <li>Approved design preview</li>
+          <li>Staging link and updates</li>
+          <li>Automated tests and human QA</li>
+          <li>Deployed to your own accounts</li>
+          <li>Source code, logins and handover docs</li>
+        </ul>
+      </div>
+      <p class="pnote" data-r>Payments follow milestones: {paymentPlans.two.join('/')} under {usd(paymentPlans.threshold)}, {paymentPlans.three.join('/')} above. Optional care plans from {usd(carePlans[0].min)}/month. <a href="/pricing">Compare every package →</a></p>
+    </div>
+  </section>
+
+  <section class="sec" id="alex" data-tone="cool">
+    <div class="wrap">
+      <div class="head">
+        <span class="mono">06 — Meet Alex</span>
+        <div>
+          <h2 data-split="scroll">Meet Alex, our <em>virtual employee.</em></h2>
+          <p data-r>Alex is our virtual employee for client meetings. Alex says it is an AI, asks before saving notes, and hands the meeting to the engineering team. The team replies within one business day. Alex does not design, build or write code.</p>
+          <div class="alexpts" data-r><span>Says it's an AI, every time</span><span>Asks before saving anything</span><span>Hands every meeting to the team</span></div>
+        </div>
+      </div>
+      <div class="alex" data-r>
+        <div class="stage">
+          <div class="bar"><span class="rec">Sample meeting</span><span class="pill">AI · notes only with consent</span></div>
+          <div class="alex-orb" aria-hidden="true"><span class="glow"></span></div>
+          <div class="nm"><b>Alex</b><span>Virtual employee · client meetings</span></div>
+          <div class="alex-cap">
+            <p class="u"><b>You</b><span>An AI assistant that answers our customer emails.</span></p>
+            <p class="a"><b>Alex</b><span>That feature is something our engineers build. I will hand these notes to the engineering team. They reply within one business day.</span></p>
+          </div>
+          <div class="ctrl" aria-hidden="true"><span>Mic</span><span>Aa</span><span class="end">End &amp; get summary</span></div>
+        </div>
+        <div class="alex-side">
+          <p class="alex-kicker"><i></i>Personal. Alive. Useful.</p>
+          <div class="alex-stack">
+            <article class="on">
+              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></span>
+              <div><b>Goal</b><p>An assistant that answers our customer emails</p></div>
+            </article>
+            <article>
+              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg></span>
+              <div><b>Must-have</b></div>
+            </article>
+            <article>
+              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M14 14.6c1.6-.4 3.2.1 4.4 1.4.8.9 1.2 2 1.4 3"/></svg></span>
+              <div><b>Handed to the team</b></div>
+            </article>
+          </div>
+          <a class="alex-open" href="/meet"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>Open the room</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq" data-tone="ink">
+    <div class="wrap faq">
+      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">Answers, <em>in writing.</em></h2><p data-r>Open one question at a time. The list stays here until you reach the last answer.</p><p class="faq-prog" data-r><b id="faqN">01</b> <span>of {String(faq.length).padStart(2, '0')}</span></p></div>
+      <div data-r>
+        {faq.map(([q, a], i) => <details data-i={i}><summary>{q}<i></i></summary><div class="faq-a">{a}</div></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="fin" id="start" data-tone="sand">
+    <div class="glow" data-par="-20"></div>
+    <div class="wrap" style="position:relative">
+      <span class="mono">08 — Start</span>
+      <h2 data-split="scroll" style="margin-top:22px">Tell us what<br>to <em>build.</em></h2>
+      <p data-r>Send one sentence. The team replies within one business day with the next questions. The written Blueprint, with one fixed USD price, comes after that brief. Nothing is billed until you accept it.</p>
+      <form class="ask" action="/start" method="get" data-r>
+        <label for="askd" class="mono" style="position:absolute;left:-9999px">Describe your project</label>
+        <input id="askd" name="d" placeholder="An AI assistant that answers our customer emails…" autocomplete="off" />
+        <button class="btn-p mag" type="submit">Start the brief <span class="ar">→</span></button>
+      </form>
+      <p class="alt" data-r>Prefer email? <a href={`mailto:${contact.email}`}>{contact.email}</a> · Or <a href="/meet">meet Alex, our virtual employee</a></p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { startMotion } from '../scripts/motion';
+  import { initSystemMap } from '../scripts/system-map';
+  const map = document.querySelector('[data-sysmap]');
+  if (map) initSystemMap(map as HTMLElement);
+  startMotion();
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ix-tabs [role="tab"]'));
+  const kicker = document.getElementById('ixKicker');
+  const title = document.getElementById('ixTitle');
+  const desc = document.getElementById('ixDesc');
+  const meta = document.getElementById('ixMeta');
+  const room = document.getElementById('ixRoom');
+  const link = document.getElementById('ixLink') as HTMLAnchorElement | null;
+  const panel = document.getElementById('ix-panel');
+  const showTrack = (tab: HTMLButtonElement) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+    if (kicker) kicker.textContent = tab.dataset.kicker || '';
+    if (title) title.textContent = tab.dataset.title || '';
+    if (desc) desc.textContent = tab.dataset.desc || '';
+    if (meta) meta.textContent = tab.dataset.meta || '';
+    if (link && tab.dataset.href) link.href = tab.dataset.href;
+    if (panel) {
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.dataset.face = tab.dataset.face || 'ai';
+    }
+    if (room) {
+      room.replaceChildren(...(tab.dataset.lines || '').split('|').filter(Boolean).map((line, i) => {
+        const li = document.createElement('li');
+        li.style.setProperty('--i', String(i));
+        const dot = document.createElement('span');
+        li.append(dot, document.createTextNode(line));
+        return li;
+      }));
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => showTrack(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next = tabs[(i + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      showTrack(next);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('#ship button').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('#ship li').forEach((li) => li.classList.remove('on'));
+      document.querySelectorAll<HTMLButtonElement>('#ship button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      button.setAttribute('aria-pressed', 'true');
+      button.closest('li')?.classList.add('on');
+    });
+  });
+  document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', () => {
+    const open = d as HTMLDetailsElement;
+    if (!open.open) return;
+    document.querySelectorAll('#faq details').forEach((o) => { if (o !== d) (o as HTMLDetailsElement).open = false; });
+    const n = document.getElementById('faqN');
+    const i = Number((open as HTMLElement).dataset.i || 0) + 1;
+    if (n) n.textContent = String(i).padStart(2, '0');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      open.querySelector('.faq-a')?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
+  }));
+</script>

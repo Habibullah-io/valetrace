@@ -1,0 +1,121 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/system.css';
+import '../styles/vt.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Mark from '../components/Mark.astro';
+import { site, contact, priceSpan } from '../data/site';
+import Icon from '../components/Icon.astro';
+import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean; app?: boolean }
+const { title, description = 'Websites, apps and AI features, built by our engineering team, in the open.', schema, noindex = false, app = false } = Astro.props;
+const fullTitle = title ? (title.includes(site.name) ? title : `${title} — ${site.name}`) : `${site.name} — Software development company`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL('/og.png', Astro.site);
+const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en" class="dark" style="color-scheme:dark;background:#0b0a09">
+<head>
+<meta charset="utf-8" /><script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__fx)d.classList.add("rv-all")},2500)})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={canonical} />
+<link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0b0a09" /><meta name="color-scheme" content="dark" />
+<meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(org)} />
+{schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+</head>
+<body class={path === '/' ? 'home' : undefined} data-app={app ? '1' : undefined}>
+<a href="#main" class="skip">Skip to content</a>
+{!app && <SiteHeader />}
+<div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>
+<main id="main"><slot /></main>
+<nav class="tb11" aria-label="Quick actions" hidden={app}><a href="/#process"><Icon name="Workflow" size={18} /><span>Process</span></a><a href="/pricing" aria-current={path.startsWith('/pricing') ? 'page' : undefined}><Icon name="Tag" size={18} /><span>Pricing</span></a><button type="button" data-ask=""><Icon name="MessageSquareText" size={18} /><span>Ask Alex</span></button><a href="/start" class="tb11-go" aria-current={path.startsWith('/start') ? 'page' : undefined}><Icon name="ArrowRight" size={18} /><span>Start<span class="sr-only"> a project</span></span></a></nav>
+{!app && <SiteFooter />}
+
+<!-- cookie consent (only analytics; essential cookies are for sign-in) -->
+<div id="cc" class="card !p-5 hidden" role="dialog" aria-labelledby="ccT" aria-live="polite">
+  <div id="ccT" class="font-medium text-[14.5px]">Cookies & analytics</div>
+  <p class="mut text-[13.5px] mt-1.5">We use one essential cookie for client sign-in and, with your OK, anonymous page-view counts (no third parties, no ad tracking). <a href="/privacy" class="underline">Privacy</a></p>
+  <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
+</div>
+
+<button id="chatBtn" hidden={app || path.startsWith('/meet')} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+  <Mark size={18} />
+  <span>Ask Alex</span>
+</button>
+
+<div id="prog8" aria-hidden="true"></div>
+
+{!noindex && <dialog id="exit8" class="exit8" aria-labelledby="ex8t">
+  <button class="exit8-x" aria-label="Close" data-x>×</button>
+  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a project? Start with the published ranges.</h2>
+  <p class="mut text-[14.5px] mt-2">The ranges are public. One fixed price is written in the Blueprint, and nothing is billed until you accept it.</p>
+  <a href="/start" class="btn btn-sig mt-5 w-full justify-center" data-x>Start a project</a>
+  <form id="ex8f" class="flex gap-2 mt-4" novalidate><input name="email" type="email" required placeholder="you@company.com" aria-label="Email for newsletter" class="flex-1" /><input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><button class="btn btn-ghost">Subscribe</button></form>
+  <p class="mut text-[12px] mt-2">One email a month. Unsubscribe anytime.</p>
+</dialog>}
+
+<script>
+  import { toast, postJSON } from '../scripts/fx';
+  import '../scripts/fx8';
+  import '../scripts/ux11';
+  import '../scripts/motion13';
+  if (document.body.dataset.app !== '1') import('../scripts/motion').then((m) => m.startMotion());
+  const root = document.documentElement;
+  // header state
+  const hdr = document.getElementById('hdr');
+  if (hdr && !hdr.dataset.bound) { hdr.dataset.bound = '1'; }
+  const ac = document.getElementById('acct'), bt = document.getElementById('acctBtn'), mu = document.getElementById('acctMenu');
+  { const m = document.cookie.match(/(?:^|; )vs_in=([^;]*)/), nm = m && m[1] ? decodeURIComponent(m[1]) : '';
+    if (nm && ac && bt && mu) {
+      document.getElementById('acctLogin')?.remove(); ac.classList.remove('hidden');
+      const first = nm === '1' ? '' : nm.split(' ')[0]; const name = document.getElementById('acctName'); if (name) name.textContent = nm === '1' ? 'your account' : nm; (ac.querySelector('.acct15-av') as HTMLElement | null)?.replaceChildren(document.createTextNode((first[0] || '•').toUpperCase()));
+      const set = (o: boolean) => { mu.hidden = !o; bt.setAttribute('aria-expanded', String(o)); };
+      bt.addEventListener('click', (e) => { e.stopPropagation(); set(mu.hidden); });
+      document.addEventListener('click', (e) => { if (!ac.contains(e.target as Node)) set(false); });
+    } }
+  // prices: USD only, worldwide
+  root.dataset.cur = 'USD'; try { localStorage.removeItem('cur'); } catch {}
+  document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0; e.textContent = b ? `$${a.toLocaleString('en-US')}–${b.toLocaleString('en-US')}` : `$${a.toLocaleString('en-US')}`; });
+  // newsletter
+  const nl = document.getElementById('nlF') as HTMLFormElement | null;
+  nl?.addEventListener('submit', async (e) => { e.preventDefault(); const em = nl.email as unknown as HTMLInputElement; const b = nl.querySelector('button')!;
+    if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); toast('Enter a valid email address', 'err'); em.focus(); return; } em.removeAttribute('aria-invalid');
+    b.setAttribute('aria-busy', 'true'); try { await postJSON('/api/subscribe', { email: em.value, _gotcha: (nl as any)._gotcha.value, source: location.pathname }); (window as any).vsConv?.('subscribe'); nl.reset(); toast("You're subscribed. First note arrives next month."); } catch (er: any) { toast(er.message, 'err'); } b.removeAttribute('aria-busy'); });
+  // consent + analytics
+  const cc = document.getElementById('cc')!; const consent = localStorage.getItem('consent');
+  const sp = new URLSearchParams(location.search); if (sp.get('utm_source')) sessionStorage.setItem('utm', JSON.stringify({ source: sp.get('utm_source'), medium: sp.get('utm_medium'), campaign: sp.get('utm_campaign') }));
+  if (sp.get('v')) sessionStorage.setItem('vs_variant', sp.get('v')!.slice(0, 40));
+  const sid = () => { let s = sessionStorage.getItem('vs_sid'); if (!s) { s = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('vs_sid', s); } return s; };
+  const beacon = (kind = 'view') => { if (localStorage.getItem('consent') !== 'yes' || (navigator.webdriver && !location.search.includes('track'))) return; navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify({ path: location.pathname, ref: document.referrer, kind, sid: sid(), variant: sessionStorage.getItem('vs_variant') || '', utm: JSON.parse(sessionStorage.getItem('utm') || '{}') })], { type: 'application/json' })); };
+  const track = () => beacon('view'); (window as any).vsConv = (k: string) => beacon('conv:' + k);
+  if (!consent) setTimeout(() => cc.classList.remove('hidden'), 1200); else if (consent === 'yes') track();
+  document.addEventListener('vs:conv', (e: any) => beacon('conv:' + e.detail));
+  cc.querySelectorAll<HTMLElement>('[data-cc]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('consent', b.dataset.cc!); cc.classList.add('hidden'); if (b.dataset.cc === 'yes') track(); }));
+  document.getElementById('ccOpen')?.addEventListener('click', () => cc.classList.remove('hidden'));
+  // hero brief chips
+  document.querySelectorAll<HTMLElement>('.chipq').forEach((b) => b.addEventListener('click', () => { const t = b.closest('form')!.querySelector('textarea')!; t.value = b.dataset.c + ': '; t.focus(); }));
+  // chat: lazy-load the assistant on first intent
+  const cbtn = document.getElementById('chatBtn'); let chat: any = null;
+  const openChat = async (q?: string) => { if (!cbtn || cbtn.hidden) return; if (!chat) { cbtn.setAttribute('aria-busy', 'true'); chat = await import('../scripts/chat'); cbtn.removeAttribute('aria-busy'); } chat.open(q); };
+  if (cbtn && !cbtn.hidden) {
+    cbtn.addEventListener('click', () => openChat());
+    cbtn.addEventListener('pointerenter', () => import('../scripts/chat'), { once: true });
+    addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openChat(); } });
+    document.addEventListener('click', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-ask]'); if (t) { e.preventDefault(); openChat(t.dataset.ask || undefined); } });
+    if (localStorage.getItem('vs_chat_open') === '1') openChat();
+  }
+</script>
+</body>
+</html>

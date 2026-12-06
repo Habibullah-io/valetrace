@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+import { paymentPlans, pkg } from '../data/site';
+const rules: [string, string, string][] = [
+  ['BadgeDollarSign', 'Fixed price, in writing', 'The price on the signed Blueprint is the price you pay.'],
+  ['Wallet', 'Pay as you approve', `${paymentPlans.two.join('/')} or ${paymentPlans.three.join('/')} by milestone. The last part is due after you approve staging.`],
+  ['GitPullRequest', 'Changes priced first', 'Nothing moves the price, date or scope until you accept it in writing.'],
+  ['KeyRound', 'You own everything', 'Code, hosting, domain and accounts are yours from the first commit.'],
+  ['FlaskConical', 'Tests and human QA', 'Automated tests on every push. A person signs QA before you approve.'],
+  ['LifeBuoy', 'Bug-fix warranty', `${pkg('launch-site').warranty} on sites, ${pkg('mvp').warranty} on apps. Anything that misses the Blueprint gets fixed.`],
+];
+---
+<section class="lp-sec !pt-4" id="fair">
+  <div class="lp-wrap">
+    <div class="lp-hd-row">
+      <div class="lp-hd" data-rv>
+        <span class="lp-eyebrow"><b><Icon name="Scale" size={13} /></b>Guarantees</span>
+        <h2 class="lp-h2">Fair by design. <span class="lp-dim blk">Written down.</span></h2>
+      </div>
+      <a href="/guarantee" class="lp-more" data-rv style="--d:100ms">Read the guarantee <Icon name="ArrowRight" size={15} /></a>
+    </div>
+    <div class="lp-rules">
+      {rules.map(([ic, t, d], i) => <div class="lp-rule" data-rv style={`--d:${(i % 3) * 70}ms`}><i><Icon name={ic} size={18} /></i><h3>{t}</h3><p>{d}</p></div>)}
+    </div>
+  </div>
+</section>

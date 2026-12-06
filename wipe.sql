@@ -1,0 +1,3 @@
+DELETE FROM files; DELETE FROM messages; DELETE FROM milestones; DELETE FROM invoices; DELETE FROM projects; DELETE FROM proposals; DELETE FROM sessions; DELETE FROM magic; DELETE FROM bookings; DELETE FROM quotes; DELETE FROM leads; DELETE FROM chats; DELETE FROM subscribers; DELETE FROM posts; DELETE FROM events; DELETE FROM rl; DELETE FROM users;
+DELETE FROM tasks; DELETE FROM keywords; DELETE FROM content; DELETE FROM campaigns; DELETE FROM checklist; DELETE FROM ai_log;
+DELETE FROM applications; DELETE FROM site_content; DELETE FROM attachments; DELETE FROM deliverables; DELETE FROM notifications; DELETE FROM reviews; DELETE FROM audits; DELETE FROM settings; DELETE FROM care_plans; DELETE FROM admin_sessions;

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import { industries } from '../../data/industries';
+---
+<Base title="Industries" description={`Full website, mobile app and software builds for ${industries.map((i) => i.name).join(', ')}.`}>
+  <PageHead eyebrow="Industries" title="Built for your sector." dim={`${industries.length} industries, one standard.`} lead="Explore the workflows, integrations and software patterns we can shape around your sector." />
+  <section class="sec" id="sectors" data-tone="bone" style="padding-top:40px">
+    <div class="wrap">
+      <div class="head">
+        <span class="mono">01 — Industries</span>
+        <div>
+          <h2 data-split="scroll">One standard, <em>shaped to the work.</em></h2>
+          <p data-r>The number on each card is how many systems are written for that sector. It is not a count of clients.</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {industries.map((i, k) => <a href={`/industries/${i.slug}`} class="industry-card lift13" data-r data-cursor="Explore" style={`--d:${(k % 3) * 70}ms`}>
+          <div class="industry-card-top"><span class="it13i"><Icon name={i.icon} size={22} /></span><span class="mono">{String(k + 1).padStart(2, '0')}</span></div>
+          <h2>{i.name}</h2>
+          <p>{i.tagline}</p>
+          <p class="ind-stat"><b data-count={i.solutions.length}>{i.solutions.length}</b> systems in the brief</p>
+          <span class="industry-card-link">Explore relevant systems <Icon name="ArrowUpRight" size={15}/></span>
+        </a>)}
+      </div>
+    </div>
+  </section>
+<style>
+.industry-card{position:relative;display:flex;min-height:250px;flex-direction:column;gap:14px;padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#191614,var(--bg-2));text-decoration:none;overflow:hidden;transition:transform .55s var(--ease),border-color .35s var(--ease),box-shadow .45s}.industry-card:before{content:"";position:absolute;width:180px;height:180px;right:-80px;top:-100px;border:1px solid color-mix(in srgb,var(--ember) 28%,transparent);border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--ember) 6%,transparent),0 0 0 46px color-mix(in srgb,var(--ember) 3%,transparent)}.industry-card:hover{transform:translateY(-8px);border-color:rgba(255,90,31,.55);box-shadow:0 24px 50px -28px rgba(255,90,31,.45)}.industry-card-top{display:flex;align-items:center;justify-content:space-between;color:var(--fg-3)}.industry-card h2{font:500 clamp(22px,2vw,28px)/1.1 var(--sans);letter-spacing:-.03em}.industry-card p{max-width:34ch;font-size:14.5px;line-height:1.55;color:var(--fg-2)}.ind-stat{display:flex;align-items:baseline;gap:8px;margin-top:auto;font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--fg-3)}.ind-stat b{font:italic 34px/1 var(--serif);letter-spacing:0;text-transform:none;color:var(--ember)}.industry-card-link{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--fg)}
+@media(prefers-reduced-motion:reduce){.industry-card{transition:none}.industry-card:hover{transform:none}}
+</style>
+  <CTA />
+</Base>

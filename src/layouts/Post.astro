@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+import { packages, usd } from '../data/site';
+const { frontmatter } = Astro.props;
+const schema = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, author: { '@type': 'Organization', name: 'Valetrace' }, publisher: { '@type': 'Organization', name: 'Valetrace' } };
+---
+<Base title={frontmatter.title} description={frontmatter.description} schema={schema}>
+  <article class="wrap-n pt-14 md:pt-20">
+    <a href="/blog" class="nl text-[14px]">← Journal</a>
+    <div class="mut text-[14px] mt-8">{new Date(frontmatter.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · {frontmatter.read} min read · Valetrace</div>
+    <h1 class="h1 mt-3" style="font-size:clamp(32px,4.4vw,48px)">{frontmatter.title}</h1>
+    <p class="lead mt-4">{frontmatter.description}</p>
+    <div class="prose mt-10 border-t pt-10" style="border-color:var(--line)"><slot /></div>
+    <aside class="card mt-14 !p-7"><h2 class="h3">Published estimate ranges</h2><p class="mut mt-1">These figures come from the package list. A proposal is one price, not this range.</p><ul class="mt-4 grid gap-2 text-[15px]">{packages.map((p) => <li class="flex justify-between gap-4"><span>{p.name}</span><span class="tabular-nums">{usd(p.min)}–{usd(p.max)}</span></li>)}</ul><a class="btn btn-ghost mt-5" href="/pricing">Pricing</a></aside>
+    <aside class="card mt-4 !p-7"><h2 class="h3">Want this done for you?</h2><p class="mut mt-1">Fixed price, tested, and launched on your own accounts.</p><div class="flex gap-2 flex-wrap mt-5"><a href="/start" class="btn btn-sig">Start a project</a><button class="btn btn-ghost" data-ask="">Quick question</button></div></aside>
+  </article>
+</Base>

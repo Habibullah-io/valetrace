@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import CTA from './CTA.astro';
+import { services, type Svc } from '../data/landing';
+import { services as offers } from '../data/services';
+import { pkg, rangeText } from '../data/site';
+interface Props { c: Svc }
+const { c } = Astro.props;
+const packs = c.ranges.map((id) => pkg(id));
+const primary = packs[0];
+const start = `/start?package=${c.packageId}&service=${c.detail.split('/').pop()}&d=${encodeURIComponent(c.title)}`;
+const lead = offers.find((o) => c.detail.endsWith('/' + o.slug));
+const details = [...new Set([c.detail, ...c.subs.map((item) => item.detail)])].map((href) => {
+  const slug = href.split('/').pop();
+  return { href, name: offers.find((o) => o.slug === slug)?.name || 'Full scope' };
+});
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: c.title, provider: { '@type': 'Organization', name: 'Valetrace' }, description: c.desc, offers: { '@type': 'AggregateOffer', priceCurrency: 'USD', lowPrice: primary.min, highPrice: primary.max } };
+---
+<Base title={c.title} description={c.desc} schema={schema}>
+  <PageHead eyebrow={`Services · ${c.n}`} title={c.title} dim={c.kicker} lead={c.desc}>
+    <div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-sig" href={start}>Start a project</a>{details.map((d) => <a class="btn btn-ghost" href={d.href}>{d.name}</a>)}</div>
+  </PageHead>
+  <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8 items-start">
+    <aside class="lg:col-span-4 card">
+      <div class="num">Published range</div>
+      <ul class="grid gap-4 mt-4">{packs.map((p) => <li><div class="font-medium">{p.name}</div><div class="text-[22px] tracking-[-.03em] tabular-nums mt-1">{rangeText(p.min, p.max)}</div><div class="mut text-[13.5px] mt-1">{p.timeline} · {p.warranty} warranty</div></li>)}</ul>
+      <p class="mut text-[14.5px] mt-5">The Blueprint turns the range into one fixed price. Nothing is billed until you accept it.</p>
+    </aside>
+    <div class="lg:col-span-8">
+      <div class="num">Subcategories</div>
+      <div class="svc-pick" data-r>
+        {c.subs.map((item, i) => <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>{item.title}</button>)}
+      </div>
+      {c.subs.map((item, i) => {
+        const price = pkg(item.packageId);
+        const offer = offers.find((o) => item.detail.endsWith('/' + o.slug));
+        return <article class="card svc-pane" data-pane={i} hidden={i !== 0}>
+          <div class="num">{rangeText(price.min, price.max)} · {price.timeline}</div>
+          <h2 class="h3 mt-3">{item.title}</h2>
+          <p class="mut mt-3">{item.summary}</p>
+          {offer && <ul class="grid gap-2 mt-4">{offer.outcomes.slice(0, 3).map((o) => <li class="check">{o}</li>)}</ul>}
+          <div class="flex flex-wrap gap-2 mt-5"><a class="btn btn-sig" href={`${c.href}/${item.slug}`}>Open this page</a><a class="btn btn-ghost" href={`/start?package=${item.packageId}&service=${item.detail.split('/').pop()}&d=${encodeURIComponent(item.title)}`}>Start a project</a></div>
+        </article>;
+      })}
+    </div>
+  </div></section>
+  {lead && <section class="sec !pt-0"><div class="wrap">
+    <div class="num">How a build in this category runs</div>
+    <h2 class="h2 mt-3">{lead.name}</h2>
+    <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{lead.process.map(([t, d], i) => <li class="card"><span class="num">0{i + 1}</span><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[14.5px]">{d}</p></li>)}</ol>
+    <div class="grid md:grid-cols-2 gap-4 mt-4">
+      <div class="card"><div class="num">Deliverables</div><ul class="grid gap-3 mt-4">{lead.deliverables.map((d) => <li class="check">{d}</li>)}</ul></div>
+      <div class="card"><div class="num">Who this is for</div><ul class="grid gap-2.5 mt-4">{lead.fit.map((x) => <li class="check">{x}</li>)}</ul></div>
+    </div>
+  </div></section>}
+  <section class="sec !pt-0"><div class="wrap">
+    <div class="num">The other four</div>
+    <div class="catlist mt-4">{services.filter((x) => x.id !== c.id).map((x) => <article><div class="num">{x.n}</div><h2><a href={x.href}>{x.title}</a></h2><p class="mut mt-2">{x.kicker}</p></article>)}</div>
+  </div></section>
+  <CTA />
+</Base>
+<script>
+  const box = document.querySelector('.svc-pick');
+  if (box) {
+    const panes = [...document.querySelectorAll<HTMLElement>('[data-pane]')];
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pick]');
+      if (!btn) return;
+      box.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      panes.forEach((p) => { p.hidden = p.dataset.pane !== btn.dataset.pick; });
+      const on = panes.find((p) => !p.hidden);
+      if (motion && on) { on.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+    });
+  }
+</script>
+<style>
+  .svc-pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .svc-pick button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:#131110;color:var(--fg);cursor:pointer}
+  .svc-pick button[aria-pressed="true"]{border-color:var(--ember);color:#fff;box-shadow:inset 0 0 0 1px var(--ember)}
+  .svc-pick button:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+  .svc-pane{margin-top:8px}
+</style>

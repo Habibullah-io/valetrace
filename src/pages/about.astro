@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { packages, pkg, usd } from '../data/site';
+import { industries } from '../data/industries';
+const values = [['Target', 'Write it down', 'Scope, price and acceptance criteria agreed in writing before work starts.'], ['CircleCheck', 'Prove it works', 'Tests, scans and staging links, not promises.'], ['KeyRound', 'Hand it over', 'Your repo, your accounts, your docs. No lock-in.'], ['Handshake', 'Be straight', 'Published prices, honest recommendations, even when they mean less work for us.']];
+const timeline = [['Founded', 'Valetrace started as a project-first studio focused on verified, fixed-price builds.'], ['Platform', 'Client portal, proposals, invoicing and project briefs built in-house, so every client project runs in one place.'], ['AI assistant', 'A chat assistant added to answer quick questions about prices, timelines and what we build.'], ['Today', `Full builds across ${industries.length} industries, serving clients worldwide.`]];
+---
+<Base title="About us" description="Valetrace is a software development company: designers, engineers and QA who build web, mobile, cloud and AI products test-first.">
+  <PageHead eyebrow="About" title="Software, verified before it ships." dim="Written scope. Published prices. A team that builds it." lead="Valetrace is a software development company building web, mobile, cloud and AI products for businesses worldwide, with a fixed-price, test-first way of working." />
+  <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-5"><div class="num">01 — Mission</div><h2 class="h2 mt-3">Make buying software predictable.</h2></div>
+    <div class="lg:col-span-7"><p class="lead">Too many businesses pay for software that looks finished in a demo and fails with real users. Our mission is to replace that uncertainty with written specs, published prices, automated tests and complete handoffs.</p>
+      <div class="grid sm:grid-cols-2 gap-4 mt-8"><div class="card"><div class="num">Fixed-price packages</div><div class="text-[40px] font-semibold tracking-[-.04em] mt-2">{packages.length}</div></div><div class="card"><div class="num">Industries</div><div class="text-[40px] font-semibold tracking-[-.04em] mt-2">{industries.length}</div></div></div>
+    </div>
+  </div></section>
+  <section class="sec !pt-0"><div class="wrap">
+    <div class="num">02 — How we work</div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{values.map(([i, t, d], n) => <article class="card"><span class="num">0{n + 1}</span><span class="mic mt-4"><Icon name={i} size={16} /></span><h2 class="h3 mt-4">{t}</h2><p class="mut mt-2 text-[14.5px]">{d}</p></article>)}</div>
+  </div></section>
+  <section class="sec !pt-0"><div class="wrap grid lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-4"><div class="num">03 — Story</div><h2 class="h2 mt-3">Where the studio is now.</h2></div>
+    <ol class="lg:col-span-8 tline">{timeline.map(([t, d]) => <li><div class="font-semibold text-[17px]">{t}</div><p class="mut mt-1">{d}</p></li>)}</ol>
+  </div></section>
+  <section class="sec !pt-0"><div class="wrap">
+    <div class="num">04 — Proof you can check</div>
+    <div class="grid md:grid-cols-2 gap-4 mt-6">
+      <a class="card no-underline" href="/guarantee"><h2 class="h3">Guarantee</h2><p class="mut mt-2">A bug-fix warranty covers anything that misses the signed Blueprint.</p></a>
+      <div class="card"><h2 class="h3">Fixed price, in writing</h2><p class="mut mt-2">The price on the signed Blueprint is the price you pay. Changes are quoted before any work.</p></div>
+      <div class="card"><h2 class="h3">You own the code</h2><p class="mut mt-2">Repository, hosting and payment accounts are in your name from the first commit.</p></div>
+      <a class="card no-underline" href="/meet"><h2 class="h3">Meet Alex</h2><p class="mut mt-2">Alex is our virtual employee for client meetings, an AI assistant. The engineering team builds the project.</p></a>
+    </div>
+    <p class="mut mt-8 max-w-[68ch]">The founder works on every project directly. A Launch Site starts at {usd(pkg('launch-site').min)}. That figure is the published package minimum.</p>
+    <div class="flex flex-wrap gap-3 mt-6"><a href="/process" class="btn btn-sig">Explore the delivery process</a><a href="/start" class="btn btn-ghost">Start a project brief</a></div>
+  </div></section>
+  <CTA />
+</Base>

@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+const steps: [string, string, string, string][] = [
+  ['MessageSquareText', 'Brief', 'Day 1', 'Tell us what to build. A written reply within one business day.'],
+  ['FileSignature', 'Blueprint', 'Scope', 'Screens, acceptance tests and one fixed price, in writing.'],
+  ['PenLine', 'Dual sign-off', 'Lock', 'You approve, we counter-sign. Nothing is billed until then.'],
+  ['GitCommitHorizontal', 'Live build', 'Build', 'A plain-English build log and a staging link, always on.'],
+  ['FlaskConical', 'Tests + human QA', 'Verify', 'Approval unlocks only when tests and QA are green.'],
+  ['Rocket', 'Launch', 'Ship', 'Live on your accounts with code, logins and docs.'],
+];
+---
+<section class="lp-sec lp-rule-t" id="how">
+  <div class="lp-wrap">
+    <div class="lp-hd-row">
+      <div class="lp-hd" data-rv>
+        <span class="lp-eyebrow"><b><Icon name="Route" size={13} /></b>How it works</span>
+        <h2 class="lp-h2">Six steps. <span class="lp-dim blk">No black boxes.</span></h2>
+      </div>
+      <a href="/process" class="lp-more" data-rv style="--d:100ms">The full process <Icon name="ArrowRight" size={15} /></a>
+    </div>
+    <ol class="lp-rail">
+      {steps.map(([ic, t, tag, d], i) => <li class="lp-rs list-none" data-rv style={`--d:${i * 70}ms`}><span class="lp-rs-n"><Icon name={ic} size={19} /></span><div><small>{String(i + 1).padStart(2, '0')} · {tag}</small><h3>{t}</h3><p>{d}</p></div></li>)}
+    </ol>
+  </div>
+</section>

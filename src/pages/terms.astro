@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { contact, paymentTerms, pkg, rates, usd } from '../data/site';
+---
+<Base title="Terms of service" description="The terms that apply to Valetrace projects and to this website.">
+  <PageHead eyebrow="Legal" title="Terms of service" lead="Last updated 3 November 2026. An accepted proposal takes priority over these general terms." />
+  <section class="sec"><div class="wrap-n prose">
+    <h2>1. Estimate and proposal</h2><p>Prices on this website are estimate ranges. They are not an offer. A proposal is a versioned document with one price, inclusions, exclusions, a delivery range, revision rounds and payment milestones. Accepting a version makes that version immutable. A later change is a new version, not a silent edit.</p>
+    <h2>2. Deposit and final payment</h2><p>Unless the proposal says otherwise, payment is {paymentTerms}. The deposit invoice is issued when you accept. The final invoice is the proposal price minus the deposit that was actually paid. An invoice is marked paid only after the payment provider confirms it, or by the studio for a bank transfer. The return page after checkout does not mark an invoice paid. Invoices are due within 7 days.</p>
+    <h2>3. Your responsibilities</h2><p>You supply content, access and decisions in writing, on time. If a delay on your side runs past 14 days, the remaining delivery range may move. You review staging and record an approval, or a change request, in the portal.</p>
+    <h2>4. Revisions and change requests</h2><p>Each package includes the revision rounds named on it (for example {pkg('launch-site').revisions} on a Launch Site, {pkg('mvp').revisions} on an MVP). A change outside that scope is a new proposal with its own price. Work on it starts only after you accept that version.</p>
+    <h2>5. Acceptance period</h2><p>When a milestone is waiting on you, you have 7 days to approve it or send a change request. Silence after that period lets us pause the delivery range. An approval stores who approved it, which version, and the time.</p>
+    <h2>6. Cancellation and refunds</h2><p>Either party may end the project in writing. You pay for milestones already completed. Any unused part of a deposit that was paid is refunded. You keep the work produced so far. A package that has not been accepted can be declined with nothing due.</p>
+    <h2>7. IP transfer</h2><p>When the final invoice is paid, the source code, designs and content created for the project transfer to you. Open-source components stay under their own licences. Hosting, repository and payment accounts are in your name throughout. We may show the work as a demo only with fictional data, unless you ask us not to mention the engagement.</p>
+    <h2>8. Warranty and new features</h2><p>The warranty is a bug-fix period: {pkg('launch-site').warranty} on a Launch Site and {pkg('business-site').warranty} on business sites, stores, apps and MVPs, unless the proposal says otherwise. A warranty fix is something that misses the accepted proposal. A new feature is not a warranty fix. It needs a new proposal. See the <a href="/guarantee">guarantee</a>.</p>
+    <h2>9. Care plans</h2><p>Care plans are optional, monthly, and only for a product we built. They are not an audit or a takeover of someone else’s software.</p>
+    <h2>10. Data retention</h2><p>We keep the brief, proposal versions, approvals, invoices, messages and files for the life of the project and for 24 months after the warranty ends, unless you ask us to delete them sooner or the law requires longer. Sign-in links expire after 30 minutes and work once. Payment card numbers are handled by the payment provider, not stored here.</p>
+    <h2>11. Liability</h2><p>Our total liability for a project is limited to the amount you paid for it. We are not liable for indirect losses, such as lost profits. Small changes after handover are {usd(rates.hourly)}/hour, quoted in writing first.</p>
+    <h2>12. Contact</h2><p>Writing only: the brief, the portal, chat and email. No calls. {contact.legalName}, <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+  </div></section>
+</Base>

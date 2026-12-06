@@ -1,0 +1,17 @@
+---
+import '@fontsource-variable/geist';
+interface Props { title: string; bg: string; fg: string }
+const { title, bg, fg } = Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title} — Concept demo by Valetrace</title><meta name="description" content={`${title}: a concept demo built by Valetrace. Fictional business.`} /><meta name="robots" content="noindex" /><link rel="icon" href="/favicon.svg" />
+<style is:global>
+*{box-sizing:border-box}body{margin:0;font-family:"Geist Variable",system-ui,sans-serif;background:var(--d-bg);color:var(--d-fg)}button{font:inherit;cursor:pointer}
+.vsbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:#16140f;color:#f1eee7;font-size:13px}
+.vsbar a{color:#ff8a4c}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body style={`--d-bg:${bg};--d-fg:${fg}`}>
+<div class="vsbar"><span>Working demo built by Valetrace · fictional business, sample data</span><a href="/work#concepts">← Back to Valetrace</a></div>
+<slot />
+</body></html>

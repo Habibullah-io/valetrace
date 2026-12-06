@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import CTA from './CTA.astro';
+import { type Svc, type Sub } from '../data/landing';
+import { services as offers } from '../data/services';
+import { logo } from '../data/tech';
+import { pkg, rangeText } from '../data/site';
+interface Props { c: Svc; item: Sub }
+const { c, item } = Astro.props;
+const packs = [item.packageId, ...(item.also || [])].map((id) => pkg(id));
+const primary = packs[0];
+const serviceSlug = item.detail.split('/').pop() || '';
+const offer = offers.find((o) => o.slug === serviceSlug);
+const start = `/start?package=${item.packageId}&service=${serviceSlug}&d=${encodeURIComponent(`${c.title}: ${item.title}`)}`;
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: `${c.title}: ${item.title}`, provider: { '@type': 'Organization', name: 'Valetrace' }, description: item.summary, offers: { '@type': 'AggregateOffer', priceCurrency: 'USD', lowPrice: primary.min, highPrice: primary.max } };
+const others = c.subs.filter((x) => x.slug !== item.slug);
+---
+<Base title={`${item.title} — ${c.title}`} description={item.summary} schema={schema}>
+  <PageHead eyebrow={c.title} title={item.title} dim={`Part of ${c.title}`} lead={item.summary}>
+    <nav aria-label="Breadcrumb" class="text-[13.5px] mt-6" style="color:var(--fg-3)"><a href="/" class="nl">Home</a> / <a href="/services" class="nl">Services</a> / <a href={c.href} class="nl">{c.title}</a> / <span aria-current="page">{item.title}</span></nav>
+    <div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-sig" href={start}>Start this brief</a><a class="btn btn-ghost" href={item.detail}>Full scope and FAQs</a></div>
+  </PageHead>
+  <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8 items-start">
+    <aside class="lg:col-span-4 card lg:sticky lg:top-24">
+      <div class="num">Published range</div>
+      <ul class="grid gap-4 mt-4">{packs.map((p) => <li><div class="font-medium">{p.name}</div><div class="text-[28px] tracking-[-.03em] tabular-nums mt-1">{rangeText(p.min, p.max)}</div><div class="mut text-[13.5px] mt-1">{p.timeline} · {p.warranty} warranty</div></li>)}</ul>
+      <p class="mut text-[14.5px] mt-5">Priced inside {packs.length > 1 ? 'these published ranges' : `the ${primary.name} range`}. The Blueprint is one fixed price, and nothing is billed until you accept it.</p>
+      <a class="btn btn-sig mt-6" href={start}>Start a project with this estimate</a>
+      <button class="btn btn-ghost mt-2 w-full" type="button" data-ask={`Tell me about ${item.title}.`}>Ask a quick question</button>
+    </aside>
+    <div class="lg:col-span-8 grid gap-4">
+      <div class="card"><div class="num">What this covers</div><h2 class="h3 mt-3">{item.title}</h2><p class="mut mt-3">{item.summary}</p><p class="mut mt-3">{c.desc}</p></div>
+      {offer && <div class="card"><div class="num">Outcomes</div><ul class="grid gap-3 mt-4">{offer.outcomes.map((o) => <li class="check">{o}</li>)}</ul></div>}
+      {offer && <div class="card"><div class="num">Who this is for</div><ul class="grid gap-2.5 mt-4">{offer.fit.map((x) => <li class="check">{x}</li>)}</ul></div>}
+    </div>
+  </div></section>
+  {offer && <section class="sec !pt-0"><div class="wrap">
+    <div class="num">Process</div><h2 class="h2 mt-3">How this engagement runs</h2>
+    <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{offer.process.map(([t, d], i) => <li class="card"><span class="num">0{i + 1}</span><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[14.5px]">{d}</p></li>)}</ol>
+  </div></section>}
+  {offer && <section class="sec !pt-0"><div class="wrap">
+    <div class="num">Tech stack</div><h2 class="h2 mt-3">Tools used on this kind of build</h2>
+    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-8">{offer.stack.map((t) => { const l = logo(t); return <div class="logo7"><span style={`color:${l.hex}`} set:html={l.svg} /><span>{t}</span></div>; })}</div>
+  </div></section>}
+  {offer && <section class="sec !pt-0"><div class="wrap grid lg:grid-cols-2 gap-4">
+    <div class="card"><div class="num">Deliverables</div><ul class="grid gap-3 mt-4">{offer.deliverables.map((d) => <li class="check">{d}</li>)}</ul></div>
+    <div class="card"><div class="num">Sample shape</div><p class="mut mt-3">A sample of the shape, not a client result and not a measured outcome. {offer.tagline}</p><ul class="grid gap-2 mt-4 text-[14.5px]">{offer.outcomes.slice(0, 3).map((o) => <li class="check">{o}</li>)}</ul></div>
+  </div></section>}
+  {offer && offer.faq.length > 0 && <section class="sec !pt-0"><div class="wrap-n"><h2 class="h2">Questions</h2>
+    <div class="mt-8 border-t" style="border-color:var(--line)">{offer.faq.map(([q, a]) => <details class="border-b py-5" style="border-color:var(--line)"><summary class="flex justify-between gap-6 cursor-pointer font-medium list-none">{q}<span class="pm" aria-hidden="true"></span></summary><p class="mut mt-3">{a}</p></details>)}</div>
+  </div></section>}
+  {others.length > 0 && <section class="sec !pt-0"><div class="wrap">
+    <div class="num">Other subcategories</div>
+    <ol class="catx mt-4">{others.map((x, i) => <li><a class="row" href={`${c.href}/${x.slug}`}><span class="ix">0{i + 1}</span><span><h2>{x.title}</h2><p>{x.summary}</p></span><span class="pr">{rangeText(pkg(x.packageId).min, pkg(x.packageId).max)}</span></a></li>)}</ol>
+  </div></section>}
+  <CTA />
+</Base>

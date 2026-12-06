@@ -1,0 +1,92 @@
+---
+import Icon from '../Icon.astro';
+import { site, paymentPlans } from '../../data/site';
+import { sampleRoom as room } from '../../data/sampleRoom';
+const stages: [string, string, 'done' | 'cur' | ''][] = [['Brief', 'Replied', 'done'], ['Blueprint', 'v2 · locked', 'done'], ['Sign-off', 'Both signed', 'done'], ['Build', 'In progress', 'cur'], ['Verify', 'Tests + QA', ''], ['Launch', 'Your accounts', '']];
+const nav: [string, string, boolean][] = [['LayoutDashboard', 'Overview', false], ['FileSignature', 'Blueprint', false], ['GitCommitHorizontal', 'Build log', true], ['ShieldCheck', 'Approval room', false], ['FolderOpen', 'Files', false], ['MessagesSquare', 'Messages', false]];
+const shas = ['3e9a1f2', 'b71c0d4', '0f5d8e1'];
+const host = `room.${site.name.toLowerCase()}.com`;
+---
+<section class="lp-hero" id="hero">
+  <div class="lp-beam" aria-hidden="true"></div><div class="lp-grid" aria-hidden="true"></div>
+  <div class="lp-wrap relative z-[1]">
+    <a href="#ai" class="lp-pill" data-rv><b><i></i>AI</b>Agents, LLM apps and assistants, built in <Icon name="ArrowRight" size={13} /></a>
+    <h1 class="lp-h1 mt-8" data-rv style="--d:80ms"><span class="lp-sheen">Software you can</span><br /><span class="lp-ser">watch</span> <span class="lp-sheen">being built.</span></h1>
+    <div class="lp-hero-row">
+      <p class="lp-lead" data-rv style="--d:160ms">Our engineering team builds websites, apps and the AI features inside them. One fixed price, every step live in your own client room, and everything in your name.</p>
+      <div class="lp-hero-cta" data-rv style="--d:240ms">
+        <a href="/start" class="lp-btn lp-btn--pri">Start a project <Icon name="ArrowRight" size={16} /></a>
+        <a href="/process" class="lp-btn lp-btn--ghost">How delivery works</a>
+      </div>
+    </div>
+
+    <div class="lp-stage" data-rv style="--d:320ms">
+      <div class="lp-app" id="lpApp" data-s="0" role="img" aria-label={`Animated sample of a ${site.name} client room: a stage tracker, a plain-English build log, automated checks and a locked approval button that unlocks once tests and QA pass. Sample data.`}>
+        <div class="lp-chrome" aria-hidden="true">
+          <div class="lp-dots"><i></i><i></i><i></i></div>
+          <div class="lp-url"><Icon name="Lock" size={11} />{host}/{room.code.toLowerCase()}</div>
+          <span class="lp-sample">Sample data</span>
+        </div>
+        <div class="lp-app-body" aria-hidden="true">
+          <aside class="lp-side">
+            <div class="lp-proj"><span class="lp-proj-i">N</span><span><b>{room.name}</b><small>{room.code}</small></span></div>
+            {nav.map(([i, l, on]) => <div class:list={['lp-nav', on && 'on']}><Icon name={i} size={15} />{l}{l === 'Approval room' && <em>1</em>}</div>)}
+            <div class="lp-side-ft">
+              <div><span>Blueprint</span><b>v2 · locked</b></div>
+              <div><span>Deposit</span><b>{paymentPlans.two[0]}% · paid</b></div>
+              <div><span>Owner</span><b>You</b></div>
+            </div>
+          </aside>
+          <div class="lp-main">
+            <div class="lp-main-hd">
+              <div><h4>{room.name}</h4><p>Booking website · stage {room.stage}</p></div>
+              <span class="lp-live"><i></i>Live</span>
+            </div>
+            <div class="lp-steps">{stages.map(([t, s, st]) => <div class:list={['lp-st', st]}><b>{st === 'done' && <Icon name="CircleCheck" size={13} class="ck" />}{t}</b><small>{s}</small></div>)}</div>
+            <div class="lp-cols">
+              <div class="lp-panel">
+                <div class="lp-panel-hd">Build log <span>plain English · signed</span></div>
+                <div class="lp-log">
+                  <div class="lp-row new"><i class="lp-ci"></i><div><p>Deposit step fixed. The full test suite passes again.</p><small>a4c2e97 · just now</small></div><span class="lp-tag ok">Human-reviewed</span></div>
+                  {[...room.log].reverse().map((r, k) => <div class:list={['lp-row', r.ci === 'fail' && 'lp-old-fail']}><i class:list={['lp-ci', r.ci]}></i><div><p>{r.summary}</p><small>{shas[k]} · {['2h', '1d', '2d'][k]} ago</small></div>{r.reviewed ? <span class="lp-tag ok">Human-reviewed</span> : <span class="lp-tag">{r.ci === 'fail' ? 'Failing' : 'Auto'}</span>}</div>)}
+                </div>
+              </div>
+              <div class="grid gap-3.5 content-start">
+                <div class="lp-panel">
+                  <div class="lp-panel-hd">Checks <span>on every push</span></div>
+                  <div class="lp-checks">
+                    <div class="lp-chk"><span><Icon name="FlaskConical" size={14} />Automated tests</span><b data-t><em class="t0">failing</em><em class="t1">running</em><em class="t2">passed</em></b></div>
+                    <div class="lp-chk"><span><Icon name="ShieldCheck" size={14} />Security scan</span><b class="ok">passed</b></div>
+                    <div class="lp-chk"><span><Icon name="Gauge" size={14} />Performance</span><b class="ok">passed</b></div>
+                  </div>
+                </div>
+                <div class="lp-panel">
+                  <div class="lp-panel-hd">Approval room <span>staging</span></div>
+                  <ul class="lp-qa">{room.qa.map((q) => <li><span class="lp-box"><Icon name="Check" size={11} sw={3} /></span>{q}</li>)}</ul>
+                  <div class="lp-approve"><span class="l inline-flex items-center gap-2"><Icon name="Lock" size={14} />Approve staging</span><span class="u items-center gap-2"><Icon name="BadgeCheck" size={15} />Approve staging</span></div>
+                  <p class="lp-why"><span class="l">Locked until tests and QA pass</span><span class="u">Ready for your approval</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-toast" aria-hidden="true"><i><Icon name="BellRing" size={14} /></i><div><b>Staging is ready for you</b><small>Tests passed · QA signed by a human</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const app = document.getElementById('lpApp');
+  if (app) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // tilt-in once visible
+    const io0 = new IntersectionObserver(([e], o) => { if (e.isIntersecting) { app.classList.add('in'); o.disconnect(); } }, { threshold: 0.15 });
+    io0.observe(app);
+    if (reduce) app.dataset.s = '4';
+    else {
+      const seq = [1800, 1600, 1500, 1500, 4200]; let s = 0, t: any = 0, live = false;
+      const tick = () => { s = (s + 1) % 5; app.dataset.s = String(s); t = setTimeout(tick, seq[s]); };
+      new IntersectionObserver(([e]) => { if (e.isIntersecting && !live) { live = true; t = setTimeout(tick, seq[s]); } else if (!e.isIntersecting && live) { live = false; clearTimeout(t); } }).observe(app);
+    }
+  }
+</script>
