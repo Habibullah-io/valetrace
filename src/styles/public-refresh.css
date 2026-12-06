@@ -564,3 +564,71 @@ body.public-site::before {
   .public-site .gallery-image img,
   .public-site .gallery-controls button { transition: none; transform: none; }
 }
+
+.public-site .hero-visual {
+  overflow: hidden;
+  aspect-ratio: 1.08 / 1;
+  transform: perspective(1500px) rotateY(-3deg) rotateX(1deg);
+}
+.public-site .hero-visual > picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.public-site .hero-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.9) contrast(1.02);
+}
+.public-site .hero-visual .hero-visual-shade {
+  background: linear-gradient(180deg, rgba(8,10,16,.02), rgba(8,10,16,.10));
+}
+.public-site .hero-map-wrap {
+  position: relative;
+  z-index: 2;
+  margin-top: -20px;
+}
+.public-site .hero-map-wrap .map {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  min-height: 174px;
+  padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 20px;
+  color: #f3f0eb;
+  background: linear-gradient(140deg, rgba(26,28,40,.96), rgba(16,18,26,.94));
+  box-shadow: 0 28px 72px -50px rgba(0,0,0,.9);
+  backdrop-filter: blur(18px);
+}
+.public-site .hero-map-wrap .map-top { padding-bottom: 8px; }
+.public-site .hero-map-wrap .map-top .mono { color: #cac8d3; font-size: 9px; }
+.public-site .hero-map-wrap .map-bot { font-size: 10px; color: #c3c3ce; }
+.public-site .hero-map-wrap .map svg { max-height: 100px; }
+.public-site .gallery-image picture { display: block; width: 100%; height: 100%; }
+.public-site .phx-art picture { display: block; width: 100%; height: 100%; }
+@media (max-width: 1080px) {
+  .public-site .hero-visual { min-height: 0; }
+}
+@media (max-width: 800px) {
+  .public-site .hero-visual { aspect-ratio: 1.12 / 1; min-height: 0; margin: 0 10px 30px; transform: none; }
+  .public-site .hero-map-wrap { margin-top: -8px; }
+  .public-site .hero-map-wrap .map { min-height: 150px; }
+  .public-site .hero-map-wrap .map svg { max-height: 72px; }
+}
+@media (max-width: 520px) {
+  .public-site .hero-visual { aspect-ratio: 1 / 1.08; min-height: 0; margin-inline: 0; }
+  .public-site .hero-map-wrap .map { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site .hero-visual { transform: none; }
+}
