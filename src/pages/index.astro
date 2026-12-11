@@ -6,7 +6,7 @@ import { pkg, usd, contact, site } from '../data/site';
 const description = 'Valetrace designs and builds business websites, web apps, mobile products and AI workflows. Clear scope, visible progress, and full ownership of the code and accounts.';
 const featured = [pkg('launch-site'), pkg('mvp'), pkg('mobile-app'), pkg('ai-product')];
 const serviceOrder = ['web', 'webapps', 'mobile', 'custom', 'ai'];
-const orderedServices = serviceOrder.map((id) => services.find((service) => service.id === id)).filter((service) => service !== undefined);
+const orderedServices = serviceOrder.flatMap((id) => services.filter((service) => service.id === id));
 const homeFaq = [faq[0], faq[1], faq[2], faq[4], faq[6], faq[7], faq[8]];
 ---
 <Base title={site.name + ' · Digital product design & software engineering'} description={description}>
