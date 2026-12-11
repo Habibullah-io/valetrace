@@ -1,361 +1,89 @@
 ---
 import Base from '../layouts/Base.astro';
-import '../styles/home-cinematic.css';
-import { services, aiCaps, steps, promises, faq } from '../data/landing';
-import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
-const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
-const description = 'Valetrace is an independent software studio building web platforms, mobile products and AI workflows with clear scope, visible delivery and full source-code ownership.';
-const split = (title: string) => {
-  const i = title.indexOf(' ');
-  return i < 0 ? { a: title, b: '' } : { a: title.slice(0, i), b: title.slice(i + 1) };
-};
+import '../styles/home-final.css';
+import { services, steps, faq } from '../data/landing';
+import { pkg, usd, contact, site } from '../data/site';
+const description = 'Valetrace designs and builds business websites, web apps, mobile products and AI workflows. Clear scope, visible progress, and full ownership of the code and accounts.';
+const featured = [pkg('launch-site'), pkg('mvp'), pkg('mobile-app'), pkg('ai-product')];
+const homeFaq = faq.slice(0, 6);
 ---
-<Base title={`${site.name} · Software development company · Built by engineers, in the open`} description={description}>
-  <section class="apex-hero" id="top">
-    <div class="apex-grid" aria-hidden="true"></div>
-    <div class="apex-orbit apex-orbit-a" aria-hidden="true"></div>
-    <div class="apex-orbit apex-orbit-b" aria-hidden="true"></div>
-    <div class="apex-core" aria-hidden="true">
-      <svg viewBox="0 0 640 640">
-        <defs><radialGradient id="core-glow"><stop stop-color="#82aaff" stop-opacity=".38"/><stop offset="1" stop-color="#82aaff" stop-opacity="0"/></radialGradient><linearGradient id="core-face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6f0ff" stop-opacity=".9"/><stop offset=".5" stop-color="#8aa9d9" stop-opacity=".5"/><stop offset="1" stop-color="#5962a8" stop-opacity=".12"/></linearGradient></defs>
-        <circle cx="320" cy="320" r="270" fill="url(#core-glow)"/>
-        <g fill="none" stroke="#9db7e8" stroke-opacity=".4"><ellipse cx="320" cy="320" rx="238" ry="88" transform="rotate(-34 320 320)"/><ellipse cx="320" cy="320" rx="238" ry="88" transform="rotate(34 320 320)"/><ellipse cx="320" cy="320" rx="238" ry="88" transform="rotate(90 320 320)"/><path d="M92 310 208 160 386 112 532 240 490 432 318 530 140 454Z M92 310 318 530 532 240 M208 160 490 432 M386 112 140 454"/></g>
-        <g fill="url(#core-face)" stroke="#c6d8f8" stroke-opacity=".75"><path d="m320 114 112 91-33 136-158 12-82-119Z"/><path d="m320 114 112 91 94-9-54-84Z" opacity=".55"/><path d="m432 205 94-9-36 181-91-36Z" opacity=".62"/><path d="m399 341 91 36-172 153-77-177Z" opacity=".46"/><path d="m241 353 77 177-178-76 19-220Z" opacity=".35"/></g>
-        <g fill="#d8e6ff"><circle cx="320" cy="114" r="4"/><circle cx="432" cy="205" r="4"/><circle cx="526" cy="196" r="3"/><circle cx="490" cy="377" r="4"/><circle cx="318" cy="530" r="4"/><circle cx="140" cy="454" r="3"/><circle cx="159" cy="234" r="4"/></g>
-        <g fill="none" stroke="#e3a77f" stroke-width="1.5"><path d="M432 205 516 134 570 134 M241 353 112 420 64 420 M399 341 486 470 548 470"/></g><g fill="#e3a77f"><circle cx="570" cy="134" r="4"/><circle cx="64" cy="420" r="4"/><circle cx="548" cy="470" r="4"/></g>
-      </svg>
+<Base title={site.name + ' · Digital product design & software engineering'} description={description}>
+  <section class="vf-hero" id="top">
+    <div class="vf-wrap vf-hero-grid">
+      <div class="vf-hero-copy">
+        <span class="vf-eyebrow"><i></i> DIGITAL PRODUCT STUDIO · DESIGN & ENGINEERING</span>
+        <h1>Software that<br/>makes work <em>move.</em></h1>
+        <p>We design and build websites, apps and connected software that help businesses serve customers, run operations and grow with confidence.</p>
+        <div class="vf-actions"><a class="vf-btn vf-btn-primary" href="/start">Tell us what you’re building <span>↗</span></a><a class="vf-text-link" href="#services">Explore our services <span>↓</span></a></div>
+        <div class="vf-proof"><span><b>01</b> Scope and price in writing</span><span><b>02</b> Progress you can see</span><span><b>03</b> Your code. Your accounts.</span></div>
+      </div>
+      <div class="vf-hero-visual">
+        <div class="vf-visual-top"><span>PRODUCT ENGINEERING / 001</span><span><i></i> INTERFACE PREVIEW</span></div>
+        <div class="vf-main-screen"><img src="/img/live-portal-1600.webp" alt="Valetrace client workspace interface preview" fetchpriority="high" /></div>
+        <div class="vf-float-card vf-float-a"><span class="vf-mini-dot"></span><div><b>One shared workspace</b><small>Briefs · Files · Decisions</small></div></div>
+        <div class="vf-float-card vf-float-b"><span class="vf-mini-check">✓</span><div><b>Built around your process</b><small>Not another off-the-shelf template</small></div></div>
+        <span class="vf-visual-caption">DIGITAL PRODUCTS / BUILT FOR REAL WORK</span>
+      </div>
     </div>
-    <div class="apex-hero-copy">
-      <span class="apex-kicker"><i></i> INDEPENDENT DIGITAL STUDIO · ENGINEERING WHAT'S NEXT</span>
-      <h1>Ideas become<br/><em>systems.</em></h1>
-      <p>We turn ambitious ideas into digital products, connected platforms and intelligent workflows—designed with intent and engineered to work in the real world.</p>
-      <div class="apex-actions"><a class="apex-primary" href="/start">Start a project <span>↗</span></a><a class="apex-secondary" href="#ascent">Explore the system <span>↓</span></a></div>
-    </div>
-    <div class="apex-hero-meta"><span>VALTRACE / DIGITAL SYSTEMS</span><span>DESIGN · ENGINEERING · INTELLIGENCE</span></div>
-    <div class="ascent-hud" aria-live="polite"><span class="hud-label">SYSTEM DEPTH</span><strong data-ascent-alt>01,200 <small>m</small></strong><span data-ascent-name>THE SIGNAL</span><span class="hud-prompt">SCROLL TO EXPLORE</span></div>
-    <a class="apex-scroll" href="#ascent"><span>SCROLL TO EXPLORE</span><i></i></a>
+    <div class="vf-hero-bottom"><span>INDEPENDENT STUDIO</span><span>WEB · MOBILE · SOFTWARE · AI</span><span>WORKING WITH CLIENTS WORLDWIDE</span></div>
   </section>
-  <section class="ascent-runway" id="ascent" aria-label="The Valetrace digital systems approach">
-    <nav class="ascent-rail" aria-label="Digital systems stages">
-      <button type="button" data-ascent-jump="0" aria-label="Go to The signal" aria-current="true"><span>BASE</span><i></i></button><button type="button" data-ascent-jump="1" aria-label="Go to Foundations"><span>01</span><i></i></button><button type="button" data-ascent-jump="2" aria-label="Go to Experiences"><span>02</span><i></i></button><button type="button" data-ascent-jump="3" aria-label="Go to Intelligence"><span>03</span><i></i></button><button type="button" data-ascent-jump="4" aria-label="Go to Engineering"><span>04</span><i></i></button><button type="button" data-ascent-jump="5" aria-label="Go to Scale"><span>SUMMIT</span><i></i></button>
-    </nav>
-    <div class="ascent-sticky">
-      <div class="ascent-backdrop" aria-hidden="true"><div class="backdrop-grid"></div><div class="backdrop-glow"></div></div>
-      <article class="ascent-panel is-active" data-ascent-panel="0" data-tone="dark"><div class="ascent-copy"><span class="ascent-label">01 / THE FOUNDATION</span><h2>Every meaningful product starts with <em>a signal.</em></h2><p>A problem worth solving. A workflow worth improving. A possibility worth building. We find the real signal before choosing the technology.</p></div><div class="ascent-visual foundation-visual" aria-hidden="true"><div class="signal-ring"></div><div class="signal-core"></div><span class="signal-tag tag-a">PROBLEM</span><span class="signal-tag tag-b">POTENTIAL</span><span class="signal-tag tag-c">DIRECTION</span></div></article>
-      <article class="ascent-panel" data-ascent-panel="1" data-tone="dark"><div class="ascent-copy"><span class="ascent-label">02 / DIGITAL FOUNDATIONS</span><h2>Architecture turns possibility into <em>structure.</em></h2><p>Data, infrastructure, APIs and application logic form the foundation. We connect the right pieces into a system that can evolve without becoming fragile.</p></div><div class="ascent-visual architecture-visual" aria-hidden="true"><div class="arch-layer layer-one">APPLICATION</div><div class="arch-layer layer-two">API &amp; SERVICES</div><div class="arch-layer layer-three">DATA LAYER</div><div class="arch-layer layer-four">CLOUD INFRASTRUCTURE</div><div class="arch-connect"></div></div></article>
-      <article class="ascent-panel" data-ascent-panel="2" data-tone="light"><div class="ascent-copy"><span class="ascent-label">03 / PRODUCT EXPERIENCE</span><h2>Technology matters when people can <em>use it.</em></h2><p>Product design gives complex capabilities a clear human interface. We shape the journeys, interactions and responsive experiences that make software feel natural.</p></div><div class="ascent-visual experience-visual" aria-hidden="true"><div class="experience-window"><div class="window-top"><i></i><i></i><i></i><span>PRODUCT / EXPERIENCE</span></div><div class="window-layout"><div class="window-nav"></div><div class="window-content"><b></b><b></b><div></div><div></div><div></div></div></div></div><div class="experience-phone"><div></div><i></i><i></i><i></i></div></div></article>
-      <article class="ascent-panel" data-ascent-panel="3" data-tone="light"><div class="ascent-copy"><span class="ascent-label">04 / INTELLIGENCE &amp; AUTOMATION</span><h2>Systems become powerful when they <em>connect.</em></h2><p>AI agents, automations and integrated services move information between tools, reduce repetitive work and support decisions—with people in control.</p><div class="ascent-tags"><span>AI AGENTS</span><span>WORKFLOW AUTOMATION</span><span>INTEGRATIONS</span></div></div><div class="ascent-visual intelligence-visual"><div class="intel-node node-center">INTELLIGENCE</div><div class="intel-node node-top">CONTEXT</div><div class="intel-node node-left">DATA</div><div class="intel-node node-right">TOOLS</div><div class="intel-node node-bottom">ACTION</div><svg viewBox="0 0 600 500"><path d="M300 250 300 70M300 250 90 250M300 250 510 250M300 250 300 430M90 250 300 70 510 250 300 430 90 250"/></svg></div></article>
-      <article class="ascent-panel" data-ascent-panel="4" data-tone="dark"><div class="ascent-copy"><span class="ascent-label">05 / ENGINEERING &amp; TRUST</span><h2>Reliability is built into <em>every layer.</em></h2><p>Security, quality assurance, performance and maintainability are not finishing touches. They are engineering decisions made throughout the build.</p></div><div class="ascent-visual reliability-visual"><div class="reliability-orbit"></div><div class="reliability-core">99<span>.9</span><small>DESIGNED FOR RELIABILITY</small></div><div class="reliability-node n1">SECURE</div><div class="reliability-node n2">TESTED</div><div class="reliability-node n3">OBSERVABLE</div></div></article>
-      <article class="ascent-panel" data-ascent-panel="5" data-tone="light"><div class="ascent-copy"><span class="ascent-label">06 / THE NEXT HORIZON</span><h2>Build for today.<br/><em>Leave room for tomorrow.</em></h2><p>Good digital systems do more than launch. They create a foundation for new products, better decisions and the next stage of your business.</p><a class="ascent-cta" href="/start">Begin with a clear brief <span>↗</span></a></div><div class="ascent-visual scale-visual"><div class="scale-axis"></div><div class="scale-ring ring-one"></div><div class="scale-ring ring-two"></div><div class="scale-ring ring-three"></div><div class="scale-core">V</div><span>01 / IDEA</span><span>02 / PRODUCT</span><span>03 / PLATFORM</span><span>04 / ECOSYSTEM</span></div></article>
+  <section class="vf-work vf-section" id="work">
+    <div class="vf-wrap">
+      <div class="vf-section-head"><div><span class="vf-eyebrow">A CLOSER LOOK</span><h2>Good software is<br/><em>easy to understand.</em></h2></div><p>From the first screen to the systems behind it, every part should make the next action clearer. Here are a few interface concepts that show the kind of product surfaces we build.</p></div>
+      <div class="vf-work-grid">
+        <a class="vf-work-card vf-work-large" href="/work#concepts"><div class="vf-work-image"><img src="/img/live-admin-1600.webp" alt="Operations dashboard interface concept" loading="lazy"/><span class="vf-image-index">01 / OPERATIONS</span></div><div class="vf-work-meta"><div><h3>Operations dashboards</h3><p>Bring activity, data and decisions into one clear view.</p></div><span>↗</span></div></a>
+        <a class="vf-work-card" href="/work#concepts"><div class="vf-work-image"><img src="/img/shot-portal-1600.webp" alt="Client portal interface concept" loading="lazy"/><span class="vf-image-index">02 / CLIENT EXPERIENCE</span></div><div class="vf-work-meta"><div><h3>Client portals</h3><p>Keep project work, files and approvals connected.</p></div><span>↗</span></div></a>
+        <a class="vf-work-card" href="/work#concepts"><div class="vf-work-image"><img src="/img/shot-ai-1600.webp" alt="AI workflow interface concept" loading="lazy"/><span class="vf-image-index">03 / INTELLIGENT WORKFLOWS</span></div><div class="vf-work-meta"><div><h3>AI-powered workflows</h3><p>Connect useful intelligence to the work people already do.</p></div><span>↗</span></div></a>
+      </div>
+      <div class="vf-work-foot"><span>INTERFACE CONCEPTS · NOT CLIENT CASE STUDIES</span><a href="/work#concepts">Explore the demos <span>↗</span></a></div>
     </div>
   </section>
-
-  <div class="marq" data-tone="ember" aria-hidden="true">
-    <div class="marq-track">
-      {[...services, ...services].map((s) => <span>{s.title}<i>{s.kicker}</i></span>)}
-    </div>
-  </div>
-
-  <section class="delivery-band" id="delivery-system" data-tone="ink">
-    <div class="wrap">
-      <div class="delivery-band-copy">
-        <span class="mono">TRANSPARENT BY DESIGN</span>
-        <h2>Know where the work <em>stands.</em></h2>
-        <p>Every project moves through a visible sequence: discovery, blueprint, design, engineering, quality checks and launch. You can see what is active, what is complete and what comes next.</p>
+  <section class="vf-services vf-section" id="services">
+    <div class="vf-wrap">
+      <div class="vf-section-head"><div><span class="vf-eyebrow">WHAT WE BUILD</span><h2>One team for the<br/><em>whole product.</em></h2></div><p>Choose the outcome you need. We bring product thinking, interface design and engineering together so the pieces work as one.</p></div>
+      <div class="vf-service-list">
+        {services.map((service, index) => <a class="vf-service-row" href={service.href}><span class="vf-service-number">0{index + 1}</span><div class="vf-service-name"><h3>{service.title}</h3><span>{service.kicker}</span></div><p>{service.desc}</p><span class="vf-service-arrow">↗</span></a>)}
       </div>
-      <div class="map" data-sysmap aria-label="Live system map showing the delivery path from your idea through discovery, blueprint, design, build, QA, launch and support.">
-        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Delivery flow</span></div>
-        <svg aria-hidden="true"></svg>
-        <div class="tip"><b></b><p></p><small></small></div>
-        <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
-      </div>
+      <div class="vf-service-note"><span>Not sure which service fits?</span><a href="/start">Tell us about the problem. We’ll help scope it. <span>↗</span></a></div>
     </div>
   </section>
-
-  <section class="sec ix" id="build" data-tone="warm">
-    <div class="wrap">
-      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">Build what moves your business forward.</h2><p data-r>Choose the capability that fits the problem. We will shape the scope and delivery plan with you.</p></div></div>
-      <div class="ix-grid">
-        <div class="ix-tabs" role="tablist" aria-label="What we build">
-          {services.map((s, i) => {
-            const band = s.ranges.map((id) => pkg(id));
-            const lo = Math.min(...band.map((p) => p.min));
-            const hi = Math.max(...band.map((p) => p.max));
-            const when = band.length > 1 ? `from ${pkg(s.packageId).timeline}` : pkg(s.packageId).timeline;
-            return <button type="button" role="tab" id={`ix-tab-${s.id}`} aria-controls="ix-panel" aria-selected={i === 0 ? 'true' : 'false'} data-title={s.title} data-kicker={s.kicker} data-desc={s.desc} data-href={s.href} data-meta={`${usd(lo)}–${usd(hi)} · ${when}`} data-lines={s.points.slice(0, 4).join('|')} data-face={s.id}><b>{s.title}</b><small>{usd(lo)}–{usd(hi)}</small></button>;
-          })}
-        </div>
-        <div class="ix-panel" id="ix-panel" role="tabpanel" aria-labelledby="ix-tab-ai" data-face="ai">
-          <span class="smp">Sample room</span>
-          <p class="ix-k" id="ixKicker">{services[0].kicker}</p>
-          <h3 id="ixTitle">{services[0].title}</h3>
-          <p id="ixDesc">{services[0].desc}</p>
-          <p class="ix-meta" id="ixMeta">{usd(pkg(services[0].packageId).min)}–{usd(pkg(services[0].packageId).max)} · {pkg(services[0].packageId).timeline}</p>
-          <ol class="ix-room" id="ixRoom">
-            {services[0].points.slice(0, 4).map((line, i) => <li style={`--i:${i}`}><span></span>{line}</li>)}
-          </ol>
-          <a class="ix-go" id="ixLink" href={services[0].href}>Open this service <span>↗</span></a>
-        </div>
+  <section class="vf-process vf-section" id="process">
+    <div class="vf-wrap">
+      <div class="vf-section-head"><div><span class="vf-eyebrow">HOW WE WORK</span><h2>A clear path from<br/><em>brief to launch.</em></h2></div><p>You know what is being built, what it costs, what happens next and when we need your approval. No vague handoffs.</p></div>
+      <div class="vf-process-grid">
+        {steps.map((step, index) => <article class="vf-process-step"><span class="vf-process-index">0{index + 1}</span><div class="vf-process-line"></div><h3>{step.t}</h3><p>{step.d}</p><div class="vf-deliverable"><span>YOU RECEIVE</span><b>{step.get}</b></div></article>)}
       </div>
+      <div class="vf-process-promise"><div><span class="vf-eyebrow">BUILT INTO THE WAY WE WORK</span><h3>Clarity is part of the deliverable.</h3></div><ul><li>One agreed scope and fixed price before development</li><li>Staging link and regular written progress updates</li><li>Testing, QA and a documented handover</li><li>Code and accounts stay in your ownership</li></ul></div>
     </div>
   </section>
-
-  <section class="sec" id="why" data-tone="bone">
-    <div class="wrap">
-      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Good engineering. <em>No guesswork.</em></h2><p data-r>No vague promises. Scope, ownership, quality checks and decisions are documented before delivery.</p></div></div>
-      <div class="why" data-r>
-        {promises.map(([t, d], i) => <div><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
+  <section class="vf-pricing vf-section" id="pricing">
+    <div class="vf-wrap">
+      <div class="vf-section-head"><div><span class="vf-eyebrow">STRAIGHTFORWARD PRICING</span><h2>Know the range.<br/><em>Agree the scope.</em></h2></div><p>These starting ranges help you plan. After reviewing your brief, we define the exact deliverables, timeline and fixed price in a written proposal.</p></div>
+      <div class="vf-price-grid">
+        {featured.map((item) => <a class="vf-price-card" href={'/pricing#' + item.slug}><span class="vf-price-type">{item.slug === 'ai-product' ? 'INTELLIGENT SOFTWARE' : item.slug === 'mobile-app' ? 'MOBILE' : item.slug === 'mvp' ? 'DIGITAL PRODUCT' : 'WEB PRESENCE'}</span><h3>{item.name}</h3><div class="vf-price">{usd(item.min)}<span>– {usd(item.max)}</span></div><p>{item.short}</p><div class="vf-price-bottom"><span>{item.timeline}</span><b>View package ↗</b></div></a>)}
       </div>
-      <div class="proofline" data-r>
-        <a href="/work#concepts">Open the live concept demos <span>↗</span></a>
-        <a href="/guarantee">Read the guarantee <span>↗</span></a>
-        <a href="/portal">Client sign-in <span>↗</span></a>
-      </div>
+      <div class="vf-price-note"><span>Every project starts with a written scope and ends with a proper handover.</span><a href="/pricing">View all packages and details <span>↗</span></a></div>
     </div>
   </section>
-
-  <section class="sec" id="services" data-tone="ink">
-    <div class="wrap">
-      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">The right system for <em>what comes next.</em></h2><p data-r>From a first launch to a complex platform, one team takes responsibility from first sketch to final handover.</p></div></div>
-      <div class="svc">
-        {services.map((s) => {
-          const { a, b } = split(s.title);
-          const band = s.ranges.map((id) => pkg(id));
-          const lo = Math.min(...band.map((p) => p.min));
-          const hi = Math.max(...band.map((p) => p.max));
-          const timeLabel = band.length > 1 ? `from ${s.time}` : s.time;
-          return <a class:list={['row', { ai: s.id === 'ai' }]} href={s.href} data-r data-cursor="Explore"><span class="n">/{s.n}</span><h3>{a} {b && <em>{b}</em>}<small>{s.kicker}</small></h3><p>{s.desc}</p><span class="tm">{timeLabel}</span><span class="rowpop"><b>{usd(lo)}–{usd(hi)}</b><small>{band.length > 1 ? 'All published packages in this row' : `Published range · ${s.time}`}</small></span><span class="go">↗</span></a>;
-        })}
-      </div>
+  <section class="vf-faq vf-section" id="faq">
+    <div class="vf-wrap vf-faq-grid">
+      <div class="vf-faq-intro"><span class="vf-eyebrow">GOOD TO KNOW</span><h2>Before we<br/><em>get started.</em></h2><p>Clear answers to the questions that matter before you commission a build.</p><a href="/start">Have a different question? Talk to us ↗</a></div>
+      <div class="vf-faq-list">{homeFaq.map(([question, answer], index) => <details class="vf-faq-item" data-i={index}><summary><span>{question}</span><i>+</i></summary><div class="vf-faq-answer">{answer}</div></details>)}</div>
     </div>
   </section>
-
-  <section class="sec" id="ai" data-tone="ember">
-    <div class="wrap">
-      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">Make the repetitive <em>work disappear.</em></h2><p data-r>Useful AI is more than a chat window. We connect models to your data and workflows, with people in control of consequential actions.</p></div></div>
-      <div class="ai-grid">
-        <div class="card tilt" data-r>
-          <ul class="caps">{aiCaps.map(([t, d, href]) => <li><a href={href}><b>{t}</b><p>{d}</p></a></li>)}</ul>
-        </div>
-        <div class="card tilt" data-r id="agent" style="position:relative">
-          <span class="smp">Sample data</span>
-          <span class="mono">Example client feature · support agent</span>
-          <div class="flow">
-            <div><span class="dot"></span>Read new support request<span style="margin-left:auto">inbox</span></div>
-            <div><span class="dot"></span>Search approved policy<span style="margin-left:auto">2 sources</span></div>
-            <div><span class="dot"></span>Look up billing record<span style="margin-left:auto">tool call</span></div>
-            <div><span class="dot"></span>Draft reply, cite policy §3<span style="margin-left:auto">grounded</span></div>
-            <div class="hl"><span class="dot"></span>Refund one charge<span class="ap">Approve</span></div>
-          </div>
-          <p style="color:var(--fg-3);font-size:13.5px;margin-top:16px">An example of an AI feature we could build into your product. Anything that spends money, emails a customer or changes a record waits for one of your people.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec proc" id="process" data-tone="lift">
-    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">A clear route from <em>brief to release.</em></h2><p data-r>Know what happens next, what you will receive and when your approval is needed. No black box. No surprise handover.</p></div></div></div>
-    <ol class="ship" id="ship">
-      {steps.map((st, i) => <li class={i === 0 ? 'on' : ''}>
-        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
-          <span class="node">{st.n}</span>
-          <span>
-            <h4>{st.t}</h4>
-            <p>{st.d}</p>
-            <span class="get">You get <b>{st.get}</b></span>
-          </span>
-        </button>
-      </li>)}
-    </ol>
-  </section>
-
-  <section class="sec" id="pricing" data-tone="warm">
-    <div class="wrap">
-      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Know the scope. <em>Approve the price.</em></h2><p data-r>Start with a published range. Your written Blueprint defines the exact scope and fixed price before work begins.</p></div></div>
-      <div class="pgrid">
-        {priced.map((p) => <a class:list={['pk', 'mag', `pk-${p.slug}`, { ai: p.slug === 'ai-product' }]} href={`/pricing#${p.slug}`} data-r><div class="pk-bg" aria-hidden="true"></div><div class="tp" style="display:flex;justify-content:space-between;align-items:center"><h3>{p.name}</h3>{p.slug === 'ai-product' && <span class="bd">AI</span>}</div><div class="pr">{usd(p.min)} <span>– {usd(p.max)}</span></div><p>{p.short}</p><div class="meta"><span><b>{p.timeline}</b></span><span>{p.warranty} warranty</span></div></a>)}
-      </div>
-      <div class="incl" data-r>
-        <h3>Every package <em>includes</em></h3>
-        <ul>
-          <li>Written Blueprint and acceptance checks</li>
-          <li>Approved design preview</li>
-          <li>Staging link and updates</li>
-          <li>Automated tests and human QA</li>
-          <li>Deployed to your own accounts</li>
-          <li>Source code, logins and handover docs</li>
-        </ul>
-      </div>
-      <p class="pnote" data-r>Payments follow milestones: {paymentPlans.two.join('/')} under {usd(paymentPlans.threshold)}, {paymentPlans.three.join('/')} above. Optional care plans from {usd(carePlans[0].min)}/month. <a href="/pricing">Compare every package →</a></p>
-    </div>
-  </section>
-
-  <section class="sec" id="alex" data-tone="cool">
-    <div class="wrap">
-      <div class="head">
-        <span class="mono">06 — Meet Alex</span>
-        <div>
-          <h2 data-split="scroll">Meet Alex, our <em>virtual employee.</em></h2>
-          <p data-r>Alex is our virtual employee for client meetings. Alex says it is an AI, asks before saving notes, and hands the meeting to the engineering team. The team replies within one business day. Alex does not design, build or write code.</p>
-          <div class="alexpts" data-r><span>Says it's an AI, every time</span><span>Asks before saving anything</span><span>Hands every meeting to the team</span></div>
-        </div>
-      </div>
-      <div class="alex" data-r>
-        <div class="stage">
-          <div class="bar"><span class="rec">Sample meeting</span><span class="pill">AI · notes only with consent</span></div>
-          <div class="alex-orb" aria-hidden="true"><span class="glow"></span></div>
-          <div class="nm"><b>Alex</b><span>Virtual employee · client meetings</span></div>
-          <div class="alex-cap">
-            <p class="u"><b>You</b><span>An AI assistant that answers our customer emails.</span></p>
-            <p class="a"><b>Alex</b><span>That feature is something our engineers build. I will hand these notes to the engineering team. They reply within one business day.</span></p>
-          </div>
-          <div class="ctrl" aria-hidden="true"><span>Mic</span><span>Aa</span><span class="end">End &amp; get summary</span></div>
-        </div>
-        <div class="alex-side">
-          <p class="alex-kicker"><i></i>Personal. Alive. Useful.</p>
-          <div class="alex-stack">
-            <article class="on">
-              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></span>
-              <div><b>Goal</b><p>An assistant that answers our customer emails</p></div>
-            </article>
-            <article>
-              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg></span>
-              <div><b>Must-have</b></div>
-            </article>
-            <article>
-              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M14 14.6c1.6-.4 3.2.1 4.4 1.4.8.9 1.2 2 1.4 3"/></svg></span>
-              <div><b>Handed to the team</b></div>
-            </article>
-          </div>
-          <a class="alex-open" href="/meet"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>Open the room</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="faq" data-tone="ink">
-    <div class="wrap faq">
-      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">The details, <em>without the guesswork.</em></h2><p data-r>Open one question at a time. The list stays here until you reach the last answer.</p><p class="faq-prog" data-r><b id="faqN">01</b> <span>of {String(faq.length).padStart(2, '0')}</span></p></div>
-      <div data-r>
-        {faq.map(([q, a], i) => <details data-i={i}><summary>{q}<i></i></summary><div class="faq-a">{a}</div></details>)}
-      </div>
-    </div>
-  </section>
-
-  <section class="fin" id="start" data-tone="sand">
-    <div class="glow" data-par="-20"></div>
-    <div class="wrap" style="position:relative">
-      <span class="mono">08 — Start</span>
-      <h2 data-split="scroll" style="margin-top:22px">Let’s make the next<br>thing <em>matter.</em></h2>
-      <p data-r>Tell us what you are trying to make. We will help shape the scope, map the next steps and put the price in writing before development starts.</p>
-      <form class="ask" action="/start" method="get" data-r>
-        <label for="askd" class="mono" style="position:absolute;left:-9999px">Describe your project</label>
-        <input id="askd" name="d" placeholder="An AI assistant that answers our customer emails…" autocomplete="off" />
-        <button class="btn-p mag" type="submit">Start the brief <span class="ar">→</span></button>
-      </form>
-      <p class="alt" data-r>Prefer email? <a href={`mailto:${contact.email}`}>{contact.email}</a> · Or <a href="/meet">meet Alex, our virtual employee</a></p>
-    </div>
+  <section class="vf-cta" id="start">
+    <div class="vf-cta-grid" aria-hidden="true"></div>
+    <div class="vf-wrap vf-cta-inner"><span class="vf-eyebrow">HAVE A PROJECT IN MIND?</span><h2>Let’s make<br/>something <em>useful.</em></h2><p>Tell us what is slowing your business down or what you want to bring to life. We’ll help turn it into a clear plan.</p><div class="vf-actions"><a class="vf-btn vf-btn-light" href="/start">Start a project <span>↗</span></a><a class="vf-cta-email" href={'mailto:' + contact.email}>{contact.email}</a></div></div>
+    <div class="vf-cta-bottom"><span>VALTRACE / DIGITAL PRODUCT STUDIO</span><span>DESIGN WITH PURPOSE. ENGINEERED TO LAST.</span></div>
   </section>
 </Base>
 <script>
   import { startMotion } from '../scripts/motion';
-  import { initSystemMap } from '../scripts/system-map';
-  const map = document.querySelector('[data-sysmap]');
-  if (map) initSystemMap(map as HTMLElement);
   startMotion();
-  const ascent = document.querySelector<HTMLElement>('.ascent-runway');
-  if (ascent) {
-    const panels = Array.from(ascent.querySelectorAll<HTMLElement>('[data-ascent-panel]'));
-    const rail = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ascent-jump]'));
-    const altitude = document.querySelector<HTMLElement>('[data-ascent-alt]');
-    const stageName = document.querySelector<HTMLElement>('[data-ascent-name]');
-    const labels = ['THE SIGNAL', 'FOUNDATIONS', 'EXPERIENCE', 'INTELLIGENCE', 'ENGINEERING', 'THE HORIZON'];
-    const heights = ['01,200', '02,500', '03,900', '05,300', '06,700', '08,700'];
-    let active = -1;
-    const activate = (index: number) => {
-      if (index === active || !panels[index]) return;
-      active = index;
-      panels.forEach((panel, i) => { panel.classList.toggle('is-active', i === index); panel.setAttribute('aria-hidden', String(i !== index)); });
-      rail.forEach((button, i) => { if (i === index) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current'); });
-      if (altitude) altitude.innerHTML = heights[index] + ' <small>m</small>';
-      if (stageName) stageName.textContent = labels[index];
-      document.body.dataset.ascentTone = panels[index].dataset.tone || 'dark';
-    };
-    let frame = 0;
-    const updateAscent = () => {
-      frame = 0;
-      const rect = ascent.getBoundingClientRect();
-      const distance = Math.max(1, ascent.offsetHeight - innerHeight);
-      const progress = Math.max(0, Math.min(1, -rect.top / distance));
-      document.body.dataset.ascentActive = String(rect.bottom > 0 && rect.top < innerHeight);
-      activate(Math.min(panels.length - 1, Math.round(progress * (panels.length - 1))));
-    };
-    const scheduleAscent = () => { if (!frame) frame = requestAnimationFrame(updateAscent); };
-    addEventListener('scroll', scheduleAscent, { passive: true });
-    addEventListener('resize', scheduleAscent, { passive: true });
-    rail.forEach((button) => button.addEventListener('click', () => {
-      const index = Number(button.dataset.ascentJump);
-      const target = ascent.offsetTop + (ascent.offsetHeight - innerHeight) * index / (panels.length - 1);
-      scrollTo({ top: target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }));
-    activate(0);
-  }
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ix-tabs [role="tab"]'));
-  const kicker = document.getElementById('ixKicker');
-  const title = document.getElementById('ixTitle');
-  const desc = document.getElementById('ixDesc');
-  const meta = document.getElementById('ixMeta');
-  const room = document.getElementById('ixRoom');
-  const link = document.getElementById('ixLink') as HTMLAnchorElement | null;
-  const panel = document.getElementById('ix-panel');
-  const showTrack = (tab: HTMLButtonElement) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-    if (kicker) kicker.textContent = tab.dataset.kicker || '';
-    if (title) title.textContent = tab.dataset.title || '';
-    if (desc) desc.textContent = tab.dataset.desc || '';
-    if (meta) meta.textContent = tab.dataset.meta || '';
-    if (link && tab.dataset.href) link.href = tab.dataset.href;
-    if (panel) {
-      panel.setAttribute('aria-labelledby', tab.id);
-      panel.dataset.face = tab.dataset.face || 'ai';
-    }
-    if (room) {
-      room.replaceChildren(...(tab.dataset.lines || '').split('|').filter(Boolean).map((line, i) => {
-        const li = document.createElement('li');
-        li.style.setProperty('--i', String(i));
-        const dot = document.createElement('span');
-        li.append(dot, document.createTextNode(line));
-        return li;
-      }));
-    }
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => showTrack(tab));
-    tab.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const next = tabs[(i + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      next.focus();
-      showTrack(next);
+  document.querySelectorAll<HTMLDetailsElement>('.vf-faq-item').forEach((item) => {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return;
+      document.querySelectorAll<HTMLDetailsElement>('.vf-faq-item').forEach((other) => { if (other !== item) other.open = false; });
     });
   });
-  document.querySelectorAll<HTMLButtonElement>('#ship button').forEach((button) => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('#ship li').forEach((li) => li.classList.remove('on'));
-      document.querySelectorAll<HTMLButtonElement>('#ship button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      button.setAttribute('aria-pressed', 'true');
-      button.closest('li')?.classList.add('on');
-    });
-  });
-  document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', () => {
-    const open = d as HTMLDetailsElement;
-    if (!open.open) return;
-    document.querySelectorAll('#faq details').forEach((o) => { if (o !== d) (o as HTMLDetailsElement).open = false; });
-    const n = document.getElementById('faqN');
-    const i = Number((open as HTMLElement).dataset.i || 0) + 1;
-    if (n) n.textContent = String(i).padStart(2, '0');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      open.querySelector('.faq-a')?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' });
-    }
-  }));
 </script>
