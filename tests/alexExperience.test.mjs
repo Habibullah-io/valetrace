@@ -18,8 +18,11 @@ test('Alex is the virtual employee for client meetings and stays inside truthful
 test('public homepage no longer promotes fictional demo projects', async () => {
   const [home, layout] = await Promise.all([read('../src/pages/index.astro'), read('../src/layouts/Base.astro')]);
   assert.doesNotMatch(home, /Northwind|fictional data|href="\/demo"|THE DELIVERY SYSTEM|delivery-step/i);
-  assert.match(home, /Live system map/);
-  assert.match(home, /engineers, in the open/);
+  assert.match(home, /INTERFACE CONCEPTS · NOT CLIENT CASE STUDIES/);
+  assert.match(home, /Scope and price in writing/);
+  assert.match(home, /Your code\. Your accounts\./);
+  assert.match(home, /brief to launch/);
+  assert.doesNotMatch(home, /99\.9|100\+ clients|award-winning team/i);
   assert.doesNotMatch(layout, /href="\/demo"|#demos|Sample client room/i);
   const [portal, admin] = await Promise.all([read('../src/pages/portal.astro'), read('../src/pages/admin.astro')]);
   assert.match(portal, /id="cdemo" class="btn btn-ghost hidden/);
