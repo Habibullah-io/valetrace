@@ -1,0 +1,23 @@
+---
+/** Cinematic inner-page hero: graded photo, big headline, at most one primary action. */
+import Pic from './LxPic.astro';
+interface Props { photo: string; pos?: string; eyebrow?: string; tall?: boolean; cls?: string }
+const { photo, pos = '50% 50%', eyebrow, tall = false, cls = '' } = Astro.props;
+const MEET = '/portal?next=%2Fmeet';
+---
+<section class={`lx-hero lx-ihero ${tall ? 'is-tall' : ''} ${cls}`} aria-label="Introduction" style={`--pos:${pos}`}>
+  <div class="lx-hero-media" data-hero-media>
+    <Pic name={photo} widths={[828, 1280, 1920]} w={1920} h={1280} eager cls="lx-hero-pic" />
+  </div>
+  <div class="lx-hero-shade" aria-hidden="true"></div>
+  <div class="lx-ihero-in" data-hero-copy>
+    {eyebrow && <p class="lx-eyebrow lx-hero-eyebrow">{eyebrow}</p>}
+    <slot />
+    <slot name="actions">
+      <div class="lx-ctas lx-ihero-cta">
+        <a class="cbtn cbtn-p" href="/start">Start a project <span aria-hidden="true">→</span></a>
+        <a class="cbtn cbtn-g" href={MEET}>Meet Alex</a>
+      </div>
+    </slot>
+  </div>
+</section>

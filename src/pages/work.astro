@@ -1,27 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { cases } from '../data/site';
+import Pic from '../components/LxPic.astro';
 ---
-<Base title="Work" description="Case studies Valetrace publishes only with a client's written consent. Concept examples stay labelled.">
-  <PageHead eyebrow="Work" title="Work we’re cleared to show." dim="Client case studies appear only with the client’s written consent. Until then, explore our live concept builds." />
-  <section class="sec !pt-0"><div class="wrap">
-    <div id="real" class="grid gap-4" aria-busy="true" aria-live="polite"><div class="skel h-28"></div></div>
-    <div class="mt-16" id="concepts"><div class="eyebrow">Concept, not a real client</div><h2 class="h2 mt-3">Live concept demos</h2><p class="mut mt-3 max-w-[68ch]">These are clickable examples of the kind of product we build. They are not client projects and they are not results. After you sign in, the portal opens your own project, not these demos.</p>
-      <div class="grid md:grid-cols-3 gap-4 mt-8">{cases.filter((c) => c.demo).slice(0, 3).map((c) => <article class="card"><div class="num">{c.status}</div><h3 class="h3 mt-3">{c.name}</h3><p class="mut text-[13px] mt-1">{c.kind} · {c.pkg} · {c.timeline}</p><p class="mut mt-3 text-[14.5px]">{c.summary}</p><a class="btn btn-sig mt-5" href={c.demo}>Open the demo</a></article>)}</div>
-    </div>
+<Base title="Work" description="Real work by Valetrace: PM Tracks, an exam-preparation platform, and the Bahria Recruiting Agency website. Shown as it is, with no invented results.">
+  <PageHead eyebrow="Work" title="Real work, shown as it is." dim="Only projects we actually built." lead="More case studies are added as client projects launch. We only publish client details with permission." />
+  <section class="sec !pt-0"><div class="wrap grid gap-6">
+    <article class="wk-case">
+      <div class="wk-shots">
+        <figure class="wk-a"><Pic name="work-pmtracks-dash" widths={[960, 1440]} w={1440} h={740} alt="PM Tracks student dashboard with exam readiness, courses and next steps" sizes="(min-width: 900px) 40vw, 92vw" /></figure>
+        <figure class="wk-b"><Pic name="work-pmtracks-home" widths={[960, 1440]} w={1440} h={740} alt="PM Tracks home page" sizes="(min-width: 900px) 24vw, 60vw" /></figure>
+      </div>
+      <div class="wk-tx">
+        <p class="num">Our product · Web platform</p>
+        <h2 class="h2 mt-3">PM Tracks</h2>
+        <p class="mut mt-3">An exam-preparation platform for PMI certifications, in English and Arabic: courses, practice questions, mock exams with results by knowledge area, and an admin area with two-factor sign-in.</p>
+        <ul class="wk-tags"><li>Web app</li><li>Student dashboard</li><li>Admin &amp; 2FA</li><li>English · Arabic</li></ul>
+      </div>
+    </article>
+    <article class="wk-case">
+      <div class="wk-shots">
+        <figure class="wk-a"><Pic name="work-bahria-home" widths={[960, 1440]} w={1440} h={740} alt="Bahria Recruiting Agency home page hero" sizes="(min-width: 900px) 40vw, 92vw" /></figure>
+        <figure class="wk-b"><Pic name="work-bahria-jobs" widths={[960, 1440]} w={1440} h={740} alt="Bahria Recruiting Agency current job openings page" sizes="(min-width: 900px) 24vw, 60vw" /></figure>
+      </div>
+      <div class="wk-tx">
+        <p class="num">Our work · Recruitment agency website</p>
+        <h2 class="h2 mt-3">Bahria Recruiting Agency</h2>
+        <p class="mut mt-3">Website for an overseas recruitment agency, a subsidiary of Bahria Foundation, that places ex-servicemen and civilians in overseas jobs.</p>
+        <ul class="wk-bl">
+          <li>Job openings page listing overseas vacancies with location, salary and deadlines</li>
+          <li>Step-by-step candidate registration, from sign-in to documents and final submission</li>
+          <li>Employer partnership page with company documents, a photo gallery, and a support and complaints form</li>
+        </ul>
+        <a class="wk-link" href="https://bahriarecruitment.com.pk/" target="_blank" rel="noopener">Visit bahriarecruitment.com.pk <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    <a class="wk-next" href="/start"><span aria-hidden="true">+</span><b>Your project next</b><em>Tell us what you need and get a written Blueprint with one fixed USD price.</em></a>
   </div></section>
 </Base>
-<script>
-  const box = document.getElementById('real')!;
-  const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
-  fetch('/api/content').then((r) => r.json()).then((data) => {
-    const items = (data.items || []).filter((x: any) => x.kind === 'case');
-    box.removeAttribute('aria-busy');
-    if (!items.length) { box.innerHTML = '<div class="empty"><b>No consented case studies yet.</b><p class="mut mt-1">Published studies will replace this note. The examples below stay labelled as concepts.</p></div>'; return; }
-    box.innerHTML = items.map((item: any) => {
-      let body: any = {}; try { body = JSON.parse(item.body || '{}'); } catch { body = { outcome: item.body }; }
-      return `<article class="card"><div class="num">Published with client consent</div><h2 class="h3 mt-2">${esc(item.name || '')}</h2><p class="mut text-[13px]">${esc(item.role || '')}</p><p class="mt-3"><b>Problem.</b> ${esc(body.problem || '')}</p><p class="mt-2"><b>Approach.</b> ${esc(body.approach || '')}</p><p class="mt-2"><b>Stack.</b> ${esc(body.stack || '')}</p><p class="mt-2"><b>Outcome.</b> ${esc(body.outcome || '')}</p>${body.metrics ? `<p class="mt-2 num">${esc(body.metrics)}</p>` : ''}</article>`;
-    }).join('');
-  }).catch(() => { box.removeAttribute('aria-busy'); box.innerHTML = '<div class="empty" role="alert"><b>Case studies did not load.</b><p class="mut mt-1">Reload the page to try again.</p></div>'; });
-</script>
+<style>
+.wk-case{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(18px,2.4vw,34px);border-radius:28px;background:#15110e;border:1px solid rgba(255,255,255,.08);color:#f2ede4}
+.wk-shots{position:relative;aspect-ratio:16/11}
+.wk-shots figure{position:absolute;margin:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);background:#0d1626}
+.wk-shots :global(picture),.wk-shots :global(img){display:block;width:100%;height:auto}
+.wk-a{left:0;top:0;width:86%}
+.wk-b{right:0;bottom:0;width:52%}
+.wk-tx .num{color:#ff8a4c}
+.wk-tx h2{color:#f2ede4}
+.wk-tags{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.wk-tags li{font-size:12.5px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(242,237,228,.85)}
+.wk-bl{margin:12px 0 0;padding-left:18px;color:rgba(242,237,228,.78);line-height:1.55}
+.wk-bl li+li{margin-top:6px}
+.wk-link{display:inline-flex;align-items:center;gap:6px;margin-top:18px;min-height:44px;color:#f2ede4;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ff5a1f}
+.wk-next{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:26px 28px;border-radius:28px;border:1.5px dashed rgba(255,138,76,.5);color:#f2ede4;text-decoration:none}
+.wk-next span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ff5a1f;color:#110904;font-size:26px}
+.wk-next b{font-size:22px;font-weight:500}
+.wk-next em{font-style:normal;color:rgba(242,237,228,.72)}
+@media (max-width:899px){.wk-case{grid-template-columns:1fr}}
+</style>

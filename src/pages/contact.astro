@@ -3,32 +3,31 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import { contact } from '../data/site';
+const MEET = '/portal?next=%2Fmeet';
 ---
-<Base title="Contact" description="Start a project with Valetrace, ask a quick question in chat, or email us. Written replies within one business day.">
+<Base title="Contact" description="Start a project with Valetrace, talk it through with Alex, or email us. Written replies within one business day.">
   <PageHead eyebrow="Contact" title="Let’s talk about what you’re building." dim="Written replies within one business day, in any time zone." />
-  <section class="sec" id="channels"><div class="wrap max-w-[880px]">
-    <a href="/start" class="card card-h no-underline flex flex-wrap gap-5 items-center !p-7 md:!p-8" style="border-color:rgba(255,90,31,.45);background:rgba(255,90,31,.06)"><span class="mic !w-11 !h-11 shrink-0"><Icon name="ClipboardList" size={20} /></span><div class="flex-1 min-w-[220px]"><div class="font-semibold text-[19px]">Start a project</div><div class="mut text-[14.5px] mt-1">Six short steps with a live cost and timeline estimate. Attach files if you have them. You get a written fixed quote within one business day.</div></div><span class="btn btn-sig">Start a project <Icon name="ArrowRight" size={15} /></span></a>
-    <a href="/book" id="meeting-request" class="card mt-5 !p-6 md:!p-8 flex flex-wrap items-center gap-5 no-underline">
-      <span class="mic !w-11 !h-11 shrink-0"><Icon name="CalendarClock" size={20}/></span>
-      <span class="flex-1 min-w-[220px]"><b class="block text-[18px]">Book a meeting with Alex</b><span class="mut block text-[13px] mt-1">Alex is our virtual employee for client meetings, an AI. Pick a time. The room opens in text if voice is not available.</span></span>
-      <span class="btn btn-sig">See available times <Icon name="ArrowRight" size={15}/></span>
-    </a>
-    <p class="mut text-[14.5px] mt-3">Already know the outline? <a class="underline" href="/quote">Send a short quote request</a>.</p>
-    <div class="grid sm:grid-cols-2 gap-4 mt-4">
-      <a href="/meet" class="card card-h no-underline flex gap-4 items-start"><span class="mic !w-9 !h-9 shrink-0"><Icon name="AudioLines" size={16} /></span><div><div class="font-medium">Meet Alex</div><div class="mut text-[14.5px]">An AI meeting, instant or scheduled. Alex says it is an AI.</div></div></a>
-      <a href="/book" class="card card-h no-underline flex gap-4 items-start"><span class="mic !w-9 !h-9 shrink-0"><Icon name="CalendarClock" size={16} /></span><div><div class="font-medium">Schedule a meeting with Alex</div><div class="mut text-[14.5px]">Pick a time. The room opens 15 minutes before the slot.</div></div></a>
+  <section class="sec" id="channels"><div class="wrap max-w-[980px]">
+    <div class="grid md:grid-cols-2 gap-5">
+      <a href="/start" class="card card-h no-underline flex flex-col !p-7 md:!p-8" style="border-color:rgba(255,90,31,.45)">
+        <span class="mic !w-11 !h-11"><Icon name="ClipboardList" size={20} /></span>
+        <h2 class="h3 mt-5">Start a project</h2>
+        <p class="mut text-[14.5px] mt-2 flex-1">Six short steps with a live cost and timeline estimate. Attach files if you have them. You get a written fixed quote within one business day.</p>
+        <span class="btn btn-sig mt-6 self-start">Start the brief <Icon name="ArrowRight" size={15} /></span>
+      </a>
+      <a href={MEET} class="card card-h no-underline flex flex-col !p-7 md:!p-8">
+        <span class="mic !w-11 !h-11"><Icon name="AudioLines" size={20} /></span>
+        <h2 class="h3 mt-5">Meet Alex</h2>
+        <p class="mut text-[14.5px] mt-2 flex-1">Alex is our virtual employee for client meetings, an AI. Talk the idea through, get guided questions, and leave with notes for our engineers. You sign in first.</p>
+        <span class="btn btn-ghost mt-6 self-start">Meet Alex <Icon name="ArrowRight" size={15} /></span>
+      </a>
     </div>
-    <div class="grid sm:grid-cols-2 gap-4 mt-4">
-      <button data-ask="" class="card card-h no-underline flex gap-4 items-start text-left w-full ch9"><span class="mic !w-9 !h-9 shrink-0"><Icon name="MessageSquareText" size={16} /></span><div><div class="font-medium">Ask Alex</div><div class="mut text-[14.5px]">Ask about prices, timelines or what we build.</div></div></button>
-      <a href={`mailto:${contact.email}`} class="card card-h no-underline flex gap-4 items-start text-left w-full"><span class="mic !w-9 !h-9 shrink-0"><Icon name="AtSign" size={16} /></span><div><div class="font-medium">Email</div><div class="mut text-[14.5px] break-all">{contact.email}</div></div></a>
-    </div>
-    <div class="card !py-5 mt-4 text-[14.5px] flex gap-3 items-start" role="note"><Icon name="MessagesSquare" size={17} class="mt-0.5 shrink-0 text-[#ff8a4c]" /><p class="mut">Start with Alex for help shaping the idea, or schedule an AI meeting with Alex. Any scope, price or commitment is confirmed in writing before work begins.</p></div>
-    <div class="grid sm:grid-cols-3 gap-4 mt-4 text-[14.5px]">
+    <p class="mut text-[14.5px] mt-5">Already know the outline? <a class="underline" href="/quote">Send a short quote request</a>. Or email <a class="underline" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <div class="grid sm:grid-cols-3 gap-4 mt-8 text-[14.5px]">
       <div class="card"><div class="num">Hours</div><div class="mt-2">{contact.hours}</div></div>
       <div class="card"><div class="num">Based in</div><div class="mt-2">{contact.location}</div></div>
       <div class="card"><div class="num">Clients</div><div class="mt-2">Remote, worldwide. Invoices in USD.</div></div>
     </div>
     <p class="mut text-[13.5px] mt-6">Existing clients: message us from your <a class="underline" href="/portal">client portal</a>.</p>
   </div></section>
-
 </Base>

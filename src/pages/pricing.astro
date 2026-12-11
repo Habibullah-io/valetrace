@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { packages, addons, faqs, paymentTerms } from '../data/site';
 import Care from '../components/Care.astro';
+import LxHero from '../components/LxHero.astro';
 const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
 const cmp = [
   ['Price agreed before work', 'Rarely', 'Usually, after weeks of discovery', 'Yes, in a written spec'],
@@ -13,11 +14,10 @@ const cmp = [
 ];
 ---
 <Base title="Pricing" description="Published, fixed prices for websites, web apps, mobile apps and MVPs, plus care plans for our builds. Estimate your project in 30 seconds.">
-  <div class="phx -mt-[68px] pt-[68px] pb-10 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
-  <section class="wrap relative pt-16 md:pt-24">
-    <div class="max-w-[760px]"><div class="eyebrow">Pricing</div><h1 class="h1 grad mt-4" style="font-size:clamp(38px,5vw,64px)">Published prices. <span class="dim">No hourly billing on builds.</span></h1>
-    <p class="lead mt-5">Every package shows its range up front. After a short written brief, your Blueprint states one fixed price, and that is what you pay. {paymentTerms}. <a href="/terms">Read the terms</a>.</p></div>
-  </section></div>
+  <LxHero photo="pg-pricing" pos="50% 50%" eyebrow="Pricing">
+    <h1>Published prices. <em>No hourly billing on builds.</em></h1>
+    <p class="lx-ihero-lead">Every package shows its range up front. After a short written brief, your Blueprint states one fixed price, and that is what you pay. {paymentTerms}. <a href="/terms" class="underline">Read the terms</a>.</p>
+  </LxHero>
 
   <section class="wrap mt-14">
     <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">

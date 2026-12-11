@@ -19,7 +19,7 @@ import Icon from '../components/Icon.astro';
       </form>
       <div class="book-confirmed" id="bookConfirmed" hidden><span class="book-confirm-icon"><Icon name="CheckCircle2" size={24}/></span><div><b>Your meeting is confirmed.</b><p id="bookConfirmedText">Your private meeting link is ready.</p><a id="bookJoin" class="btn btn-sig" href="/meet">Open private meeting room <Icon name="ArrowUpRight" size={15}/></a><p class="book-help">The room opens 15 minutes before your slot and closes 15 minutes after the configured meeting duration. A confirmation email is sent when email credentials are configured.</p></div></div>
     </div>
-    <p class="book-foot">Need help before booking? <a href="/meet">Talk to Alex now</a> or <a href="/contact">contact the team</a>.</p>
+    <p class="book-foot">Need help before booking? <a href="/portal?next=%2Fmeet">Talk to Alex now</a> or <a href="/contact">contact the team</a>.</p>
   </div></section>
   <script>
     import '../scripts/book';

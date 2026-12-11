@@ -7,6 +7,7 @@ import '../styles/system.css';
 import '../styles/vt.css';
 import '../styles/cinematic.css';
 import '../styles/lx-home.css';
+import '../styles/lx-pages.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Mark from '../components/Mark.astro';
@@ -20,6 +21,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
 const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, url: Astro.site?.toString(), email: contact.email, description: site.description, logo: new URL('/logo.svg', Astro.site).toString(), priceRange: priceSpan, areaServed: 'Worldwide' };
 const path = Astro.url.pathname;
+const lxSkip = /^\/(portal|meet|admin|demos|_internal|alex-options)(\/|$)/;
+const lxPage = path !== '/' && !lxSkip.test(path) && !app;
 ---
 <!doctype html>
 <html lang="en" class="dark" style="color-scheme:dark;background:#0b0a09">
@@ -38,8 +41,9 @@ const path = Astro.url.pathname;
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body class={path === '/' ? 'home' : undefined} data-app={app ? '1' : undefined}>
+<body class={path === '/' ? 'home' : lxPage ? 'lx-page' : undefined} data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
+{lxPage && <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){if(!window.__lx)d.classList.remove('lx-motion')},2600)})(document.documentElement)</script>}
 {!app && <SiteHeader />}
 <div class="cursor" aria-hidden="true"><b></b><i></i><span class="cursor-l"></span></div>
 <main id="main"><slot /></main>
@@ -130,5 +134,6 @@ const path = Astro.url.pathname;
     if (localStorage.getItem('vs_chat_open') === '1') openChat();
   }
 </script>
+{lxPage && <script>import { initPages } from '../scripts/lx-pages'; initPages();</script>}
 </body>
 </html>

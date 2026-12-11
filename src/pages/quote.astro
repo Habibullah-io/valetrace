@@ -1,15 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import LxHero from '../components/LxHero.astro';
 const builds = ['Business website', 'E-commerce store', 'Web app / SaaS MVP', 'Mobile app (iOS + Android)', 'Product with AI features', 'Not sure yet'];
 import { budgetBands } from '../data/site';
 const budgets = budgetBands;
 ---
 <Base title="Request a quote" description="Send a short project quote request. Valetrace replies within 1 business day with a fixed price. Nothing is billed until you accept a written proposal.">
-  <div class="phx -mt-[68px] pt-[68px] pb-16 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
+  <LxHero photo="hero" pos="60% 50%" eyebrow="Quote request · about 2 minutes">
+    <h1>Request a quote. <em>A written reply within one business day.</em></h1>
+    <p class="lx-ihero-lead">Want a live cost range first? <a class="underline" href="/start">Use the project brief</a>.</p>
+    <Fragment slot="actions"><span></span></Fragment>
+  </LxHero>
   <section class="wrap relative pt-12 md:pt-16 max-w-[720px]">
-    <div class="eyebrow">Quote request · about 2 minutes</div>
-    <h1 class="h1 mt-4" style="font-size:clamp(34px,4.4vw,56px)"><span class="grad">Request a quote.</span> <span class="dim">A written reply within one business day.</span></h1>
-    <p class="mut text-[14.5px] mt-3">Want a live cost range first? <a class="underline" href="/start">Use the project brief</a>.</p>
     <form id="qz" class="capture card !p-6 md:!p-8 mt-8 grid gap-4" novalidate>
       <div><label for="qb">What are we building?</label><select id="qb" name="build_type">{builds.map((b) => <option>{b}</option>)}</select></div>
       <div><label for="qbud">Budget range</label><select id="qbud" name="budget">{budgets.map((b) => <option>{b}</option>)}</select></div>
@@ -31,7 +33,7 @@ const budgets = budgetBands;
       <p class="mut mt-2">We reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.</p>
       <div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/">Back home</a><a class="btn btn-ghost" href="/start">See the full brief</a></div>
     </div>
-  </section></div>
+  </section>
 </Base>
 <script>
   const f = document.getElementById('qz') as HTMLFormElement;

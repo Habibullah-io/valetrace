@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import LxHero from '../components/LxHero.astro';
 import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
 import { industries } from '../data/industries';
 import { budgetBands } from '../data/site';
@@ -8,11 +9,12 @@ const STEP_NAMES = ['Build', 'Features', 'Scope', 'Files', 'You', 'Review'];
 const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking demo', 'saas-dashboard': 'the SaaS dashboard demo', 'cafe-site': 'the cafe order-ahead demo' };
 ---
 <Base title="Start a project — brief wizard with instant estimate" description="Answer six steps, attach your files, and see an estimate range before anyone writes a proposal.">
-  <div class="phx -mt-[68px] pt-[68px] pb-6 !border-0"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="phgrid" aria-hidden="true"></div>
+  <LxHero photo="hero" pos="60% 50%" eyebrow="Project brief · about 3 minutes">
+    <h1>Start your project. <em>See your price range in two minutes.</em></h1>
+    <p class="lx-ihero-lead">Tell us what you need: an MVP, a store, a custom tool or dashboard, or AI automation. Nothing is billed until you accept a written proposal. <a class="underline" href="/terms">Payment terms</a>. Short on time? <a class="underline" href="/quote">Send a quote request</a>.</p>
+    <Fragment slot="actions"><span></span></Fragment>
+  </LxHero>
   <section class="wrap relative pt-12 md:pt-16">
-    <div class="eyebrow">Project brief · about 3 minutes</div>
-    <h1 class="h1 mt-4" style="font-size:clamp(34px,4.4vw,56px)"><span class="grad">Start your project.</span> <span class="dim">See your price range in two minutes.</span></h1>
-    <p class="mut text-[14.5px] mt-3">Short on time? <a class="underline" href="/quote">Send a quote request</a> instead. Nothing is billed until you accept a written proposal. <a class="underline" href="/terms">Payment terms</a>.</p>
     <div class="grid lg:grid-cols-12 gap-8 mt-10 items-start">
       <form id="wz" class="capture lg:col-span-8 card !p-6 md:!p-8 wz8" novalidate>
         <ol class="wz8-steps" aria-label="Steps">{STEP_NAMES.map((t, i) => <li data-s={i} class={i === 0 ? 'on' : ''}><button type="button" class="wz11-go" data-go={i} aria-label={`Step ${i + 1}: ${t}`} aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span>{t}</button></li>)}</ol>
@@ -43,7 +45,7 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
         <div class="est8-bar mt-5"><b id="ebar"></b></div><ul class="mt-5 grid gap-1.5 text-[14px]" id="elines"></ul>
         <p class="mut text-[12.5px] mt-5">A transparent range from our public pricing model, not a quote. You get a fixed price in writing after a short written Q&A.</p></aside>
     </div>
-  </section></div>
+  </section>
 </Base>
 <script>
   import { estimate, SERVICES, FEATURES } from '../lib/estimate';
@@ -111,6 +113,6 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
   (() => { const k = new URLSearchParams(location.search).get('like'), t = document.getElementById('desc'); if (k && likeMap[k] && t && !t.value) t.value = `Something like ${likeMap[k]}: `; })();
   (() => { const d = new URLSearchParams(location.search).get('d'), t = document.getElementById('desc'); if (d && t && !t.value) { t.value = d.slice(0, 1800); document.getElementById('alexContext')?.classList.remove('hidden'); } })();
   { const q = new URLSearchParams(location.search).get('industry'); const sel = document.getElementById('wind'); if (q && sel) sel.value = q;
-    const sp = new URLSearchParams(location.search), pm = { 'launch-site': 'website', 'business-site': 'website', mvp: 'webapp', 'mobile-app': 'mobile', ecommerce: 'ecommerce', 'web-development': 'website', 'mobile-apps': 'mobile', 'custom-software': 'webapp', 'saas-mvp': 'webapp', 'ui-ux-design': 'website', 'ai-integration': 'ai' }, pk = pm[sp.get('package') || sp.get('pkg') || sp.get('service') || '']; if (pk) { const r = document.querySelector('input[name=service][value="' + pk + '"]'); if (r) r.checked = true; }
+    const sp = new URLSearchParams(location.search), pm = { 'ai-product': 'ai', store: 'ecommerce', tools: 'webapp', 'launch-site': 'website', 'business-site': 'website', mvp: 'webapp', 'mobile-app': 'mobile', ecommerce: 'ecommerce', 'web-development': 'website', 'mobile-apps': 'mobile', 'custom-software': 'webapp', 'saas-mvp': 'webapp', 'ui-ux-design': 'website', 'ai-integration': 'ai' }, pk = pm[sp.get('package') || sp.get('pkg') || sp.get('service') || '']; if (pk) { const r = document.querySelector('input[name=service][value="' + pk + '"]'); if (r) r.checked = true; }
     const dd = sp.get('d'), t2 = document.getElementById('desc'); const es = sp.get('estimate'); if (es && t2 && !t2.value) t2.value = 'Pricing estimate ' + es + (sp.get('features') ? ' with ' + sp.get('features') : '') + '. '; if (dd && t2 && !t2.value) t2.value = dd.slice(0, 2000); }
 </script>

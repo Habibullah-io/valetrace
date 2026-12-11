@@ -1,14 +1,25 @@
 ---
-interface Props { eyebrow: string; title: string; dim?: string; lead?: string }
-const { eyebrow, title, dim, lead } = Astro.props;
+import LxHero from './LxHero.astro';
+interface Props { eyebrow: string; title: string; dim?: string; lead?: string; photo?: string; pos?: string }
+const { eyebrow, title, dim, lead, photo, pos } = Astro.props;
+const path = Astro.url.pathname;
+const pick = (): [string, string] => {
+  if (photo) return [photo, pos || '50% 50%'];
+  if (path.startsWith('/services')) return ['pg-services', '50% 45%'];
+  if (path.startsWith('/industr')) return ['pg-industries', '50% 50%'];
+  if (path.startsWith('/pricing') || path.startsWith('/engagement')) return ['pg-pricing', '50% 50%'];
+  if (path.startsWith('/about')) return ['pg-about', '50% 40%'];
+  if (path.startsWith('/process') || path.startsWith('/guarantee')) return ['step-2', '50% 50%'];
+  if (path.startsWith('/work')) return ['path-tools', '50% 45%'];
+  if (/^\/(contact|book|quote|start|refer)/.test(path)) return ['hero', '60% 50%'];
+  if (path.startsWith('/blog') || path.startsWith('/resources') || path.startsWith('/technolog')) return ['step-3', '50% 50%'];
+  return ['step-1', '50% 50%'];
+};
+const [ph, ps] = pick();
 ---
-<section class="phx -mt-[68px] pt-[68px]">
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="phgrid" aria-hidden="true"></div>
-  <div class="wrap relative pt-16 md:pt-24 pb-14 md:pb-20">
-    <div class="max-w-[820px]"><div class="eyebrow">{eyebrow}</div>
-    <h1 class="h1 mt-5" style="font-size:clamp(40px,5.2vw,76px);letter-spacing:-.045em;line-height:.98">{title}</h1>
-    {dim && <p class="dimline">{dim}</p>}
-    {lead && <p class="lead mt-6 max-w-[62ch]">{lead}</p>}<slot /></div>
-  </div>
-</section>
+<LxHero photo={ph} pos={ps} eyebrow={eyebrow}>
+  <h1>{title}</h1>
+  {dim && <p class="lx-ihero-dim">{dim}</p>}
+  {lead && <p class="lx-ihero-lead">{lead}</p>}
+  <slot />
+</LxHero>

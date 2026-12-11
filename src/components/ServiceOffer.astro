@@ -2,7 +2,7 @@
 import Care from './Care.astro';
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
-import Photo from './Photo.astro';
+import LxHero from './LxHero.astro';
 import CTA from './CTA.astro';
 import Trust from './Trust.astro';
 import { services, type Svc } from '../data/services';
@@ -17,23 +17,22 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 const inds = industries.filter((i) => i.services.includes(s.slug));
 const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).concat(services.filter((x) => x.pillar !== s.pillar)).slice(0, 3);
 const pkgFor: Record<string, string> = { 'web-development': 'launch-site', 'mobile-apps': 'mobile-app', 'custom-software': 'mvp', 'saas-mvp': 'mvp', ecommerce: 'ecommerce', 'ui-ux-design': 'launch-site', 'ai-integration': 'ai-product' };
+const svcPhoto: Record<string, string> = { 'web-development': 'step-3', 'mobile-apps': 'path-mvp', 'custom-software': 'path-tools', 'saas-mvp': 'path-mvp', ecommerce: 'path-store', 'ui-ux-design': 'path-mvp', 'ai-integration': 'path-ai', 'care-plans': 'step-6' };
 const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor[s.slug]}` : ''}`;
 ---
 <Base title={`${s.name} — from $${s.from.toLocaleString()}`} description={`${s.tagline} ${s.overview[0]}`} schema={[schema, faqSchema]}>
-  <section class="hero7 !min-h-[640px]">
-    <div class="bg"><Photo k={s.photo} eager sizes="100vw" /></div>
-    <div class="wrap relative pb-16 pt-24">
-      <nav aria-label="Breadcrumb" class="text-[13.5px]" style="color:#a1a1aa"><a href="/" class="nl">Home</a> / <a href="/services" class="nl">Services</a> / {parent && <><a href={parent.href} class="nl">{parent.title}</a> / </>}<span aria-current="page">{s.name}</span></nav>
-      <div class="grid lg:grid-cols-12 gap-10 mt-5 items-end">
-        <div class="lg:col-span-7"><span class="mic !w-11 !h-11"><Icon name={s.icon} size={20} /></span><h1 class="h1 mt-5" style="font-size:clamp(38px,5.2vw,68px);color:#fff">{s.name}</h1><p class="lead mt-5">{s.tagline}</p>
-          <div class="mt-8 flex flex-wrap gap-3"><a href={startHref} class="btn btn-sig">Start a project <Icon name="ArrowRight" size={14} /></a><button class="btn btn-ghost" style="color:#fff;border-color:#ffffff40" data-ask="">Quick question</button></div></div>
-        <aside class="lg:col-span-5"><div class="card" style="background:#09090bcc;backdrop-filter:blur(12px)">
-          <div class="num">Pricing from</div><div class="text-[40px] font-semibold tracking-[-.03em] mt-1 tabular-nums" data-usd={s.from}>${s.from.toLocaleString()}</div><div class="mut text-[13.5px]">{s.unit}</div>
-          <dl class="mt-5 grid grid-cols-2 gap-4 text-[14px] border-t pt-5" style="border-color:var(--line)"><div><dt class="mut">Timeline</dt><dd class="font-medium mt-0.5">{s.timeline}</dd></div><div><dt class="mut">You own</dt><dd class="font-medium mt-0.5">All code & IP</dd></div><div><dt class="mut">Contract</dt><dd class="font-medium mt-0.5">Written spec, NDA</dd></div><div><dt class="mut">Invoiced in</dt><dd class="font-medium mt-0.5">USD</dd></div></dl>
-        </div></aside>
+  <LxHero photo={svcPhoto[s.slug] || 'pg-services'} pos="50% 45%">
+    <nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a> / <a href="/services">Services</a> / {parent && <><a href={parent.href}>{parent.title}</a> / </>}<span aria-current="page">{s.name}</span></nav>
+    <h1>{s.name}</h1>
+    <p class="lx-ihero-lead">{s.tagline}</p>
+    <p class="lx-ihero-meta">From <b data-usd={s.from}>${s.from.toLocaleString()}</b> · {s.timeline} · You own all code and IP · USD</p>
+    <Fragment slot="actions">
+      <div class="lx-ctas lx-ihero-cta">
+        <a class="cbtn cbtn-p" href={startHref}>Start a project <span aria-hidden="true">→</span></a>
+        <a class="cbtn cbtn-g" href="/portal?next=%2Fmeet">Meet Alex</a>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </LxHero>
   <nav class="band sticky top-[68px] z-30" aria-label="On this page" style="backdrop-filter:blur(12px)"><div class="wrap flex gap-6 overflow-x-auto py-3 text-[14px]">{[['overview', 'Overview'], ['process', 'Process'], ['stack', 'Tech stack'], ['deliverables', 'Deliverables'], ['pricing', 'Pricing'], ['faq', 'FAQs']].map(([h, l]) => <a href={`#${h}`} class="nl whitespace-nowrap" data-spy>{l}</a>)}</div></nav>
 
   <section id="overview" class="sec scroll-mt-32"><div class="wrap grid lg:grid-cols-12 gap-10">

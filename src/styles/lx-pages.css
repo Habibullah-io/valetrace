@@ -1,0 +1,111 @@
+/* Inner public pages in the landing design system: cinematic photo hero + slide-over panels. */
+body.lx-page{background:var(--lx-ink)}
+.lx-ihero{position:relative;min-height:min(78vh,720px);display:flex;align-items:flex-end;overflow:hidden;background:#0b0a09;color:#f2ede4;isolation:isolate}
+.lx-ihero.is-tall{min-height:min(88vh,820px)}
+.lx-ihero .lx-hero-media{position:absolute;inset:-6% 0;z-index:-2}
+.lx-ihero .lx-hero-media picture,.lx-ihero .lx-hero-pic{display:block;width:100%;height:100%}
+.lx-ihero .lx-hero-pic{object-fit:cover;object-position:var(--pos,50% 50%)}
+.lx-ihero .lx-hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,10,9,.62) 0%,rgba(11,10,9,.28) 38%,rgba(11,10,9,.78) 100%),linear-gradient(90deg,rgba(11,10,9,.72) 0%,rgba(11,10,9,.25) 60%,rgba(11,10,9,.1) 100%)}
+.lx-ihero-in{position:relative;width:100%;max-width:1240px;margin:0 auto;padding:calc(68px + clamp(48px,8vh,96px)) clamp(20px,4vw,48px) calc(8vw + clamp(56px,7vh,90px))}
+.lx-ihero .lx-hero-eyebrow{color:var(--lx-ember-2)}
+.lx-ihero h1{margin:18px 0 0;max-width:16ch;font:500 clamp(42px,6.4vw,92px)/.98 var(--sans,inherit);letter-spacing:-.045em;color:#f7f2ea;text-wrap:balance}
+.lx-ihero h1 em,.lx-ihero h1 .dim,.lx-ihero h1 .grad{font-family:var(--lx-serif);font-style:italic;font-weight:400;color:#ffb38a;background:none;-webkit-text-fill-color:currentColor}
+.lx-ihero .lx-ihero-dim{margin:14px 0 0;font-family:var(--lx-serif);font-style:italic;font-size:clamp(22px,2.4vw,34px);line-height:1.15;color:#ffb38a}
+.lx-ihero .lx-ihero-lead,.lx-ihero .lead,.lx-ihero p.mut{margin:22px 0 0;max-width:60ch;font-size:clamp(16px,1.25vw,18.5px);line-height:1.6;color:rgba(242,237,228,.84)}
+.lx-ihero a.underline{color:#f7f2ea}
+.lx-ihero-cta{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+.lx-ihero .crumb{font-size:13.5px;color:rgba(242,237,228,.7)}
+.lx-ihero .crumb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Slide-over panels */
+body.lx-page main>section[data-lx-panel],body.lx-page main>.lx-flat>section[data-lx-panel],body.lx-page main>.lx-flat[data-lx-panel]{position:relative}
+html.lx-sticky body.lx-page main [data-stack]{position:sticky;top:var(--stick,0px)}
+body.lx-page main [data-lx-panel]{padding-top:clamp(72px,8vw,120px);padding-bottom:clamp(80px,9vw,140px)}
+body.lx-page main [data-lx-round]{margin-top:-44px;border-radius:44px 44px 0 0;box-shadow:0 -40px 80px -30px rgba(0,0,0,.55)}
+body.lx-page main [data-lx-curve]{margin-top:-8vw;border-radius:50% 50% 0 0/8vw 8vw 0 0;padding-top:calc(8vw + clamp(56px,6vw,96px))}
+body.lx-page main [data-lx-tone="paper"]{background:var(--lx-paper);color:#1a140f;--fg:#1a140f;--txt:#1a140f;--fg-2:#4a3d34;--txt2:#4a3d34;--fg-3:#5b4d42;--mut:#5b4d42;--line:rgba(26,20,15,.14);--line-2:rgba(26,20,15,.24);--line2:rgba(26,20,15,.24)}
+body.lx-page main [data-lx-tone="sand"]{background:var(--lx-sand);color:#1a120c;--fg:#1a120c;--txt:#1a120c;--fg-2:#4a3a2c;--txt2:#4a3a2c;--fg-3:#5a4838;--mut:#5a4838;--line:rgba(26,18,12,.14);--line-2:rgba(26,18,12,.24);--line2:rgba(26,18,12,.24)}
+body.lx-page main [data-lx-tone="ink"]{background:#0b0a09;color:#f2ede4}
+body.lx-page main [data-lx-tone="lift"]{background:#14110f;color:#f2ede4}
+body.lx-page main [data-lx-tone="black"]{background:#000;color:#f2ede4}
+body.lx-page main [data-lx-tone]>[data-tone]{background:transparent!important}
+body.lx-page main [data-lx-tone]::before{display:none!important}
+body.lx-page main [data-lx-tone]{margin-top:0}
+body.lx-page main [data-lx-round],body.lx-page main [data-lx-curve]{margin-top:-44px}
+body.lx-page main [data-lx-curve]{margin-top:-8vw}
+/* light panels: headings and muted text */
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(h1,h2,h3,h4,.h1,.h2,.h3){color:#14100c}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.eyebrow,.num,.mono,.ptab){color:#a83a0c}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(h2,h3) em{color:#a83a0c}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .grad,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .grad13{background:none;-webkit-text-fill-color:currentColor;color:#14100c}
+/* light panels: dark cards stay dark with light text */
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.svc,.row,.industry-card,.book-card,.wz8,.est8,.opt8,.empty){--fg:#f2ede4;--txt:#f2ede4;--fg-2:#b8b0a4;--txt2:#b8b0a4;--fg-3:#9a9186;--mut:#9a9186;--line:rgba(242,237,228,.10);--line-2:rgba(242,237,228,.18);color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.svc,.industry-card) :is(h2,h3,h4,.h3){color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.svc,.industry-card,.row) :is(.num,.mono,.eyebrow){color:var(--lx-ember-2)}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(input,select,textarea){color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .btn-ghost{color:#1a140f;border-color:rgba(26,20,15,.3)}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.book-card,.wz8) .btn-ghost{color:#f2ede4;border-color:rgba(242,237,228,.24)}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) a.nl,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) a.underline{color:#1a140f}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.svc) a{color:inherit}
+/* services list rows on light panels */
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .svc.row,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) a.row{color:#f2ede4}
+
+/* CTA band becomes a panel */
+body.lx-page main>section.wrap.mt-24{max-width:none;margin-top:0;padding-left:0;padding-right:0}
+body.lx-page main>section.wrap.mt-24>.ph7{border-radius:0;min-height:460px}
+
+/* reveal */
+html.lx-motion body.lx-page [data-lx-rv]{opacity:0;transform:translateY(36px);transition:opacity .9s var(--lx-ease),transform .9s var(--lx-ease)}
+html.lx-motion body.lx-page [data-lx-rv].is-in{opacity:1;transform:none}
+html.lx-motion body.lx-page .lx-ihero h1,html.lx-motion body.lx-page .lx-ihero .lx-ihero-dim,html.lx-motion body.lx-page .lx-ihero .lx-ihero-lead{animation:lxIn 1s var(--lx-ease) both}
+@keyframes lxIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.lx-motion body.lx-page [data-lx-rv]{opacity:1;transform:none}}
+@media (max-width:899px){body.lx-page main [data-lx-panel]{padding-bottom:calc(clamp(80px,9vw,140px) + 32px)}.lx-ihero{min-height:min(80vh,680px)}.lx-ihero h1{font-size:clamp(38px,11vw,60px)}}
+/* services rows and other list rows on light panels: dark text */
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(a.row,.row){--fg:#1a140f;--txt:#1a140f;--fg-2:#4a3d34;--txt2:#4a3d34;--fg-3:#5b4d42;--mut:#5b4d42;color:#1a140f;border-color:rgba(26,20,15,.16)}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(a.row,.row) :is(h2,h3,.tm,.go){color:#1a140f}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(a.row,.row) :is(p,small,.n){color:#4a3d34}
+.ind-ph{margin:-24px -24px 4px;aspect-ratio:16/10;overflow:hidden;background:#0b0a09}
+.ind-ph picture,.ind-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--lx-ease)}
+.industry-card:hover .ind-ph img{transform:scale(1.05)}
+.lx-iband{position:relative;min-height:min(64vh,600px);display:flex;align-items:flex-end;overflow:hidden;background:#0b0a09;color:#f2ede4}
+.lx-iband-ph{position:absolute;inset:0}
+.lx-iband-ph picture,.lx-iband-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.lx-iband::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,9,.1),rgba(11,10,9,.8))}
+.lx-iband-tx{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px) clamp(90px,10vw,140px)}
+.lx-iband .lx-eyebrow{color:var(--lx-ember-2)}
+.lx-iband-t{margin:12px 0 0;max-width:20ch;font:500 clamp(30px,4vw,58px)/1.02 var(--sans,inherit);letter-spacing:-.04em}
+/* dark panels: undo the old light-tone text colours */
+body.lx-page main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"]){color:#f2ede4}
+body.lx-page main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"]) :is(h1,h2,h3,h4,.h1,.h2,.h3,.head h2){color:#f2ede4}
+body.lx-page main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"]) :is(.head h2 em,h2 em,h3 em){color:var(--lx-ember-2)}
+body.lx-page main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"]) :is(.mono,.head p,.eyebrow,.num){color:#b8b0a4}
+body.lx-page main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"])[data-tone] :is(.mono,.eyebrow){color:var(--lx-ember-2)}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) details{--fg:#1a140f;--txt:#1a140f;--fg-2:#4a3d34;--txt2:#4a3d34;--fg-3:#5b4d42;--mut:#5b4d42;color:#1a140f;border-color:rgba(26,20,15,.16)!important}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) details>div,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) details+div{border-color:rgba(26,20,15,.16)!important}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) details summary .pm::before,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) details summary .pm::after{background:#1a140f}
+.lx-ihero-meta{margin:18px 0 0;font-size:15px;color:rgba(242,237,228,.82)}.lx-ihero-meta b{color:#fff;font-weight:600}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .catlist article{--fg:#f2ede4;--txt:#f2ede4;color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .catlist article :is(h2,h2 a){color:#f2ede4}
+body.lx-page main>article[data-lx-panel]{max-width:none;width:auto;padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .prose{color:#2a211b}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .prose :is(h2,h3,strong){color:#14100c}
+.lx-ihero h1{max-width:20ch}
+body.lx-page main>section.wrap-n[data-lx-panel]{max-width:none;width:auto;padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) input::placeholder,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) textarea::placeholder{color:#9a9186}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) table{color:#1a140f}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) table :is(th,td){color:#1a140f;border-color:rgba(26,20,15,.16)}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) table thead tr{background:#15110e!important}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) table thead :is(th,td){color:#f2ede4}
+/* light panels: dark cards/rows keep light text */
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(ol>li[style*="--panel"],.wk-case,.wk-next){--fg:#f2ede4;--txt:#f2ede4;--fg-2:#b8b0a4;--txt2:#b8b0a4;--fg-3:#9a9186;--mut:#9a9186;color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(ol>li[style*="--panel"],.wk-case) :is(h2,h3,.h2,.h3){color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) ol>li[style*="--panel"] :is(p[style*="--txt2"],.mut){color:#b8b0a4!important}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) ol>li[style*="--panel"] .tag{background:#1b1816;color:#d8d0c4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .wk-next b{color:#f2ede4}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .catlist article p.mut{color:#b8b0a4}
+/* light panels: ember accents dark enough to read */
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .prose a{color:#b23a0b}
+body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .tl{color:#b23a0b}
+body.lx-page .btn-sig, body.home .btn-sig{color:#110904}
+body.lx-page main :is([data-lx-tone='paper'],[data-lx-tone='sand']) .wk-next b{color:#f2ede4!important}

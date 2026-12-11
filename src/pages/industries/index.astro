@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
+import Pic from '../../components/LxPic.astro';
 import { industries } from '../../data/industries';
 ---
 <Base title="Industries" description={`Full website, mobile app and software builds for ${industries.map((i) => i.name).join(', ')}.`}>
@@ -13,15 +14,16 @@ import { industries } from '../../data/industries';
         <span class="mono">01 — Industries</span>
         <div>
           <h2 data-split="scroll">One standard, <em>shaped to the work.</em></h2>
-          <p data-r>The number on each card is how many systems are written for that sector. It is not a count of clients.</p>
+          <p data-r>Pick your sector to see the systems we usually build for it and the packages that fit.</p>
         </div>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {industries.map((i, k) => <a href={`/industries/${i.slug}`} class="industry-card lift13" data-r data-cursor="Explore" style={`--d:${(k % 3) * 70}ms`}>
+          <div class="ind-ph"><Pic name={`ind-${i.slug}`} widths={[828, 1280]} w={1280} h={854} alt="" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" /></div>
           <div class="industry-card-top"><span class="it13i"><Icon name={i.icon} size={22} /></span><span class="mono">{String(k + 1).padStart(2, '0')}</span></div>
           <h2>{i.name}</h2>
           <p>{i.tagline}</p>
-          <p class="ind-stat"><b data-count={i.solutions.length}>{i.solutions.length}</b> systems in the brief</p>
+          
           <span class="industry-card-link">Explore relevant systems <Icon name="ArrowUpRight" size={15}/></span>
         </a>)}
       </div>
