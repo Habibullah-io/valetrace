@@ -230,3 +230,6 @@ body.home .delivery-band .map-bot{position:absolute;left:18px;right:18px;bottom:
 body.home .delivery-band .map-bot .dot{background:#9eb69a}
 @media(max-width:980px){body.home .delivery-band .wrap{grid-template-columns:1fr}body.home .delivery-band-copy h2{max-width:14ch}}
 @media(max-width:700px){body.home .delivery-band .map{min-height:360px}body.home .delivery-band .map-top{gap:8px;padding:14px}body.home .delivery-band .map-top .lg{display:none}}
+
+body.home .showcase-screen{opacity:0;transform:translate3d(118px,22px,0) scale(.84)}
+body.home .showcase-screen[data-show-card="0"]{opacity:1;transform:none}
