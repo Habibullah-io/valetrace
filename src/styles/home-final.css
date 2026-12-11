@@ -217,3 +217,7 @@ body.home .vf-hero-pattern{position:absolute;z-index:0;inset:0;pointer-events:no
 body.home .vf-hero-grid{z-index:1}
 
 body.home .vf-main-screen img,body.home .vf-work-image img{object-fit:contain;background:#e9edf4}
+
+body.home .vf-hero-grid{width:min(1280px,calc(100% - 64px));margin-inline:auto}
+@media(max-width:1000px){body.home .vf-hero-grid{width:min(100% - 48px,800px)}}
+@media(max-width:680px){body.home .vf-hero-grid{width:calc(100% - 40px)}}
