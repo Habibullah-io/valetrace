@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 ---
-<Base title="Book a meeting with Alex" description="Book a meeting with Alex, our virtual employee for client meetings. Alex is an AI assistant and hands notes to the engineering team.">
-  <PageHead eyebrow="Meet Alex" title="Book a meeting with Alex." dim="Alex is our virtual employee for client meetings, an AI assistant. Pick a time. The room opens in text if voice is not available." />
+<Base title="Book a meeting with Alex" description="Book a meeting with Alex, our virtual employee for client meetings. Alex is an AI, guides you through your options and hands notes to our engineering team.">
+  <PageHead eyebrow="Meet Alex" title="Book a meeting with Alex." dim="Alex is our virtual employee for client meetings, an AI. Pick a time that suits you; the room opens in text if voice is unavailable." />
   <section class="sec !pt-0"><div class="wrap max-w-[760px]">
     <div class="book-card">
-      <div class="book-card-head"><span class="book-icon"><Icon name="CalendarClock" size={22}/></span><div><b>Meeting with Alex</b><small><span id="bookDuration">30 minutes</span> · virtual employee · AI assistant</small></div><span class="book-secure"><Icon name="ShieldCheck" size={14}/> Private link</span></div>
+      <div class="book-card-head"><span class="book-icon"><Icon name="CalendarClock" size={22}/></span><div><b>Meeting with Alex</b><small><span id="bookDuration">30 minutes</span> · virtual employee · AI</small></div><span class="book-secure"><Icon name="ShieldCheck" size={14}/> Private link</span></div>
       <form id="bookingForm" class="book-form">
         <div class="book-field full"><label for="slot">Available time</label><select id="slot" name="slot" required disabled><option value="">Loading available times…</option></select><p class="book-help" id="slotHelp">Times are shown in the studio's configured timezone.</p></div>
         <div class="book-field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="120" placeholder="Full name"/></div>

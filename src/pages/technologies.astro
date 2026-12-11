@@ -5,7 +5,7 @@ import CTA from '../components/CTA.astro';
 import { techGroups, logo } from '../data/tech';
 ---
 <Base title="Technologies" description="The frameworks, languages, clouds and tools Valetrace builds with.">
-  <PageHead eyebrow="Technologies" title="A modern, proven stack." dim="Chosen per project, not by habit." lead="We pick mainstream, well-documented technology so your product is easy to hire for and maintain after handoff. Logos are trademarks of their owners and indicate technologies we use, not partnerships." />
+  <PageHead eyebrow="Technologies" title="Proven technology, chosen per project." dim="Mainstream tools your next hire already knows." lead="We choose well-documented, widely used technology, so your product stays easy to maintain, extend and hire for long after handover. Logos are trademarks of their owners and indicate technologies we use, not partnerships." />
   {techGroups.map(([g, items], i) => <section class={i ? 'sec !pt-0' : 'sec'}><div class="wrap"><div class="num">0{i + 1} — {g}</div><div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-5">{items.map(([n, k]) => { const l = logo(n, k); return <div class="logo7"><span style={`color:${l.hex}`} set:html={l.svg} /><span>{n}</span></div>; })}</div></div></section>)}
   <CTA title="Not sure which stack fits?" lead="Tell us about your product and we will recommend one in writing, with the trade-offs explained." />
 </Base>

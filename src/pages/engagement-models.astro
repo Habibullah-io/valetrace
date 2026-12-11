@@ -11,7 +11,7 @@ const m = [
 ];
 ---
 <Base title="Engagement models" description="Two ways to buy a full build: one fixed price, or a milestone build priced sprint by sprint. Published rates in USD.">
-  <PageHead eyebrow="Engagement models" title="Work with us the way that fits." dim="Two ways to buy a full build." />
+  <PageHead eyebrow="Engagement models" title="Choose how we work together." dim="Two ways to buy a full build." />
   <section class="wrap grid lg:grid-cols-2 gap-4">{m.map((x) => <div class="card grid gap-4 content-start" style={x.hl ? 'border-color:#ff4f0066;background:linear-gradient(170deg,#ff4f0012,transparent 50%),var(--bg)' : ''}>
     <div class="flex justify-between"><span class="mic !w-10 !h-10"><Icon name={x.i} size={18} /></span>{x.hl && <span class="tag">Most common</span>}</div>
     <h2 class="h3">{x.n}</h2><p class="mut text-[14.5px]">{x.best}</p>

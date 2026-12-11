@@ -1,33 +1,105 @@
 ---
 import Base from '../layouts/Base.astro';
-import '../styles/home-cinematic.css';
-import { services, aiCaps, steps, promises, faq } from '../data/landing';
-import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
-const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
-const description = 'Valetrace is a software development company. Our engineering team builds web apps, mobile apps, websites and AI features at a fixed USD price in writing, live in your client room, and yours from the first commit.';
-const split = (title: string) => {
-  const i = title.indexOf(' ');
-  return i < 0 ? { a: title, b: '' } : { a: title.slice(0, i), b: title.slice(i + 1) };
+import Pic from '../components/LxPic.astro';
+import Mark from '../components/Mark.astro';
+import { services, steps, faq } from '../data/landing';
+import { packages, usd, pkg, contact, site } from '../data/site';
+const description = 'Valetrace is a software development company. Our engineers design, build and ship websites, web apps, mobile apps and AI products at one fixed USD price, in the open, and you own everything from the first commit.';
+const MEET = '/portal?next=%2Fmeet';
+const band = (s: (typeof services)[number]) => {
+  const ps = s.ranges.map((id) => pkg(id));
+  return { lo: Math.min(...ps.map((p) => p.min)), hi: Math.max(...ps.map((p) => p.max)) };
 };
+const shown = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp', 'mobile-app'].map((id) => packages.find((p) => p.slug === id)).filter(Boolean) as typeof packages;
+const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15,000', '$15,000+', 'Not sure yet'];
 ---
 <Base title={`${site.name} · Software development company · Built by engineers, in the open`} description={description}>
-  <section class="hero" id="top" data-tone="ink">
-    <div class="wrap">
-      <div>
-        <span class="mono live" data-r="load" data-d=".15">Software development company · Worldwide · Fixed USD prices</span>
-        <h1 data-split="load">Software, built by<br><em>engineers, in the open.</em></h1>
-        <p class="lead" data-r="load" data-d=".6">We turn ambitious ideas into dependable websites, apps and AI-powered products. Clear scope, visible progress and one written price before the build begins.</p>
-        <div class="cta" data-r="load" data-d=".75">
-          <a class="btn-p mag" href="/start" data-cursor="Start">Start a project <span class="ar">→</span></a>
-          <a class="btn-g mag" href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
-        </div>
-        <div class="facts" data-r="load" data-d=".9">
-          <span>Launch sites from <b>{usd(pkg('launch-site').min)}</b></span>
-          <span><b>Fixed price</b> in writing</span>
-          <span>You <b>own the code</b></span>
-        </div>
+
+  <!-- 1. HERO: one cinematic photo, slow parallax, huge split headline -->
+  <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){var h=document.querySelector('.lx-hero');h&&h.classList.add('is-in')},2600)})(document.documentElement)</script>
+  <section class="lx-hero" id="top" aria-label="Introduction">
+    <div class="lx-hero-media" data-hero-media>
+      <Pic name="hero" widths={[828, 1280, 1920, 2560]} w={2560} h={1707} eager cls="lx-hero-pic" />
+    </div>
+    <div class="lx-hero-shade" aria-hidden="true"></div>
+    <div class="lx-hero-in" data-hero-copy>
+      <p class="lx-eyebrow lx-hero-eyebrow" data-hero-fade>Valetrace · Software development company</p>
+      <h1 class="lx-h1" data-lines>
+        <span class="ln"><span>Software, crafted</span></span>
+        <span class="ln"><span>with quiet</span></span>
+        <span class="ln"><span><em>precision.</em></span></span>
+      </h1>
+      <p class="lx-hero-sub" data-hero-fade>Our engineers design, build and ship websites, apps and AI products at one fixed USD price. You watch every step, and you own every line from the first commit.</p>
+      <div class="lx-ctas" data-hero-fade>
+        <a class="cbtn cbtn-p" href={MEET}>Meet Alex <span aria-hidden="true">→</span></a>
+        <a class="cbtn cbtn-g" href="#contact">Start a project</a>
       </div>
-      <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
+    </div>
+    <aside class="lx-glass" aria-label="What your client room shows" data-glass>
+      <div class="lx-glass-top"><span class="lx-glass-mark"><Mark size={14} /></span><b>Client room</b><span class="lx-glass-pill">Sample project</span></div>
+      <ol class="lx-glass-steps">
+        {steps.map((st, i) => <li class={i < 2 ? 'is-done' : i === 2 ? 'is-now' : ''}><i aria-hidden="true"></i><span>{st.t}</span><small>{i < 2 ? 'Done' : i === 2 ? 'In progress' : 'Next'}</small></li>)}
+      </ol>
+      <p class="lx-glass-foot">Every change, posted in plain English by your team.</p>
+    </aside>
+    <p class="lx-hero-tag" data-hero-fade>Built by engineers, in the open.</p>
+    <p class="lx-hero-scroll" aria-hidden="true" data-hero-fade><span></span>Scroll</p>
+  </section>
+
+  <!-- 2. SERVICES: warm off-white panel with a convex top that rises over the hero -->
+  <section class="lx-panel lx-paper lx-curve" id="services" data-stack>
+    <div class="lx-wrap">
+      <div class="lx-head">
+        <p class="lx-eyebrow">What we build</p>
+        <h2 class="lx-h2" data-split-words>Five disciplines. One accountable team.</h2>
+        <p class="lx-lead">Every discipline has a published USD range. Your written Blueprint turns it into one fixed price before any work starts.</p>
+      </div>
+      <ul class="lx-svc">
+        {services.map((s, i) => {
+          const { lo, hi } = band(s);
+          return <li class={`lx-svc-i ${i === 0 ? 'is-wide' : ''}`} data-rise>
+            <a class="lx-svc-card" href={s.href} data-tilt>
+              <span class="lx-svc-ph" aria-hidden="true"><span data-depth><Pic name={`svc-${s.id}`} widths={[640, 960, 1600]} w={1600} h={1067} sizes={i === 0 ? '(min-width: 900px) 64vw, 92vw' : '(min-width: 900px) 32vw, 92vw'} /></span></span>
+              <span class="lx-svc-body">
+                <span class="lx-svc-n">{s.n}</span>
+                <span class="lx-svc-t">{s.title}</span>
+                <span class="lx-svc-k">{s.kicker}</span>
+                <span class="lx-svc-d">{s.desc}</span>
+                <span class="lx-svc-f"><b>{usd(lo)}–{usd(hi)}</b><small>{s.time}</small><span class="lx-arrow" aria-hidden="true">→</span></span>
+              </span>
+            </a>
+          </li>;
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. HOW WE WORK: sticky stacking cards -->
+  <section class="lx-panel lx-ink lx-round" id="process">
+    <div class="lx-wrap lx-proc">
+      <div class="lx-proc-side">
+        <p class="lx-eyebrow">How we work</p>
+        <h2 class="lx-h2" data-split-words>Six steps. Nothing hidden.</h2>
+        <p class="lx-lead">One person is accountable for delivery. Designers, engineers and QA do the work, and every step lands in your client room in writing.</p>
+        <p class="lx-proc-count" aria-hidden="true"><b data-proc-n>01</b><span>/ 0{steps.length}</span></p>
+        <div class="lx-proc-bar" aria-hidden="true"><i data-proc-bar></i></div>
+      </div>
+      <ol class="lx-stack" data-stack-cards>
+        {steps.map((st, i) => <li class="lx-card" style={`--i:${i}`} data-card>
+          <div class="lx-card-in">
+            <div class="lx-card-ph"><Pic name={`step-${i + 1}`} widths={[960, 1600]} w={1600} h={1067} sizes="(min-width: 900px) 30vw, 92vw" /></div>
+            <div class="lx-card-tx">
+              <span class="lx-card-n">{st.n}</span>
+              <h3>{st.t}</h3>
+              <p>{st.d}</p>
+              <small>You get {st.get}</small>
+            </div>
+          </div>
+        </li>)}
+      </ol>
+    </div>
+    <div class="lx-wrap">
+      <div class="map lx-map" data-sysmap aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
         <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
         <svg aria-hidden="true"></svg>
         <div class="tip"><b></b><p></p><small></small></div>
@@ -36,326 +108,124 @@ const split = (title: string) => {
     </div>
   </section>
 
-  <section class="showcase" id="experience" aria-label="A closer look at what we build">
-    <div class="showcase-intro">
-      <span class="mono">A product, not just a promise</span>
-      <div>
-        <h2>Ideas become <em>things people use.</em></h2>
-        <p>Web platforms, mobile experiences and intelligent workflows. Designed around the people who use them, engineered to work in the real world.</p>
+  <!-- 4. PRICING: black stage, ember glow, 3D Blueprint objects and cards that rise and turn inward -->
+  <section class="lx-panel lx-black lx-round lx-price" id="pricing" data-stack>
+    <div class="lx-glow" aria-hidden="true"></div>
+    <div class="lx-price-stage" aria-hidden="true">
+      <div class="lx-obj lx-obj-l" data-obj="l"><div class="lx-bp"><span class="lx-bp-mark"><Mark size={22} /></span><span class="lx-bp-t">Blueprint</span><span class="lx-bp-l"></span><span class="lx-bp-l s"></span><span class="lx-bp-l"></span><span class="lx-bp-l m"></span><span class="lx-bp-f">One fixed price</span></div></div>
+      <div class="lx-obj lx-obj-r" data-obj="r"><div class="lx-bp"><span class="lx-bp-mark"><Mark size={22} /></span><span class="lx-bp-t">Signed scope</span><span class="lx-bp-l m"></span><span class="lx-bp-l"></span><span class="lx-bp-l s"></span><span class="lx-bp-l"></span><span class="lx-bp-f">Yours to keep</span></div></div>
+    </div>
+    <div class="lx-wrap lx-price-head">
+      <p class="lx-eyebrow">Pricing in USD</p>
+      <h2 class="lx-h2" data-split-words>Published prices. One fixed quote.</h2>
+      <p class="lx-lead">Nothing is billed until you accept your written Blueprint. Payments follow milestones, and the last one is due only after you approve the staging build.</p>
+      <a class="cbtn cbtn-g" href="/pricing">Compare every package <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="lx-wrap">
+      <ul class="lx-pk">
+        {shown.map((p, i) => <li class="lx-pk-i" data-col={i % 3 === 0 ? 'l' : i % 3 === 2 ? 'r' : 'c'} data-pk>
+          <a class="lx-pk-card" href={`/pricing#${p.slug}`} data-tilt>
+            <span class="lx-pk-t">{p.name}</span>
+            <span class="lx-pk-p">{usd(p.min)}<small>–{usd(p.max)}</small></span>
+            <span class="lx-pk-d">{p.short}</span>
+            <span class="lx-pk-m"><span>{p.timeline}</span><span>{p.warranty} warranty</span></span>
+            <span class="lx-pk-go">See what’s included <span aria-hidden="true">→</span></span>
+          </a>
+        </li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. MEET ALEX: beige panel, scrubbed scale-up of the media frame -->
+  <section class="lx-panel lx-sand lx-round lx-alex" id="alex" data-stack>
+    <div class="lx-wrap lx-alex-g">
+      <div class="lx-alex-tx">
+        <p class="lx-eyebrow">Virtual employee</p>
+        <h2 class="lx-h2" data-split-words>Meet Alex.</h2>
+        <p class="lx-lead">Alex is our virtual employee for client meetings, and an AI. Talk through your idea at any hour, in any time zone. Alex answers questions about scope, packages and next steps, takes notes, and hands everything to our engineers, who reply within one business day.</p>
+        <p class="lx-alex-note">Alex doesn’t design, build or write code. Our engineering team does.</p>
+        <div class="lx-ctas">
+          <a class="cbtn cbtn-p" href={MEET}>Meet Alex <span aria-hidden="true">→</span></a>
+          <a class="cbtn cbtn-d" href="#contact">Start a project</a>
+        </div>
+        <p class="lx-alex-sm">You’ll sign in first, then go straight to your meeting with Alex.</p>
+      </div>
+      <div class="lx-alex-fr" data-alex-frame>
+        <div class="lx-alex-ph" data-alex-photo><Pic name="alex" widths={[960, 1600, 2400]} w={2400} h={1350} sizes="(min-width: 900px) 52vw, 92vw" /></div>
+        <div class="lx-alex-orb" aria-hidden="true"><span></span><i></i></div>
+        <div class="lx-alex-chip"><Mark size={14} /><span><b>Alex</b> · virtual employee · AI</span></div>
       </div>
     </div>
-    <div class="showcase-pin" data-showcase>
-      <div class="showcase-copy" aria-label="Product showcase chapters">
-        <article aria-current="true" data-show-step="0"><span class="step-no">01 / WEB</span><h3>Make complexity feel simple.</h3><p>Clear dashboards. Useful data. Interfaces that help teams move with confidence.</p></article>
-        <article aria-current="false" data-show-step="1"><span class="step-no">02 / MOBILE</span><h3>Your product, in every hand.</h3><p>Focused mobile experiences that make the important action feel effortless.</p></article>
-        <article aria-current="false" data-show-step="2"><span class="step-no">03 / AI</span><h3>Workflows with intelligence built in.</h3><p>AI that finds context, assists people and keeps critical decisions under human control.</p></article>
+  </section>
+
+  <!-- 6. FAQ + CONTACT -->
+  <section class="lx-panel lx-ink lx-round lx-contact" id="contact">
+    <div class="lx-contact-bg" aria-hidden="true"><span data-depth><Pic name="contact" widths={[1280, 1920]} w={1920} h={1280} /></span></div>
+    <div class="lx-wrap lx-fc">
+      <div class="lx-faq" id="faq">
+        <p class="lx-eyebrow">Questions</p>
+        <h2 class="lx-h2" data-split-words>Straight answers.</h2>
+        <div class="lx-acc">
+          {faq.map(([q, a]) => <details class="lx-q"><summary>{q}<i aria-hidden="true"></i></summary><div class="lx-a"><p>{a}</p></div></details>)}
+        </div>
       </div>
-      <div class="showcase-stage" aria-hidden="true">
-        <div class="showcase-device" data-show-card="0">
-          <div class="ui-top"><b>VALTRACE / WORKSPACE</b><span>OVERVIEW · LIVE</span></div>
-          <div class="ui-workspace">
-            <aside class="ui-sidebar"><b>Workspace</b><span>Overview</span><span>Projects</span><span>Analytics</span><span>Team</span><span>Settings</span></aside>
-            <div class="ui-content"><span class="ui-eyebrow">MONDAY, 09:41 · PROJECT OVERVIEW</span><h4>Good morning.<br>Here’s your progress.</h4><div class="ui-metrics"><div class="ui-metric"><small>ACTIVE PROJECTS</small><b>08</b></div><div class="ui-metric"><small>ON TRACK</small><b>94%</b></div><div class="ui-metric"><small>OPEN TASKS</small><b>23</b></div></div><div class="ui-chart"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:45%"></i><i style="--h:68%"></i><i style="--h:59%"></i><i style="--h:82%"></i><i style="--h:72%"></i><i style="--h:94%"></i><i style="--h:78%"></i></div><div class="ui-rows"><i style="width:82%"></i><i style="width:61%"></i><i style="width:72%"></i></div></div>
+      <div class="lx-form-w">
+        <form class="lx-form" id="lxForm" novalidate>
+          <p class="lx-eyebrow" data-field>Start a project</p>
+          <h2 class="lx-form-h" data-field>Tell us what you’re building.</h2>
+          <p class="lx-form-p" data-field>Our team replies within one business day. Your written Blueprint, with one fixed USD price, follows.</p>
+          <div class="lx-row2">
+            <label data-field><span>Name</span><input name="name" autocomplete="name" required minlength="2" /></label>
+            <label data-field><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
           </div>
-        </div>
-        <div class="showcase-device showcase-mobile" data-show-card="1">
-          <div class="phone-screen"><div class="phone-island"></div><span class="phone-label">YOUR PRODUCT · MOBILE</span><h4>Everything<br>in reach.</h4><div class="phone-balance"><small>AVAILABLE BALANCE</small><b>$12,840.50</b></div><div class="phone-action"><i></i><i></i><i></i></div><span class="phone-label">RECENT ACTIVITY</span><div class="phone-activity"><i></i><i></i><i></i><i></i></div></div>
-        </div>
-        <div class="showcase-device showcase-agent" data-show-card="2">
-          <div class="agent-head"><span class="agent-avatar"></span><span><b>Workflow assistant</b><br><small style="color:#9e9a91">AI · Human approval required</small></span></div><div class="agent-line"></div>
-          <div class="agent-message">A new customer request needs attention. I found the relevant account and policy.</div>
-          <div class="agent-message out">Prepare a response and summarize the issue.</div>
-          <div class="agent-message">Draft ready. Account details verified. No changes have been made.</div>
-          <div class="agent-input">Review draft <span style="float:right;color:#ff916d">Awaiting approval →</span></div>
-        </div>
-        <span class="showcase-note" data-show-note>INTERACTIVE PRODUCT SYSTEMS</span>
-      </div>
-      <div class="showcase-progress"><i data-show-progress></i></div>
-    </div>
-  </section>
-
-  <div class="marq" data-tone="ember" aria-hidden="true">
-    <div class="marq-track">
-      {[...services, ...services].map((s) => <span>{s.title}<i>{s.kicker}</i></span>)}
-    </div>
-  </div>
-
-  <section class="sec ix" id="build" data-tone="warm">
-    <div class="wrap">
-      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">See what your idea could become.</h2><p data-r>Explore the work we build, then open the service that fits your next move.</p></div></div>
-      <div class="ix-grid">
-        <div class="ix-tabs" role="tablist" aria-label="What we build">
-          {services.map((s, i) => {
-            const band = s.ranges.map((id) => pkg(id));
-            const lo = Math.min(...band.map((p) => p.min));
-            const hi = Math.max(...band.map((p) => p.max));
-            const when = band.length > 1 ? `from ${pkg(s.packageId).timeline}` : pkg(s.packageId).timeline;
-            return <button type="button" role="tab" id={`ix-tab-${s.id}`} aria-controls="ix-panel" aria-selected={i === 0 ? 'true' : 'false'} data-title={s.title} data-kicker={s.kicker} data-desc={s.desc} data-href={s.href} data-meta={`${usd(lo)}–${usd(hi)} · ${when}`} data-lines={s.points.slice(0, 4).join('|')} data-face={s.id}><b>{s.title}</b><small>{usd(lo)}–{usd(hi)}</small></button>;
-          })}
-        </div>
-        <div class="ix-panel" id="ix-panel" role="tabpanel" aria-labelledby="ix-tab-ai" data-face="ai">
-          <span class="smp">Sample room</span>
-          <p class="ix-k" id="ixKicker">{services[0].kicker}</p>
-          <h3 id="ixTitle">{services[0].title}</h3>
-          <p id="ixDesc">{services[0].desc}</p>
-          <p class="ix-meta" id="ixMeta">{usd(pkg(services[0].packageId).min)}–{usd(pkg(services[0].packageId).max)} · {pkg(services[0].packageId).timeline}</p>
-          <ol class="ix-room" id="ixRoom">
-            {services[0].points.slice(0, 4).map((line, i) => <li style={`--i:${i}`}><span></span>{line}</li>)}
-          </ol>
-          <a class="ix-go" id="ixLink" href={services[0].href}>Open this service <span>↗</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="why" data-tone="bone">
-    <div class="wrap">
-      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Good work. <em>Clear commitments.</em></h2><p data-r>No vague promises. Scope, ownership, quality checks and decisions are documented before delivery.</p></div></div>
-      <div class="why" data-r>
-        {promises.map(([t, d], i) => <div><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
-      </div>
-      <div class="proofline" data-r>
-        <a href="/work#concepts">Open the live concept demos <span>↗</span></a>
-        <a href="/guarantee">Read the guarantee <span>↗</span></a>
-        <a href="/portal">Client sign-in <span>↗</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="services" data-tone="ink">
-    <div class="wrap">
-      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">The right build for <em>what comes next.</em></h2><p data-r>From a first launch to a complex platform, one team takes responsibility from first sketch to final handover.</p></div></div>
-      <div class="svc">
-        {services.map((s) => {
-          const { a, b } = split(s.title);
-          const band = s.ranges.map((id) => pkg(id));
-          const lo = Math.min(...band.map((p) => p.min));
-          const hi = Math.max(...band.map((p) => p.max));
-          const timeLabel = band.length > 1 ? `from ${s.time}` : s.time;
-          return <a class:list={['row', { ai: s.id === 'ai' }]} href={s.href} data-r data-cursor="Explore"><span class="n">/{s.n}</span><h3>{a} {b && <em>{b}</em>}<small>{s.kicker}</small></h3><p>{s.desc}</p><span class="tm">{timeLabel}</span><span class="rowpop"><b>{usd(lo)}–{usd(hi)}</b><small>{band.length > 1 ? 'All published packages in this row' : `Published range · ${s.time}`}</small></span><span class="go">↗</span></a>;
-        })}
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="ai" data-tone="ember">
-    <div class="wrap">
-      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">Make your product <em>work smarter.</em></h2><p data-r>Useful AI is more than a chat window. We connect models to your data and workflows, with people in control of consequential actions.</p></div></div>
-      <div class="ai-grid">
-        <div class="card tilt" data-r>
-          <ul class="caps">{aiCaps.map(([t, d, href]) => <li><a href={href}><b>{t}</b><p>{d}</p></a></li>)}</ul>
-        </div>
-        <div class="card tilt" data-r id="agent" style="position:relative">
-          <span class="smp">Sample data</span>
-          <span class="mono">Example client feature · support agent</span>
-          <div class="flow">
-            <div><span class="dot"></span>Read new support request<span style="margin-left:auto">inbox</span></div>
-            <div><span class="dot"></span>Search approved policy<span style="margin-left:auto">2 sources</span></div>
-            <div><span class="dot"></span>Look up billing record<span style="margin-left:auto">tool call</span></div>
-            <div><span class="dot"></span>Draft reply, cite policy §3<span style="margin-left:auto">grounded</span></div>
-            <div class="hl"><span class="dot"></span>Refund one charge<span class="ap">Approve</span></div>
+          <div class="lx-row2">
+            <label data-field><span>What do you need?</span><select name="service">{services.map((s) => <option value={s.title}>{s.title}</option>)}<option value="Not sure yet">Not sure yet</option></select></label>
+            <label data-field><span>Budget (USD)</span><select name="budget">{budgets.map((b) => <option>{b}</option>)}</select></label>
           </div>
-          <p style="color:var(--fg-3);font-size:13.5px;margin-top:16px">An example of an AI feature we could build into your product. Anything that spends money, emails a customer or changes a record waits for one of your people.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec proc" id="process" data-tone="lift">
-    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">A clear route from <em>idea to launch.</em></h2><p data-r>Know what happens next, what you will receive and when your approval is needed. No black box. No surprise handover.</p></div></div></div>
-    <ol class="ship" id="ship">
-      {steps.map((st, i) => <li class={i === 0 ? 'on' : ''}>
-        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
-          <span class="node">{st.n}</span>
-          <span>
-            <h4>{st.t}</h4>
-            <p>{st.d}</p>
-            <span class="get">You get <b>{st.get}</b></span>
-          </span>
-        </button>
-      </li>)}
-    </ol>
-  </section>
-
-  <section class="sec" id="pricing" data-tone="warm">
-    <div class="wrap">
-      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Know the range. <em>Approve the price.</em></h2><p data-r>Start with a published range. Your written Blueprint defines the exact scope and fixed price before work begins.</p></div></div>
-      <div class="pgrid">
-        {priced.map((p) => <a class:list={['pk', 'mag', `pk-${p.slug}`, { ai: p.slug === 'ai-product' }]} href={`/pricing#${p.slug}`} data-r><div class="pk-bg" aria-hidden="true"></div><div class="tp" style="display:flex;justify-content:space-between;align-items:center"><h3>{p.name}</h3>{p.slug === 'ai-product' && <span class="bd">AI</span>}</div><div class="pr">{usd(p.min)} <span>– {usd(p.max)}</span></div><p>{p.short}</p><div class="meta"><span><b>{p.timeline}</b></span><span>{p.warranty} warranty</span></div></a>)}
-      </div>
-      <div class="incl" data-r>
-        <h3>Every package <em>includes</em></h3>
-        <ul>
-          <li>Written Blueprint and acceptance checks</li>
-          <li>Approved design preview</li>
-          <li>Staging link and updates</li>
-          <li>Automated tests and human QA</li>
-          <li>Deployed to your own accounts</li>
-          <li>Source code, logins and handover docs</li>
-        </ul>
-      </div>
-      <p class="pnote" data-r>Payments follow milestones: {paymentPlans.two.join('/')} under {usd(paymentPlans.threshold)}, {paymentPlans.three.join('/')} above. Optional care plans from {usd(carePlans[0].min)}/month. <a href="/pricing">Compare every package →</a></p>
-    </div>
-  </section>
-
-  <section class="sec" id="alex" data-tone="cool">
-    <div class="wrap">
-      <div class="head">
-        <span class="mono">06 — Meet Alex</span>
-        <div>
-          <h2 data-split="scroll">Meet Alex, our <em>virtual employee.</em></h2>
-          <p data-r>Alex is our virtual employee for client meetings. Alex says it is an AI, asks before saving notes, and hands the meeting to the engineering team. The team replies within one business day. Alex does not design, build or write code.</p>
-          <div class="alexpts" data-r><span>Says it's an AI, every time</span><span>Asks before saving anything</span><span>Hands every meeting to the team</span></div>
-        </div>
-      </div>
-      <div class="alex" data-r>
-        <div class="stage">
-          <div class="bar"><span class="rec">Sample meeting</span><span class="pill">AI · notes only with consent</span></div>
-          <div class="alex-orb" aria-hidden="true"><span class="glow"></span></div>
-          <div class="nm"><b>Alex</b><span>Virtual employee · client meetings</span></div>
-          <div class="alex-cap">
-            <p class="u"><b>You</b><span>An AI assistant that answers our customer emails.</span></p>
-            <p class="a"><b>Alex</b><span>That feature is something our engineers build. I will hand these notes to the engineering team. They reply within one business day.</span></p>
+          <label data-field><span>Project</span><textarea name="message" rows="4" required minlength="10" placeholder="A booking app for our clinic, with deposits and reminders…"></textarea></label>
+          <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="lx-form-end" data-field>
+            <button class="cbtn cbtn-p" type="submit">Send the brief <span aria-hidden="true">→</span></button>
+            <a href={`mailto:${contact.email}`}>or email {contact.email}</a>
           </div>
-          <div class="ctrl" aria-hidden="true"><span>Mic</span><span>Aa</span><span class="end">End &amp; get summary</span></div>
-        </div>
-        <div class="alex-side">
-          <p class="alex-kicker"><i></i>Personal. Alive. Useful.</p>
-          <div class="alex-stack">
-            <article class="on">
-              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></span>
-              <div><b>Goal</b><p>An assistant that answers our customer emails</p></div>
-            </article>
-            <article>
-              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg></span>
-              <div><b>Must-have</b></div>
-            </article>
-            <article>
-              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M14 14.6c1.6-.4 3.2.1 4.4 1.4.8.9 1.2 2 1.4 3"/></svg></span>
-              <div><b>Handed to the team</b></div>
-            </article>
-          </div>
-          <a class="alex-open" href="/meet"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>Open the room</a>
+          <p class="lx-form-err" role="alert" id="lxErr"></p>
+        </form>
+        <div class="lx-done" id="lxDone" hidden tabindex="-1">
+          <p class="lx-eyebrow">Brief received</p>
+          <h2 class="lx-form-h">Thank you. Our team is on it.</h2>
+          <p class="lx-form-p">A confirmation is on its way to your inbox. We reply within one business day with questions and next steps.</p>
+          <a class="cbtn cbtn-g" href={MEET}>Meet Alex meanwhile <span aria-hidden="true">→</span></a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="faq" data-tone="ink">
-    <div class="wrap faq">
-      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">Answers, <em>in writing.</em></h2><p data-r>Open one question at a time. The list stays here until you reach the last answer.</p><p class="faq-prog" data-r><b id="faqN">01</b> <span>of {String(faq.length).padStart(2, '0')}</span></p></div>
-      <div data-r>
-        {faq.map(([q, a], i) => <details data-i={i}><summary>{q}<i></i></summary><div class="faq-a">{a}</div></details>)}
-      </div>
-    </div>
-  </section>
-
-  <section class="fin" id="start" data-tone="sand">
-    <div class="glow" data-par="-20"></div>
-    <div class="wrap" style="position:relative">
-      <span class="mono">08 — Start</span>
-      <h2 data-split="scroll" style="margin-top:22px">Let’s make the next<br>thing <em>matter.</em></h2>
-      <p data-r>Tell us what you are trying to make. We will help shape the scope, map the next steps and put the price in writing before development starts.</p>
-      <form class="ask" action="/start" method="get" data-r>
-        <label for="askd" class="mono" style="position:absolute;left:-9999px">Describe your project</label>
-        <input id="askd" name="d" placeholder="An AI assistant that answers our customer emails…" autocomplete="off" />
-        <button class="btn-p mag" type="submit">Start the brief <span class="ar">→</span></button>
-      </form>
-      <p class="alt" data-r>Prefer email? <a href={`mailto:${contact.email}`}>{contact.email}</a> · Or <a href="/meet">meet Alex, our virtual employee</a></p>
     </div>
   </section>
 </Base>
 <script>
-  import { startMotion } from '../scripts/motion';
   import { initSystemMap } from '../scripts/system-map';
+  import { initLanding } from '../scripts/landing';
+  initLanding();
   const map = document.querySelector('[data-sysmap]');
-  if (map) initSystemMap(map as HTMLElement);
-  startMotion();
-  const showcase = document.querySelector<HTMLElement>('[data-showcase]');
-  if (showcase) {
-    const cards = Array.from(showcase.querySelectorAll<HTMLElement>('[data-show-card]'));
-    const chapters = Array.from(showcase.querySelectorAll<HTMLElement>('[data-show-step]'));
-    const progress = showcase.querySelector<HTMLElement>('[data-show-progress]');
-    let frame = 0;
-    const renderShowcase = () => {
-      frame = 0;
-      const rect = showcase.getBoundingClientRect();
-      const travel = Math.max(1, showcase.offsetHeight - innerHeight);
-      const p = Math.max(0, Math.min(1, -rect.top / travel));
-      const active = Math.min(2, Math.floor(p * 3));
-      chapters.forEach((chapter, i) => chapter.setAttribute('aria-current', String(i === active)));
-      cards.forEach((card, i) => {
-        const distance = Math.abs(p * 3 - i - .5);
-        const visible = Math.max(0, 1 - distance * 1.65);
-        const offset = (i - p * 3 + .5) * 54;
-        const scale = .88 + visible * .12;
-        card.style.opacity = String(Math.max(.08, visible));
-        card.style.transform = `translate3d(0, ${offset}px, 0) rotateY(${(i - active) * -5}deg) scale(${scale})`;
-        card.style.zIndex = String(10 + Math.round(visible * 10));
-      });
-      if (progress) progress.style.width = `${p * 100}%`;
-    };
-    const scheduleShowcase = () => { if (!frame) frame = requestAnimationFrame(renderShowcase); };
-    addEventListener('scroll', scheduleShowcase, { passive: true });
-    addEventListener('resize', scheduleShowcase, { passive: true });
-    renderShowcase();
+  if (map) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); initSystemMap(map as HTMLElement); } }, { rootMargin: '200px' });
+    io.observe(map);
   }
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ix-tabs [role="tab"]'));
-  const kicker = document.getElementById('ixKicker');
-  const title = document.getElementById('ixTitle');
-  const desc = document.getElementById('ixDesc');
-  const meta = document.getElementById('ixMeta');
-  const room = document.getElementById('ixRoom');
-  const link = document.getElementById('ixLink') as HTMLAnchorElement | null;
-  const panel = document.getElementById('ix-panel');
-  const showTrack = (tab: HTMLButtonElement) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-    if (kicker) kicker.textContent = tab.dataset.kicker || '';
-    if (title) title.textContent = tab.dataset.title || '';
-    if (desc) desc.textContent = tab.dataset.desc || '';
-    if (meta) meta.textContent = tab.dataset.meta || '';
-    if (link && tab.dataset.href) link.href = tab.dataset.href;
-    if (panel) {
-      panel.setAttribute('aria-labelledby', tab.id);
-      panel.dataset.face = tab.dataset.face || 'ai';
-    }
-    if (room) {
-      room.replaceChildren(...(tab.dataset.lines || '').split('|').filter(Boolean).map((line, i) => {
-        const li = document.createElement('li');
-        li.style.setProperty('--i', String(i));
-        const dot = document.createElement('span');
-        li.append(dot, document.createTextNode(line));
-        return li;
-      }));
-    }
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => showTrack(tab));
-    tab.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const next = tabs[(i + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      next.focus();
-      showTrack(next);
-    });
+  // Contact form → the same /api/brief endpoint the /start wizard uses.
+  const f = document.getElementById('lxForm') as HTMLFormElement | null;
+  const err = document.getElementById('lxErr');
+  let sending = false;
+  f?.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (sending || !err) return; err.textContent = '';
+    const bad = [...f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required],textarea[required]')].filter((x) => { const ok = x.checkValidity(); x.toggleAttribute('aria-invalid', !ok); return !ok; });
+    if (bad.length) { err.textContent = 'Please add your name, a valid email and a line about the project.'; bad[0].focus(); return; }
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const b = f.querySelector('button')!; sending = true; b.disabled = true; b.setAttribute('aria-busy', 'true');
+    try {
+      const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: d.name, email: d.email, service: d.service, build_type: d.service, budget_range: d.budget, message: d.message, _gotcha: d._gotcha, idem_key: 'home-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Could not send');
+      (window as any).vsConv?.('brief');
+      f.hidden = true; const dn = document.getElementById('lxDone')!; dn.hidden = false; dn.focus();
+    } catch (x: any) { err.textContent = `${x.message || 'Could not send'}. Try again, or email hello@valetrace.com.`; }
+    sending = false; b.disabled = false; b.removeAttribute('aria-busy');
   });
-  document.querySelectorAll<HTMLButtonElement>('#ship button').forEach((button) => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('#ship li').forEach((li) => li.classList.remove('on'));
-      document.querySelectorAll<HTMLButtonElement>('#ship button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      button.setAttribute('aria-pressed', 'true');
-      button.closest('li')?.classList.add('on');
-    });
-  });
-  document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', () => {
-    const open = d as HTMLDetailsElement;
-    if (!open.open) return;
-    document.querySelectorAll('#faq details').forEach((o) => { if (o !== d) (o as HTMLDetailsElement).open = false; });
-    const n = document.getElementById('faqN');
-    const i = Number((open as HTMLElement).dataset.i || 0) + 1;
-    if (n) n.textContent = String(i).padStart(2, '0');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      open.querySelector('.faq-a')?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' });
-    }
-  }));
 </script>

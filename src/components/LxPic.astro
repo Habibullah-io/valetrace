@@ -1,0 +1,12 @@
+---
+/** Responsive AVIF/WebP picture for the graded landing photos in /public/media/v2. */
+interface Props { name: string; widths: number[]; w: number; h: number; sizes?: string; alt?: string; cls?: string; eager?: boolean }
+const { name, widths, w, h, sizes = '100vw', alt = '', cls, eager = false } = Astro.props;
+const set = (ext: string) => widths.map((x) => `/media/v2/${name}-${x}.${ext} ${x}w`).join(', ');
+const mid = widths[Math.min(1, widths.length - 1)];
+---
+<picture class={cls}>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+  <img src={`/media/v2/${name}-${mid}.webp`} alt={alt} width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+</picture>

@@ -12,7 +12,7 @@ const detail = [
 ];
 ---
 <Base title="Process" description="How a Valetrace project runs: brief, written spec, build on staging, tests, approval and handover. Download sample documents.">
-  <PageHead eyebrow="Process" title="Six steps, all in writing." dim="You always know what's next and what it costs." lead={`The same process from a Launch Site (${rangeText(pkg('launch-site').min, pkg('launch-site').max)}) to a mobile app (${rangeText(pkg('mobile-app').min, pkg('mobile-app').max)}). The estimate is a range. The proposal is the price.`} />
+  <PageHead eyebrow="Process" title="Six steps. Every one in writing." dim="You always know what happens next, and what it costs." lead={`The same process from a Launch Site (${rangeText(pkg('launch-site').min, pkg('launch-site').max)}) to a mobile app (${rangeText(pkg('mobile-app').min, pkg('mobile-app').max)}). The estimate is a range; your signed Blueprint is the price.`} />
   <section class="sec"><div class="wrap">
     <ol class="grid gap-px rounded-[var(--r2)] overflow-hidden border" style="border-color:var(--line);background:var(--line)">
       {steps.map((s, i) => <li class="grid md:grid-cols-12 gap-4 p-6 md:p-8" style="background:var(--panel)">
