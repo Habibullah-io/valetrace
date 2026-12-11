@@ -287,6 +287,7 @@ const split = (title: string) => {
       const rect = ascent.getBoundingClientRect();
       const distance = Math.max(1, ascent.offsetHeight - innerHeight);
       const progress = Math.max(0, Math.min(1, -rect.top / distance));
+      document.body.dataset.ascentActive = String(rect.bottom > 0 && rect.top < innerHeight);
       activate(Math.min(panels.length - 1, Math.round(progress * (panels.length - 1))));
     };
     const scheduleAscent = () => { if (!frame) frame = requestAnimationFrame(updateAscent); };
