@@ -136,3 +136,10 @@ test('discovery stays structured and project answers use the record', async () =
   const mile = clientReply('Where are we?', { name: 'Sample', status: 'build' }, [], [{ title: 'Design', done: 0, state: 'in_progress' }]);
   assert.match(mile.text, /Current milestone: Design/);
 });
+
+test('home page starts its scroll scenes (sticky panels need the computed offsets)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const home = await readFile(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  assert.match(home, /import \{ initLanding \} from '..\/scripts\/landing'/);
+  assert.match(home, /\binitLanding\(\)/);
+});

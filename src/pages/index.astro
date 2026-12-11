@@ -13,7 +13,7 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
 <Base title={`${site.name} · Software development company · Built by engineers, in the open`} description={description}>
 
   <!-- 1. HERO: one cinematic photo, slow parallax, huge split headline -->
-  <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){var h=document.querySelector('.lx-hero');h&&h.classList.add('is-in')},2600)})(document.documentElement)</script>
+  <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){var h=document.querySelector('.lx-hero');h&&h.classList.add('is-in');if(!window.__lx)d.classList.remove('lx-motion')},2600)})(document.documentElement)</script>
   <section class="lx-hero" id="top" aria-label="Introduction">
     <div class="lx-hero-media" data-hero-media>
       <Pic name="hero" widths={[828, 1280, 1920, 2560]} w={2560} h={1707} eager cls="lx-hero-pic" />
@@ -187,6 +187,8 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
   </section>
 </Base>
 <script>
+  import { initLanding } from '../scripts/landing';
+  initLanding();
   // Contact form → the same /api/brief endpoint the /start wizard uses.
   const f = document.getElementById('lxForm') as HTMLFormElement | null;
   const err = document.getElementById('lxErr');

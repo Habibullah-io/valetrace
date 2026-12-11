@@ -19,6 +19,9 @@ function splitWords(el: HTMLElement) {
 function stickyStack() {
   const set = () => $$('[data-stack]').forEach((s) => s.style.setProperty('--stick', `${Math.min(0, innerHeight - s.offsetHeight)}px`));
   set();
+  document.documentElement.classList.add('lx-sticky');
+  document.fonts?.ready.then(set);
+  addEventListener('load', set, { once: true });
   const ro = new ResizeObserver(set);
   $$('[data-stack]').forEach((s) => ro.observe(s));
   addEventListener('resize', set);
@@ -68,6 +71,7 @@ function tilt(gsap: G) {
 
 export async function initLanding() {
   const html = document.documentElement;
+  (window as unknown as { __lx?: number }).__lx = 1;
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const save = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const weak = (navigator.hardwareConcurrency || 8) <= 2;
@@ -112,7 +116,7 @@ export async function initLanding() {
 
   // Services: cards rise out of a backward tilt.
   $$('[data-rise]').forEach((li, i) => gsap.fromTo(li, { y: 140, rotationX: 24, opacity: 0.001, transformPerspective: 1200, transformOrigin: '50% 100%' },
-    { y: 0, rotationX: 0, opacity: 1, ease: 'power2.out', scrollTrigger: S(li, 'top bottom', `top ${62 - (i % 2) * 6}%`, 0.6) }));
+    { y: 0, rotationX: 0, opacity: 1, ease: 'power2.out', scrollTrigger: S(li, 'top bottom', `top ${(innerWidth < 760 ? 82 : 66) - (i % 2) * 4}%`, 0.6) }));
 
   // Panels being covered sink back slightly.
   $$('[data-stack]').forEach((sec) => {
@@ -148,7 +152,7 @@ export async function initLanding() {
     });
     $$('[data-pk]', price).forEach((li) => {
       const c = innerWidth < 760 ? 'c' : li.dataset.col, l = c === 'l' ? 1 : c === 'r' ? -1 : 0;
-      gsap.fromTo(li, { yPercent: 55, rotationX: 58, rotationY: -26 * l, opacity: 0.001 }, { yPercent: 0, rotationX: 0, rotationY: 5 * l, opacity: 1, ease: 'power1.out', scrollTrigger: S(li, 'top bottom', 'top 52%', 0.5) });
+      gsap.fromTo(li, { yPercent: 55, rotationX: 58, rotationY: -26 * l, opacity: 0.001 }, { yPercent: 0, rotationX: 0, rotationY: 5 * l, opacity: 1, ease: 'power1.out', scrollTrigger: S(li, 'top bottom', innerWidth < 760 ? 'top 80%' : 'top 62%', 0.5) });
     });
     gsap.fromTo('.lx-glow', { scale: 0.6, opacity: 0.2 }, { scale: 1.15, opacity: 1, ease: 'none', scrollTrigger: S(price, 'top bottom', 'center center', true) });
   }
@@ -162,4 +166,6 @@ export async function initLanding() {
 
   if (fine) tilt(gsap);
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => ScrollTrigger.refresh(), 200); });
 }

@@ -21,7 +21,7 @@ body.home main{padding-top:0}
 .lx-sand .lx-eyebrow{color:#b23a0b}
 .lx-round{margin-top:-44px;border-radius:44px 44px 0 0;box-shadow:0 -40px 80px -30px rgba(0,0,0,.55)}
 #services{z-index:2}#process{z-index:3}#pricing{z-index:4}#alex{z-index:5}#contact{z-index:6}
-[data-stack]{position:sticky;top:var(--stick,0px)}
+html.lx-sticky [data-stack]{position:sticky;top:var(--stick,0px)}
 .lx-dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;border-radius:inherit}
 
 /* ---------- Hero ---------- */
@@ -226,7 +226,7 @@ html.lx-motion .lx-form.is-in [data-field]{opacity:1;translate:0 0}
 @media (max-width:899px){.lx-fc{grid-template-columns:1fr}.lx-form-w{position:static}.lx-row2{grid-template-columns:1fr}}
 
 /* ---------- Fallbacks ---------- */
-html.lx-static [data-stack]{position:relative;top:auto}
+html.lx-static [data-stack]{position:relative!important;top:auto!important}
 html.lx-static .lx-hero-scroll span,html.lx-static .lx-glass-steps .is-now i{animation:none}
 @media (prefers-reduced-motion:reduce){
   .lx-hero-scroll span,.lx-glass-steps .is-now i,.lx-hero-pic img{animation:none!important}
