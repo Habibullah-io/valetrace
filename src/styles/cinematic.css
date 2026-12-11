@@ -17,6 +17,10 @@ body.home .hd.is-scrolled{background:transparent}
 .hd-nav+.hd-end{margin-left:0}
 .hd-talk{font:500 14px/1 var(--sans);color:#110904;background:#ff5a1f;text-decoration:none;padding:13px 18px;border-radius:999px;transition:background-color .25s,transform .25s var(--ease)}
 .hd-talk:hover{background:#ff8a4c}
+.hd-start{font:500 14px/1 var(--sans);color:#f2ede4;text-decoration:none;padding:13px 16px;border-radius:999px;background:rgba(20,18,16,.55);border:1px solid var(--hair-d);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hd-start:hover{background:rgba(40,36,32,.8)}
+.hd-nav a[aria-current=true]{background:rgba(255,90,31,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,138,76,.45)}
+@media (max-width:1279px){.hd-start{display:none}}
 .hd-menu{position:relative;height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#222;color:#fff;border:1px solid rgba(255,255,255,.08);font:500 14px/1 var(--sans);cursor:pointer;display:grid;place-items:center;transition:min-width .45s var(--ease),border-radius .45s var(--ease),padding .45s var(--ease),background-color .3s}
 .hd-menu:hover{background:#2c2c2c}
 .hd-menu-t,.hd-menu-i{grid-area:1/1;transition:opacity .3s var(--ease),transform .45s var(--ease)}

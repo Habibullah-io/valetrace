@@ -2,7 +2,10 @@
 import { site } from '../data/site';
 import Mark from './Mark.astro';
 const path = Astro.url.pathname;
-const links: [string, string][] = [['Services', '/services'], ['Process', '/process'], ['Pricing', '/pricing'], ['Work', '/work'], ['About', '/about']];
+const home = path === '/';
+const links: [string, string][] = home
+  ? [['What we build', '/#paths'], ['Work', '/#work'], ['Process', '/#process'], ['Pricing', '/#pricing'], ['FAQ', '/#faq']]
+  : [['Services', '/services'], ['Process', '/process'], ['Pricing', '/pricing'], ['Work', '/work'], ['About', '/about']];
 ---
 <header class="hd" id="hdr">
   <a class="hd-logo" href="/" aria-label={`${site.name} home`}>
@@ -10,9 +13,10 @@ const links: [string, string][] = [['Services', '/services'], ['Process', '/proc
     <span class="hd-word">{site.name}</span>
   </a>
   <nav class="hd-nav" aria-label="Primary">
-    {links.map(([label, href]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+    {links.map(([label, href]) => <a href={href} aria-current={!home && path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
   </nav>
   <div class="hd-end">
+    <a class="hd-start" href="/#contact">Start a project</a>
     <a class="hd-talk" href="/portal?next=%2Fmeet">Meet Alex</a>
     <button class="hd-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
       <span class="hd-menu-t">Menu</span>

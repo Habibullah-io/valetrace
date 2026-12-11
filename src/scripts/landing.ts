@@ -49,6 +49,20 @@ function accordion(animate: boolean) {
   }
 }
 
+/** Header nav: mark the link for the section in view. */
+function activeNav() {
+  const links = $$<HTMLAnchorElement>('.hd-nav a[href^="/#"]');
+  if (!links.length) return;
+  const map = new Map(links.map((l) => [l.getAttribute('href')!.slice(2), l]));
+  const secs = [...map.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  const set = () => {
+    const y = innerHeight * 0.4; let cur = '';
+    for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) cur = s.id; }
+    links.forEach((l) => { if (l.getAttribute('href') === `/#${cur}`) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+  };
+  set(); addEventListener('scroll', set, { passive: true }); addEventListener('resize', set);
+}
+
 function revealOnView() {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   $$('.lx-form [data-field]').forEach((f, i) => f.style.setProperty('--k', String(i)));
@@ -78,6 +92,7 @@ export async function initLanding() {
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   $$('[data-split-words]').forEach(splitWords);
   stickyStack();
+  activeNav();
   if (rm || save) { html.classList.add('lx-static'); html.classList.remove('lx-motion'); accordion(false); return; }
   html.classList.add('lx-motion');
   accordion(true);
@@ -161,7 +176,6 @@ export async function initLanding() {
   const alex = document.querySelector('.lx-alex');
   if (alex) {
     gsap.fromTo('[data-alex-frame]', { scale: 0.7, rotationY: -16, yPercent: 12, transformPerspective: 1400 }, { scale: 1, rotationY: 0, yPercent: 0, ease: 'none', scrollTrigger: S(alex, 'top bottom', 'top 15%', 0.5) });
-    gsap.fromTo('[data-alex-photo]', { scale: 1.35 }, { scale: 1, ease: 'none', scrollTrigger: S(alex, 'top bottom', 'top 15%', 0.5) });
   }
 
   if (fine) tilt(gsap);
