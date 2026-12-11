@@ -4,7 +4,7 @@ import '../styles/home-cinematic.css';
 import { services, aiCaps, steps, promises, faq } from '../data/landing';
 import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
 const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
-const description = 'Valetrace is a software development company. Our engineering team builds web apps, mobile apps, websites and AI features at a fixed USD price in writing, live in your client room, and yours from the first commit.';
+const description = 'Valetrace is an independent software studio building web platforms, mobile products and AI workflows with clear scope, visible delivery and full source-code ownership.';
 const split = (title: string) => {
   const i = title.indexOf(' ');
   return i < 0 ? { a: title, b: '' } : { a: title.slice(0, i), b: title.slice(i + 1) };
@@ -13,64 +13,58 @@ const split = (title: string) => {
 <Base title={`${site.name} · Software development company · Built by engineers, in the open`} description={description}>
   <section class="hero" id="top" data-tone="ink">
     <div class="wrap">
-      <div>
-        <span class="mono live" data-r="load" data-d=".15">Software development company · Worldwide · Fixed USD prices</span>
-        <h1 data-split="load">Software, built by<br><em>engineers, in the open.</em></h1>
-        <p class="lead" data-r="load" data-d=".6">We turn ambitious ideas into dependable websites, apps and AI-powered products. Clear scope, visible progress and one written price before the build begins.</p>
+      <div class="hero-copy">
+        <span class="mono live" data-r="load" data-d=".15">Independent software studio · Worldwide delivery</span>
+        <h1 data-split="load">Serious software.<br><em>Built to ship.</em></h1>
+        <p class="lead" data-r="load" data-d=".6">We design and engineer web platforms, mobile products and AI workflows. Clear scope before code, visible progress while we build, and a clean handover when it ships.</p>
         <div class="cta" data-r="load" data-d=".75">
-          <a class="btn-p mag" href="/start" data-cursor="Start">Start a project <span class="ar">→</span></a>
-          <a class="btn-g mag" href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
+          <a class="btn-p mag" href="/start" data-cursor="Start">Discuss a project <span class="ar">→</span></a>
+          <a class="btn-g mag" href="#experience">Explore our work <span class="ar">↘</span></a>
         </div>
         <div class="facts" data-r="load" data-d=".9">
-          <span>Launch sites from <b>{usd(pkg('launch-site').min)}</b></span>
+          <span><b>Scope</b> before code</span>
           <span><b>Fixed price</b> in writing</span>
-          <span>You <b>own the code</b></span>
+          <span>You own <b>the source</b></span>
         </div>
       </div>
-      <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
-        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
-        <svg aria-hidden="true"></svg>
-        <div class="tip"><b></b><p></p><small></small></div>
-        <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
-      </div>
+      <figure class="hero-visual" data-r="load" data-d=".35">
+        <img src="/img/live-portal-1600.webp" alt="A real Valetrace client portal screen showing project delivery and collaboration" width="1600" height="1000" fetchpriority="high" decoding="async" />
+        <figcaption><span>THE CLIENT ROOM</span><span>One place for progress, files and decisions</span></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="showcase" id="experience" aria-label="A closer look at what we build">
+  <section class="showcase" id="experience" aria-label="How we turn ideas into working software" data-tone="ink">
     <div class="showcase-intro">
-      <span class="mono">A product, not just a promise</span>
+      <span class="mono">From first screen to production</span>
       <div>
-        <h2>Ideas become <em>things people use.</em></h2>
-        <p>Web platforms, mobile experiences and intelligent workflows. Designed around the people who use them, engineered to work in the real world.</p>
+        <h2>Software should feel <em>inevitable.</em></h2>
+        <p>Every screen, workflow and system decision should make the product clearer, faster and more dependable.</p>
       </div>
     </div>
-    <div class="showcase-pin" data-showcase>
-      <div class="showcase-copy" aria-label="Product showcase chapters">
-        <article aria-current="true" data-show-step="0"><span class="step-no">01 / WEB</span><h3>Make complexity feel simple.</h3><p>Clear dashboards. Useful data. Interfaces that help teams move with confidence.</p></article>
-        <article aria-current="false" data-show-step="1"><span class="step-no">02 / MOBILE</span><h3>Your product, in every hand.</h3><p>Focused mobile experiences that make the important action feel effortless.</p></article>
-        <article aria-current="false" data-show-step="2"><span class="step-no">03 / AI</span><h3>Workflows with intelligence built in.</h3><p>AI that finds context, assists people and keeps critical decisions under human control.</p></article>
+    <div class="showcase-track" data-showcase>
+      <div class="showcase-copy" aria-label="Product engineering chapters">
+        <article aria-current="true" data-show-step="0"><span class="step-no">01 / PLATFORMS</span><h3>Complex systems. Clear interfaces.</h3><p>Web platforms, SaaS products and internal tools that turn complicated work into a focused flow.</p></article>
+        <article aria-current="false" data-show-step="1"><span class="step-no">02 / EXPERIENCES</span><h3>Designed around real people.</h3><p>Responsive product experiences with a clear hierarchy, considered details and fewer unnecessary steps.</p></article>
+        <article aria-current="false" data-show-step="2"><span class="step-no">03 / INTELLIGENCE</span><h3>Automation with accountability.</h3><p>AI connected to useful context and tools, with approvals and people in control of important actions.</p></article>
       </div>
       <div class="showcase-stage" aria-hidden="true">
-        <div class="showcase-device" data-show-card="0">
-          <div class="ui-top"><b>VALTRACE / WORKSPACE</b><span>OVERVIEW · LIVE</span></div>
-          <div class="ui-workspace">
-            <aside class="ui-sidebar"><b>Workspace</b><span>Overview</span><span>Projects</span><span>Analytics</span><span>Team</span><span>Settings</span></aside>
-            <div class="ui-content"><span class="ui-eyebrow">MONDAY, 09:41 · PROJECT OVERVIEW</span><h4>Good morning.<br>Here’s your progress.</h4><div class="ui-metrics"><div class="ui-metric"><small>ACTIVE PROJECTS</small><b>08</b></div><div class="ui-metric"><small>ON TRACK</small><b>94%</b></div><div class="ui-metric"><small>OPEN TASKS</small><b>23</b></div></div><div class="ui-chart"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:45%"></i><i style="--h:68%"></i><i style="--h:59%"></i><i style="--h:82%"></i><i style="--h:72%"></i><i style="--h:94%"></i><i style="--h:78%"></i></div><div class="ui-rows"><i style="width:82%"></i><i style="width:61%"></i><i style="width:72%"></i></div></div>
-          </div>
+        <div class="showcase-screen" data-show-card="0">
+          <div class="screen-meta"><span>01 — PLATFORM ENGINEERING</span><span>PRODUCT SYSTEM</span></div>
+          <img src="/img/shot-admin-1600.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
         </div>
-        <div class="showcase-device showcase-mobile" data-show-card="1">
-          <div class="phone-screen"><div class="phone-island"></div><span class="phone-label">YOUR PRODUCT · MOBILE</span><h4>Everything<br>in reach.</h4><div class="phone-balance"><small>AVAILABLE BALANCE</small><b>$12,840.50</b></div><div class="phone-action"><i></i><i></i><i></i></div><span class="phone-label">RECENT ACTIVITY</span><div class="phone-activity"><i></i><i></i><i></i><i></i></div></div>
+        <div class="showcase-screen" data-show-card="1">
+          <div class="screen-meta"><span>02 — CLIENT EXPERIENCE</span><span>RESPONSIVE PRODUCT</span></div>
+          <img src="/img/shot-portal-1600.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
         </div>
-        <div class="showcase-device showcase-agent" data-show-card="2">
-          <div class="agent-head"><span class="agent-avatar"></span><span><b>Workflow assistant</b><br><small style="color:#9e9a91">AI · Human approval required</small></span></div><div class="agent-line"></div>
-          <div class="agent-message">A new customer request needs attention. I found the relevant account and policy.</div>
-          <div class="agent-message out">Prepare a response and summarize the issue.</div>
-          <div class="agent-message">Draft ready. Account details verified. No changes have been made.</div>
-          <div class="agent-input">Review draft <span style="float:right;color:#ff916d">Awaiting approval →</span></div>
+        <div class="showcase-screen" data-show-card="2">
+          <div class="screen-meta"><span>03 — APPLIED AI</span><span>HUMAN-LED AUTOMATION</span></div>
+          <img src="/img/shot-ai-1600.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
         </div>
-        <span class="showcase-note" data-show-note>INTERACTIVE PRODUCT SYSTEMS</span>
+        <span class="showcase-note" data-show-note>DESIGN · ENGINEERING · DELIVERY</span>
       </div>
       <div class="showcase-progress"><i data-show-progress></i></div>
+      <div class="showcase-count"><span data-show-count>01</span><span> / 03</span></div>
     </div>
   </section>
 
@@ -82,7 +76,7 @@ const split = (title: string) => {
 
   <section class="sec ix" id="build" data-tone="warm">
     <div class="wrap">
-      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">See what your idea could become.</h2><p data-r>Explore the work we build, then open the service that fits your next move.</p></div></div>
+      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">Build what moves your business forward.</h2><p data-r>Choose the capability that fits the problem. We will shape the scope and delivery plan with you.</p></div></div>
       <div class="ix-grid">
         <div class="ix-tabs" role="tablist" aria-label="What we build">
           {services.map((s, i) => {
@@ -110,7 +104,7 @@ const split = (title: string) => {
 
   <section class="sec" id="why" data-tone="bone">
     <div class="wrap">
-      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Good work. <em>Clear commitments.</em></h2><p data-r>No vague promises. Scope, ownership, quality checks and decisions are documented before delivery.</p></div></div>
+      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Good engineering. <em>No guesswork.</em></h2><p data-r>No vague promises. Scope, ownership, quality checks and decisions are documented before delivery.</p></div></div>
       <div class="why" data-r>
         {promises.map(([t, d], i) => <div><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
       </div>
@@ -124,7 +118,7 @@ const split = (title: string) => {
 
   <section class="sec" id="services" data-tone="ink">
     <div class="wrap">
-      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">The right build for <em>what comes next.</em></h2><p data-r>From a first launch to a complex platform, one team takes responsibility from first sketch to final handover.</p></div></div>
+      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">The right system for <em>what comes next.</em></h2><p data-r>From a first launch to a complex platform, one team takes responsibility from first sketch to final handover.</p></div></div>
       <div class="svc">
         {services.map((s) => {
           const { a, b } = split(s.title);
@@ -140,7 +134,7 @@ const split = (title: string) => {
 
   <section class="sec" id="ai" data-tone="ember">
     <div class="wrap">
-      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">Make your product <em>work smarter.</em></h2><p data-r>Useful AI is more than a chat window. We connect models to your data and workflows, with people in control of consequential actions.</p></div></div>
+      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">Make the repetitive <em>work disappear.</em></h2><p data-r>Useful AI is more than a chat window. We connect models to your data and workflows, with people in control of consequential actions.</p></div></div>
       <div class="ai-grid">
         <div class="card tilt" data-r>
           <ul class="caps">{aiCaps.map(([t, d, href]) => <li><a href={href}><b>{t}</b><p>{d}</p></a></li>)}</ul>
@@ -162,7 +156,7 @@ const split = (title: string) => {
   </section>
 
   <section class="sec proc" id="process" data-tone="lift">
-    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">A clear route from <em>idea to launch.</em></h2><p data-r>Know what happens next, what you will receive and when your approval is needed. No black box. No surprise handover.</p></div></div></div>
+    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">A clear route from <em>brief to release.</em></h2><p data-r>Know what happens next, what you will receive and when your approval is needed. No black box. No surprise handover.</p></div></div></div>
     <ol class="ship" id="ship">
       {steps.map((st, i) => <li class={i === 0 ? 'on' : ''}>
         <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -179,7 +173,7 @@ const split = (title: string) => {
 
   <section class="sec" id="pricing" data-tone="warm">
     <div class="wrap">
-      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Know the range. <em>Approve the price.</em></h2><p data-r>Start with a published range. Your written Blueprint defines the exact scope and fixed price before work begins.</p></div></div>
+      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Know the scope. <em>Approve the price.</em></h2><p data-r>Start with a published range. Your written Blueprint defines the exact scope and fixed price before work begins.</p></div></div>
       <div class="pgrid">
         {priced.map((p) => <a class:list={['pk', 'mag', `pk-${p.slug}`, { ai: p.slug === 'ai-product' }]} href={`/pricing#${p.slug}`} data-r><div class="pk-bg" aria-hidden="true"></div><div class="tp" style="display:flex;justify-content:space-between;align-items:center"><h3>{p.name}</h3>{p.slug === 'ai-product' && <span class="bd">AI</span>}</div><div class="pr">{usd(p.min)} <span>– {usd(p.max)}</span></div><p>{p.short}</p><div class="meta"><span><b>{p.timeline}</b></span><span>{p.warranty} warranty</span></div></a>)}
       </div>
@@ -243,7 +237,7 @@ const split = (title: string) => {
 
   <section class="sec" id="faq" data-tone="ink">
     <div class="wrap faq">
-      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">Answers, <em>in writing.</em></h2><p data-r>Open one question at a time. The list stays here until you reach the last answer.</p><p class="faq-prog" data-r><b id="faqN">01</b> <span>of {String(faq.length).padStart(2, '0')}</span></p></div>
+      <div class="side-t"><span class="mono">07 — Questions</span><h2 data-split="scroll" style="margin-top:20px">The details, <em>without the guesswork.</em></h2><p data-r>Open one question at a time. The list stays here until you reach the last answer.</p><p class="faq-prog" data-r><b id="faqN">01</b> <span>of {String(faq.length).padStart(2, '0')}</span></p></div>
       <div data-r>
         {faq.map(([q, a], i) => <details data-i={i}><summary>{q}<i></i></summary><div class="faq-a">{a}</div></details>)}
       </div>
