@@ -215,3 +215,18 @@ body.home #chatBtn{background:#e6e3db!important;color:#111512!important}
  body.home .marq-track{animation:none}
  body.home .hero:before{animation:none}
 }
+
+body.home .delivery-band{padding:clamp(80px,9vw,124px) 0;background:#0c100d;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+body.home .delivery-band .wrap{display:grid;grid-template-columns:.72fr 1.28fr;gap:clamp(32px,6vw,88px);align-items:center}
+body.home .delivery-band-copy h2{max-width:10ch;margin:22px 0;font-size:clamp(40px,5vw,68px);line-height:.98;letter-spacing:-.07em;font-weight:500}
+body.home .delivery-band-copy h2 em{font-family:var(--serif);font-weight:400;color:#d9a88a}
+body.home .delivery-band-copy p{max-width:420px;color:#aeb4ac;font-size:14px;line-height:1.8}
+body.home .delivery-band .map{min-height:420px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:radial-gradient(500px 320px at 55% 45%,rgba(150,174,145,.09),transparent 70%),#111713;box-shadow:0 28px 80px rgba(0,0,0,.3)}
+body.home .delivery-band .map-top{display:flex;align-items:center;gap:16px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+body.home .delivery-band .map-top .mono{color:#d9a88a}
+body.home .delivery-band .map-top .lg{display:flex;gap:12px;margin-left:auto;color:#9ca79b;font:9px var(--mono);text-transform:uppercase}
+body.home .delivery-band .map-top .pill{border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 9px;color:#aeb4ac;font:9px var(--mono)}
+body.home .delivery-band .map-bot{position:absolute;left:18px;right:18px;bottom:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(12,16,13,.82);color:#c5cec3;font-size:11px}
+body.home .delivery-band .map-bot .dot{background:#9eb69a}
+@media(max-width:980px){body.home .delivery-band .wrap{grid-template-columns:1fr}body.home .delivery-band-copy h2{max-width:14ch}}
+@media(max-width:700px){body.home .delivery-band .map{min-height:360px}body.home .delivery-band .map-top{gap:8px;padding:14px}body.home .delivery-band .map-top .lg{display:none}}
