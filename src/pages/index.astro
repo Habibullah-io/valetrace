@@ -38,6 +38,44 @@ const split = (title: string) => {
     </div>
   </section>
 
+  <section class="showcase" id="experience" aria-label="A closer look at what we build">
+    <div class="showcase-intro">
+      <span class="mono">A product, not just a promise</span>
+      <div>
+        <h2>Ideas become <em>things people use.</em></h2>
+        <p>Web platforms, mobile experiences and intelligent workflows. Designed around the people who use them, engineered to work in the real world.</p>
+      </div>
+    </div>
+    <div class="showcase-pin" data-showcase>
+      <div class="showcase-copy" aria-label="Product showcase chapters">
+        <article aria-current="true" data-show-step="0"><span class="step-no">01 / WEB</span><h3>Make complexity feel simple.</h3><p>Clear dashboards. Useful data. Interfaces that help teams move with confidence.</p></article>
+        <article aria-current="false" data-show-step="1"><span class="step-no">02 / MOBILE</span><h3>Your product, in every hand.</h3><p>Focused mobile experiences that make the important action feel effortless.</p></article>
+        <article aria-current="false" data-show-step="2"><span class="step-no">03 / AI</span><h3>Workflows with intelligence built in.</h3><p>AI that finds context, assists people and keeps critical decisions under human control.</p></article>
+      </div>
+      <div class="showcase-stage" aria-hidden="true">
+        <div class="showcase-device" data-show-card="0">
+          <div class="ui-top"><b>VALTRACE / WORKSPACE</b><span>OVERVIEW · LIVE</span></div>
+          <div class="ui-workspace">
+            <aside class="ui-sidebar"><b>Workspace</b><span>Overview</span><span>Projects</span><span>Analytics</span><span>Team</span><span>Settings</span></aside>
+            <div class="ui-content"><span class="ui-eyebrow">MONDAY, 09:41 · PROJECT OVERVIEW</span><h4>Good morning.<br>Here’s your progress.</h4><div class="ui-metrics"><div class="ui-metric"><small>ACTIVE PROJECTS</small><b>08</b></div><div class="ui-metric"><small>ON TRACK</small><b>94%</b></div><div class="ui-metric"><small>OPEN TASKS</small><b>23</b></div></div><div class="ui-chart"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:45%"></i><i style="--h:68%"></i><i style="--h:59%"></i><i style="--h:82%"></i><i style="--h:72%"></i><i style="--h:94%"></i><i style="--h:78%"></i></div><div class="ui-rows"><i style="width:82%"></i><i style="width:61%"></i><i style="width:72%"></i></div></div>
+          </div>
+        </div>
+        <div class="showcase-device showcase-mobile" data-show-card="1">
+          <div class="phone-screen"><div class="phone-island"></div><span class="phone-label">YOUR PRODUCT · MOBILE</span><h4>Everything<br>in reach.</h4><div class="phone-balance"><small>AVAILABLE BALANCE</small><b>$12,840.50</b></div><div class="phone-action"><i></i><i></i><i></i></div><span class="phone-label">RECENT ACTIVITY</span><div class="phone-activity"><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="showcase-device showcase-agent" data-show-card="2">
+          <div class="agent-head"><span class="agent-avatar"></span><span><b>Workflow assistant</b><br><small style="color:#9e9a91">AI · Human approval required</small></span></div><div class="agent-line"></div>
+          <div class="agent-message">A new customer request needs attention. I found the relevant account and policy.</div>
+          <div class="agent-message out">Prepare a response and summarize the issue.</div>
+          <div class="agent-message">Draft ready. Account details verified. No changes have been made.</div>
+          <div class="agent-input">Review draft <span style="float:right;color:#ff916d">Awaiting approval →</span></div>
+        </div>
+        <span class="showcase-note" data-show-note>INTERACTIVE PRODUCT SYSTEMS</span>
+      </div>
+      <div class="showcase-progress"><i data-show-progress></i></div>
+    </div>
+  </section>
+
   <div class="marq" data-tone="ember" aria-hidden="true">
     <div class="marq-track">
       {[...services, ...services].map((s) => <span>{s.title}<i>{s.kicker}</i></span>)}
@@ -235,6 +273,35 @@ const split = (title: string) => {
   const map = document.querySelector('[data-sysmap]');
   if (map) initSystemMap(map as HTMLElement);
   startMotion();
+  const showcase = document.querySelector<HTMLElement>('[data-showcase]');
+  if (showcase) {
+    const cards = Array.from(showcase.querySelectorAll<HTMLElement>('[data-show-card]'));
+    const chapters = Array.from(showcase.querySelectorAll<HTMLElement>('[data-show-step]'));
+    const progress = showcase.querySelector<HTMLElement>('[data-show-progress]');
+    let frame = 0;
+    const renderShowcase = () => {
+      frame = 0;
+      const rect = showcase.getBoundingClientRect();
+      const travel = Math.max(1, showcase.offsetHeight - innerHeight);
+      const p = Math.max(0, Math.min(1, -rect.top / travel));
+      const active = Math.min(2, Math.floor(p * 3));
+      chapters.forEach((chapter, i) => chapter.setAttribute('aria-current', String(i === active)));
+      cards.forEach((card, i) => {
+        const distance = Math.abs(p * 3 - i - .5);
+        const visible = Math.max(0, 1 - distance * 1.65);
+        const offset = (i - p * 3 + .5) * 54;
+        const scale = .88 + visible * .12;
+        card.style.opacity = String(Math.max(.08, visible));
+        card.style.transform = `translate3d(0, ${offset}px, 0) rotateY(${(i - active) * -5}deg) scale(${scale})`;
+        card.style.zIndex = String(10 + Math.round(visible * 10));
+      });
+      if (progress) progress.style.width = `${p * 100}%`;
+    };
+    const scheduleShowcase = () => { if (!frame) frame = requestAnimationFrame(renderShowcase); };
+    addEventListener('scroll', scheduleShowcase, { passive: true });
+    addEventListener('resize', scheduleShowcase, { passive: true });
+    renderShowcase();
+  }
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ix-tabs [role="tab"]'));
   const kicker = document.getElementById('ixKicker');
   const title = document.getElementById('ixTitle');
