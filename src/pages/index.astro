@@ -3,13 +3,10 @@ import Base from '../layouts/Base.astro';
 import Pic from '../components/LxPic.astro';
 import Mark from '../components/Mark.astro';
 import { services, steps, faq } from '../data/landing';
-import { packages, usd, pkg, contact, site } from '../data/site';
+import { industries } from '../data/industries';
+import { packages, usd, contact, site } from '../data/site';
 const description = 'Valetrace is a software development company. Our engineers design, build and ship websites, web apps, mobile apps and AI products at one fixed USD price, in the open, and you own everything from the first commit.';
 const MEET = '/portal?next=%2Fmeet';
-const band = (s: (typeof services)[number]) => {
-  const ps = s.ranges.map((id) => pkg(id));
-  return { lo: Math.min(...ps.map((p) => p.min)), hi: Math.max(...ps.map((p) => p.max)) };
-};
 const shown = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp', 'mobile-app'].map((id) => packages.find((p) => p.slug === id)).filter(Boolean) as typeof packages;
 const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15,000', '$15,000+', 'Not sure yet'];
 ---
@@ -35,15 +32,7 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
         <a class="cbtn cbtn-g" href="#contact">Start a project</a>
       </div>
     </div>
-    <aside class="lx-glass" aria-label="What your client room shows" data-glass>
-      <div class="lx-glass-top"><span class="lx-glass-mark"><Mark size={14} /></span><b>Client room</b><span class="lx-glass-pill">Sample project</span></div>
-      <ol class="lx-glass-steps">
-        {steps.map((st, i) => <li class={i < 2 ? 'is-done' : i === 2 ? 'is-now' : ''}><i aria-hidden="true"></i><span>{st.t}</span><small>{i < 2 ? 'Done' : i === 2 ? 'In progress' : 'Next'}</small></li>)}
-      </ol>
-      <p class="lx-glass-foot">Every change, posted in plain English by your team.</p>
-    </aside>
-    <p class="lx-hero-tag" data-hero-fade>Built by engineers, in the open.</p>
-    <p class="lx-hero-scroll" aria-hidden="true" data-hero-fade><span></span>Scroll</p>
+    <p class="lx-hero-tag" data-hero-fade>Built by engineers, in the open. <span>· Fixed USD prices · Clients worldwide</span></p>
   </section>
 
   <!-- 2. SERVICES: warm off-white panel with a convex top that rises over the hero -->
@@ -51,12 +40,11 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
     <div class="lx-wrap">
       <div class="lx-head">
         <p class="lx-eyebrow">What we build</p>
-        <h2 class="lx-h2" data-split-words>Five disciplines. One accountable team.</h2>
-        <p class="lx-lead">Every discipline has a published USD range. Your written Blueprint turns it into one fixed price before any work starts.</p>
+        <h2 class="lx-h2" data-split-words>Five kinds of software. One team behind them.</h2>
+        <p class="lx-lead">From a first website to a full product, the same designers, engineers and QA stay on your project from brief to handover.</p>
       </div>
       <ul class="lx-svc">
         {services.map((s, i) => {
-          const { lo, hi } = band(s);
           return <li class={`lx-svc-i ${i === 0 ? 'is-wide' : ''}`} data-rise>
             <a class="lx-svc-card" href={s.href} data-tilt>
               <span class="lx-svc-ph" aria-hidden="true"><span data-depth><Pic name={`svc-${s.id}`} widths={[640, 960, 1600]} w={1600} h={1067} sizes={i === 0 ? '(min-width: 900px) 64vw, 92vw' : '(min-width: 900px) 32vw, 92vw'} /></span></span>
@@ -65,12 +53,17 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
                 <span class="lx-svc-t">{s.title}</span>
                 <span class="lx-svc-k">{s.kicker}</span>
                 <span class="lx-svc-d">{s.desc}</span>
-                <span class="lx-svc-f"><b>{usd(lo)}–{usd(hi)}</b><small>{s.time}</small><span class="lx-arrow" aria-hidden="true">→</span></span>
+                <span class="lx-svc-f"><b>{s.points.slice(0, 3).join(" · ")}</b><span class="lx-arrow" aria-hidden="true">→</span></span>
               </span>
             </a>
           </li>;
         })}
       </ul>
+      <div class="lx-who">
+        <p class="lx-eyebrow">Who we work with</p>
+        <p class="lx-who-t">Founders, small businesses and growing teams around the world who want software built properly, at a price agreed before work begins.</p>
+        <ul class="lx-who-l">{industries.map((x) => <li><a href={`/industries/${x.slug}`}>{x.name}</a></li>)}</ul>
+      </div>
     </div>
   </section>
 
@@ -80,7 +73,8 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
       <div class="lx-proc-side">
         <p class="lx-eyebrow">How we work</p>
         <h2 class="lx-h2" data-split-words>Six steps. Nothing hidden.</h2>
-        <p class="lx-lead">One person is accountable for delivery. Designers, engineers and QA do the work, and every step lands in your client room in writing.</p>
+        <p class="lx-lead">One person is accountable for delivery. Every step is written down, so you always know where your project stands.</p>
+        <p class="lx-proc-map">Live system map <a href="/portal">in your client room →</a></p>
         <p class="lx-proc-count" aria-hidden="true"><b data-proc-n>01</b><span>/ 0{steps.length}</span></p>
         <div class="lx-proc-bar" aria-hidden="true"><i data-proc-bar></i></div>
       </div>
@@ -98,14 +92,6 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
         </li>)}
       </ol>
     </div>
-    <div class="lx-wrap">
-      <div class="map lx-map" data-sysmap aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
-        <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
-        <svg aria-hidden="true"></svg>
-        <div class="tip"><b></b><p></p><small></small></div>
-        <div class="map-bot" aria-live="polite"><span class="dot"></span><span data-map-log>Your idea · You get: a reply from the team</span></div>
-      </div>
-    </div>
   </section>
 
   <!-- 4. PRICING: black stage, ember glow, 3D Blueprint objects and cards that rise and turn inward -->
@@ -117,7 +103,7 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
     </div>
     <div class="lx-wrap lx-price-head">
       <p class="lx-eyebrow">Pricing in USD</p>
-      <h2 class="lx-h2" data-split-words>Published prices. One fixed quote.</h2>
+      <h2 class="lx-h2" data-split-words>Six packages. Clear USD ranges.</h2>
       <p class="lx-lead">Nothing is billed until you accept your written Blueprint. Payments follow milestones, and the last one is due only after you approve the staging build.</p>
       <a class="cbtn cbtn-g" href="/pricing">Compare every package <span aria-hidden="true">→</span></a>
     </div>
@@ -148,7 +134,7 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
           <a class="cbtn cbtn-p" href={MEET}>Meet Alex <span aria-hidden="true">→</span></a>
           <a class="cbtn cbtn-d" href="#contact">Start a project</a>
         </div>
-        <p class="lx-alex-sm">You’ll sign in first, then go straight to your meeting with Alex.</p>
+        <p class="lx-alex-sm">You’ll be asked to sign in first, then go straight to your meeting with Alex.</p>
       </div>
       <div class="lx-alex-fr" data-alex-frame>
         <div class="lx-alex-ph" data-alex-photo><Pic name="alex" widths={[960, 1600, 2400]} w={2400} h={1350} sizes="(min-width: 900px) 52vw, 92vw" /></div>
@@ -201,14 +187,6 @@ const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15
   </section>
 </Base>
 <script>
-  import { initSystemMap } from '../scripts/system-map';
-  import { initLanding } from '../scripts/landing';
-  initLanding();
-  const map = document.querySelector('[data-sysmap]');
-  if (map) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); initSystemMap(map as HTMLElement); } }, { rootMargin: '200px' });
-    io.observe(map);
-  }
   // Contact form → the same /api/brief endpoint the /start wizard uses.
   const f = document.getElementById('lxForm') as HTMLFormElement | null;
   const err = document.getElementById('lxErr');

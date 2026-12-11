@@ -232,3 +232,16 @@ html.lx-static .lx-hero-scroll span,html.lx-static .lx-glass-steps .is-now i{ani
   .lx-hero-scroll span,.lx-glass-steps .is-now i,.lx-hero-pic img{animation:none!important}
   .lx-svc-ph img,.lx-arrow{transition:none}
 }
+
+/* Editorial pass */
+.lx-hero-tag span{color:rgba(242,237,228,.55)}
+.lx-who{margin-top:clamp(56px,7vw,96px);padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(20,16,12,.14);display:grid;grid-template-columns:5fr 7fr;gap:18px 56px;align-items:start}
+.lx-who .lx-eyebrow{grid-column:1;margin:0}
+.lx-who-t{grid-column:1;margin:0;font:400 clamp(22px,2.1vw,30px)/1.25 var(--lx-serif);max-width:30ch}
+.lx-who-l{grid-column:2;grid-row:1/span 2;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;align-self:center}
+.lx-who-l a{display:inline-flex;padding:10px 16px;border-radius:999px;border:1px solid rgba(20,16,12,.18);color:#14100c;text-decoration:none;font-size:14px;transition:background-color .25s,border-color .25s,color .25s}
+.lx-who-l a:hover{background:#14100c;border-color:#14100c;color:#f4ede4}
+.lx-proc-map{margin:36px 0 0;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(242,237,228,.55)}
+.lx-proc-map a{color:var(--lx-ember-2);text-decoration:none;margin-left:6px}
+.lx-proc-map a:hover{text-decoration:underline}
+@media (max-width:899px){.lx-who{grid-template-columns:1fr}.lx-who-l{grid-column:1;grid-row:auto}}
