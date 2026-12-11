@@ -43,7 +43,7 @@ const homeFaq = [faq[0], faq[1], faq[2], faq[4], faq[6], faq[7], faq[8]];
     <div class="vf-wrap">
       <div class="vf-section-head"><div><span class="vf-eyebrow">WHAT WE BUILD</span><h2>One team for the<br/><em>whole product.</em></h2></div><p>Choose the outcome you need. We bring product thinking, interface design and engineering together so the pieces work as one.</p></div>
       <div class="vf-service-list">
-        {orderedServices.map((service, index) => <a class="vf-service-row" href={service.href}><span class="vf-service-number">0{index + 1}</span><div class="vf-service-name"><h3>{service.title}</h3><span>{service.kicker}</span></div><p>{service.desc}</p><span class="vf-service-arrow">↗</span></a>)}
+        {orderedServices.map((service, index) => <a class="vf-service-row" id={service.id === 'ai' ? 'service-ai' : undefined} href={service.href}><span class="vf-service-number">0{index + 1}</span><div class="vf-service-name"><h3>{service.title}</h3><span>{service.kicker}</span></div><p>{service.desc}</p><span class="vf-service-arrow">↗</span></a>)}
       </div>
       <div class="vf-service-note"><span>Not sure which service fits?</span><a href="/start">Tell us about the problem. We’ll help scope it. <span>↗</span></a></div>
     </div>
