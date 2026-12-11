@@ -109,3 +109,5 @@ body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .prose a{col
 body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .tl{color:#b23a0b}
 body.lx-page .btn-sig, body.home .btn-sig{color:#110904}
 body.lx-page main :is([data-lx-tone='paper'],[data-lx-tone='sand']) .wk-next b{color:#f2ede4!important}
+/* work: "Your project next" slot sits on a light panel, give it a dark card so its light text reads */
+body.lx-page main [data-lx-tone] .wk-next{background:#14110f}
