@@ -6,6 +6,7 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '../styles/system.css';
 import '../styles/vt.css';
 import '../styles/cinematic.css';
+import '../styles/landing.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Mark from '../components/Mark.astro';
@@ -111,9 +112,9 @@ const path = Astro.url.pathname;
   document.querySelectorAll<HTMLElement>('.chipq').forEach((b) => b.addEventListener('click', () => { const t = b.closest('form')!.querySelector('textarea')!; t.value = b.dataset.c + ': '; t.focus(); }));
   // chat: lazy-load the assistant on first intent
   const cbtn = document.getElementById('chatBtn'); let chat: any = null;
-  // Ask Alex launcher stays out of the way until the visitor has scrolled past the first screen (home: past the reel).
+  // Ask Alex launcher stays out of the way until the visitor has scrolled past the first screen (home: past the hero).
   if (cbtn && !cbtn.hidden && localStorage.getItem('vs_chat_open') !== '1') {
-    const cine = document.querySelector<HTMLElement>('.cine');
+    const cine = document.querySelector<HTMLElement>('.lx-hero');
     const gate = () => (cine ? Math.max(innerHeight, cine.offsetHeight - innerHeight * 0.6) : innerHeight * 0.5);
     cbtn.classList.add('is-held');
     const release = () => { if (scrollY < gate()) return; cbtn.classList.remove('is-held'); removeEventListener('scroll', release); };

@@ -100,6 +100,10 @@ import Base from '../layouts/Base.astro';
   const post = async (u: string, b?: any, form?: FormData) => { if (sessionStorage.getItem('vs_sample') === '1') throw new Error('This is sample data for testing. Nothing is saved.'); const r = await fetch(B(u), { method: 'POST', headers: form ? { 'x-csrf': csrf } : { 'content-type': 'application/json', 'x-csrf': csrf }, body: form || JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed. Please try again.'); return j; };
   let DEVL = false; fetch('/api/auth/config').then((r) => r.json()).then((j) => { if (j.devEmail) { DEVL = true; $('devnote').classList.remove('hidden'); $('lintro').textContent = 'Enter your email to open your client portal.'; (document.querySelector('#lf .btn-sig') as HTMLElement).textContent = 'Sign in'; } }).catch(() => {});
   const q = new URLSearchParams(location.search);
+  // "Meet Alex" sends visitors here with ?next=/meet: remember it through sign-in (magic link or dev login), then go there.
+  const nextOk = (p: unknown): p is string => typeof p === 'string' && /^\/(meet|start|book)(?:[/?#]|$)/.test(p);
+  if (nextOk(q.get('next'))) { try { localStorage.setItem('vs_next', JSON.stringify({ p: q.get('next'), t: Date.now() })); } catch {} if (q.get('next')!.startsWith('/meet')) { const li = document.getElementById('lintro'); if (li) li.textContent = 'Sign in to meet Alex. We will take you straight to your meeting.'; } }
+  const takeNext = () => { try { const v = JSON.parse(localStorage.getItem('vs_next') || 'null'); localStorage.removeItem('vs_next'); if (v && nextOk(v.p) && Date.now() - v.t < 3600e3) return v.p as string; } catch {} return ''; };
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment submitted. It shows as paid here only after Stripe confirms it.');
   if (q.get('care')) toast('Subscription submitted. It shows as active only after Stripe confirms it.');
@@ -289,6 +293,7 @@ import Base from '../layouts/Base.astro';
     if (r.status === 401) { if (DEMO()) { sessionStorage.removeItem('vs_demo'); } $('login').classList.remove('hidden'); $('fail').classList.add('hidden'); $('app').classList.add('hidden'); $('pv')?.removeAttribute('aria-busy'); return; }
     if (r.status === 404 || !kind.includes('json')) { showSample(); return; }
     if (!r.ok) { $('fail').classList.remove('hidden'); $('app').classList.add('hidden'); $('pv')?.removeAttribute('aria-busy'); return; }
+    if (!DEMO() && sessionStorage.getItem('vs_sample') !== '1' && localStorage.getItem('vs_next')) { const go = takeNext(); if (go) { location.replace(go); return; } }
     D = await r.json(); csrf = D.csrf; if (DEMO()) { $('demobar').classList.remove('hidden'); D.payments = false; $('out').textContent = 'Exit demo'; if (!D.user.name) D.user.name = D.user.rawName || ''; }
     $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
     $('hi').textContent = `Welcome back, ${firstName()}`;

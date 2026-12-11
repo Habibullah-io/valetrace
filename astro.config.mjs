@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://valetrace.com',
+  site: process.env.SITE_URL || 'https://verishipped.pages.dev',
   output: 'static',
   integrations: [sitemap({ filter: (p) => !/\/(admin|portal|_internal|style-guide|sample-demo)(\/|$)/.test(new URL(p).pathname) && !p.includes('/demos/') })],
   vite: { plugins: [tailwindcss(), {

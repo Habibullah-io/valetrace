@@ -5,4 +5,4 @@ Disallow: /portal
 Disallow: /_internal
 Disallow: /style-guide
 Disallow: /sample-demo
-Sitemap: https://valetrace.com/sitemap-index.xml
+Sitemap: https://verishipped.pages.dev/sitemap-index.xml

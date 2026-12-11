@@ -13,7 +13,7 @@ const links: [string, string][] = [['Services', '/services'], ['Process', '/proc
     {links.map(([label, href]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
   </nav>
   <div class="hd-end">
-    <a class="hd-talk" href="/contact">Let’s talk</a>
+    <a class="hd-talk" href="/portal?next=%2Fmeet">Meet Alex</a>
     <button class="hd-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
       <span class="hd-menu-t">Menu</span>
       <span class="hd-menu-i" aria-hidden="true"><i></i><i></i></span>
@@ -29,10 +29,10 @@ const links: [string, string][] = [['Services', '/services'], ['Process', '/proc
       <a href="/pricing">Pricing</a>
       <a href="/work">Work</a>
       <a href="/about">About</a>
-      <a href="/meet">Meet Alex <small>Virtual employee</small></a>
+      <a href="/portal?next=%2Fmeet">Meet Alex <small>Virtual employee</small></a>
     </nav>
     <div class="mn-foot">
-      <a class="mn-cta" href="/start">Start a project →</a>
+      <a class="mn-cta" href="/#contact">Start a project →</a>
       <a href="/contact">Contact</a>
       <a href="/portal">Client sign-in</a>
       <a href={`mailto:${site.email}`}>{site.email}</a>
