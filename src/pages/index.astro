@@ -271,28 +271,42 @@ const split = (title: string) => {
     const chapters = Array.from(showcase.querySelectorAll<HTMLElement>('[data-show-step]'));
     const progress = showcase.querySelector<HTMLElement>('[data-show-progress]');
     let frame = 0;
+    const count = showcase.querySelector<HTMLElement>('[data-show-count]');
+    const section = showcase.closest<HTMLElement>('.showcase');
+    const intro = section?.querySelector<HTMLElement>('.showcase-intro');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
     const renderShowcase = () => {
       frame = 0;
-      const rect = showcase.getBoundingClientRect();
-      const travel = Math.max(1, showcase.offsetHeight - innerHeight);
-      const p = Math.max(0, Math.min(1, -rect.top / travel));
-      const active = Math.min(2, Math.floor(p * 3));
+      if (!section || !intro || reducedMotion) return;
+      const startAt = section.offsetTop + intro.offsetHeight + 56 - 76;
+      const endAt = section.offsetTop + section.offsetHeight - showcase.offsetHeight - 76;
+      const p = clamp((scrollY - startAt) / Math.max(1, endAt - startAt), 0, 1);
+      const position = p * Math.max(1, cards.length - 1);
+      const active = Math.round(position);
       chapters.forEach((chapter, i) => chapter.setAttribute('aria-current', String(i === active)));
       cards.forEach((card, i) => {
-        const distance = Math.abs(p * 3 - i - .5);
-        const visible = Math.max(0, 1 - distance * 1.65);
-        const offset = (i - p * 3 + .5) * 54;
-        const scale = .88 + visible * .12;
-        card.style.opacity = String(Math.max(.08, visible));
-        card.style.transform = `translate3d(0, ${offset}px, 0) rotateY(${(i - active) * -5}deg) scale(${scale})`;
-        card.style.zIndex = String(10 + Math.round(visible * 10));
+        const distance = i - position;
+        const proximity = clamp(1 - Math.abs(distance) * 1.45, 0, 1);
+        const x = distance * 118;
+        const y = Math.abs(distance) * 22;
+        const scale = .84 + proximity * .16;
+        const rotateY = distance * -9;
+        const rotateZ = distance * 1.1;
+        card.style.opacity = String(.06 + proximity * .94);
+        card.style.transform = \`translate3d(\${x}px, \${y}px, 0) rotateY(\${rotateY}deg) rotateZ(\${rotateZ}deg) scale(\${scale})\`;
+        card.style.zIndex = String(10 + Math.round(proximity * 10));
       });
-      if (progress) progress.style.width = `${p * 100}%`;
+      if (progress) progress.style.width = \`\${p * 100}%\`;
+      if (count) count.textContent = String(active + 1).padStart(2, '0');
     };
     const scheduleShowcase = () => { if (!frame) frame = requestAnimationFrame(renderShowcase); };
     addEventListener('scroll', scheduleShowcase, { passive: true });
     addEventListener('resize', scheduleShowcase, { passive: true });
-    renderShowcase();
+    if (reducedMotion) {
+      cards.forEach((card, i) => { card.style.opacity = i === 0 ? '1' : '0'; card.style.transform = 'none'; });
+      chapters.forEach((chapter, i) => chapter.setAttribute('aria-current', String(i === 0)));
+    } else renderShowcase();
   }
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ix-tabs [role="tab"]'));
   const kicker = document.getElementById('ixKicker');
