@@ -416,3 +416,11 @@ body.home .site-foot{background:#080d16}
  body.home .apex-core,body.home .signal-ring,body.home .apex-scroll i{animation:none}
  body.home .ascent-panel,body.home .ascent-rail button i{transition:none}
 }
+
+body.home .ascent-hud{position:fixed;z-index:35;bottom:34px}
+body.home .ascent-rail{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+body.home[data-ascent-active="true"] .ascent-rail{opacity:1;visibility:visible}
+body.home[data-ascent-active="true"] .ascent-hud{opacity:1;visibility:visible}
+body.home[data-ascent-active="false"] .ascent-hud{opacity:0;visibility:hidden}
+body.home .ascent-hud{transition:opacity .35s ease,visibility .35s ease}
+@media(max-width:600px){body.home .ascent-hud{bottom:22px}}
