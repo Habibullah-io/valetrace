@@ -310,10 +310,10 @@ const split = (title: string) => {
         const rotateY = distance * -9;
         const rotateZ = distance * 1.1;
         card.style.opacity = String(.06 + proximity * .94);
-        card.style.transform = \`translate3d(\${x}px, \${y}px, 0) rotateY(\${rotateY}deg) rotateZ(\${rotateZ}deg) scale(\${scale})\`;
+        card.style.transform = `translate3d(${x}px, ${y}px, 0) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
         card.style.zIndex = String(10 + Math.round(proximity * 10));
       });
-      if (progress) progress.style.width = \`\${p * 100}%\`;
+      if (progress) progress.style.width = `${p * 100}%`;
       if (count) count.textContent = String(active + 1).padStart(2, '0');
     };
     const scheduleShowcase = () => { if (!frame) frame = requestAnimationFrame(renderShowcase); };
