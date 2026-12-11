@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/home-cinematic.css';
 import { services, aiCaps, steps, promises, faq } from '../data/landing';
 import { packages, paymentPlans, carePlans, usd, pkg, contact, site } from '../data/site';
 const priced = [...packages].sort((a, b) => Number(b.slug === 'ai-product') - Number(a.slug === 'ai-product'));
