@@ -281,14 +281,21 @@ const split = (title: string) => {
       if (stageName) stageName.textContent = labels[index];
       document.body.dataset.ascentTone = panels[index].dataset.tone || 'dark';
     };
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) activate(Number((visible.target as HTMLElement).dataset.ascentPanel));
-    }, { rootMargin: '-34% 0px -34% 0px', threshold: [0, .2, .45, .7, 1] });
-    panels.forEach((panel) => observer.observe(panel));
+    let frame = 0;
+    const updateAscent = () => {
+      frame = 0;
+      const rect = ascent.getBoundingClientRect();
+      const distance = Math.max(1, ascent.offsetHeight - innerHeight);
+      const progress = Math.max(0, Math.min(1, -rect.top / distance));
+      activate(Math.min(panels.length - 1, Math.round(progress * (panels.length - 1))));
+    };
+    const scheduleAscent = () => { if (!frame) frame = requestAnimationFrame(updateAscent); };
+    addEventListener('scroll', scheduleAscent, { passive: true });
+    addEventListener('resize', scheduleAscent, { passive: true });
     rail.forEach((button) => button.addEventListener('click', () => {
       const index = Number(button.dataset.ascentJump);
-      panels[index]?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      const target = ascent.offsetTop + (ascent.offsetHeight - innerHeight) * index / (panels.length - 1);
+      scrollTo({ top: target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }));
     activate(0);
   }
