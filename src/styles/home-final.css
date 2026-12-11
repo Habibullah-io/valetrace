@@ -221,3 +221,5 @@ body.home .vf-main-screen img,body.home .vf-work-image img{object-fit:contain;ba
 body.home .vf-hero-grid{width:min(1280px,calc(100% - 64px));margin-inline:auto}
 @media(max-width:1000px){body.home .vf-hero-grid{width:min(100% - 48px,800px)}}
 @media(max-width:680px){body.home .vf-hero-grid{width:calc(100% - 40px)}}
+
+body.home .nav .tagai{background:#e9edff;color:#315cf5;border:1px solid #d3dcff}
