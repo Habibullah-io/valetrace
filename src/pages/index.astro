@@ -16,7 +16,7 @@ const split = (title: string) => {
       <div>
         <span class="mono live" data-r="load" data-d=".15">Software development company · Worldwide · Fixed USD prices</span>
         <h1 data-split="load">Software, built by<br><em>engineers, in the open.</em></h1>
-        <p class="lead" data-r="load" data-d=".6">Our engineers design, build and test websites, web apps, mobile apps and the AI features inside them. “In the open” means your private client room, not a public page: every change is posted there. A written Blueprint states one fixed USD price before any code, and you approve the staging build before the final invoice.</p>
+        <p class="lead" data-r="load" data-d=".6">We turn ambitious ideas into dependable websites, apps and AI-powered products. Clear scope, visible progress and one written price before the build begins.</p>
         <div class="cta" data-r="load" data-d=".75">
           <a class="btn-p mag" href="/start" data-cursor="Start">Start a project <span class="ar">→</span></a>
           <a class="btn-g mag" href="/meet">Meet Alex <span class="tagai">Virtual employee</span></a>
@@ -26,9 +26,6 @@ const split = (title: string) => {
           <span><b>Fixed price</b> in writing</span>
           <span>You <b>own the code</b></span>
         </div>
-        <ol class="buildrail" aria-label="A project, built in the open">
-          {['Your idea', 'Discovery', 'Blueprint', 'Design', 'Build', 'QA', 'Launch', 'Support'].map((label, i) => <li style={`--i:${i}`}><b>0{i + 1}</b>{label}</li>)}
-        </ol>
       </div>
       <div class="map" data-sysmap data-r="load" data-d=".35" aria-label="How our team delivers a project: your idea, discovery, Blueprint, design, build, QA and tests, launch, support. Alex, our virtual employee, can take the first meeting and hands notes to the team.">
         <div class="map-top"><span class="mono">Live system map</span><span class="lg"><span>active</span><span>done</span></span><span class="pill">Sample project</span></div>
@@ -85,7 +82,7 @@ const split = (title: string) => {
 
   <section class="sec ix" id="build" data-tone="warm">
     <div class="wrap">
-      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">One choice. <em>The sample follows.</em></h2><p data-r>Pick a service. The panel shows that package’s published USD range and timeline. The list is a sample of what a client room can hold, not a client’s project.</p></div></div>
+      <div class="head"><span class="mono">Pick a build</span><div><h2 data-split="scroll">See what your idea could become.</h2><p data-r>Explore the work we build, then open the service that fits your next move.</p></div></div>
       <div class="ix-grid">
         <div class="ix-tabs" role="tablist" aria-label="What we build">
           {services.map((s, i) => {
@@ -113,7 +110,7 @@ const split = (title: string) => {
 
   <section class="sec" id="why" data-tone="bone">
     <div class="wrap">
-      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Four promises, <em>written down.</em></h2><p data-r>The same four are in the Blueprint, the client room and the guarantee. We do not publish client logos or reviews.</p></div></div>
+      <div class="head"><span class="mono">01 — Why us</span><div><h2 data-split="scroll">Good work. <em>Clear commitments.</em></h2><p data-r>No vague promises. Scope, ownership, quality checks and decisions are documented before delivery.</p></div></div>
       <div class="why" data-r>
         {promises.map(([t, d], i) => <div><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
       </div>
@@ -127,7 +124,7 @@ const split = (title: string) => {
 
   <section class="sec" id="services" data-tone="ink">
     <div class="wrap">
-      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">Five services, <em>one team.</em></h2><p data-r>Designers, engineers and QA stay on the same project. Hover a row for that package’s published USD range. The Blueprint turns the range into one fixed price.</p></div></div>
+      <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">The right build for <em>what comes next.</em></h2><p data-r>From a first launch to a complex platform, one team takes responsibility from first sketch to final handover.</p></div></div>
       <div class="svc">
         {services.map((s) => {
           const { a, b } = split(s.title);
@@ -143,7 +140,7 @@ const split = (title: string) => {
 
   <section class="sec" id="ai" data-tone="ember">
     <div class="wrap">
-      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">AI features, <em>built into your product.</em></h2><p data-r>These are AI features our engineers can build into your product. The model is chosen per project and billed to your account. A person on your side approves anything that spends money, emails a customer or changes a record.</p></div></div>
+      <div class="head"><span class="mono">03 — AI development</span><div><h2 data-split="scroll">Make your product <em>work smarter.</em></h2><p data-r>Useful AI is more than a chat window. We connect models to your data and workflows, with people in control of consequential actions.</p></div></div>
       <div class="ai-grid">
         <div class="card tilt" data-r>
           <ul class="caps">{aiCaps.map(([t, d, href]) => <li><a href={href}><b>{t}</b><p>{d}</p></a></li>)}</ul>
@@ -165,7 +162,7 @@ const split = (title: string) => {
   </section>
 
   <section class="sec proc" id="process" data-tone="lift">
-    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">Six delivery steps, <em>after the brief.</em></h2><p data-r>The map at the top is the whole path: your idea, discovery, Blueprint, design, build, QA, launch and support. Design and build are one step here, because you approve the design before engineering starts. Support is the warranty after launch.</p></div></div></div>
+    <div class="wrap"><div class="head"><span class="mono">04 — How it works</span><div><h2 data-split="scroll">A clear route from <em>idea to launch.</em></h2><p data-r>Know what happens next, what you will receive and when your approval is needed. No black box. No surprise handover.</p></div></div></div>
     <ol class="ship" id="ship">
       {steps.map((st, i) => <li class={i === 0 ? 'on' : ''}>
         <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -182,7 +179,7 @@ const split = (title: string) => {
 
   <section class="sec" id="pricing" data-tone="warm">
     <div class="wrap">
-      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Published ranges. <em>One fixed price.</em></h2><p data-r>Every package has a public USD range. Your Blueprint turns it into one fixed price, and nothing is billed until you accept it.</p></div></div>
+      <div class="head"><span class="mono">05 — Pricing</span><div><h2 data-split="scroll">Know the range. <em>Approve the price.</em></h2><p data-r>Start with a published range. Your written Blueprint defines the exact scope and fixed price before work begins.</p></div></div>
       <div class="pgrid">
         {priced.map((p) => <a class:list={['pk', 'mag', `pk-${p.slug}`, { ai: p.slug === 'ai-product' }]} href={`/pricing#${p.slug}`} data-r><div class="pk-bg" aria-hidden="true"></div><div class="tp" style="display:flex;justify-content:space-between;align-items:center"><h3>{p.name}</h3>{p.slug === 'ai-product' && <span class="bd">AI</span>}</div><div class="pr">{usd(p.min)} <span>– {usd(p.max)}</span></div><p>{p.short}</p><div class="meta"><span><b>{p.timeline}</b></span><span>{p.warranty} warranty</span></div></a>)}
       </div>
@@ -257,8 +254,8 @@ const split = (title: string) => {
     <div class="glow" data-par="-20"></div>
     <div class="wrap" style="position:relative">
       <span class="mono">08 — Start</span>
-      <h2 data-split="scroll" style="margin-top:22px">Tell us what<br>to <em>build.</em></h2>
-      <p data-r>Send one sentence. The team replies within one business day with the next questions. The written Blueprint, with one fixed USD price, comes after that brief. Nothing is billed until you accept it.</p>
+      <h2 data-split="scroll" style="margin-top:22px">Let’s make the next<br>thing <em>matter.</em></h2>
+      <p data-r>Tell us what you are trying to make. We will help shape the scope, map the next steps and put the price in writing before development starts.</p>
       <form class="ask" action="/start" method="get" data-r>
         <label for="askd" class="mono" style="position:absolute;left:-9999px">Describe your project</label>
         <input id="askd" name="d" placeholder="An AI assistant that answers our customer emails…" autocomplete="off" />
