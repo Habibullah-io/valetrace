@@ -1,0 +1,33 @@
+name: preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+concurrency:
+  group: pages-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check Cloudflare token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is not configured; preview deployment cannot run."
+            exit 1
+          fi
+      - name: Deploy isolated pull-request preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: cf364cc8e68270621613e16a4c17cc0f
+        run: npx wrangler pages deploy dist --project-name verishipped --branch pr-${{ github.event.pull_request.number }} --commit-dirty=true
