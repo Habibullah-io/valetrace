@@ -114,3 +114,19 @@ body.lx-page main [data-lx-tone] .wk-next{background:#14110f}
 /* closing CTA: graded photo instead of the labelled architecture diagram */
 .cta-ph,.cta-ph picture{display:block}
 .cta-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+
+/* Tech stack tiles: icon above the name, name shown once. */
+.logo7{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:96px;padding:14px 8px;border-radius:14px;border:1px solid rgba(127,120,110,.24);text-align:center;font-size:13.5px;line-height:1.25}
+.logo7>span:first-child{display:grid;place-items:center;height:28px}
+
+/* ---------- Detail pages (services, industries, pricing, process, work, legal): clarity over motion ---------- */
+html.lx-motion body.lx-detail [data-lx-rv]{opacity:.6;transform:translateY(10px);transition:opacity .45s ease-out,transform .45s ease-out}
+html.lx-motion body.lx-detail .lx-ihero h1,html.lx-motion body.lx-detail .lx-ihero .lx-ihero-dim,html.lx-motion body.lx-detail .lx-ihero .lx-ihero-lead{animation:lxInSoft .5s ease-out both}
+@keyframes lxInSoft{from{opacity:.6;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.lx-detail main [data-lx-round]{box-shadow:none}
+body.lx-detail main :is(p,li):is([class*="text-[13"],[class*="text-[14"],.text-sm,.text-xs),body.lx-detail main :is(.card,.svc,.row) :is(p,li){font-size:16px;line-height:1.6}
+body.lx-detail main :is(p,li):not(.num,.eyebrow,.mono,.tag,.crumb){max-width:72ch}
+body.lx-detail main .mut,body.lx-detail main :is(.card,.svc) .mut{color:var(--fg-2,#b8b0a4)}
+body.lx-detail main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.svc,.industry-card) :is(p,li,.mut){color:#d9d2c7}
+body.lx-detail main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"]) :is(p,li,.mut){color:rgba(242,237,228,.82)}
+body.lx-detail main :is(.card,.svc) :is(h2,h3,.h3){font-size:max(19px,1em);line-height:1.25}

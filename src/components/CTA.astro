@@ -1,11 +1,50 @@
 ---
+/** Closing call-to-action band. `topic` picks a page-specific photo, heading and lead; generic pages get the sketchbook default. */
 import LxPic from './LxPic.astro';
-interface Props { title?: string; lead?: string }
-const { title = 'Tell us what you need to build.', lead = 'Get a written, fixed-price proposal within one business day. NDA available on request.' } = Astro.props;
+const MEET = '/portal?next=%2Fmeet';
+type T = { photo: string; title: string; lead: string };
+const topics: Record<string, T> = {
+  default: { photo: 'pg-about', title: 'Tell us what you need to build.', lead: 'Get a written, fixed-price proposal in USD within one business day. Our engineers build it and you own the code.' },
+  ai: { photo: 'cta-ai', title: 'Tell us which process you want AI to take over.', lead: 'Name the inbox, document or data-entry job that eats your week. We reply with a fixed USD price, and our engineers build it with a human fallback.' },
+  store: { photo: 'cta-store', title: 'Tell us what you sell and how you ship it.', lead: 'Catalogue size, payments and delivery zones are enough to start. You get a fixed USD price for a store your team can run.' },
+  health: { photo: 'cta-health', title: 'Tell us where patients or staff lose time.', lead: 'Booking, intake, portals or reports. We scope it in writing, careful with patient data, at one fixed USD price.' },
+  edu: { photo: 'cta-edu', title: 'Tell us how your students should learn online.', lead: 'Courses, portals, progress tracking or exams. You get a written scope and one fixed USD price before anything is built.' },
+  finance: { photo: 'cta-finance', title: 'Tell us which numbers your clients need to trust.', lead: 'Dashboards, portals, calculators or payment flows. One fixed USD price, tested before launch, and the code is yours.' },
+  food: { photo: 'cta-food', title: 'Tell us how guests order and book today.', lead: 'Menus, order-ahead, reservations or loyalty, without marketplace commission on every order. One fixed USD price.' },
+  legal: { photo: 'cta-legal', title: 'Tell us how clients reach your firm today.', lead: 'Intake forms, secure document sharing or a new firm website. Scoped in writing at one fixed USD price.' },
+  realty: { photo: 'cta-realty', title: 'Tell us which listings and leads you need to manage.', lead: 'Listing sites, lead capture or owner portals. You get a written scope and one fixed USD price.' },
+  build: { photo: 'cta-build', title: 'Tell us how your projects are tracked today.', lead: 'Site reports, schedules or a website that wins tenders. One fixed USD price, built around how your crews work.' },
+  travel: { photo: 'cta-travel', title: 'Tell us which trips you want to sell online.', lead: 'Tour pages, booking and itineraries that work on any phone. One fixed USD price, and you own the code.' },
+  saas: { photo: 'step-4', title: 'Tell us what your first version must do.', lead: 'Accounts, payments and the one workflow that matters. You get a written spec and a fixed USD price for the MVP.' },
+  web: { photo: 'step-3', title: 'Tell us what your website has to achieve.', lead: 'Pages, content and the action you want visitors to take. One fixed USD price and a site your team can edit.' },
+  mobile: { photo: 'step-5', title: 'Tell us what your app should do on the phone.', lead: 'iOS and Android from one codebase, with push and payments if you need them. One fixed USD price.' },
+  custom: { photo: 'ind-saas-tech', title: 'Tell us which spreadsheet your team has outgrown.', lead: 'Portals, internal tools, dashboards or integrations shaped around how you work. One fixed USD price.' },
+  design: { photo: 'pg-about', title: 'Tell us which screens need to work better.', lead: 'Research-led design delivered as part of your build, approved by you before code starts. One fixed USD price.' },
+  care: { photo: 'cta-care', title: 'Tell us what you need looked after.', lead: 'Updates, monitoring, backups and small changes for products we built. Monthly plans in USD.' },
+};
+/** Map service and industry slugs to a topic. */
+const alias: Record<string, string> = {
+  'ai-integration': 'ai', 'ai-product': 'ai', ecommerce: 'store', 'e-commerce': 'store', healthcare: 'health', education: 'edu', restaurants: 'food',
+  'real-estate': 'realty', construction: 'build', 'saas-tech': 'saas', 'saas-mvp': 'saas', webapps: 'saas', 'web-development': 'web', 'mobile-apps': 'mobile',
+  'custom-software': 'custom', 'ui-ux-design': 'design', 'care-plans': 'care',
+};
+interface Props { topic?: string; title?: string; lead?: string }
+const { topic, title, lead } = Astro.props;
+const key = topic ? (topics[topic] ? topic : alias[topic] || 'default') : 'default';
+const t = topics[key] || topics.default;
 ---
-<section class="wrap mt-24"><div class="ph7 ph-shade relative min-h-[380px] flex items-end">
-  <LxPic name="pg-about" widths={[828, 1280, 1920]} w={1920} h={1280} cls="cta-ph absolute inset-0" />
-  <div class="relative z-[1] p-8 md:p-14 max-w-[720px] text-white"><div class="eyebrow">Start in writing</div><h2 class="h2 mt-3" style="color:#fff">{title}</h2><p class="mt-4 text-[17px]" style="color:#d4d4d8">{lead}</p>
-    <div class="mt-7 flex flex-wrap gap-3"><a href="/start" class="btn btn-sig mag8">Start a project</a><button class="btn btn-ghost" style="color:#fff;border-color:#ffffff40" data-ask="">Quick question</button></div>
-    <ol class="mt-8 grid sm:grid-cols-3 gap-4 text-[13.5px]" style="color:#d4d4d8"><li><b class="text-white">1.</b> Share your idea or brief</li><li><b class="text-white">2.</b> Written Q&A in chat or portal</li><li><b class="text-white">3.</b> Fixed-price proposal</li></ol></div>
+<section class="wrap mt-24 cta-band"><div class="ph7 relative min-h-[420px] flex items-end">
+  <LxPic name={t.photo} widths={[828, 1280, 1920]} w={1920} h={1280} cls="cta-ph absolute inset-0" />
+  <div class="cta-shade" aria-hidden="true"></div>
+  <div class="relative z-[1] p-8 md:p-14 max-w-[760px] text-white">
+    <p class="cta-kick">Your next step</p>
+    <h2 class="h2 mt-3" style="color:#fff">{title || t.title}</h2>
+    <p class="mt-4 text-[17px] leading-relaxed" style="color:rgba(242,237,228,.86)">{lead || t.lead}</p>
+    <div class="mt-7 flex flex-wrap gap-3"><a href="/start" class="cbtn cbtn-p">Start a project <span aria-hidden="true">→</span></a><a class="cbtn cbtn-g" href={MEET}>Meet Alex</a></div>
+    <ol class="mt-8 grid sm:grid-cols-3 gap-4 text-[15px]" style="color:rgba(242,237,228,.8)"><li><b class="text-white">1.</b> Share your idea or brief</li><li><b class="text-white">2.</b> Plan it with Alex in a meeting</li><li><b class="text-white">3.</b> Get one fixed USD price</li></ol>
+  </div>
 </div></section>
+<style>
+  .cta-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,10,9,.88) 0%,rgba(11,10,9,.62) 45%,rgba(11,10,9,.2) 100%),linear-gradient(0deg,rgba(11,10,9,.55),transparent 60%)}
+  .cta-kick{margin:0;font:600 13px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:#ff8a4c!important}
+</style>

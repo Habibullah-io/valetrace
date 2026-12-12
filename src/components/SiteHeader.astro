@@ -1,11 +1,22 @@
 ---
 import { site } from '../data/site';
+import { industries } from '../data/industries';
 import Mark from './Mark.astro';
 const path = Astro.url.pathname;
-const home = path === '/';
-const links: [string, string][] = home
-  ? [['What we build', '/#paths'], ['Work', '/#work'], ['Process', '/#process'], ['Pricing', '/#pricing'], ['FAQ', '/#faq']]
-  : [['Services', '/services'], ['Process', '/process'], ['Pricing', '/pricing'], ['Work', '/work'], ['About', '/about']];
+const MEET = '/portal?next=%2Fmeet';
+const services: [string, string, string][] = [
+  ['Web development', '/services/web-development/', 'Sites and web apps'],
+  ['Mobile apps', '/services/mobile-apps/', 'iOS and Android'],
+  ['Custom software', '/services/custom-software/', 'Tools and dashboards'],
+  ['SaaS & MVP', '/services/saas-mvp/', 'Your first version'],
+  ['E-commerce', '/services/ecommerce/', 'Stores and checkout'],
+  ['AI products', '/services/ai/', 'Assistants and automation'],
+  ['UI/UX design', '/services/ui-ux-design/', 'Design for your build'],
+  ['Care plans', '/services/care-plans/', 'After launch'],
+];
+const inds: [string, string][] = industries.map((i) => [i.name, `/industries/${i.slug}/`]);
+const plain: [string, string][] = [['Work', '/work/'], ['Pricing', '/pricing/'], ['Process', '/process/'], ['About', '/about/']];
+const cur = (href: string) => (path !== '/' && path.startsWith(href.replace(/\/$/, '')) ? 'page' : undefined);
 ---
 <header class="hd" id="hdr">
   <a class="hd-logo" href="/" aria-label={`${site.name} home`}>
@@ -13,65 +24,102 @@ const links: [string, string][] = home
     <span class="hd-word">{site.name}</span>
   </a>
   <nav class="hd-nav" aria-label="Primary">
-    {links.map(([label, href]) => <a href={href} aria-current={!home && path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+    <div class="hd-dd" data-dd>
+      <button type="button" class="hd-dd-b" aria-expanded="false" aria-controls="ddSvc" aria-current={cur('/services/')}>Services <i aria-hidden="true"></i></button>
+      <div class="hd-dd-p hd-dd-wide" id="ddSvc">
+        <ul>{services.map(([l, h, d]) => <li><a href={h}><b>{l}</b><span>{d}</span></a></li>)}</ul>
+        <a class="hd-dd-all" href="/services/">All services →</a>
+      </div>
+    </div>
+    <div class="hd-dd" data-dd>
+      <button type="button" class="hd-dd-b" aria-expanded="false" aria-controls="ddInd" aria-current={cur('/industries/')}>Industries <i aria-hidden="true"></i></button>
+      <div class="hd-dd-p" id="ddInd">
+        <ul class="hd-dd-2">{inds.map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul>
+        <a class="hd-dd-all" href="/industries/">All industries →</a>
+      </div>
+    </div>
+    {plain.map(([l, h]) => <a href={h} aria-current={cur(h)}>{l}</a>)}
   </nav>
   <div class="hd-end">
     <a class="hd-start" href="/#contact">Start a project</a>
-    <a class="hd-talk" href="/portal?next=%2Fmeet">Meet Alex</a>
-    <button class="hd-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
-      <span class="hd-menu-t">Menu</span>
-      <span class="hd-menu-i" aria-hidden="true"><i></i><i></i></span>
-    </button>
+    <a class="hd-talk" href={MEET}>Meet Alex</a>
+    <button class="hd-tog" id="hdTog" type="button" aria-expanded="false" aria-controls="hdSheet"><span class="hd-tog-t">Menu</span><span class="hd-tog-i" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+  <div class="hd-sheet" id="hdSheet" hidden>
+    <details><summary>Services</summary><ul>{services.map(([l, h]) => <li><a href={h}>{l}</a></li>)}<li><a href="/services/">All services</a></li></ul></details>
+    <details><summary>Industries</summary><ul>{inds.map(([l, h]) => <li><a href={h}>{l}</a></li>)}<li><a href="/industries/">All industries</a></li></ul></details>
+    {plain.map(([l, h]) => <a class="hd-sheet-l" href={h}>{l}</a>)}
+    <div class="hd-sheet-cta"><a class="hd-sheet-s" href="/#contact">Start a project</a><a class="hd-sheet-m" href={MEET}>Meet Alex</a></div>
   </div>
 </header>
-<div class="mn" id="mnav" hidden>
-  <div class="mn-panel" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="mn-top"><span class="mn-l">Menu</span><button type="button" id="menuClose" class="mn-x">Close</button></div>
-    <nav class="mn-links" aria-label="Menu">
-      <a href="/services">Services</a>
-      <a href="/process">Process</a>
-      <a href="/pricing">Pricing</a>
-      <a href="/work">Work</a>
-      <a href="/about">About</a>
-      <a href="/portal?next=%2Fmeet">Meet Alex <small>Virtual employee</small></a>
-    </nav>
-    <div class="mn-foot">
-      <a class="mn-cta" href="/#contact">Start a project →</a>
-      <a href="/contact">Contact</a>
-      <a href="/portal">Client sign-in</a>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
-    </div>
-  </div>
-</div>
+<style is:global>
+  .hd-nav{align-items:center}
+  .hd-nav>a,.hd-dd-b{font:500 14px/1 var(--sans);color:#d8d1c6;text-decoration:none;padding:10px 14px;border-radius:999px;transition:background-color .25s,color .25s}
+  .hd-dd{position:relative}
+  .hd-dd-b{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .hd-dd-b i{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+  .hd-dd-b:hover,.hd-dd.open .hd-dd-b,.hd-dd-b[aria-current=page]{background:rgba(242,237,228,.1);color:#fff}
+  .hd-dd.open .hd-dd-b i{transform:translateY(1px) rotate(-135deg)}
+  .hd-dd-p{position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;min-width:300px;padding:10px;border-radius:18px;background:rgba(14,13,12,.97);border:1px solid rgba(242,237,228,.12);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .25s,visibility 0s .25s}
+  .hd-dd-p::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+  .hd-dd.open .hd-dd-p{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .25s}
+  .hd-dd-wide{min-width:520px}
+  .hd-dd-p ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .hd-dd-p a{display:block;padding:10px 12px;border-radius:12px;color:#e9e3d9;text-decoration:none;font:500 14px/1.3 var(--sans)}
+  .hd-dd-p a:hover,.hd-dd-p a:focus-visible{background:rgba(255,90,31,.12);color:#fff}
+  .hd-dd-p a b{display:block;font-weight:500}
+  .hd-dd-p a span{display:block;margin-top:3px;font-size:12.5px;color:rgba(242,237,228,.55)}
+  .hd-dd-all{margin-top:6px;border-top:1px solid rgba(242,237,228,.1);border-radius:0 0 10px 10px!important;color:#ff8a4c!important}
+  .hd-tog{display:none;height:44px;padding:0 16px;border-radius:999px;background:#222;color:#fff;border:1px solid rgba(255,255,255,.1);font:500 14px/1 var(--sans);cursor:pointer;align-items:center;gap:10px}
+  .hd-tog-i{display:grid;gap:4px}.hd-tog-i i{display:block;width:14px;height:1.5px;background:currentColor;transition:transform .3s}
+  .hd-tog[aria-expanded=true] .hd-tog-i i:first-child{transform:translateY(2.75px) rotate(45deg)}
+  .hd-tog[aria-expanded=true] .hd-tog-i i:last-child{transform:translateY(-2.75px) rotate(-45deg)}
+  .hd-sheet{position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--hd-h));max-height:calc(100dvh - var(--hd-h));overflow:auto;padding:12px clamp(16px,3vw,40px) 22px;background:rgba(11,10,9,.97);border-bottom:1px solid rgba(242,237,228,.12);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .hd-sheet[hidden]{display:none}
+  .hd-sheet details,.hd-sheet-l{border-bottom:1px solid rgba(242,237,228,.1)}
+  .hd-sheet summary,.hd-sheet-l{display:flex;justify-content:space-between;align-items:center;min-height:54px;font:500 18px/1 var(--sans);color:#f2ede4;text-decoration:none;cursor:pointer;list-style:none}
+  .hd-sheet summary::-webkit-details-marker{display:none}
+  .hd-sheet summary::after{content:"+";color:#ff8a4c;font-size:22px}
+  .hd-sheet details[open] summary::after{content:"–"}
+  .hd-sheet ul{list-style:none;margin:0;padding:0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+  .hd-sheet ul a{display:block;padding:10px 0;color:rgba(242,237,228,.78);text-decoration:none;font-size:15px}
+  .hd-sheet-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .hd-sheet-cta a{display:grid;place-items:center;min-height:50px;border-radius:999px;text-decoration:none;font:500 15px/1 var(--sans)}
+  .hd-sheet-s{color:#f2ede4;border:1px solid rgba(242,237,228,.22)}
+  .hd-sheet-m{background:#ff5a1f;color:#110904}
+  @media (max-width:1099px){.hd-tog{display:inline-flex}}
+  @media (min-width:1100px){.hd-sheet{display:none!important}}
+  @media (max-width:560px){.hd-tog-t{display:none}.hd-tog{padding:0;width:44px;justify-content:center}}
+  .hd-dd-b:focus-visible,.hd-tog:focus-visible{outline:2px solid #ff8a4c;outline-offset:2px}
+  .hd.sheet-open{background:rgba(11,10,9,.97)!important}
+</style>
 <script>
-  const btn = document.getElementById('menuBtn');
-  const sheet = document.getElementById('mnav');
-  const closeBtn = document.getElementById('menuClose');
   const hdr = document.getElementById('hdr');
   const onS = () => hdr?.classList.toggle('is-scrolled', scrollY > 40);
   onS();
   addEventListener('scroll', onS, { passive: true });
-  let last: HTMLElement | null = null;
-  const setOpen = (open: boolean) => {
-    if (!btn || !sheet) return;
-    sheet.hidden = !open;
-    requestAnimationFrame(() => sheet.classList.toggle('open', open));
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    document.documentElement.classList.toggle('m11', open);
-    if (open) { last = btn; (sheet.querySelector('a') as HTMLElement | null)?.focus(); }
-    else last?.focus();
-  };
-  btn?.addEventListener('click', () => setOpen(sheet?.hidden !== false));
-  closeBtn?.addEventListener('click', () => setOpen(false));
-  sheet?.addEventListener('click', (e) => { if (e.target === sheet || (e.target as HTMLElement).closest('a')) setOpen(false); });
+  const dds = [...document.querySelectorAll<HTMLElement>('[data-dd]')];
+  const setDd = (dd: HTMLElement, open: boolean) => { dd.classList.toggle('open', open); dd.querySelector('button')?.setAttribute('aria-expanded', String(open)); };
+  const fine = matchMedia('(hover: hover)').matches;
+  dds.forEach((dd) => {
+    const b = dd.querySelector('button')!;
+    b.addEventListener('click', () => { const o = !dd.classList.contains('open'); dds.forEach((x) => setDd(x, false)); setDd(dd, o); });
+    if (fine) {
+      let t = 0;
+      dd.addEventListener('pointerenter', () => { clearTimeout(t); dds.forEach((x) => x !== dd && setDd(x, false)); setDd(dd, true); });
+      dd.addEventListener('pointerleave', () => { t = window.setTimeout(() => setDd(dd, false), 160); });
+    }
+    dd.addEventListener('focusout', (e) => { if (!dd.contains(e.relatedTarget as Node)) setDd(dd, false); });
+  });
+  document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-dd]')) dds.forEach((x) => setDd(x, false)); });
+  const tog = document.getElementById('hdTog');
+  const sheet = document.getElementById('hdSheet');
+  const setSheet = (open: boolean) => { if (!tog || !sheet) return; sheet.hidden = !open; tog.setAttribute('aria-expanded', String(open)); hdr?.classList.toggle('sheet-open', open); };
+  tog?.addEventListener('click', () => setSheet(sheet?.hidden !== false));
+  sheet?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setSheet(false); });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && sheet && !sheet.hidden) setOpen(false);
-    if (e.key !== 'Tab' || !sheet || sheet.hidden) return;
-    const nodes = [...sheet.querySelectorAll<HTMLElement>('a,button')];
-    if (!nodes.length) return;
-    const first = nodes[0], lastN = nodes[nodes.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastN.focus(); }
-    else if (!e.shiftKey && document.activeElement === lastN) { e.preventDefault(); first.focus(); }
+    if (e.key !== 'Escape') return;
+    dds.forEach((x) => setDd(x, false));
+    if (sheet && !sheet.hidden) { setSheet(false); tog?.focus(); }
   });
 </script>

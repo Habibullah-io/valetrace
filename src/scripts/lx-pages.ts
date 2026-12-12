@@ -46,7 +46,8 @@ export function initPages() {
   const html = document.documentElement;
   (window as unknown as { __lx?: number }).__lx = 1;
   const list = panels();
-  stickyStack();
+  // Detail pages: panels scroll normally so nothing slides over text mid-read.
+  if (!document.body.classList.contains('lx-detail')) stickyStack();
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const save = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (rm || save) { html.classList.add('lx-static'); html.classList.remove('lx-motion'); return; }

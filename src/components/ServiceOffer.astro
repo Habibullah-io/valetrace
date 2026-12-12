@@ -69,6 +69,6 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
   {parent && <section class="wrap mt-16"><div class="eyebrow">{parent.title}</div><h2 class="h3 mt-3">Subcategories</h2><div class="catlist mt-5" style="gap:0"><article><div class="subs" style="margin-top:0">{parent.subs.map((x) => <a href={`${parent.href}/${x.slug}`}>{x.title}</a>)}</div></article></div></section>}
   <section class="wrap mt-16"><div class="eyebrow">Related services</div><div class="grid md:grid-cols-3 gap-4 mt-5">{rel.map((o) => <a href={`/services/${o.slug}`} class="svc"><span class="mic"><Icon name={o.icon} size={16} /></span><div class="font-medium">{o.name}</div><p class="mut text-[14px]">{o.tagline}</p></a>)}</div></section>
   {s.slug === 'care-plans' && <Care />}
-  <CTA />
+  <CTA topic={s.slug} />
   <div class="sb11" data-sb11 aria-label="Service actions" role="region"><div class="wrap flex items-center gap-3"><div class="min-w-0 flex-1"><b class="block truncate text-[14.5px]">{s.name}</b><span class="mut text-[13px] hidden sm:inline">From <span data-usd={s.from}>${s.from.toLocaleString()}</span> · {s.timeline}</span></div><button class="btn btn-sm btn-ghost" data-ask={`Tell me about ${s.name}. What would it cost for my project?`}>Ask</button><a href={startHref} class="btn btn-sm btn-sig">Start a project</a></div></div>
 </Base>

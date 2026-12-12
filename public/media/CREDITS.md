@@ -47,3 +47,22 @@ The 1920 px versions of path-mvp, path-store, path-tools, path-ai, step-1, step-
 ## December 2026 photo refresh
 
 hero, step-1 to step-6, ind-education, ind-healthcare, ind-ecommerce, ind-saas-tech and pg-about were replaced with people-free photos that match each section (a workstation for the hero; notebook, contract, wireframes, code, test devices and server racks for the six steps; an empty lecture hall, a stethoscope beside a laptop, an open shipping box and an analytics dashboard for the industries; a wireframe sketchbook for About). Each was downloaded at 3840 px and given the same shared grade. Any readable text was softened with a blur: the contract on step-2, the code on step-4, the dashboard screen on ind-saas-tech, the sketches on step-3 and the sketchbook labels on pg-about. pg-about also has its left side darkened so the heading stays readable.
+
+## Service and industry bands (December 2026)
+
+Same Pexels license and shared grade, exported at 828, 1280 and 1920 px, each with its left side darkened for the text. pg-ai is the hero on the AI service pages; the cta-* files are the closing call-to-action band on the matching service and industry pages. Generic pages keep the pg-about sketchbook. Readable text was blurred on cta-finance and cta-travel.
+
+| File | Pexels source |
+| --- | --- |
+| pg-ai | https://www.pexels.com/photo/30547566/ |
+| cta-ai | https://www.pexels.com/photo/2105927/ |
+| cta-store | https://www.pexels.com/photo/12354555/ |
+| cta-health | https://www.pexels.com/photo/7723686/ |
+| cta-edu | https://www.pexels.com/photo/12585545/ |
+| cta-finance | https://www.pexels.com/photo/33175667/ |
+| cta-food | https://www.pexels.com/photo/8495947/ |
+| cta-legal | https://www.pexels.com/photo/5668882/ |
+| cta-realty | https://www.pexels.com/photo/33305177/ |
+| cta-build | https://www.pexels.com/photo/7937319/ |
+| cta-travel | https://www.pexels.com/photo/13987297/ |
+| cta-care | https://www.pexels.com/photo/37730211/ |

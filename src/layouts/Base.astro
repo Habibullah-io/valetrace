@@ -23,6 +23,8 @@ const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', 
 const path = Astro.url.pathname;
 const lxSkip = /^\/(portal|meet|admin|demos|_internal|alex-options)(\/|$)/;
 const lxPage = path !== '/' && !lxSkip.test(path) && !app;
+/** Detail pages carry real information: calmer motion and stronger reading defaults (see lx-pages.css). */
+const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|process|work|privacy|terms|legal|guarantee|engagement-models)(\/|$)/.test(path);
 ---
 <!doctype html>
 <html lang="en" class="dark" style="color-scheme:dark;background:#0b0a09">
@@ -41,7 +43,7 @@ const lxPage = path !== '/' && !lxSkip.test(path) && !app;
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body class={path === '/' ? 'home' : lxPage ? 'lx-page' : undefined} data-app={app ? '1' : undefined}>
+<body class={path === '/' ? 'home' : lxPage ? (lxDetail ? 'lx-page lx-detail' : 'lx-page') : undefined} data-app={app ? '1' : undefined}>
 <a href="#main" class="skip">Skip to content</a>
 {lxPage && <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){if(!window.__lx)d.classList.remove('lx-motion')},2600)})(document.documentElement)</script>}
 {!app && <SiteHeader />}

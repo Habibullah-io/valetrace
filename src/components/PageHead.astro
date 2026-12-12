@@ -5,6 +5,11 @@ const { eyebrow, title, dim, lead, photo, pos } = Astro.props;
 const path = Astro.url.pathname;
 const pick = (): [string, string] => {
   if (photo) return [photo, pos || '50% 50%'];
+  if (path.startsWith('/services/ai')) return ['pg-ai', '50% 50%'];
+  if (path.startsWith('/services/web/')) return ['step-3', '50% 50%'];
+  if (path.startsWith('/services/mobile/')) return ['step-5', '50% 50%'];
+  if (path.startsWith('/services/custom/')) return ['path-tools', '50% 45%'];
+  if (path.startsWith('/services/webapps/')) return ['step-4', '50% 50%'];
   if (path.startsWith('/services')) return ['pg-services', '50% 45%'];
   if (path.startsWith('/industr')) return ['pg-industries', '50% 50%'];
   if (path.startsWith('/pricing') || path.startsWith('/engagement')) return ['pg-pricing', '50% 50%'];
@@ -22,4 +27,5 @@ const [ph, ps] = pick();
   {dim && <p class="lx-ihero-dim">{dim}</p>}
   {lead && <p class="lx-ihero-lead">{lead}</p>}
   <slot />
+  {Astro.slots.has('actions') && <Fragment slot="actions"><slot name="actions" /></Fragment>}
 </LxHero>

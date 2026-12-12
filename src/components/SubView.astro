@@ -19,7 +19,10 @@ const others = c.subs.filter((x) => x.slug !== item.slug);
 <Base title={`${item.title} — ${c.title}`} description={item.summary} schema={schema}>
   <PageHead eyebrow={c.title} title={item.title} dim={`Part of ${c.title}`} lead={item.summary}>
     <nav aria-label="Breadcrumb" class="text-[13.5px] mt-6" style="color:var(--fg-3)"><a href="/" class="nl">Home</a> / <a href="/services" class="nl">Services</a> / <a href={c.href} class="nl">{c.title}</a> / <span aria-current="page">{item.title}</span></nav>
-    <div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-sig" href={start}>Start this brief</a><a class="btn btn-ghost" href={item.detail}>Full scope and FAQs</a></div>
+    <div class="lx-ctas lx-ihero-cta" slot="actions">
+      <a class="cbtn cbtn-p" href={start}>Start this brief <span aria-hidden="true">→</span></a>
+      <a class="cbtn cbtn-g" href={item.detail}>Full scope and FAQs</a>
+    </div>
   </PageHead>
   <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8 items-start">
     <aside class="lg:col-span-4 card lg:sticky lg:top-24">
@@ -54,5 +57,5 @@ const others = c.subs.filter((x) => x.slug !== item.slug);
     <div class="num">Other subcategories</div>
     <ol class="catx mt-4">{others.map((x, i) => <li><a class="row" href={`${c.href}/${x.slug}`}><span class="ix">0{i + 1}</span><span><h2>{x.title}</h2><p>{x.summary}</p></span><span class="pr">{rangeText(pkg(x.packageId).min, pkg(x.packageId).max)}</span></a></li>)}</ol>
   </div></section>}
-  <CTA />
+  <CTA topic={item.packageId === 'ecommerce' ? 'store' : c.id} />
 </Base>
