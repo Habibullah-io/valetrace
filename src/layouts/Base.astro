@@ -97,6 +97,12 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
       bt.addEventListener('click', (e) => { e.stopPropagation(); set(mu.hidden); });
       document.addEventListener('click', (e) => { if (!ac.contains(e.target as Node)) set(false); });
     } }
+  // Signed-in visitors skip the sign-in step: "Meet Alex" (/portal?next=/meet) goes straight to /meet.
+  if (/(?:^|; )vs_in=[^;]+/.test(document.cookie)) {
+    const direct = (a: HTMLAnchorElement) => { const h = a.getAttribute('href') || ''; const m = h.match(/^\/portal\/?\?next=([^&#]+)/); if (!m) return; try { const n = decodeURIComponent(m[1]); if (/^\/(meet|start|book)(?:[/?#]|$)/.test(n)) a.setAttribute('href', n); } catch {} };
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="/portal?next="],a[href^="/portal/?next="]').forEach(direct);
+    document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest?.('a') as HTMLAnchorElement | null; if (a) direct(a); }, true);
+  }
   // prices: USD only, worldwide
   root.dataset.cur = 'USD'; try { localStorage.removeItem('cur'); } catch {}
   document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0; e.textContent = b ? `$${a.toLocaleString('en-US')}–${b.toLocaleString('en-US')}` : `$${a.toLocaleString('en-US')}`; });

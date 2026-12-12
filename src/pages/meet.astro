@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 ---
-<Base title="Meet Alex — Valetrace" description="Meet Alex, Valetrace's virtual employee for client meetings. Alex is an AI who guides clients and hands notes to our engineering team.">
+<Base title="Meet Alex — Valetrace" description="Meet Alex, Valetrace's virtual employee for client meetings. Alex is an AI who guides clients and hands notes to our engineering team." noindex>
   <section class="room">
+    <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()</script>
+    <div class="room-glow" aria-hidden="true"></div>
     <div class="wrap room-intro">
-      <p class="mono">Virtual employee · client meetings</p>
-      <h1>Meet Alex, our virtual employee.</h1>
-      <p>Alex is our virtual employee for client meetings, and an AI. Before any work starts, Alex learns what you want, who will use it and what it must do, then hands clear notes to our engineering team. If your project is already built, Alex walks you through what the team shipped. Alex guides; our engineers design and build.</p>
+      <div class="room-trail" aria-label="Your path"><span class="is-done">Signed in</span><i aria-hidden="true"></i><span class="is-now">Meet Alex</span><i aria-hidden="true"></i><span>Notes to the team</span><i aria-hidden="true"></i><span>Fixed USD proposal</span></div>
+      <h1>Plan your project <em>with Alex.</em></h1>
+      <p>Alex is our virtual employee for planning and guidance, and an AI. Tell Alex what you want to build, who will use it and what it must do. Alex writes clear notes for our engineering team, who design and build it and reply in your client room.</p>
+      <p class="room-links"><a href="/portal">Open your client room</a><span aria-hidden="true">·</span><a href="/start">Prefer writing? Send a brief</a></p>
     </div>
     <div class="wrap">
       <div class="meet-shell">
@@ -75,12 +78,30 @@ import Icon from '../components/Icon.astro';
   </section>
   <script>
     import '../scripts/meet';
+    const room = document.querySelector<HTMLElement>('.room'), shell = document.querySelector<HTMLElement>('.meet-shell');
+    if (room && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let raf = 0;
+      room.addEventListener('pointermove', (e) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = room.getBoundingClientRect(); room.style.setProperty('--mx', (e.clientX - r.left) + 'px'); room.style.setProperty('--my', (e.clientY - r.top) + 'px'); if (shell) { const s = shell.getBoundingClientRect(); shell.style.setProperty('--sx', (e.clientX - s.left) + 'px'); shell.style.setProperty('--sy', (e.clientY - s.top) + 'px'); } }); }, { passive: true });
+    }
   </script>
   <style>
-    .room{padding:28px 0 72px}
+    .room{position:relative;isolation:isolate;padding:calc(var(--hd-h,68px) + 40px) 0 88px;--mx:70%;--my:10%}
+    .room-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(760px 520px at var(--mx) var(--my),rgba(255,90,31,.12),transparent 70%),radial-gradient(900px 520px at 0% 0%,rgba(255,90,31,.07),transparent 70%)}
+    .room-trail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
+    .room-trail span{padding:7px 10px;border-radius:999px;border:1px solid var(--line-2)}
+    .room-trail .is-done{color:#9fd8a8;border-color:rgba(159,216,168,.35)}
+    .room-trail .is-done::before{content:"✓ "}
+    .room-trail .is-now{color:#110904;background:var(--ember);border-color:var(--ember)}
+    .room-trail i{width:14px;height:1px;background:var(--line-2)}
+    .room-intro h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ember-glow);letter-spacing:-.02em}
+    .room-intro .room-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:15px;color:var(--fg-3)}
+    .room-links a{color:var(--ember-glow);text-decoration:none;border-bottom:1px solid rgba(255,138,76,.35)}
+    .room-links a:hover{border-color:var(--ember-glow)}
+    .meet-shell{position:relative}
+    .meet-shell::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:radial-gradient(380px 240px at var(--sx,50%) var(--sy,0%),rgba(255,138,76,.10),transparent 70%)}
     .room-intro{max-width:760px;margin-bottom:28px}
-    .room-intro h1{margin:12px 0 0;font:500 clamp(40px,5vw,68px)/.98 var(--sans);letter-spacing:-.045em}
-    .room-intro p:last-child{margin-top:16px;color:var(--fg-2);font-size:18px;max-width:62ch}
+    .room-intro h1{margin:20px 0 0;font:500 clamp(40px,5vw,68px)/.98 var(--sans);letter-spacing:-.045em}
+    .room-intro>p:not(.room-links){margin-top:16px;color:var(--fg-2);font-size:18px;max-width:62ch}
     .meet-shell{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);min-height:680px;overflow:hidden;border:1px solid var(--line-2);border-radius:28px;background:var(--bg-2);box-shadow:var(--shadow)}
     .meet-main{display:flex;flex-direction:column;min-width:0;background:radial-gradient(520px 360px at 50% 38%,rgba(255,90,31,.14),transparent 70%),var(--bg)}
     .meet-top{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}

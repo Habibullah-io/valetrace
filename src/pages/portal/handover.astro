@@ -1,8 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import AppBar from '../../components/AppBar.astro';
+import '../../styles/portal-app.css';
 ---
 <Base title="Walk through your project" description="A live voice walkthrough of your finished project with Alex." noindex app>
+  <AppBar current="handover" />
   <section class="wrap pt-8 pb-16">
     <div class="flex flex-wrap justify-between items-end gap-3 mb-5">
       <div><div class="eyebrow">Handover</div><h1 class="h2 mt-2">Walk through your finished project with Alex</h1></div>

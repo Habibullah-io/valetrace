@@ -1,28 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
+import AppBar from '../components/AppBar.astro';
+import '../styles/portal-app.css';
 ---
-<Base title="Client portal" description="Sign in to your Valetrace client portal with a magic link." noindex app>
-  <section class="wrap pt-12 md:pt-16 min-h-[70vh]">
-    <div class="flex flex-wrap justify-between items-end gap-4"><div><div class="eyebrow">Client portal</div><h1 class="h2 mt-3" id="hi">Your project room</h1></div><button id="out" class="btn btn-ghost btn-sm hidden">Sign out</button></div>
+<Base title="Client room" description="Sign in to your Valetrace client room to meet Alex and follow your project." noindex app>
+  <AppBar current="dashboard" />
+  <section class="pa" id="pa">
+   <div class="pa-glow" aria-hidden="true"></div>
+   <div class="wrap">
+    <div class="pa-head"><div><div class="pa-eyebrow" id="heye">Client room</div><h1 id="hi">Your client room</h1><p class="pa-sub hidden" id="hisub"></p></div><button id="out" class="btn btn-ghost btn-sm hidden">Sign out</button></div>
 
-    <div id="boot" class="grid gap-4 mt-10" aria-busy="true" aria-label="Loading"><div class="skel h-28"></div><div class="skel h-64"></div></div>
+    <div id="boot" class="grid gap-4 mt-10" aria-busy="true" aria-label="Loading your client room"><div class="skel h-40"></div><div class="grid md:grid-cols-4 gap-3"><div class="skel h-20"></div><div class="skel h-20"></div><div class="skel h-20"></div><div class="skel h-20"></div></div><div class="skel h-64"></div></div>
 
-    <div id="login" class="hidden mt-10 grid md:grid-cols-12 gap-8">
-      <div class="md:col-span-5 md:col-start-1 card !p-7">
-        <h2 class="h3">Sign in</h2>
-        <p id="devnote" class="hidden text-[13px] mt-3 rounded-[10px] px-3 py-2" style="background:rgba(255,182,72,.12);border:1px solid #FFB648;color:#8A5A10" role="note"><b>Development sign-in.</b> Enter any email to open its portal. No link is sent.</p><p id="lintro" class="mut text-[15px] mt-2">No password needed. Enter the email you use with us and we'll send a one-time sign-in link, valid for 30 minutes.</p>
-        <form id="lf" class="grid gap-3 mt-6" novalidate><label for="le" class="font-medium text-[14.5px]">Email</label><input id="le" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button class="btn btn-sig">Email me a sign-in link</button><div class="demo-or hidden"><span>or</span></div><button type="button" id="cdemo" class="btn btn-ghost hidden" aria-hidden="true" tabindex="-1">Enter client demo</button>
+    <div id="login" class="hidden si">
+      <div class="card si-card" id="sicard">
+        <p class="si-step" id="lstep"><b>Sign in</b> · takes under a minute</p>
+        <h2 id="ltitle">Sign in to your client room</h2>
+        <p class="si-why" id="lwhy">Follow your project, approve work, see invoices in USD and message the team, all in one place.</p>
+        <p id="devnote" class="hidden si-note" role="note">Quick sign-in is on while we prepare launch: enter your email to continue. No link is sent.</p>
+        <form id="lf" class="grid gap-3 mt-6" novalidate><label for="le" class="font-medium text-[14.5px]">Work email</label><input id="le" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button class="btn btn-sig">Email me a sign-in link</button><div class="demo-or hidden"><span>or</span></div><button type="button" id="cdemo" class="btn btn-ghost hidden" aria-hidden="true" tabindex="-1">Enter client demo</button>
+          <p id="lintro" class="mut text-[14px]">No password needed. We'll email you a one-time sign-in link, valid for 30 minutes.</p>
           <p id="lerr" role="alert" class="text-[14px]" style="color:var(--bad)"></p>
-          <div id="sent" class="hidden rounded-[var(--r)] p-4 text-[14.5px]" style="background:var(--bg2)" role="status"><b class="font-medium">Check your inbox.</b> <span class="mut">If that email has a project or proposal with us, a one-time link is on its way. It expires in 30 minutes and works once. You can request another link after 60 seconds. Look in spam if it is not there within a minute.</span></div></form>
+          <div id="sent" class="hidden rounded-[var(--r)] p-4 text-[14.5px]" style="background:rgba(242,237,228,.05);border:1px solid rgba(242,237,228,.12)" role="status"><b class="font-medium">Check your inbox.</b> <span class="mut">If that email has a project or proposal with us, a one-time link is on its way. Open it in this browser and you'll land <span id="sentwhere">in your client room</span>. It expires in 30 minutes and works once. You can request another link after 60 seconds.</span></div></form>
+        <div class="si-trust"><span>No password</span><span>USD pricing, fixed before work starts</span><span>Your code is yours</span></div>
       </div>
-      <div class="md:col-span-7 grid gap-3 content-start">
-        <div class="card !p-5">
-          <div class="num">Your project room</div>
-          <ol class="dash-steps">{['Proposal', 'Design', 'Build', 'Approval', 'Launch'].map((s, i) => <li><b>0{i + 1}</b><span>{s}</span></li>)}</ol>
-        </div>
-        <div class="grid sm:grid-cols-2 gap-3">{[['Proposals', 'Review the spec and price, then accept online.'], ['Timeline & approvals', 'Follow milestones and approve deliverables in one click.'], ['Files & threads', 'Share files both ways and keep threaded conversations.'], ['Invoices', 'Pay securely by card or bank transfer.']].map(([t, d]) => <div class="card !p-4"><div class="font-medium">{t}</div><p class="mut text-[14px] mt-1">{d}</p></div>)}</div>
-        <p class="mut text-[13.5px] mt-2">Not a client yet? <a href="/start" class="underline">Start a project</a> and you'll get access with your proposal.</p>
-      </div>
+      <aside class="si-side" aria-label="What happens after you sign in">
+        <div class="si-orb" aria-hidden="true"></div>
+        <h3 id="sidetitle">What you'll find inside</h3>
+        <ol class="si-flow" id="sideflow">
+          <li><i>01</i><div><b>Meet Alex</b><span>Our virtual employee for planning and guidance. Alex asks the right questions and hands clear notes to the team.</span></div></li>
+          <li><i>02</i><div><b>Get a fixed USD proposal</b><span>Our engineering team scopes the work and sends one price and timeline. Nothing is billed until you accept.</span></div></li>
+          <li><i>03</i><div><b>Follow the build</b><span>Milestones, approvals, files, messages and invoices for every project, with each approval logged.</span></div></li>
+        </ol>
+        <p class="si-foot">Prefer writing it down? <a href="/start">Send a brief instead</a>. Questions? <a href="/contact">Contact the team</a>.</p>
+      </aside>
     </div>
 
     <div id="fail" class="hidden empty mt-10"><b>We couldn't load your portal.</b><p class="mut mt-1">This is usually a network blip.</p><button class="btn btn-sm mt-4" onclick="location.reload()">Try again</button></div>
@@ -40,6 +51,7 @@ import Base from '../layouts/Base.astro';
       <label for="nn" class="font-medium text-[14px]">Full name</label><input id="nn" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="e.g. Sara Ahmed" aria-describedby="nerr" />
       <label for="nc" class="font-medium text-[14px]">Company <span class="mut font-normal">(optional)</span></label><input id="nc" name="company" autocomplete="organization" maxlength="120" />
       <p id="nerr" role="alert" class="text-[13.5px]" style="color:var(--bad)"></p><button class="btn btn-sig">Save and continue</button></form></dialog>
+   </div>
   </section>
 </Base>
 <style is:global>
@@ -98,11 +110,23 @@ import Base from '../layouts/Base.astro';
   const DEMO = () => sessionStorage.getItem('vs_demo') === 'client';
   const B = (u: string) => DEMO() ? u.replace('/api/', '/api/demo/') : u;
   const post = async (u: string, b?: any, form?: FormData) => { if (sessionStorage.getItem('vs_sample') === '1') throw new Error('This is sample data for testing. Nothing is saved.'); const r = await fetch(B(u), { method: 'POST', headers: form ? { 'x-csrf': csrf } : { 'content-type': 'application/json', 'x-csrf': csrf }, body: form || JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed. Please try again.'); return j; };
-  let DEVL = false; fetch('/api/auth/config').then((r) => r.json()).then((j) => { if (j.devEmail) { DEVL = true; $('devnote').classList.remove('hidden'); $('lintro').textContent = 'Enter your email to open your client portal.'; (document.querySelector('#lf .btn-sig') as HTMLElement).textContent = 'Sign in'; } }).catch(() => {});
+  let DEVL = false; fetch('/api/auth/config').then((r) => r.json()).then((j) => { if (j.devEmail) { DEVL = true; $('devnote').classList.remove('hidden'); $('lintro').textContent = 'Enter your email and you are in. No password needed.'; (document.querySelector('#lf .btn-sig') as HTMLElement).textContent = NEXT.startsWith('/meet') ? 'Continue to Alex' : 'Sign in'; } }).catch(() => {});
   const q = new URLSearchParams(location.search);
   // "Meet Alex" sends visitors here with ?next=/meet: remember it through sign-in (magic link or dev login), then go there.
   const nextOk = (p: unknown): p is string => typeof p === 'string' && /^\/(meet|start|book)(?:[/?#]|$)/.test(p);
-  if (nextOk(q.get('next'))) { try { localStorage.setItem('vs_next', JSON.stringify({ p: q.get('next'), t: Date.now() })); } catch {} if (q.get('next')!.startsWith('/meet')) { const li = document.getElementById('lintro'); if (li) li.textContent = 'Sign in to meet Alex. We will take you straight to your meeting.'; } }
+  if (nextOk(q.get('next'))) { try { localStorage.setItem('vs_next', JSON.stringify({ p: q.get('next'), t: Date.now() })); } catch {} }
+  // The reason for signing in follows the visitor's intent (Meet Alex, a brief or a booking), even after a magic-link round trip.
+  const NEXT = (() => { if (nextOk(q.get('next'))) return q.get('next')!; try { const v = JSON.parse(localStorage.getItem('vs_next') || 'null'); if (v && nextOk(v.p) && Date.now() - v.t < 3600e3) return v.p as string; } catch {} return ''; })();
+  const INTENT: Record<string, [string, string, string, string, string]> = {
+    meet: ['Step 1 of 2 · Sign in', 'Sign in to meet Alex', 'Alex is our virtual employee for planning and guidance. Signing in keeps your meeting notes in your client room, so our engineering team can pick them up and reply in writing.', 'Next: straight into your meeting', 'straight into your meeting with Alex'],
+    start: ['Step 1 of 2 · Sign in', 'Sign in to send your brief', 'Your brief, the proposal and every reply stay together in your client room.', 'Next: your brief', 'on your brief'],
+    book: ['Step 1 of 2 · Sign in', 'Sign in to book a call', 'Your booking and its notes stay together in your client room.', 'Next: pick a time', 'on the booking page'],
+  };
+  { const k = NEXT.startsWith('/meet') ? 'meet' : NEXT.startsWith('/start') ? 'start' : NEXT.startsWith('/book') ? 'book' : ''; const it = k ? INTENT[k] : null;
+    if (it) { $('lstep').innerHTML = '<b>' + it[0].split(' · ')[0] + '</b> · ' + it[0].split(' · ')[1]; $('ltitle').textContent = it[1]; $('lwhy').textContent = it[2]; $('sentwhere').textContent = it[4]; $('heye').textContent = it[3]; $('hi').innerHTML = k === 'meet' ? 'One step before <em>Alex</em>' : 'Almost <em>there</em>'; }
+    if (k === 'meet') { $('sidetitle').textContent = 'What happens in the meeting'; $('sideflow').innerHTML = [['You talk, Alex listens', 'Voice or text. Alex asks what you want to build, who uses it and what it must do.'], ['Notes go to the team', 'Alex writes clear notes for our engineering team. Alex guides, our engineers design and build.'], ['A fixed USD proposal', 'You get one price and timeline in your client room. Nothing is billed until you accept.']].map(([t, d], i) => '<li><i>0' + (i + 1) + '</i><div><b>' + t + '</b><span>' + d + '</span></div></li>').join(''); } }
+  const pa = document.getElementById('pa');
+  if (pa && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let raf = 0; pa.addEventListener('pointermove', (e) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = pa.getBoundingClientRect(); pa.style.setProperty('--mx', (e.clientX - r.left) + 'px'); pa.style.setProperty('--my', (e.clientY - r.top) + 'px'); const c = document.getElementById('sicard'); if (c) { const cr = c.getBoundingClientRect(); c.style.setProperty('--cx', (e.clientX - cr.left) + 'px'); c.style.setProperty('--cy', (e.clientY - cr.top) + 'px'); } }); }, { passive: true }); }
   const takeNext = () => { try { const v = JSON.parse(localStorage.getItem('vs_next') || 'null'); localStorage.removeItem('vs_next'); if (v && nextOk(v.p) && Date.now() - v.t < 3600e3) return v.p as string; } catch {} return ''; };
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment submitted. It shows as paid here only after Stripe confirms it.');
@@ -132,8 +156,8 @@ import Base from '../layouts/Base.astro';
   window.addEventListener('hashchange', () => { if (D) { route(); render(); $('pv').focus({ preventScroll: true }); } });
   const empty = (t: string, d: string, cta = '') => `<div class="empty15"><b>${t}</b><p class="mut mt-1 text-[14.5px]">${d}</p>${cta}</div>`;
   const STEPS = ['Discovery', 'Design', 'Build', 'QA & launch', 'Handover'];
-  const zeroGuide = () => `<section class="card !p-6"><h2 class="h3">What happens next</h2><ol class="steps15 mt-5">${[['Send your brief', 'Tell us what you want to build. It takes about 5 minutes.'], ['Receive a proposal', 'A fixed scope, price and timeline, usually within 1 business day.'], ['Accept to start', 'Accept online and your project room opens here.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p class="mut text-[14px]">${d}</p></div></li>`).join('')}</ol>
-    <a href="/start" class="btn btn-sig mt-6">Start a project</a></section>
+  const zeroGuide = () => `<section class="card wl fade-up" aria-labelledby="wlt"><div class="pa-eyebrow">Start here</div><h2 id="wlt" class="pa-h2 h3 mt-3" style="font-size:clamp(24px,2.4vw,32px)">Plan your project <em>your way</em></h2><p class="mut mt-2 text-[15.5px] max-w-[60ch]">Pick one. Both end with a fixed USD proposal from our engineering team, and nothing is billed until you accept it.</p><div class="wl-choices"><a class="wl-c is-main" href="/meet"><span class="wl-tag">Recommended</span><b>Meet Alex</b><span>A short voice or text meeting with Alex, our virtual employee for planning and guidance. Alex writes the notes for the team.</span><em>Start the meeting →</em></a><a class="wl-c" href="/start"><b>Write a brief</b><span>Prefer typing? Answer a few questions about what you need. It takes about 5 minutes.</span><em>Start a brief →</em></a></div></section><section class="card !p-6"><h2 class="h3">What happens next</h2><ol class="steps15 mt-5">${[['Send your brief', 'Tell us what you want to build. It takes about 5 minutes.'], ['Receive a proposal', 'A fixed scope, price and timeline, usually within 1 business day.'], ['Accept to start', 'Accept online and your project room opens here.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p class="mut text-[14px]">${d}</p></div></li>`).join('')}</ol>
+    </section>
     <section class="card !p-6 ghost15" aria-label="Project milestones, not started yet"><div class="flex justify-between items-center"><h2 class="text-[16px] font-semibold">Milestones</h2><span class="pst pst-mut">Not started yet</span></div><ol class="strip15 mt-4">${STEPS.map((s) => `<li><i></i>${s}</li>`).join('')}</ol></section>`;
   const blueprintSec = () => {
     const vt = D.vt || { blueprints: [], draftPending: false };
@@ -189,7 +213,16 @@ import Base from '../layouts/Base.astro';
           isMobile: isMobileProject(current, D.vt), unread: (current.messages || []).some((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at),
           githubRequested: !!current.github_repo, clientGithub: current.client_github,
         });
-        h += commandView(current, D, esc, ago, usd, action);
+        const nx = (current.milestones || []).find((m: any) => !m.done), pa2 = pendingOf(current);
+        const unr = (current.messages || []).filter((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at).length;
+        const due = (D.invoices || []).filter((i: any) => i.project_id === current.id && i.status === 'open').reduce((a: number, i: any) => a + Number(i.amount || 0), 0);
+        const prog = Math.max(0, Math.min(100, Number(current.progress) || 0));
+        const glance = `<section class="card gl fade-up" aria-label="Project at a glance"><div class="gl-top"><div><div class="gl-id">VT-${String(current.id).padStart(4, '0')} · ${pill(current.status)} ${livePill(current.id)}</div><h2>${esc(current.name)}</h2><p class="gl-next">${esc(action.text || (nx ? 'The team is working on ' + nx.title + '. Nothing is waiting on you right now.' : 'All milestones are complete.'))}</p>
+          <div class="gl-act">${action.cta ? `<button class="btn btn-sig" type="button" data-go="${esc(action.tab || 'overview')}" data-p="${current.id}">${esc(action.cta)}</button>` : `<button class="btn btn-sig" type="button" data-go="messages" data-p="${current.id}">Message the team</button>`}<a class="btn btn-ghost" href="/meet">Meet Alex</a></div></div>
+          <div class="gl-ring" style="--p:${prog}" role="img" aria-label="${prog}% complete"><b>${prog}%</b><small>complete</small></div></div>
+          <div class="gl-tiles"><button type="button" class="gl-tile" data-go="timeline" data-p="${current.id}"><small>Stage</small><b>${esc(clientStage(current, D.invoices || []))}</b></button><button type="button" class="gl-tile" data-go="approvals" data-p="${current.id}" ${pa2 ? 'data-hot' : ''}><small>Waiting on you</small><b>${pa2 ? pa2 + ' to approve' : 'Nothing'}</b></button><button type="button" class="gl-tile" data-go="messages" data-p="${current.id}" ${unr ? 'data-hot' : ''}><small>New messages</small><b>${unr || 'None'}</b></button><button type="button" class="gl-tile" data-go="invoices" data-p="${current.id}" ${due ? 'data-hot' : ''}><small>Open invoices</small><b>${due ? usd(due) + ' due' : 'All paid'}</b></button></div></section>`;
+        h = glance + h;
+        h += commandView(current, D, esc, ago, usd, {});
       }
       h += `<section aria-labelledby="yp" class="mt-8"><h2 id="yp" class="h3 mb-4">Your projects</h2><div class="grid gap-3">${D.projects.map((p: any) => { const nx = p.milestones.find((m: any) => !m.done), pa = pendingOf(p);
       return `<article class="card !p-5"><div class="flex flex-wrap justify-between gap-3 items-start"><div><div class="ptab">VT-${String(p.id).padStart(4, '0')}</div><h3 class="text-[19px] font-semibold tracking-tight mt-1">${esc(p.name)}</h3></div><div class="flex gap-2 items-center">${livePill(p.id)}${pill(p.status)}</div></div>
@@ -296,7 +329,7 @@ import Base from '../layouts/Base.astro';
     if (!DEMO() && sessionStorage.getItem('vs_sample') !== '1' && localStorage.getItem('vs_next')) { const go = takeNext(); if (go) { location.replace(go); return; } }
     D = await r.json(); csrf = D.csrf; if (DEMO()) { $('demobar').classList.remove('hidden'); D.payments = false; $('out').textContent = 'Exit demo'; if (!D.user.name) D.user.name = D.user.rawName || ''; }
     $('app').classList.remove('hidden'); $('out').classList.remove('hidden'); $('login').classList.add('hidden');
-    $('hi').textContent = `Welcome back, ${firstName()}`;
+    const fresh = !D.projects.length && !(D.proposals || []).length && !((D.vt || {}).blueprints || []).length; $('heye').textContent = DEMO() ? 'Client room · demo' : 'Client room'; $('hi').innerHTML = fresh ? `Welcome, <em>${esc(firstName())}</em>` : `Welcome back, <em>${esc(firstName())}</em>`; $('hisub').textContent = fresh ? 'Your client room is ready. Here is the one thing to do next.' : 'Your projects, approvals and invoices at a glance.'; $('hisub').classList.remove('hidden');
     route(); render(); $('pv')?.removeAttribute('aria-busy'); askName(); listen();
   }
   function showSample() {

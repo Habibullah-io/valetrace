@@ -1,0 +1,50 @@
+---
+import { site } from '../data/site';
+import Mark from './Mark.astro';
+interface Props { current?: 'dashboard' | 'meet' | 'handover' }
+const { current = 'dashboard' } = Astro.props;
+---
+<header class="ab" id="ab">
+  <a class="ab-logo" href="/" aria-label={site.name + ' home'}><span class="ab-mark"><Mark size={30} /></span><span class="ab-word">{site.name}</span><span class="ab-tag">Client room</span></a>
+  <nav class="ab-nav" aria-label="Client">
+    <a href="/portal" aria-current={current === 'dashboard' ? 'page' : undefined}>Dashboard</a>
+    <a href="/meet" aria-current={current === 'meet' ? 'page' : undefined}>Meet Alex</a>
+    <a href="/start">Start a brief</a>
+    <a href="/contact">Help</a>
+  </nav>
+  <div class="ab-end">
+    <a class="ab-site" href="/" data-ab-out>Back to site</a>
+    <a class="ab-meet" href="/meet">Meet Alex</a>
+    <div class="ab-acct" id="abAcct" hidden>
+      <button type="button" class="ab-av" id="abBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="abMenu"><span id="abInit">•</span><span class="sr-only">Account menu</span></button>
+      <div class="ab-menu" id="abMenu" role="menu" hidden>
+        <p class="ab-who"><small>Signed in as</small><b id="abName">your account</b></p>
+        <a role="menuitem" href="/portal">Dashboard</a>
+        <a role="menuitem" href="/meet">Meet Alex</a>
+        <a role="menuitem" href="/start">Start a brief</a>
+        <a role="menuitem" href="/portal#/settings">Settings</a>
+        <a role="menuitem" class="ab-signout" href="/portal?logout=1">Sign out</a>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+  const m = document.cookie.match(/(?:^|; )vs_in=([^;]*)/), nm = m && m[1] ? decodeURIComponent(m[1]) : '';
+  const acct = document.getElementById('abAcct'), btn = document.getElementById('abBtn'), menu = document.getElementById('abMenu');
+  if (nm && acct && btn && menu) {
+    acct.hidden = false;
+    document.querySelectorAll<HTMLElement>('[data-ab-out]').forEach((e) => e.remove());
+    const name = nm === '1' ? '' : nm;
+    document.getElementById('abName')!.textContent = name || 'your account';
+    document.getElementById('abInit')!.textContent = (name[0] || '•').toUpperCase();
+    const set = (o: boolean) => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(menu.hidden); });
+    document.addEventListener('click', (e) => { if (!acct.contains(e.target as Node)) set(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+  } else {
+    document.querySelector('.ab-nav')?.setAttribute('data-out', '1');
+  }
+  const ab = document.getElementById('ab');
+  const onS = () => ab?.classList.toggle('is-scrolled', scrollY > 8);
+  onS(); addEventListener('scroll', onS, { passive: true });
+</script>

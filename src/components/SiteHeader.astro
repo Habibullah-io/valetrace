@@ -41,15 +41,25 @@ const cur = (href: string) => (path !== '/' && path.startsWith(href.replace(/\/$
     {plain.map(([l, h]) => <a href={h} aria-current={cur(h)}>{l}</a>)}
   </nav>
   <div class="hd-end">
-    <a class="hd-start" href="/#contact">Start a project</a>
+    <a class="hd-start" href="/#contact" data-signed-href="/portal" data-signed-text="Dashboard">Start a project</a>
     <a class="hd-talk" href={MEET}>Meet Alex</a>
+    <div class="acct15 hidden" id="acct">
+      <button type="button" class="acct15-b" id="acctBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><span class="acct15-av" aria-hidden="true">•</span><span class="sr-only">Account menu</span></button>
+      <div class="acct15-m" id="acctMenu" role="menu" hidden>
+        <p class="acct15-who"><small>Signed in as</small><b id="acctName">your account</b></p>
+        <a role="menuitem" href="/portal">Dashboard</a>
+        <a role="menuitem" href="/meet">Meet Alex</a>
+        <a role="menuitem" href="/portal#/settings">Settings</a>
+        <a role="menuitem" class="acct15-out" href="/portal?logout=1">Sign out</a>
+      </div>
+    </div>
     <button class="hd-tog" id="hdTog" type="button" aria-expanded="false" aria-controls="hdSheet"><span class="hd-tog-t">Menu</span><span class="hd-tog-i" aria-hidden="true"><i></i><i></i></span></button>
   </div>
   <div class="hd-sheet" id="hdSheet" hidden>
     <details><summary>Services</summary><ul>{services.map(([l, h]) => <li><a href={h}>{l}</a></li>)}<li><a href="/services/">All services</a></li></ul></details>
     <details><summary>Industries</summary><ul>{inds.map(([l, h]) => <li><a href={h}>{l}</a></li>)}<li><a href="/industries/">All industries</a></li></ul></details>
     {plain.map(([l, h]) => <a class="hd-sheet-l" href={h}>{l}</a>)}
-    <div class="hd-sheet-cta"><a class="hd-sheet-s" href="/#contact">Start a project</a><a class="hd-sheet-m" href={MEET}>Meet Alex</a></div>
+    <div class="hd-sheet-cta"><a class="hd-sheet-s" href="/#contact" data-signed-href="/portal" data-signed-text="Dashboard">Start a project</a><a class="hd-sheet-m" href={MEET}>Meet Alex</a></div>
   </div>
 </header>
 <style is:global>
@@ -92,9 +102,22 @@ const cur = (href: string) => (path !== '/' && path.startsWith(href.replace(/\/$
   @media (max-width:560px){.hd-tog-t{display:none}.hd-tog{padding:0;width:44px;justify-content:center}}
   .hd-dd-b:focus-visible,.hd-tog:focus-visible{outline:2px solid #ff8a4c;outline-offset:2px}
   .hd.sheet-open{background:rgba(11,10,9,.97)!important}
+  .acct15{position:relative;pointer-events:auto}
+  .acct15.hidden{display:none}
+  .acct15-b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 30% 25%,#ff8a4c,#c93c00);border:2px solid rgba(242,237,228,.2);color:#110904;font:600 15px/1 var(--sans)}
+  .acct15-b:focus-visible{outline:2px solid #ff8a4c;outline-offset:2px}
+  .acct15-m{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;padding:8px;border-radius:16px;background:rgba(14,13,12,.98);border:1px solid rgba(242,237,228,.12);box-shadow:0 30px 60px -20px rgba(0,0,0,.75);display:grid;gap:2px}
+  .acct15-m[hidden]{display:none}
+  .acct15-m a{display:block;padding:10px 12px;border-radius:10px;color:#e9e3d9;text-decoration:none;font:500 14px/1.2 var(--sans)}
+  .acct15-m a:hover,.acct15-m a:focus-visible{background:rgba(255,90,31,.12);color:#fff}
+  .acct15-who{display:grid;gap:3px;padding:8px 12px 10px;margin-bottom:4px;border-bottom:1px solid rgba(242,237,228,.1)}
+  .acct15-who small{font-size:11.5px;color:rgba(242,237,228,.5)}.acct15-who b{font:500 14px/1.2 var(--sans);color:#f2ede4;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acct15-out{color:#f2b8b0!important}
 </style>
 <script>
   const hdr = document.getElementById('hdr');
+  // Signed in (hint cookie set with the session): the header offers the dashboard instead of "Start a project".
+  if (/(?:^|; )vs_in=[^;]+/.test(document.cookie)) document.querySelectorAll<HTMLAnchorElement>('[data-signed-href]').forEach((a) => { a.href = a.dataset.signedHref!; a.textContent = a.dataset.signedText!; });
   const onS = () => hdr?.classList.toggle('is-scrolled', scrollY > 40);
   onS();
   addEventListener('scroll', onS, { passive: true });
