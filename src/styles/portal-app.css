@@ -265,8 +265,8 @@ html[data-ptheme=light] .ps .demobar b{color:#5c2a06}
 .et-ic svg{width:22px;height:22px}
 .et h3{font:600 20px/1.2 var(--sans);letter-spacing:-.02em}
 .et p{color:var(--ps-text2);font-size:14.5px;max-width:56ch}
-.et ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px;color:var(--ps-text2)}
-.et ul li::before{content:"→";color:var(--ps-acc2);margin-right:8px}
+.et-main ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px;color:var(--ps-text2)}
+.et-main ul li::before{content:"→";color:var(--ps-acc2);margin-right:8px}
 .et-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
 .et-act a.lnk{font-size:13.5px;color:var(--ps-acc2)}
 @media (max-width:900px){.et{grid-template-columns:1fr}}
@@ -309,3 +309,8 @@ html[data-ptheme=light] .gbtn:hover{background:#f8f9fa}
 @media (max-width:900px){.si{grid-template-columns:1fr}.si-side{order:2}}
 html.ps-on .ab,html.ps-on .pa-head,html.ps-on .pa-glow{display:none}
 html.ps-on .pa{isolation:auto;padding:0;min-height:0}
+html[data-ptheme=light] #login .card{background:var(--ps-card)!important;border-color:var(--ps-line)!important;color:var(--ps-text)}
+html[data-ptheme=light] #login h2{color:var(--ps-text)}
+.wl-c em,.ps-h em.ser{font-family:var(--sans)}
+.ps-h em.ser{font-family:var(--serif);font-style:italic}
+.wl-c em{font-family:var(--sans)!important;font-style:normal!important}
