@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
-import { packages, pkg, usd } from '../data/site';
+import { pkg, usd } from '../data/site';
 import { industries } from '../data/industries';
 const values = [['Target', 'Write it down', 'Scope, price and acceptance criteria agreed in writing before work starts.'], ['CircleCheck', 'Prove it works', 'Tests, scans and staging links, not promises.'], ['KeyRound', 'Hand it over', 'Your repo, your accounts, your docs. No lock-in.'], ['Handshake', 'Be straight', 'Published prices, honest recommendations, even when they mean less work for us.']];
 const timeline = [['Founded', 'Valetrace started as a project-first studio with one rule: fixed-price builds, verified before they ship.'], ['Platform', 'Client portal, proposals, invoicing and project briefs built in-house, so every client project runs in one place.'], ['Alex', 'Alex joined as our virtual employee for client meetings, answering questions about prices, timelines and scope, then handing notes to the team.'], ['Today', `Full builds across ${industries.length} industries, serving clients worldwide.`]];
@@ -13,7 +13,7 @@ const timeline = [['Founded', 'Valetrace started as a project-first studio with 
   <section class="sec"><div class="wrap grid lg:grid-cols-12 gap-8">
     <div class="lg:col-span-5"><div class="num">01 — Mission</div><h2 class="h2 mt-3">Make buying software predictable.</h2></div>
     <div class="lg:col-span-7"><p class="lead">Too many businesses pay for software that looks finished in a demo and fails with real users. Our mission is to replace that uncertainty with written specs, published prices, automated tests and complete handoffs.</p>
-      <div class="grid sm:grid-cols-2 gap-4 mt-8"><div class="card"><div class="num">Fixed-price packages</div><div class="text-[40px] font-semibold tracking-[-.04em] mt-2">{packages.length}</div></div><div class="card"><div class="num">Industries</div><div class="text-[40px] font-semibold tracking-[-.04em] mt-2">{industries.length}</div></div></div>
+      </div>
     </div>
   </div></section>
   <section class="sec !pt-0"><div class="wrap">

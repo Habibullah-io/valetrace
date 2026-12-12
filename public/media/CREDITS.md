@@ -40,3 +40,6 @@ Industry and inner-page hero photos, same Pexels license and same shared grade, 
 | pg-about | https://www.pexels.com/photo/7550394/ |
 | pg-pricing | https://www.pexels.com/photo/8296970/ |
 | pg-industries | https://www.pexels.com/photo/6489989/ |
+
+
+The 1920 px versions of path-mvp, path-store, path-tools, path-ai, step-1, step-2, step-3 and step-6 are re-exported from the original Pexels files downloaded at 3840 px (same photo IDs as the table above, same shared grade), not upscaled from the 1600 px files. The closing call-to-action band now uses the pg-about photo (Pexels 7550394) instead of a diagram image.
