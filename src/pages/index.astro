@@ -33,16 +33,16 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
   <!-- 1. HERO -->
   <section class="lx-hero" id="top" aria-label="Introduction">
     <div class="lx-hero-media" data-hero-media>
-      <Pic name="hero" widths={[828, 1280, 1920, 2560]} w={2560} h={1707} eager cls="lx-hero-pic" />
+      <Pic name="hero-key" widths={[828, 1280, 1920, 2560]} w={2560} h={1707} eager cls="lx-hero-pic" />
     </div>
     <div class="lx-hero-shade" aria-hidden="true"></div>
     <div class="lx-hero-in" data-hero-copy>
-      <h1 class="lx-h1" data-lines aria-label="Your MVP, store, tool or automation, built at one fixed price.">
-        <span class="ln" aria-hidden="true"><span>Your MVP, store, tool</span></span>
-        <span class="ln" aria-hidden="true"><span>or automation, built</span></span>
-        <span class="ln" aria-hidden="true"><span><em>at one fixed price.</em></span></span>
+      <h1 class="lx-h1" data-lines aria-label="Custom software for founders, stores and teams with their own tools.">
+        <span class="ln" aria-hidden="true"><span>Custom software for</span></span>
+        <span class="ln" aria-hidden="true"><span>founders, stores and</span></span>
+        <span class="ln" aria-hidden="true"><span><em>teams with their own tools.</em></span></span>
       </h1>
-      <p class="lx-hero-sub" data-hero-fade>A human engineering team scopes, builds and launches it for one USD price agreed in writing, and you own every line of code. Alex, our virtual employee, meets you to plan it and guides you at each step.</p>
+      <p class="lx-hero-sub" data-hero-fade>Our engineers build your MVP, store, dashboard or automation at one fixed USD price, and you own every line of code.</p>
       <nav class="lx-chips" aria-label="What do you need?" data-hero-fade>
         {paths.map((x) => <a class="lx-chip" href={`#path-${x.id}`}><span>{x.label}</span><small>from {usd(x.p.min)}</small></a>)}
       </nav>

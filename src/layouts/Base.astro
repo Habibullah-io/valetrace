@@ -145,6 +145,10 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
     if (localStorage.getItem('vs_chat_open') === '1') openChat();
   }
 </script>
-{lxPage && <script>import { initPages } from '../scripts/lx-pages'; initPages();</script>}
+<script>
+  // Rendered on every page and gated here: a conditionally rendered <script> made Astro drop this layout's main script on pages without it (home, portal, meet).
+  import { initPages } from '../scripts/lx-pages';
+  if (document.body.classList.contains('lx-page')) initPages();
+</script>
 </body>
 </html>

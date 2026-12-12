@@ -66,3 +66,7 @@ Same Pexels license and shared grade, exported at 828, 1280 and 1920 px, each wi
 | cta-build | https://www.pexels.com/photo/7937319/ |
 | cta-travel | https://www.pexels.com/photo/13987297/ |
 | cta-care | https://www.pexels.com/photo/37730211/ |
+
+## Landing hero restored (December 2026)
+
+The landing page hero is back on the original hands-on-keyboard photo, https://www.pexels.com/photo/14127564/ (Pexels license, same shared grade), recovered from git history as hero-key-828/1280/1920/2560 in AVIF and WebP. The hero-* files, the workstation photo listed above, stay in use on the book, contact, quote, refer and start pages.
