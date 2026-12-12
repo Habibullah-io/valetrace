@@ -1,15 +1,8 @@
 ---
-import { contact, site, pkg, usd } from '../data/site';
+import { contact, site } from '../data/site';
 import Mark from './Mark.astro';
 const year = new Date().getFullYear();
 const MEET = '/portal?next=%2Fmeet';
-/** Buyer paths. "From" prices come straight from the packages in site.ts. */
-const paths = [
-  { label: 'Startup MVP', note: 'Accounts, payments, admin', href: '/services/saas-mvp/', min: pkg('mvp').min },
-  { label: 'Online store', note: 'Catalogue, cart, checkout', href: '/services/ecommerce/', min: pkg('ecommerce').min },
-  { label: 'Custom tools & dashboards', note: 'Replace the spreadsheets', href: '/services/custom-software/', min: pkg('mvp').min },
-  { label: 'AI automation', note: 'Inboxes, documents, data entry', href: '/services/ai-integration/', min: pkg('ai-product').min },
-];
 const how = [
   { n: '01', t: 'Meet Alex', d: 'Our virtual employee meets you, asks the right questions and guides you through the brief.' },
   { n: '02', t: 'Get one fixed price', d: 'A written proposal in USD with scope, milestones and delivery dates. Nothing is billed before you accept.' },
@@ -40,14 +33,6 @@ const cols: [string, [string, string][]][] = [
       </div>
     </section>
 
-    <nav class="vf-paths" aria-label="What do you need built?">
-      {paths.map((p) => <a class="vf-card" href={p.href} data-spot>
-        <span class="vf-card-t">{p.label}</span>
-        <span class="vf-card-n">{p.note}</span>
-        <span class="vf-card-p">from <b>{usd(p.min)}</b> <i aria-hidden="true">→</i></span>
-      </a>)}
-    </nav>
-
     <section class="vf-how" aria-labelledby="vfHowH">
       <h2 id="vfHowH" class="vf-kick">How it works in 3 steps</h2>
       <ol>
@@ -55,9 +40,15 @@ const cols: [string, [string, string][]][] = [
       </ol>
     </section>
 
+    <div class="vf-bottom" data-vf-bottom>
+    <div class="vf-mesh" aria-hidden="true"></div>
+    <div class="vf-net" aria-hidden="true"></div>
+    <div class="vf-noise" aria-hidden="true"></div>
+    <div class="vf-light" aria-hidden="true"></div>
+    <div class="vf-bottom-in">
     <div class="vf-grid">
       <div class="vf-brand">
-        <a class="vf-logo" href="/"><span class="vf-mark"><Mark size={18} /></span><span>{site.name}</span></a>
+        <a class="vf-logo" href="/"><span class="vf-mark"><Mark size={34} /></span><span>{site.name}</span></a>
         <p>A software development company. A human engineering team builds your product at one fixed USD price, and you own the code.</p>
         <a class="vf-email" href={`mailto:${contact.email}`}>{contact.email}</a>
       </div>
@@ -69,6 +60,8 @@ const cols: [string, [string, string][]][] = [
     </div>
 
     <div class="vf-legal"><span>© {year} {site.name} · Prices in USD</span><span>Remote · Clients worldwide</span></div>
+    </div>
+    </div>
   </div>
 </footer>
 
@@ -114,7 +107,8 @@ const cols: [string, [string, string][]][] = [
   .vf-how li span:last-child{font-size:14.5px;line-height:1.55;color:rgba(242,237,228,.66)}
   .vf-grid{display:grid;grid-template-columns:1.6fr repeat(6,1fr);gap:32px;margin-top:clamp(56px,7vw,96px);padding-top:clamp(40px,5vw,56px);border-top:1px solid rgba(242,237,228,.1)}
   .vf-logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 18px/1 var(--sans);letter-spacing:-.03em}
-  .vf-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--e2);background:#140c09;border:1px solid rgba(255,138,76,.45)}
+  .vf-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px}
+  .vf-mark .vt-logo{width:34px;height:34px;border-radius:10px;display:block}
   .vf-brand p{margin:16px 0 14px;max-width:32ch;font-size:14.5px;line-height:1.6;color:rgba(242,237,228,.6)}
   .vf-email{color:#f1ece4;text-decoration:none;font-size:15px;border-bottom:1px solid rgba(255,138,76,.5)}
   .vf-email:hover{color:var(--e2)}
@@ -128,6 +122,38 @@ const cols: [string, [string, string][]][] = [
   @media (max-width:860px){.vf-cta{grid-template-columns:1fr}.vf-how ol{grid-template-columns:1fr}}
   @media (max-width:560px){.vf-paths{grid-template-columns:1fr}.vf-grid{grid-template-columns:repeat(2,1fr)}.vf-btn{width:100%;justify-content:center}.vf-cta-act{align-items:stretch}}
   @media (prefers-reduced-motion:reduce){.vf *{transition:none!important}.vf-card:hover,.vf-btn:hover{transform:none}}
+  /* Bottom stage: textured flowing Ember mesh, ambient drift + pointer light and parallax. */
+  .vf-bottom{--px:.5;--py:.5;--lx:50%;--ly:40%;position:relative;margin-top:clamp(56px,7vw,96px);margin-left:calc(-1*clamp(20px,4vw,56px));margin-right:calc(-1*clamp(20px,4vw,56px));overflow:hidden;border-radius:28px 28px 0 0;border-top:1px solid rgba(255,138,76,.22);isolation:isolate;background:#1a0a04}
+  .vf-bottom-in{position:relative;z-index:2;padding:clamp(40px,5vw,64px) clamp(20px,4vw,56px) 28px}
+  .vf-mesh{position:absolute;inset:-12%;z-index:0;pointer-events:none;background:
+    radial-gradient(45% 60% at 18% 30%,rgba(255,90,31,.85),transparent 70%),
+    radial-gradient(40% 55% at 82% 20%,rgba(255,138,76,.55),transparent 70%),
+    radial-gradient(55% 70% at 62% 95%,rgba(184,58,12,.7),transparent 72%),
+    radial-gradient(40% 50% at 8% 100%,rgba(90,30,10,.9),transparent 70%),
+    linear-gradient(160deg,#3a1508 0%,#24100a 45%,#120a07 100%);
+    filter:saturate(1.1);animation:vfDrift 26s ease-in-out infinite alternate;will-change:transform}
+  @keyframes vfDrift{0%{transform:translate3d(-2%,-1%,0) scale(1.02) rotate(0deg)}50%{transform:translate3d(2%,1.5%,0) scale(1.08) rotate(1.2deg)}100%{transform:translate3d(-1%,2%,0) scale(1.04) rotate(-1deg)}}
+  .vf-net{position:absolute;inset:-6%;z-index:1;pointer-events:none;opacity:.5;background-image:
+    radial-gradient(circle at 50% 50%,rgba(255,224,204,.75) 1.1px,transparent 1.8px),
+    linear-gradient(30deg,transparent 49.6%,rgba(255,200,170,.18) 49.8%,rgba(255,200,170,.18) 50.2%,transparent 50.4%),
+    linear-gradient(150deg,transparent 49.6%,rgba(255,200,170,.18) 49.8%,rgba(255,200,170,.18) 50.2%,transparent 50.4%),
+    linear-gradient(90deg,transparent 49.7%,rgba(255,200,170,.12) 49.9%,rgba(255,200,170,.12) 50.1%,transparent 50.3%);
+    background-size:72px 72px,72px 72px,72px 72px,72px 72px;background-position:0 0,0 0,36px 0,0 36px;
+    -webkit-mask-image:radial-gradient(120% 100% at 50% 40%,#000 30%,transparent 95%);mask-image:radial-gradient(120% 100% at 50% 40%,#000 30%,transparent 95%);
+    transform:translate3d(calc((var(--px) - .5) * -14px),calc((var(--py) - .5) * -10px),0);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+  .vf-noise{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    transform:translate3d(calc((var(--px) - .5) * 6px),calc((var(--py) - .5) * 4px),0)}
+  .vf-light{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(520px 380px at var(--lx) var(--ly),rgba(255,190,140,.30),rgba(255,90,31,.14) 40%,transparent 72%);mix-blend-mode:screen;opacity:.85;transition:opacity .5s}
+  /* Contrast: a soft dark veil under the text keeps it readable over the bright mesh. */
+  .vf-bottom-in::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,6,4,.42),rgba(11,6,4,.3) 60%,rgba(11,6,4,.5))}
+  .vf-bottom .vf-grid{margin-top:0;padding-top:0;border-top:0}
+  .vf-bottom .vf-brand p,.vf-bottom .vf-col a,.vf-bottom .vf-cc{color:rgba(255,244,236,.88)}
+  .vf-bottom .vf-col h2{color:rgba(255,220,200,.8)}
+  .vf-bottom .vf-legal{border-top-color:rgba(255,220,200,.2);color:rgba(255,236,224,.72)}
+  .vf-bottom .vf-col a:hover,.vf-bottom .vf-cc:hover,.vf-bottom .vf-email:hover{color:#fff}
+  @media (max-width:860px){.vf-bottom{border-radius:20px 20px 0 0}}
+  @media (prefers-reduced-motion:reduce){.vf-mesh{animation:none}.vf-net{transition:none}}
+
 </style>
 
 <script>
@@ -153,5 +179,21 @@ const cols: [string, [string, string][]][] = [
       });
       b.addEventListener('pointerleave', () => { b.style.transform = ''; });
     });
+  }
+
+  const bb = f?.querySelector<HTMLElement>('[data-vf-bottom]');
+  if (bb && fine) {
+    let r2 = 0;
+    bb.addEventListener('pointermove', (e) => {
+      if (r2) return;
+      r2 = requestAnimationFrame(() => {
+        r2 = 0;
+        const r = bb.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        bb.style.setProperty('--px', x.toFixed(3)); bb.style.setProperty('--py', y.toFixed(3));
+        bb.style.setProperty('--lx', `${(x * 100).toFixed(1)}%`); bb.style.setProperty('--ly', `${(y * 100).toFixed(1)}%`);
+      });
+    }, { passive: true });
+    bb.addEventListener('pointerleave', () => { bb.style.setProperty('--px', '.5'); bb.style.setProperty('--py', '.5'); bb.style.setProperty('--lx', '50%'); bb.style.setProperty('--ly', '40%'); });
   }
 </script>

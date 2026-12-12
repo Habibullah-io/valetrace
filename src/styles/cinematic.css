@@ -80,3 +80,6 @@ body.home .hd.is-scrolled{background:transparent}
 
 /* Inner page heads share the editorial display face */
 .phx h1.h1{font-family:var(--ed-serif)!important;font-weight:400!important;letter-spacing:-.02em!important;line-height:.98!important;font-size:clamp(48px,6.4vw,96px)!important}
+/* New logo tile (blend A) fills its frame. */
+.hd-mark{border:0!important;background:none!important;box-shadow:0 0 18px -6px rgba(255,90,31,.7)}
+.hd-mark .vt-logo{width:34px;height:34px;border-radius:10px;display:block}

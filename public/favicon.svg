@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0b0a09"/>
-  <path d="M6 23 H9.2 L16 8.5 L22.8 23 H26" fill="none" stroke="#ff5a1f" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs>
+<linearGradient id="igd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a2c08"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient>
+<linearGradient id="igm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9420f"/><stop offset="1" stop-color="#ff8a4c"/></linearGradient>
+<linearGradient id="igb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffb78a"/></linearGradient>
+<linearGradient id="igv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa070"/><stop offset="1" stop-color="#e84a12"/></linearGradient>
+<radialGradient id="itile" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#2a140b"/><stop offset="1" stop-color="#120a07"/></radialGradient>
+<radialGradient id="ihalo"><stop offset="0" stop-color="#ffd7bd" stop-opacity=".95"/><stop offset=".35" stop-color="#ff8a4c" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+</defs><rect width="64" height="64" rx="14" fill="url(#itile)"/><polygon points="32,3 61,32 32,61 3,32" fill="url(#igd)" fill-opacity="0.35"/><polygon points="32,16 48,32 32,48 16,32" fill="url(#igm)" fill-opacity="0.3"/><polygon points="8.48,9.48 23.18,9.48 32.00,34.96" fill="url(#igm)" stroke="#140c09" stroke-width="0.9" stroke-linejoin="round"/><polygon points="8.48,9.48 32.00,34.96 32.00,54.56" fill="url(#igd)" stroke="#140c09" stroke-width="0.9" stroke-linejoin="round"/><polygon points="40.82,9.48 55.52,9.48 32.00,34.96" fill="url(#igb)" stroke="#140c09" stroke-width="0.9" stroke-linejoin="round"/><polygon points="55.52,9.48 32.00,54.56 32.00,34.96" fill="url(#igd)" stroke="#140c09" stroke-width="0.9" stroke-linejoin="round"/><circle cx="32.00" cy="34.96" r="5.98" fill="url(#ihalo)"/><circle cx="32.00" cy="34.96" r="2.3" fill="#fff0e4"/></svg>
