@@ -9,21 +9,21 @@ const cmp = [
   ['Typical timeline', 'Varies', '2–4 months', '5 days to 8 weeks'],
   ['Automated tests & security check', 'Rarely', 'Sometimes, extra cost', 'Included'],
   ['You own code & accounts', 'Depends', 'Often after final payment', 'From day one'],
-  ['Client portal for files, invoices, approvals', 'No', 'Sometimes', 'Included'],
+  ['Client room for files, invoices and approvals', 'No', 'Sometimes', 'Included'],
   ['Bug-fix warranty', 'Rarely', 'Paid retainer', '14–30 days included'],
 ];
 ---
-<Base title="Pricing" description="Published, fixed prices for websites, web apps, mobile apps and MVPs, plus care plans for our builds. Estimate your project in 30 seconds.">
+<Base title="Pricing" description="Published USD price ranges for websites, online stores, web apps, mobile apps, MVPs and AI products, plus optional care plans for products we built. Estimate your project with our calculator.">
   <LxHero photo="pg-pricing" pos="50% 50%" eyebrow="Pricing">
-    <h1>Published prices. <em>No hourly billing on builds.</em></h1>
-    <p class="lx-ihero-lead">Every package shows its range up front. After a short written brief, your Blueprint states one fixed price, and that is what you pay. {paymentTerms} <a href="/terms" class="underline">Read the terms</a>.</p>
+    <h1>Published price ranges. <em>One fixed price per project.</em></h1>
+    <p class="lx-ihero-lead">Every package shows its price range up front. After a short written brief, your Blueprint sets one fixed price, and that is what you pay. {paymentTerms} <a href="/terms" class="underline">Read the terms</a>.</p>
   </LxHero>
 
   <section class="wrap mt-14">
     <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
       {packages.map((p, i) => (
         <div class={`card flex flex-col ${i === 3 ? 'ring-1 ring-[var(--sig)]' : ''}`}>
-          <div class="flex justify-between items-center"><h2 class="font-medium text-[17px]">{p.name}</h2>{i === 3 && <span class="tag tag-sig">Most complete</span>}</div>
+          <div class="flex justify-between items-center"><h2 class="font-medium text-[17px]">{p.name}</h2>{i === 3 && <span class="tag tag-sig">For new products</span>}</div>
           <p class="mut text-[14.5px] mt-1.5 min-h-[44px]">{p.short}</p>
           <div class="text-[30px] font-semibold tracking-[-.03em] mt-5 tabular-nums" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
           <div class="text-[13px] mut mt-1">{p.timeline}{p.warranty !== '—' && ` · ${p.warranty} warranty`}</div>
@@ -40,7 +40,7 @@ const cmp = [
 
   <section id="estimator" class="sec">
     <div class="wrap">
-      <div class="max-w-[720px]"><div class="eyebrow">Estimator</div><h2 class="h2 mt-3">A short guided range.</h2><p class="mut mt-3">Five steps, using the same published packages and add-ons. Your fixed price is confirmed in writing after a written Q&amp;A. Indicative only. Not an offer until confirmed in a written spec.</p></div>
+      <div class="max-w-[720px]"><div class="eyebrow">Estimator</div><h2 class="h2 mt-3">Estimate your price range.</h2><p class="mut mt-3">Five short steps, using the same published packages and add-ons. Your fixed price is confirmed in writing after we ask a few written questions. This estimate is a guide, not an offer.</p></div>
       <form id="est" class="grid lg:grid-cols-12 gap-6 mt-10" onsubmit="return false">
         <div class="lg:col-span-7 card grid gap-6">
           <div>
@@ -62,12 +62,12 @@ const cmp = [
           </div>
           <div class="est-step" data-step="3" hidden>
             <fieldset><legend class="font-medium mb-3">Add-ons</legend><div class="grid gap-2">{addons.map((a) => <label class="choice"><input type="checkbox" name="addon" data-min={a.min} data-max={a.max} data-label={a.name} /><span>{a.name} <span class="mut text-[13px]">— {a.desc}</span></span></label>)}
-              <label class="choice"><input id="rush" type="checkbox" data-label="Rush delivery" />Rush delivery <span class="mut text-[13px]">— +20%, subject to availability</span></label></div>
+              <label class="choice"><input id="rush" type="checkbox" data-label="Faster delivery" />Faster delivery <span class="mut text-[13px]">— +20%, if we have capacity</span></label></div>
             </fieldset>
           </div>
           <div class="est-step" data-step="4" hidden>
             <div class="num">Your range</div>
-            <p class="mt-3">The panel shows the published range, what moved it, and the package timeline. Indicative only. Not an offer until confirmed in a written spec.</p>
+            <p class="mt-3">This panel shows your estimated range, what changed it, and the package timeline. It is a guide, not an offer.</p>
           </div>
           <div class="flex justify-between gap-3 pt-2">
             <button type="button" class="btn btn-ghost" id="estBack">Back</button>
@@ -82,7 +82,7 @@ const cmp = [
           <ul id="outList" class="mt-5 grid gap-2 text-[14px]"></ul>
           <a id="toQuote" href="/start" class="btn btn-sig w-full mt-7">Start a project with this estimate</a>
           <button class="btn btn-ghost w-full mt-2" type="button" data-ask="">Ask a quick question</button>
-          <p class="text-[12.5px] mut mt-4">Indicative only. Not an offer until confirmed in a written spec.</p>
+          <p class="text-[12.5px] mut mt-4">This estimate is a guide, not an offer. Your fixed price is confirmed in your written Blueprint.</p>
         </div></aside>
       </form>
     </div>
@@ -90,7 +90,7 @@ const cmp = [
 
   <section class="sec !pt-0">
     <div class="wrap">
-      <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">How we compare.</h2><p class="mut mt-3">General patterns, not claims about any specific company.</p></div>
+      <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">How we compare with other options.</h2><p class="mut mt-3">This compares general patterns, not any specific company.</p></div>
       <div class="md:hidden mt-8 grid gap-3">{cmp.map(([a, b, c, d]) => <div class="card !p-4"><div class="font-medium text-[15px]">{a}</div><div class="grid gap-2 mt-3 text-[13.5px]"><div class="rounded-lg p-2.5" style="background:var(--ember-soft);border:1px solid rgba(255,90,31,.45)"><span class="mut text-[11.5px] block">Valetrace</span><span class="font-semibold block">{d}</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Freelancer</span><span class="block">{b}</span></div><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Agency</span><span class="block">{c}</span></div></div></div></div>)}</div>
       <div class="hidden md:block mt-10 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)">
         <table class="w-full text-[14.5px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4 font-medium w-[34%]"></th><th class="p-4 font-medium mut">Typical freelancer</th><th class="p-4 font-medium mut">Typical agency</th><th class="p-4 font-semibold">Valetrace</th></tr></thead>
@@ -138,7 +138,7 @@ const cmp = [
     items.push({ name: `${size} pages / screens`, share: f });
     document.querySelectorAll<HTMLInputElement>('input[name=feat]:checked').forEach((c) => { const w = +c.dataset.w!; lo += min * w * 1.2; hi += max * w; items.push({ name: c.dataset.label || 'Feature', share: w }); });
     document.querySelectorAll<HTMLInputElement>('input[name=addon]:checked').forEach((c) => { lo += +c.dataset.min!; hi += +c.dataset.max!; items.push({ name: c.dataset.label || 'Add-on', share: 0.15 }); });
-    if ($('#rush').checked) { lo *= 1.2; hi *= 1.2; items.push({ name: 'Rush delivery', share: 0.2 }); }
+    if ($('#rush').checked) { lo *= 1.2; hi *= 1.2; items.push({ name: 'Faster delivery', share: 0.2 }); }
     if (hi < lo) hi = lo;
     out.textContent = `${fmt(lo)} – ${fmt(hi)}`;
     (document.getElementById('bar') as HTMLElement).style.width = Math.min(100, (hi / 16000) * 100) + '%';

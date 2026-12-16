@@ -5,14 +5,14 @@ import Mark from './Mark.astro';
 const path = Astro.url.pathname;
 const MEET = '/portal?next=%2Fmeet';
 const services: [string, string, string][] = [
-  ['Web development', '/services/web-development/', 'Sites and web apps'],
+  ['Web development', '/services/web-development/', 'Websites and web apps'],
   ['Mobile apps', '/services/mobile-apps/', 'iOS and Android'],
   ['Custom software', '/services/custom-software/', 'Tools and dashboards'],
-  ['SaaS & MVP', '/services/saas-mvp/', 'Your first version'],
+  ['SaaS & MVP', '/services/saas-mvp/', 'Your first working product'],
   ['E-commerce', '/services/ecommerce/', 'Stores and checkout'],
   ['AI products', '/services/ai/', 'Assistants and automation'],
-  ['UI/UX design', '/services/ui-ux-design/', 'Design for your build'],
-  ['Care plans', '/services/care-plans/', 'After launch'],
+  ['UI/UX design', '/services/ui-ux-design/', 'Screen and user-flow design'],
+  ['Care plans', '/services/care-plans/', 'Optional support after launch'],
 ];
 const inds: [string, string][] = industries.map((i) => [i.name, `/industries/${i.slug}/`]);
 const plain: [string, string][] = [['Work', '/work/'], ['Pricing', '/pricing/'], ['Process', '/process/'], ['About', '/about/']];

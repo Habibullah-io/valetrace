@@ -7,14 +7,14 @@ import Pic from '../../components/LxPic.astro';
 import { industries } from '../../data/industries';
 ---
 <Base title="Industries" description={`Full website, mobile app and software builds for ${industries.map((i) => i.name).join(', ')}.`}>
-  <PageHead eyebrow="Industries" title="Software shaped around your sector." dim={`${industries.length} industries. One standard of delivery.`} lead="The workflows, integrations and compliance patterns we design around, sector by sector." />
+  <PageHead eyebrow="Industries" title="Software built around how your industry works." dim={`${industries.length} industries, with the same written process for each.`} lead="See the common problems, the systems we build and the privacy and security needs for each industry." />
   <section class="sec" id="sectors" data-tone="bone" style="padding-top:40px">
     <div class="wrap">
       <div class="head">
         <span class="mono">01 — Industries</span>
         <div>
-          <h2 data-split="scroll">One standard, <em>shaped to the work.</em></h2>
-          <p data-r>Pick your sector to see the systems we usually build for it and the packages that fit.</p>
+          <h2 data-split="scroll">The same care, <em>adapted to your industry.</em></h2>
+          <p data-r>Choose your industry to see the systems we usually build for it and the packages that fit.</p>
         </div>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -24,7 +24,7 @@ import { industries } from '../../data/industries';
           <h2>{i.name}</h2>
           <p>{i.tagline}</p>
           
-          <span class="industry-card-link">Explore relevant systems <Icon name="ArrowUpRight" size={15}/></span>
+          <span class="industry-card-link">See what we build <Icon name="ArrowUpRight" size={15}/></span>
         </a>)}
       </div>
     </div>

@@ -28,10 +28,10 @@ const schema = { '@context': 'https://schema.org', '@type': 'Service', name: c.t
     <aside class="lg:col-span-4 card">
       <div class="num">Published range</div>
       <ul class="grid gap-4 mt-4">{packs.map((p) => <li><div class="font-medium">{p.name}</div><div class="text-[22px] tracking-[-.03em] tabular-nums mt-1">{rangeText(p.min, p.max)}</div><div class="mut text-[13.5px] mt-1">{p.timeline} · {p.warranty} warranty</div></li>)}</ul>
-      <p class="mut text-[14.5px] mt-5">The Blueprint turns the range into one fixed price. Nothing is billed until you accept it.</p>
+      <p class="mut text-[14.5px] mt-5">Your Blueprint turns this range into one fixed price. Nothing is billed until you accept it.</p>
     </aside>
     <div class="lg:col-span-8">
-      <div class="num">Subcategories</div>
+      <div class="num">Types of work</div>
       <div class="svc-pick" data-r>
         {c.subs.map((item, i) => <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>{item.title}</button>)}
       </div>
@@ -43,13 +43,13 @@ const schema = { '@context': 'https://schema.org', '@type': 'Service', name: c.t
           <h2 class="h3 mt-3">{item.title}</h2>
           <p class="mut mt-3">{item.summary}</p>
           {offer && <ul class="grid gap-2 mt-4">{offer.outcomes.slice(0, 3).map((o) => <li class="check">{o}</li>)}</ul>}
-          <div class="flex flex-wrap gap-2 mt-5"><a class="btn btn-sig" href={`${c.href}/${item.slug}`}>Open this page</a><a class="btn btn-ghost" href={`/start?package=${item.packageId}&service=${item.detail.split('/').pop()}&d=${encodeURIComponent(item.title)}`}>Start a project</a></div>
+          <div class="flex flex-wrap gap-2 mt-5"><a class="btn btn-sig" href={`${c.href}/${item.slug}`}>See details</a><a class="btn btn-ghost" href={`/start?package=${item.packageId}&service=${item.detail.split('/').pop()}&d=${encodeURIComponent(item.title)}`}>Start a project</a></div>
         </article>;
       })}
     </div>
   </div></section>
   {lead && <section class="sec !pt-0"><div class="wrap">
-    <div class="num">How a build in this category runs</div>
+    <div class="num">How we build this kind of software</div>
     <h2 class="h2 mt-3">{lead.name}</h2>
     <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{lead.process.map(([t, d], i) => <li class="card"><span class="num">0{i + 1}</span><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[14.5px]">{d}</p></li>)}</ol>
     <div class="grid md:grid-cols-2 gap-4 mt-4">
@@ -58,7 +58,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'Service', name: c.t
     </div>
   </div></section>}
   <section class="sec !pt-0"><div class="wrap">
-    <div class="num">The other four</div>
+    <div class="num">Other categories</div>
     <div class="catlist mt-4">{services.filter((x) => x.id !== c.id).map((x) => <article><div class="num">{x.n}</div><h2><a href={x.href}>{x.title}</a></h2><p class="mut mt-2">{x.kicker}</p></article>)}</div>
   </div></section>
   <CTA topic={c.id} />

@@ -6,6 +6,7 @@ import LxHero from './LxHero.astro';
 import CTA from './CTA.astro';
 import Trust from './Trust.astro';
 import { services, type Svc } from '../data/services';
+import { paymentTerms } from '../data/site';
 import { services as categories } from '../data/landing';
 import { industries } from '../data/industries';
 import { logo } from '../data/tech';
@@ -25,7 +26,7 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
     <nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a> / <a href="/services">Services</a> / {parent && <><a href={parent.href}>{parent.title}</a> / </>}<span aria-current="page">{s.name}</span></nav>
     <h1>{s.name}</h1>
     <p class="lx-ihero-lead">{s.tagline}</p>
-    <p class="lx-ihero-meta">From <b data-usd={s.from}>${s.from.toLocaleString()}</b> · {s.timeline} · You own all code and IP · USD</p>
+    <p class="lx-ihero-meta">From <b data-usd={s.from}>${s.from.toLocaleString()}</b> · {s.timeline} · You own all the code and rights · USD</p>
     <Fragment slot="actions">
       <div class="lx-ctas lx-ihero-cta">
         <a class="cbtn cbtn-p" href={startHref}>Start a project <span aria-hidden="true">→</span></a>
@@ -42,7 +43,7 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
       {inds.length > 0 && <div class="card"><div class="num">Industries</div><div class="flex flex-wrap gap-2 mt-4">{inds.map((i) => <a href={`/industries/${i.slug}`} class="tag no-underline hover:!text-[var(--txt)]">{i.name}</a>)}</div></div>}</div>
   </div></section>
 
-  <section id="process" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How the engagement runs</h2>
+  <section id="process" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How we run this project</h2>
     <ol class="grid md:grid-cols-4 gap-4 mt-10" style="counter-reset:s">{s.process.map(([t, d]) => <li class="card stp7 grid gap-3"><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14.5px]">{d}</p></li>)}</ol></div></section>
 
   <section id="stack" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Tech stack</div><h2 class="h2 mt-3">Tools we use for {s.name.toLowerCase()}</h2>
@@ -52,21 +53,21 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
   <section id="deliverables" class="sec !pt-0 scroll-mt-32"><div class="wrap grid md:grid-cols-2 gap-4">
     <div class="card"><div class="eyebrow">Deliverables</div><h2 class="h3 mt-3">What you receive</h2><ul class="grid gap-3 mt-5">{s.deliverables.map((d) => <li class="check">{d}</li>)}</ul></div>
     <div id="pricing" class="card scroll-mt-32" style="background:linear-gradient(160deg,#ff4f0014,transparent 60%),var(--bg)"><div class="eyebrow">Pricing</div><h2 class="h3 mt-3">From <span data-usd={s.from}>${s.from.toLocaleString()}</span> <span class="mut text-[15px] font-normal">{s.unit}</span></h2>
-      <p class="mut mt-4 text-[15px]">The final price is fixed in your written spec after a written Q&A on your brief. Prefer phased delivery? See <a href="/engagement-models" class="underline">milestone builds</a>.</p>
-      <ul class="grid gap-2 mt-5 text-[14.5px]"><li class="check">50% to start, 50% on launch (fixed price)</li><li class="check">Bug-fix warranty after launch</li><li class="check">No maintenance contract required</li></ul>
+      <p class="mut mt-4 text-[15px]">Your final price is fixed in your written Blueprint after we ask a few written questions about your brief. Prefer to build in phases? See <a href="/engagement-models" class="underline">ways to work with us</a>.</p>
+      <ul class="grid gap-2 mt-5 text-[14.5px]"><li class="check">{paymentTerms}</li><li class="check">Bug-fix warranty after launch</li><li class="check">No maintenance contract required</li></ul>
       <a href={startHref} class="btn btn-sig mt-6">Start a project</a></div>
   </div></section>
 
   <section class="sec !pt-0"><div class="wrap grid lg:grid-cols-12 gap-8 items-start">
-    <div class="lg:col-span-5"><div class="num">Sample shape</div><h2 class="h2 mt-3">What a build like this contains.</h2><p class="mut mt-3">A sample of the shape, not a client result and not a measured outcome. {s.tagline}</p></div>
+    <div class="lg:col-span-5"><div class="num">Sample shape</div><h2 class="h2 mt-3">What a build like this includes</h2><p class="mut mt-3">An example of what this kind of build includes. It is not a client result. {s.tagline}</p></div>
     <ul class="lg:col-span-7 grid gap-3">{s.outcomes.map((o) => <li class="card check">{o}</li>)}</ul>
   </div></section>
 
   <section id="faq" class="sec !pt-0 scroll-mt-32"><div class="wrap-n"><h2 class="h2">{s.name} FAQs</h2>
-    <div class="mt-8 border-t" style="border-color:var(--line)">{[...s.faq, ['Do you offer ongoing maintenance?', 'No. We hand over complete documentation so your team or any developer can continue. New work is quoted as a fixed-price phase.']].map(([q, a]) => <details class="border-b py-5" style="border-color:var(--line)"><summary class="flex justify-between gap-6 cursor-pointer font-medium list-none">{q}<span class="pm" aria-hidden="true"></span></summary><p class="mut mt-3">{a}</p></details>)}</div></div></section>
+    <div class="mt-8 border-t" style="border-color:var(--line)">{[...s.faq, ['Do you offer ongoing maintenance?', 'Yes, as optional monthly care plans, only for products we built. If you prefer, we hand over complete documentation so your team or any developer can maintain it. New features are quoted as a fixed-price phase.']].map(([q, a]) => <details class="border-b py-5" style="border-color:var(--line)"><summary class="flex justify-between gap-6 cursor-pointer font-medium list-none">{q}<span class="pm" aria-hidden="true"></span></summary><p class="mut mt-3">{a}</p></details>)}</div></div></section>
 
   <section class="wrap"><Trust v="service" /></section>
-  {parent && <section class="wrap mt-16"><div class="eyebrow">{parent.title}</div><h2 class="h3 mt-3">Subcategories</h2><div class="catlist mt-5" style="gap:0"><article><div class="subs" style="margin-top:0">{parent.subs.map((x) => <a href={`${parent.href}/${x.slug}`}>{x.title}</a>)}</div></article></div></section>}
+  {parent && <section class="wrap mt-16"><div class="eyebrow">{parent.title}</div><h2 class="h3 mt-3">Types of work</h2><div class="catlist mt-5" style="gap:0"><article><div class="subs" style="margin-top:0">{parent.subs.map((x) => <a href={`${parent.href}/${x.slug}`}>{x.title}</a>)}</div></article></div></section>}
   <section class="wrap mt-16"><div class="eyebrow">Related services</div><div class="grid md:grid-cols-3 gap-4 mt-5">{rel.map((o) => <a href={`/services/${o.slug}`} class="svc"><span class="mic"><Icon name={o.icon} size={16} /></span><div class="font-medium">{o.name}</div><p class="mut text-[14px]">{o.tagline}</p></a>)}</div></section>
   {s.slug === 'care-plans' && <Care />}
   <CTA topic={s.slug} />

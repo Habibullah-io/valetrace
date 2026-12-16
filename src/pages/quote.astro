@@ -15,7 +15,7 @@ const budgets = budgetBands;
     <form id="qz" class="capture card !p-6 md:!p-8 mt-8 grid gap-4" novalidate>
       <div><label for="qb">What are we building?</label><select id="qb" name="build_type">{builds.map((b) => <option>{b}</option>)}</select></div>
       <div><label for="qbud">Budget range</label><select id="qbud" name="budget">{budgets.map((b) => <option>{b}</option>)}</select></div>
-      <p id="alexNote" class="hidden rounded-xl border border-[var(--line)] bg-[var(--bg2)] p-3 text-[13px]">Alex brought your notes. Review and edit them before you send.</p>
+      <p id="alexNote" class="hidden rounded-xl border border-[var(--line)] bg-[var(--bg2)] p-3 text-[13px]">Alex added your meeting notes here. Review and edit them before you send.</p>
       <div><label for="qm">Project details *</label><textarea id="qm" name="message" required rows="5" maxlength="5000" placeholder="Who it is for, what it should do, and any deadline." aria-describedby="qme"></textarea><p id="qme" class="fe11" aria-live="polite"></p></div>
       <div class="grid sm:grid-cols-2 gap-4">
         <div><label for="qn">Name *</label><input id="qn" name="name" required autocomplete="name" maxlength="80" aria-describedby="qne" /><p id="qne" class="fe11" aria-live="polite"></p></div>
@@ -30,8 +30,8 @@ const budgets = budgetBands;
     </form>
     <div id="qdone" class="card !p-8 mt-8 hidden" role="status" tabindex="-1">
       <h2 class="h3">Quote request received.</h2>
-      <p class="mut mt-2">We reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.</p>
-      <div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/">Back home</a><a class="btn btn-ghost" href="/start">See the full brief</a></div>
+      <p class="mut mt-2">We reply within one business day with any questions and a fixed price. Nothing is billed until you accept the written plan.</p>
+      <div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/">Back home</a><a class="btn btn-ghost" href="/start">Fill in the full brief</a></div>
     </div>
   </section>
 </Base>
@@ -73,7 +73,7 @@ const budgets = budgetBands;
       done.classList.remove('hidden');
       done.focus();
     } catch (ex: any) {
-      err.textContent = (ex.message || 'Could not send') + '. Try again, or email hello@valetrace.com.';
+      err.textContent = (ex.message || 'We could not send your request') + '. Please try again, or email hello@valetrace.com.';
       sending = false; b.disabled = false; b.removeAttribute('aria-busy');
     }
   });

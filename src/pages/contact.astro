@@ -12,22 +12,22 @@ const MEET = '/portal?next=%2Fmeet';
       <a href="/start" class="card card-h no-underline flex flex-col !p-7 md:!p-8" style="border-color:rgba(255,90,31,.45)">
         <span class="mic !w-11 !h-11"><Icon name="ClipboardList" size={20} /></span>
         <h2 class="h3 mt-5">Start a project</h2>
-        <p class="mut text-[14.5px] mt-2 flex-1">Six short steps with a live cost and timeline estimate. Attach files if you have them. You get a written fixed quote within one business day.</p>
-        <span class="btn btn-sig mt-6 self-start">Start the brief <Icon name="ArrowRight" size={15} /></span>
+        <p class="mut text-[14.5px] mt-2 flex-1">Answer six short steps and see a cost and timeline estimate as you go. Attach files if you have them. We reply within one business day with a fixed price in writing.</p>
+        <span class="btn btn-sig mt-6 self-start">Start a project <Icon name="ArrowRight" size={15} /></span>
       </a>
       <a href={MEET} class="card card-h no-underline flex flex-col !p-7 md:!p-8">
         <span class="mic !w-11 !h-11"><Icon name="AudioLines" size={20} /></span>
         <h2 class="h3 mt-5">Meet Alex</h2>
-        <p class="mut text-[14.5px] mt-2 flex-1">Alex is our virtual employee for client meetings, an AI. Talk the idea through, get guided questions, and leave with notes for our engineers. You sign in first.</p>
+        <p class="mut text-[14.5px] mt-2 flex-1">Alex is our virtual employee for client meetings, and an AI. Talk your idea through, answer a few guided questions, and Alex writes notes for our engineers. You sign in first.</p>
         <span class="btn btn-ghost mt-6 self-start">Meet Alex <Icon name="ArrowRight" size={15} /></span>
       </a>
     </div>
-    <p class="mut text-[14.5px] mt-5">Already know the outline? <a class="underline" href="/quote">Send a short quote request</a>. Or email <a class="underline" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <p class="mut text-[14.5px] mt-5">Already know what you need? <a class="underline" href="/quote">Send a short quote request</a>. Or email <a class="underline" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
     <div class="grid sm:grid-cols-3 gap-4 mt-8 text-[14.5px]">
       <div class="card"><div class="num">Hours</div><div class="mt-2">{contact.hours}</div></div>
       <div class="card"><div class="num">Based in</div><div class="mt-2">{contact.location}</div></div>
-      <div class="card"><div class="num">Clients</div><div class="mt-2">Remote, worldwide. Invoices in USD.</div></div>
+      <div class="card"><div class="num">Clients</div><div class="mt-2">Clients worldwide, working remotely. Invoices in USD.</div></div>
     </div>
-    <p class="mut text-[13.5px] mt-6">Existing clients: message us from your <a class="underline" href="/portal">client portal</a>.</p>
+    <p class="mut text-[13.5px] mt-6">Existing clients: message us from your <a class="underline" href="/portal">client room</a>.</p>
   </div></section>
 </Base>

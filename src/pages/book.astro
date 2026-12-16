@@ -4,20 +4,20 @@ import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 ---
 <Base title="Book a meeting with Alex" description="Book a meeting with Alex, our virtual employee for client meetings. Alex is an AI, guides you through your options and hands notes to our engineering team.">
-  <PageHead eyebrow="Meet Alex" title="Book a meeting with Alex." dim="Alex is our virtual employee for client meetings, an AI. Pick a time that suits you; the room opens in text if voice is unavailable." />
+  <PageHead eyebrow="Meet Alex" title="Book a meeting with Alex." dim="Alex is our virtual employee for client meetings, and an AI. Pick a time that suits you. If voice is unavailable, the meeting continues in text." />
   <section class="sec !pt-0"><div class="wrap max-w-[760px]">
     <div class="book-card">
       <div class="book-card-head"><span class="book-icon"><Icon name="CalendarClock" size={22}/></span><div><b>Meeting with Alex</b><small><span id="bookDuration">30 minutes</span> · virtual employee · AI</small></div><span class="book-secure"><Icon name="ShieldCheck" size={14}/> Private link</span></div>
       <form id="bookingForm" class="book-form">
-        <div class="book-field full"><label for="slot">Available time</label><select id="slot" name="slot" required disabled><option value="">Loading available times…</option></select><p class="book-help" id="slotHelp">Times are shown in the studio's configured timezone.</p></div>
+        <div class="book-field full"><label for="slot">Available time</label><select id="slot" name="slot" required disabled><option value="">Loading available times…</option></select><p class="book-help" id="slotHelp">Times are shown in our team's time zone.</p></div>
         <div class="book-field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="120" placeholder="Full name"/></div>
         <div class="book-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com"/></div>
-        <div class="book-field full"><label for="topic">What would you like to discuss?</label><input id="topic" name="topic" maxlength="60" placeholder="e.g. SaaS product, business automation, mobile app"/></div>
+        <div class="book-field full"><label for="topic">What would you like to discuss?</label><input id="topic" name="topic" maxlength="60" placeholder="e.g. online store, booking system, mobile app"/></div>
         <div class="book-field full"><label for="notes">A little context <span>(optional)</span></label><textarea id="notes" name="notes" rows="3" maxlength="1500" placeholder="What are you trying to achieve? Any important constraints or questions?"></textarea><p class="book-help">Do not include passwords, payment details or API keys.</p></div>
         <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true"/>
         <div class="book-submit full"><button class="btn btn-sig" id="bookSubmit" type="submit" disabled>Confirm meeting <Icon name="ArrowRight" size={16}/></button><span id="bookStatus" role="status" aria-live="polite"></span></div>
       </form>
-      <div class="book-confirmed" id="bookConfirmed" hidden><span class="book-confirm-icon"><Icon name="CheckCircle2" size={24}/></span><div><b>Your meeting is confirmed.</b><p id="bookConfirmedText">Your private meeting link is ready.</p><a id="bookJoin" class="btn btn-sig" href="/meet">Open private meeting room <Icon name="ArrowUpRight" size={15}/></a><p class="book-help">The room opens 15 minutes before your slot and closes 15 minutes after the configured meeting duration. A confirmation email is sent when email credentials are configured.</p></div></div>
+      <div class="book-confirmed" id="bookConfirmed" hidden><span class="book-confirm-icon"><Icon name="CheckCircle2" size={24}/></span><div><b>Your meeting is confirmed.</b><p id="bookConfirmedText">Your private meeting link is ready.</p><a id="bookJoin" class="btn btn-sig" href="/meet">Open private meeting room <Icon name="ArrowUpRight" size={15}/></a><p class="book-help">The room opens 15 minutes before your meeting and closes 15 minutes after it ends. We also send a confirmation email.</p></div></div>
     </div>
     <p class="book-foot">Need help before booking? <a href="/portal?next=%2Fmeet">Talk to Alex now</a> or <a href="/contact">contact the team</a>.</p>
   </div></section>

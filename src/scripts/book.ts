@@ -24,7 +24,7 @@ if (form && select && help && status && submit && confirmed && confirmedText && 
     try {
       const response = await fetch('/api/slots', { cache: 'no-store' });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not load available times');
+      if (!response.ok || !data.ok) throw new Error(data.error || 'We could not load the available times. Please refresh the page or email the team.');
       select.innerHTML = '<option value="">Choose a time</option>';
       submit.disabled = !data.voice_ready; select.disabled = !data.voice_ready;
       for (const slot of data.slots as string[]) {
@@ -33,12 +33,12 @@ if (form && select && help && status && submit && confirmed && confirmedText && 
       if (select.dataset.prefer && [...select.options].some((o) => o.value === select.dataset.prefer)) select.value = select.dataset.prefer;
       if (durationLabel) durationLabel.textContent = `${data.duration || 30} minutes`;
       help.textContent = `Times shown in ${data.tz}. Slots update from the studio's availability settings.`;
-      if (!data.voice_ready) status.textContent = 'Live voice meetings are not configured yet. Please contact the team to arrange a written follow-up.';
-      else if (!data.slots.length) { select.innerHTML = '<option value="">No times currently available</option>'; submit.disabled = true; status.textContent = 'Please contact the team for another time.'; }
+      if (!data.voice_ready) status.textContent = 'Booking voice meetings is not available yet. Please email the team and we will arrange a time.';
+      else if (!data.slots.length) { select.innerHTML = '<option value="">No times currently available</option>'; submit.disabled = true; status.textContent = 'No times are open right now. Please email the team to arrange one.'; }
     } catch (error) {
       submit.disabled = true; select.disabled = true;
       select.innerHTML = '<option value="">Availability unavailable</option>';
-      status.textContent = error instanceof Error ? error.message : 'Could not load available times';
+      status.textContent = error instanceof Error ? error.message : 'We could not load the available times. Please refresh the page or email the team.';
     }
   }
   form.addEventListener('submit', async (event) => {
@@ -48,12 +48,12 @@ if (form && select && help && status && submit && confirmed && confirmedText && 
     try {
       const response = await fetch('/api/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(values) });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not confirm this slot');
+      if (!response.ok || !data.ok) throw new Error(data.error || 'We could not book this time. Please choose another time or try again.');
       const booked = format(data.slot, Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
       confirmedText.textContent = `Confirmed for ${booked}. A unique private room link has been created.`;
       join.href = data.join_url; confirmed.hidden = false; form.hidden = true; status.textContent = '';
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Could not confirm your meeting'; await loadSlots();
+      status.textContent = error instanceof Error ? error.message : 'We could not confirm your meeting. Please try again, or email the team.'; await loadSlots();
     } finally { submit.disabled = false; submit.removeAttribute('aria-busy'); }
   });
   loadSlots();

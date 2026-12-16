@@ -6,8 +6,8 @@ import { referral, usd } from '../data/site';
 <Base title="Refer a project" description="Refer a project to Valetrace. The credit is applied after the referred project pays its deposit.">
   <PageHead eyebrow="Referrals" title={`Refer a project. ${usd(referral.creditUsd)} credit.`} dim={referral.note} />
   <section class="sec !pt-0"><div class="wrap grid md:grid-cols-3 gap-4">
-    <article class="card"><span class="num">01</span><h2 class="h3 mt-4">Share the brief</h2><p class="mut mt-2">Share your portal link, or send someone to the project brief.</p></article>
-    <article class="card"><span class="num">02</span><h2 class="h3 mt-4">They pay a deposit</h2><p class="mut mt-2">If they start a project and pay the deposit, the credit is {usd(referral.creditUsd)}.</p></article>
-    <article class="card"><span class="num">03</span><h2 class="h3 mt-4">Credit lands</h2><p class="mut mt-2">{referral.note}</p></article>
-  </div><div class="wrap mt-8"><a class="btn btn-sig" href="/portal#/referrals">Get your link in the portal</a><p class="mut text-[14px] mt-4 max-w-[62ch]">The credit is the amount in the studio price list. It is not a discount on someone else's invoice, and it is not paid out as cash.</p></div></section>
+    <article class="card"><span class="num">01</span><h2 class="h3 mt-4">Share the brief</h2><p class="mut mt-2">Share your referral link, or send someone to the project brief page.</p></article>
+    <article class="card"><span class="num">02</span><h2 class="h3 mt-4">They pay a deposit</h2><p class="mut mt-2">If they start a project and pay the deposit, you earn a {usd(referral.creditUsd)} credit.</p></article>
+    <article class="card"><span class="num">03</span><h2 class="h3 mt-4">You receive the credit</h2><p class="mut mt-2">{referral.note}</p></article>
+  </div><div class="wrap mt-8"><a class="btn btn-sig" href="/portal#/referrals">Get your referral link in your client room</a><p class="mut text-[14px] mt-4 max-w-[62ch]">The credit is {usd(referral.creditUsd)}. It is applied to your own next invoice or care plan. It is not a discount for the person you refer, and it is not paid out as cash.</p></div></section>
 </Base>

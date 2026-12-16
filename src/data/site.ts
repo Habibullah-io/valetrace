@@ -1,7 +1,7 @@
 export const site = {
   name: 'Valetrace',
-  tagline: 'Built in the open. Shipped at a fixed price.',
-  description: 'Valetrace is a full-cycle software studio. Websites, web apps, Android and iOS apps, and custom software at a fixed price. You own the code, the hosting, and the accounts.',
+  tagline: 'Fixed-price software you can follow at every step.',
+  description: 'Valetrace is a software development company. We design, build and launch websites, web apps, Android and iOS apps, and custom software at a fixed price. You own the code, the hosting and the accounts.',
   email: 'hello@valetrace.com',
 };
 /** The only place package money is defined. Everything else imports these figures. */
@@ -21,42 +21,42 @@ const pack = (p: Omit<Pkg, 'id' | 'currency' | 'payments' | 'exclusions'> & { pa
   ...p, id: p.slug, currency: 'USD', payments: p.payments || paymentTerms, exclusions: p.notIncluded,
 });
 export const packages: Pkg[] = [
-  pack({ slug: 'launch-site', name: 'Launch Site', short: 'A fast, professional business website.', min: 299, max: 499, timeline: '5–7 days', warranty: '14 days', revisions: 'Two design rounds',
-    summary: 'A custom website of up to 5 pages for your business, designed to convert, easy for you to edit, and deployed on your own accounts.',
-    includes: ['Custom design based on your brand', `Up to 5 responsive pages (extra pages ${usd(rates.extraPage)} each)`, 'Editable content (CMS)', 'Contact and booking forms', 'On-page SEO, sitemap, analytics', 'Performance tuned (fast load times)', 'Deployed to your domain with SSL', 'Handoff docs + walkthrough video', '14-day bug-fix warranty'],
-    ideal: ['Service businesses, clinics, salons, consultants', 'Startups needing a credible marketing site', 'Anyone outgrowing a template builder'],
+  pack({ slug: 'launch-site', name: 'Launch Site', short: 'A fast, professional website for your business.', min: 299, max: 499, timeline: '5–7 days', warranty: '14 days', revisions: 'Two design rounds',
+    summary: 'A custom website of up to 5 pages for your business, designed to turn visitors into enquiries, easy for you to edit, and deployed on your own accounts.',
+    includes: ['Custom design based on your brand', `Up to 5 responsive pages (extra pages ${usd(rates.extraPage)} each)`, 'Editable content (CMS)', 'Contact and booking forms', 'On-page SEO, sitemap, analytics', 'Tuned for fast loading', 'Deployed to your domain with SSL', 'Handover docs and a walkthrough video', '14-day bug-fix warranty'],
+    ideal: ['Service businesses, clinics, salons, consultants', 'Startups that need a professional website', 'Anyone outgrowing a template builder'],
     notIncluded: ['Copywriting beyond light editing (add-on)', 'E-commerce catalogues over 20 products', 'Ongoing care (optional plan, our builds only)'],
-    faq: [['Do I need to write the content?', 'Ideally you supply the core information. We structure and polish it; full copywriting is available as an add-on.'], ['Which platform?', 'Whatever suits you: a fast custom site, WordPress, Webflow or a headless CMS, depending on how you want to edit it. It is hosted wherever you prefer, in your name.']] }),
+    faq: [['Do I need to write the content?', 'It helps if you send the key information. We organise and polish it. Full copywriting is available as an add-on.'], ['Which platform?', 'Whatever suits you: a fast custom-built site, WordPress, Webflow or a headless CMS (a content system separate from the design). The choice depends on how you want to edit it. It is hosted wherever you prefer, in your name.']] }),
   pack({ slug: 'business-site', name: 'Business Website', short: 'A complete 6–12 page site for your business.', min: 600, max: 1200, timeline: '2–3 weeks', warranty: '30 days', revisions: 'Two design rounds',
     summary: 'A full custom business website with all your service pages, enquiry forms, CMS and SEO, designed around your brand and deployed on your own accounts.',
-    includes: ['Custom design for every page', '6–12 responsive pages', 'Editable content (CMS)', 'Enquiry and quote forms', 'Blog or news section', 'On-page SEO, sitemap, analytics', 'Speed and accessibility checks', 'Deployed to your domain with SSL', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
-    ideal: ['Established local and service businesses', 'Firms with several service lines', 'Companies replacing an outdated site'],
+    includes: ['Custom design for every page', '6–12 responsive pages', 'Editable content (CMS)', 'Enquiry and quote forms', 'Blog or news section', 'On-page SEO, sitemap, analytics', 'Speed and accessibility checks', 'Deployed to your domain with SSL', 'Handover docs and a walkthrough video', '30-day bug-fix warranty'],
+    ideal: ['Established local and service businesses', 'Firms with several service lines', 'Companies replacing an outdated website'],
     notIncluded: ['Online store over 20 products (see E-commerce)', 'Ongoing care (optional plan, our builds only)'],
-    faq: [['Can I add pages later?', `Yes. Extra pages are ${usd(rates.extraPage)} each, quoted in writing first.`], ['Will my team be able to edit it?', 'Yes. You get a CMS login and a written editing guide.']] }),
-  pack({ slug: 'ecommerce', name: 'Online store', short: 'A store on the platform you choose.', min: 800, max: 2000, timeline: '2–4 weeks', warranty: '30 days', revisions: 'Two design rounds',
+    faq: [['Can I add pages later?', `Yes. Extra pages are ${usd(rates.extraPage)} each, quoted in writing first.`], ['Will my team be able to edit it?', 'Yes. You get a login to the content editor (CMS) and a written guide to editing it.']] }),
+  pack({ slug: 'ecommerce', name: 'Online store', short: 'An online store on the platform you choose.', min: 800, max: 2000, timeline: '2–4 weeks', warranty: '30 days', revisions: 'Two design rounds',
     summary: 'A complete store with catalogue, checkout and payments, deployed on your own accounts.',
     includes: ['Catalogue, cart and checkout', 'Payments, shipping and tax setup', 'Product import and a short editing guide', 'Order emails and analytics', 'Deployed to your domain with SSL', '30-day bug-fix warranty'],
-    ideal: ['Brands moving off marketplaces', 'Retailers adding online sales', 'Shops that want to own the checkout'],
+    ideal: ['Brands moving away from selling on marketplaces', 'Retailers adding online sales', 'Shops that want their own checkout, with no marketplace fees'],
     notIncluded: ['Catalogues over 20 products without a written change', 'Ongoing care (optional plan, our builds only)'],
-    faq: [['Shopify or custom?', 'Whichever you already prefer. We set it up in your name.']] }),
-  pack({ slug: 'mvp', name: 'MVP Build', short: 'Your product, built and launched.', min: 1500, max: 4000, timeline: '3–6 weeks', warranty: '30 days', revisions: 'Three design rounds',
-    summary: 'A complete web or mobile MVP with accounts, payments and an admin area, built on a proven stack and launched on your own infrastructure.',
-    includes: ['Product scoping and written spec', 'UX/UI design for core screens', 'User accounts and roles', 'Payments and subscriptions (Stripe, PayPal or local gateways)', 'Admin dashboard', 'Email notifications', 'Automated tests and security scans', 'Deployed to your accounts', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
-    ideal: ['Non-technical founders validating an idea', 'Businesses digitising a manual process', 'Teams needing an internal tool fast'],
-    notIncluded: ['Ongoing feature development (quote a Phase 2)', 'Native app-store publishing fees'],
-    faq: [['Web or mobile?', 'Both are possible. Web apps are fastest; cross-platform mobile (iOS + Android) sits at the top of the range.'], ['What happens after launch?', 'You get a 30-day bug-fix warranty and complete handoff docs. Further features are quoted as a fixed-price phase.']] }),
-  pack({ slug: 'ai-product', name: 'AI product', short: 'An assistant or automation inside a new product.', min: 800, max: 2500, timeline: '2–4 weeks', warranty: '30 days', revisions: 'Two design rounds',
-    summary: 'A new product with an assistant, search or automation built in, grounded on your content and launched on your accounts.',
-    includes: ['Written spec and acceptance checks', 'Assistant or automation on your content', 'Usage limits and a human fallback', 'Deployed to your accounts', '30-day bug-fix warranty'],
-    ideal: ['Teams with repeat questions', 'Products that need search or summaries', 'New builds, not a bolt-on to someone else’s app'],
-    notIncluded: ['Taking over an existing AI app', 'Ongoing model bills (those stay on your account)'],
-    faq: [['Can you add AI to an app we did not build?', 'No. AI features ship inside a full new build that we design.']] }),
-  pack({ slug: 'mobile-app', name: 'Mobile App', short: 'iOS and Android from one codebase.', min: 2000, max: 5000, timeline: '5–8 weeks', warranty: '30 days', revisions: 'Three design rounds',
+    faq: [['Shopify or a custom-built store?', 'Whichever you prefer. We set it up in your name.']] }),
+  pack({ slug: 'mvp', name: 'MVP Build', short: 'Your first working product, built and launched.', min: 1500, max: 4000, timeline: '3–6 weeks', warranty: '30 days', revisions: 'Three design rounds',
+    summary: 'A complete web or mobile MVP with accounts, payments and an admin area, built with widely used technology and launched on hosting in your name.',
+    includes: ['Product scoping and a written Blueprint', 'UX/UI design for core screens', 'User accounts and roles', 'Payments and subscriptions (Stripe, PayPal or local gateways)', 'Admin dashboard', 'Email notifications', 'Automated tests and security scans', 'Launched on your own accounts', 'Handover docs and a walkthrough video', '30-day bug-fix warranty'],
+    ideal: ['Founders without a technical background who want to test an idea', 'Businesses moving a manual process online', 'Teams needing an internal tool fast'],
+    notIncluded: ['Ongoing feature development (quote a Phase 2)', 'App store developer account fees'],
+    faq: [['Web or mobile?', 'Both are possible. Web apps are quicker to build. One app for both iPhone and Android sits at the top of the range.'], ['What happens after launch?', 'You get a 30-day bug-fix warranty and complete handoff docs. Further features are quoted as a separate fixed-price phase.']] }),
+  pack({ slug: 'ai-product', name: 'AI product', short: 'A new product with an AI assistant or automation built in.', min: 800, max: 2500, timeline: '2–4 weeks', warranty: '30 days', revisions: 'Two design rounds',
+    summary: 'A new product with an AI assistant, search or automation built in. It answers from your own content and launches on your accounts.',
+    includes: ['Written Blueprint and acceptance checks', 'AI assistant or automation that works from your content', 'Spending limits and a fallback to a person', 'Launched on your own accounts', '30-day bug-fix warranty'],
+    ideal: ['Teams with repeat questions', 'Products that need search or summaries', 'New products only, not AI added to an app someone else built'],
+    notIncluded: ['Taking over an existing AI app', 'Ongoing AI model fees (billed to your own account)'],
+    faq: [['Can you add AI to an app we did not build?', 'No. We build AI features as part of a new product that we design and build from scratch.']] }),
+  pack({ slug: 'mobile-app', name: 'Mobile App', short: 'One app for iPhone and Android, built once.', min: 2000, max: 5000, timeline: '5–8 weeks', warranty: '30 days', revisions: 'Three design rounds',
     summary: 'A cross-platform mobile app with accounts, an API and an admin back end, published to the App Store and Google Play under your developer accounts.',
-    includes: ['Written spec and clickable design', 'React Native / Expo app for iOS and Android', 'Sign-in, profiles and push notifications', 'API and admin back end', 'Payments or in-app purchases', 'Automated tests on core flows', 'Store listing and submission', 'Handoff docs + walkthrough video', '30-day bug-fix warranty'],
-    ideal: ['Businesses whose customers live on their phones', 'Startups launching a mobile-first product', 'Companies adding an app to an existing website we build'],
+    includes: ['Written Blueprint and clickable design', 'One app for iPhone and Android, built with React Native / Expo', 'Sign-in, user profiles and push notifications', 'API and admin back end', 'Payments or in-app purchases', 'Automated tests on core flows', 'Store listing and submission', 'Handover docs and a walkthrough video', '30-day bug-fix warranty'],
+    ideal: ['Businesses whose customers mostly use their phones', 'Startups launching a mobile-first product', 'Companies adding an app to a website we build for them'],
     notIncluded: ['App store developer account fees', 'Ongoing care (optional plan, our builds only)'],
-    faq: [['Do I need a Mac or developer account?', 'You need Apple and Google developer accounts in your name; we guide you through setting them up.'], ['Can it share a back end with my website?', 'Yes, if we build both, they can share one API and admin.']] }),
+    faq: [['Do I need a Mac or developer account?', 'You need Apple and Google developer accounts in your name. We guide you through setting them up.'], ['Can it share a back end with my website?', 'Yes. If we build both, they can share one back end and admin area.']] }),
 ];
 export const pkg = (id: string) => {
   const found = packages.find((p) => p.id === id || p.slug === id);
@@ -66,15 +66,15 @@ export const pkg = (id: string) => {
 export const priceSpan = `${rangeText(pkg('launch-site').min, pkg('mobile-app').max)}`;
 export const budgetBands = ['Under $500', '$500–1,500', '$1,500–3,000', '$3,000–5,000', '$5,000+', 'Not sure yet'];
 export const estimateAddons: { id: string; name: string; amount: number; weeks: number }[] = [
-  { id: 'auth', name: 'User accounts & login', amount: 250, weeks: 1 },
+  { id: 'auth', name: 'User accounts and sign-in', amount: 250, weeks: 1 },
   { id: 'payments', name: 'Online payments', amount: 300, weeks: 1 },
   { id: 'cms', name: 'Editable content (CMS)', amount: 150, weeks: 0.5 },
   { id: 'booking', name: 'Booking / scheduling', amount: 300, weeks: 1 },
   { id: 'dashboard', name: 'Admin dashboard', amount: 450, weeks: 1.5 },
   { id: 'ai', name: 'AI assistant / automation', amount: 500, weeks: 1.5 },
   { id: 'i18n', name: 'Multiple languages', amount: 150, weeks: 0.5 },
-  { id: 'integrations', name: 'Third-party integrations', amount: 250, weeks: 1 },
-  { id: 'seo', name: 'SEO setup & analytics', amount: 100, weeks: 0.5 },
+  { id: 'integrations', name: 'Connections to other services', amount: 250, weeks: 1 },
+  { id: 'seo', name: 'Search engine (SEO) setup and analytics', amount: 100, weeks: 0.5 },
   { id: 'chat', name: 'Live chat / messaging', amount: 300, weeks: 1 },
 ];
 export const serviceGroups: { id: string; name: string; summary: string; href: string; icon: string; packageId: string; points: string[] }[] = [
@@ -83,77 +83,77 @@ export const serviceGroups: { id: string; name: string; summary: string; href: s
   { id: 'mobile', name: 'Mobile apps', summary: 'iOS and Android from one codebase.', href: '/services/mobile-apps', icon: 'Smartphone', packageId: 'mobile-app', points: ['React Native / Expo build', 'Push notifications and offline basics', 'API and admin back end', 'App Store and Play Store submission'] },
   { id: 'shops', name: 'E-commerce stores', summary: 'A storefront on the platform you choose.', href: '/services/ecommerce', icon: 'ShoppingBag', packageId: 'ecommerce', points: ['Catalogue, cart, checkout', 'Payments, shipping and tax set-up', 'Product import and training', 'Order emails and analytics'] },
   { id: 'custom', name: 'Custom software & portals', summary: 'Booking systems, CRMs and internal tools.', href: '/services/custom-software', icon: 'LayoutDashboard', packageId: 'mvp', points: ['Role-based access', 'Files, messages, approvals', 'Reports and exports', 'Integrations with your tools'] },
-  { id: 'ai', name: 'AI features, built in', summary: 'Assistants and automation inside a new product.', href: '/services/ai-integration', icon: 'Sparkles', packageId: 'ai-product', points: ['Assistants on your own content', 'Smart search and summaries', 'Document and form automation', 'Usage limits and a human fallback'] },
+  { id: 'ai', name: 'AI features, built in', summary: 'Assistants and automation inside a new product.', href: '/services/ai-integration', icon: 'Sparkles', packageId: 'ai-product', points: ['Assistants on your own content', 'Smart search and summaries', 'Document and form automation', 'Spending limits and a fallback to a person'] },
 ];
 export const flagshipIds = ['launch-site', 'business-site', 'mvp', 'mobile-app'];
 export const receives: { stage: string; item: string }[] = [
   { stage: 'Brief', item: 'Written summary' },
-  { stage: 'Scope', item: 'Versioned proposal' },
-  { stage: 'Design', item: 'Approved preview' },
-  { stage: 'Build', item: 'Staging link and weekly updates' },
-  { stage: 'Verify', item: 'Test checklist' },
+  { stage: 'Scope', item: 'Numbered Blueprint with one fixed price' },
+  { stage: 'Design', item: 'Approved design preview' },
+  { stage: 'Build', item: 'Private preview (staging) link and weekly updates' },
+  { stage: 'Verify', item: 'Checklist of test results' },
   { stage: 'Launch', item: 'Live product on your hosting' },
-  { stage: 'Handover', item: 'Source code, logins and docs' },
-  { stage: 'Warranty', item: 'Bug-fix period' },
+  { stage: 'Handover', item: 'Source code, logins and documentation' },
+  { stage: 'Warranty', item: 'Bug-fix warranty period' },
 ];
 export const carePlans = [
-  { id: 'essential', name: 'Essential', min: 29, desc: 'For sites that mostly stay the same.', items: ['Monthly dependency and security updates', 'Uptime monitoring with alerts', 'Monthly backup check', 'Care report in your portal'] },
-  { id: 'growth', name: 'Growth', min: 69, desc: 'For businesses that change content and features.', items: ['Everything in Essential', 'Up to 2 hours of small changes a month', 'Error tracking and fixes for our code', 'Replies within 1 business day'] },
+  { id: 'essential', name: 'Essential', min: 29, desc: 'For sites that mostly stay the same.', items: ['Monthly updates to keep software components and security current', 'Uptime monitoring with alerts', 'Monthly backup check', 'Care report in your client room'] },
+  { id: 'growth', name: 'Growth', min: 69, desc: 'For businesses that change content and features.', items: ['Everything in Essential', 'Up to 2 hours of small changes a month', 'Error monitoring, and fixes for problems in our code', 'Email replies within one business day'] },
   { id: 'priority', name: 'Priority', min: 149, desc: 'For web apps with paying customers.', items: ['Everything in Growth', 'Up to 6 hours of changes a month', 'Same-day replies on business days', 'Quarterly performance and security review'] },
 ];
-export const careNote = 'Care plans are offered for products Valetrace designed and built.';
+export const careNote = 'Care plans are only available for products Valetrace designed and built.';
 export const addons = [
-  { id: 'handoff', name: 'Extra handoff walkthrough (written + recorded)', min: 49, max: 99, desc: 'Live walkthrough and training for you or your developer.' },
+  { id: 'handoff', name: 'Extra handoff walkthrough (written + recorded)', min: 49, max: 99, desc: 'A live walkthrough and training for you or your developer.' },
   { id: 'warranty', name: 'Extended warranty (+30 days)', min: 79, max: 149, desc: 'Bug fixes only, no new features.' },
   { id: 'copy', name: 'Copywriting', min: 59, max: 149, desc: 'Professional copy for your key pages.' },
-  { id: 'integration', name: 'Extra integration (CRM, calendar, API)', min: 79, max: 199, desc: 'Each additional third-party integration.' },
+  { id: 'integration', name: 'Extra integration (CRM, calendar, API)', min: 79, max: 199, desc: 'Each extra connection to another service you use.' },
   { id: 'analytics', name: 'Analytics & conversion setup', min: 49, max: 99, desc: 'Events, goals and a simple dashboard.' },
 ];
 export const faqs: [string, string][] = [
-  ['Where will my site or app be hosted?', 'Wherever you prefer: Vercel, Netlify, AWS, Cloudflare, a shared host or VPS you already pay for, or the App Store and Play Store for mobile apps. We recommend an option for your budget and set it up in your name, so there is no lock-in.'],
-  ['After launch, can you make small changes?', `Yes. Small changes after handover are ${usd(rates.hourly)}/hour, always quoted in writing before we start. Larger features are a new fixed-price phase.`],
-  ['How can you deliver so quickly at these prices?', 'Our engineering team reuses proven components, writes tests and reviews every change. That removes busywork, not care: every release still passes automated tests, security scans and an engineer’s review.'],
-  ['Do you offer maintenance?', `Yes, for products we built. After the warranty you can choose an optional care plan (from ${usd(carePlans[0].min)}/month) for updates, monitoring and small changes.`],
-  ['What if I don\'t like the design direction?', 'Design is approved before any build work starts. Each package includes revision rounds on the design (two on sites, three on apps and MVPs), and we only move on once you approve it in writing in your portal.'],
-  ['What happens if I want to cancel mid-project?', 'You can cancel at any milestone. You pay only for milestones already completed, any unused part of your deposit is refunded, and you keep all the work, code and files produced so far.'],
-  ['What if the scope grows after the spec is signed?', 'Nothing changes silently. New requests become a written change request with its own fixed price and timeline, and work on it starts only after you approve it.'],
-  ['How do you keep decisions clear?', 'We keep the important decisions in writing: the brief, scope, approvals and project messages stay in your portal and email. You can also schedule an AI meeting with Alex when a live conversation is more useful.'],
-  ['What counts as a warranty bug?', 'Anything that does not work as described in the signed spec. New features or changes are quoted separately at a fixed price.'],
-  ['Who owns the code and accounts?', 'You do, from the first commit. Everything is deployed to your own repository, hosting and payment accounts, on the platform you choose: Vercel, Netlify, AWS, Cloudflare, your own server or VPS, and the App Store / Play Store for mobile.'],
-  ['How does payment work?', `${paymentTerms}, before it goes live. The deposit invoice and the final invoice are separate. An invoice is paid only after the payment provider confirms it.`],
-  ['What if I already have some software?', 'We design and build the product from a written spec, at a fixed price. If you need a replacement, we scope that as its own project.'],
-  ['How do we communicate?', 'Everything stays in writing: the AI chat, your project brief, threaded messages in your client portal, and email. Live conversations are AI meetings with Alex, so every decision is documented and searchable.'],
+  ['Where will my site or app be hosted?', 'Wherever you prefer: hosting services such as Vercel, Netlify, AWS or Cloudflare, a shared host or server (VPS) you already pay for, or the App Store and Google Play for mobile apps. We recommend an option for your budget and set it up in your name, so you are never tied to us.'],
+  ['After launch, can you make small changes?', `Yes. Small changes after handover cost ${usd(rates.hourly)} per hour and are always priced in writing before we start. Larger features become a new fixed-price phase.`],
+  ['How can you deliver so quickly at these prices?', 'Our engineering team reuses well-tested building blocks, writes automated tests and reviews every change. That cuts repetitive work without cutting care: every release still passes automated tests, security scans and an engineer's review.'],
+  ['Do you offer maintenance?', `Yes, for products we built. After the warranty ends, you can choose an optional monthly care plan (from ${usd(carePlans[0].min)}/month) for updates, monitoring and small changes.`],
+  ['What if I don\'t like the design direction?', 'You approve the design before any building starts. Each package includes rounds of design changes (two for websites, three for apps and MVPs), and we move on only once you approve the design in writing in your client room.'],
+  ['What happens if I want to cancel mid-project?', 'You can cancel at the end of any milestone (a paid stage of the project). You pay only for milestones already completed, any unused part of your deposit is refunded, and you keep all the work, code and files produced so far.'],
+  ['What if the scope grows after the Blueprint is signed?', 'Nothing changes without your agreement. Each new request becomes a written change request with its own fixed price and timeline, and work on it starts only after you approve it.'],
+  ['How do you keep decisions clear?', 'We keep important decisions in writing: your brief, scope, approvals and project messages stay in your client room and your email. When a live conversation helps more, you can meet Alex, our virtual employee and an AI.'],
+  ['What counts as a warranty bug?', 'Anything that does not work as described in the signed Blueprint (your written plan). New features or changes are quoted separately at a fixed price.'],
+  ['Who owns the code and accounts?', 'You do, from the first commit. Everything is set up in your own code repository, hosting and payment accounts, on the platform you choose: hosting such as Vercel, Netlify, AWS or Cloudflare, your own server, or the App Store and Google Play for mobile apps.'],
+  ['How does payment work?', `${paymentTerms} The deposit invoice and the final invoice are separate. An invoice shows as paid only after the payment provider confirms the payment.`],
+  ['What if I already have some software?', 'We design and build products from scratch, based on a written plan, at a fixed price. If you need your existing software replaced, we plan that as its own project.'],
+  ['How do we communicate?', 'Most communication stays in writing: the chat with Alex, your project brief, messages in your client room, and email. Live conversations are meetings with Alex, our virtual employee and an AI, and the notes are saved so every decision is recorded.'],
 ];
 export const steps = [
-  { t: 'Brief', title: 'Brief', d: 'You send a written brief. The page shows an estimate range. We reply within 1 business day.' },
-  { t: 'Scope', title: 'Scope', d: 'You receive a versioned proposal: one price, inclusions, exclusions and payment milestones. An accepted version is not edited in place.' },
-  { t: 'Design', title: 'Design', d: 'You approve a preview before build starts. That approval is stored with your name and the version.' },
-  { t: 'Build', title: 'Build', d: 'You get a staging link and weekly written updates in the portal.' },
-  { t: 'Verify', title: 'Verify', d: 'You receive a test checklist. You approve it in the portal before the final invoice is due.' },
-  { t: 'Launch', title: 'Launch', d: 'The live product goes on your hosting. Handover includes source code, logins and docs. The warranty is the bug-fix period after launch.' },
+  { t: 'Brief', title: 'Brief', d: 'You send a written brief. The brief page shows an estimated price range, and we reply within one business day.' },
+  { t: 'Scope', title: 'Scope', d: 'You receive a numbered version of your Blueprint: one price, what is included, what is not, and the payment milestones. Once accepted, that version is never edited; any change becomes a new version.' },
+  { t: 'Design', title: 'Design', d: 'You approve a design preview before building starts. The approval is saved with your name and the design version.' },
+  { t: 'Build', title: 'Build', d: 'You get a link to a private preview (staging) and weekly written updates in your client room.' },
+  { t: 'Verify', title: 'Verify', d: 'You receive a checklist of test results. You approve it in your client room before the final invoice is due.' },
+  { t: 'Launch', title: 'Launch', d: 'The finished product goes live on your hosting. Handover gives you the source code, logins and documentation, and the bug-fix warranty starts.' },
 ];
 export const homeFaqs: [string, string][] = [
   ['What does a project cost?', `An estimate is a range from the published packages, starting at ${rangeText(pkg('launch-site').min, pkg('launch-site').max)} for a Launch Site. A proposal is one fixed price in writing. Nothing is billed until you accept that proposal.`],
   ['How long does it take?', `Delivery depends on the package: ${pkg('launch-site').timeline} for a Launch Site, ${pkg('mvp').timeline} for an MVP, ${pkg('mobile-app').timeline} for a mobile app. The proposal states the delivery range.`],
   ['How do invoices work?', paymentTerms + '. Paying the deposit does not mark the invoice paid until the payment provider confirms it. The final invoice is the proposal price minus what was actually paid.'],
   ['Who owns the code?', 'You do, from the first commit. The repository, hosting and payment accounts are yours. We do not keep the product on a host you cannot leave.'],
-  ['Where do you work?', 'The studio is remote and works with clients worldwide. Invoices are in USD. Communication stays in writing: the brief, portal messages, chat and email.'],
+  ['Where do you work?', 'We are a remote team and work with clients worldwide. Invoices are in USD. Most communication stays in writing: your brief, client room messages, chat and email.'],
   ['What is a care plan?', `${careNote} Plans start at ${usd(carePlans[0].min)}/month after the warranty, and only for a product we built.`],
 ];
 export const guarantees = [
-  { title: 'Fixed price, in writing', d: 'The price on your signed spec is the price you pay. Changes are quoted before any work.' },
-  { title: 'Automated test suite', d: 'Tests cover the flows that matter — sign-up, payments, core actions — and run on every change.' },
-  { title: 'Security check', d: 'Dependency and secret scans plus a manual review of authentication, permissions and payments.' },
-  { title: 'Bug-fix warranty', d: `${pkg('launch-site').warranty} for a Launch Site, ${pkg('business-site').warranty} for business sites, stores, apps and MVPs. A warranty bug is something that misses the accepted proposal. A new feature is a new proposal.` },
-  { title: 'You own everything', d: 'Your repository, your hosting, your keys — from the first commit.' },
-  { title: 'Clean handoff', d: 'README, architecture notes, environment setup and a recorded walkthrough so anyone can continue.' },
+  { title: 'Fixed price, in writing', d: 'The price on your signed Blueprint is the price you pay. Any change is priced before work on it starts.' },
+  { title: 'Automated test suite', d: 'Automated tests cover the steps that matter, such as sign-up, payments and core actions, and run on every change.' },
+  { title: 'Security check', d: 'Automatic scans for outdated components and exposed passwords or keys, plus a manual review of sign-in, user permissions and payments.' },
+  { title: 'Bug-fix warranty', d: `${pkg('launch-site').warranty} for a Launch Site, ${pkg('business-site').warranty} for business sites, stores, apps and MVPs. A warranty bug is anything that does not match the accepted Blueprint. A new feature needs a new written quote.` },
+  { title: 'You own everything', d: 'The code repository, hosting and account logins are in your name from the first line of code.' },
+  { title: 'Clean handoff', d: 'Setup notes, an overview of how the system is built, and a recorded walkthrough, so any developer can continue the work.' },
 ];
 
 export const deliverables: Record<string, string[]> = {
-  'launch-site': ['Live site on your domain', 'CMS login + editing guide', 'Source repo in your GitHub', 'Lighthouse + QA report', 'Walkthrough video'],
-  'business-site': ['Live site on your domain', 'CMS login + editing guide', 'Source repo in your GitHub', 'SEO + speed report', 'Walkthrough video'],
-  'mobile-app': ['Apps in the App Store and Google Play', 'API + admin back end', 'Source repo in your GitHub', 'Test suite', 'Docs, video and 30-day warranty'],
-  mvp: ['Written spec + clickable design', 'Production app on your accounts', 'Admin dashboard', 'Test suite + security report', 'Docs, video and 30-day warranty'],
+  'launch-site': ['Live site on your domain', 'Content editor (CMS) login and editing guide', 'Source code in your GitHub account', 'Speed (Lighthouse) and QA report', 'Walkthrough video'],
+  'business-site': ['Live site on your domain', 'Content editor (CMS) login and editing guide', 'Source code in your GitHub account', 'SEO + speed report', 'Walkthrough video'],
+  'mobile-app': ['Apps in the App Store and Google Play', 'API + admin back end', 'Source code in your GitHub account', 'Test suite', 'Docs, video and 30-day warranty'],
+  mvp: ['Written Blueprint and clickable design', 'Production app on your accounts', 'Admin dashboard', 'Test suite + security report', 'Docs, video and 30-day warranty'],
 };
 export const marketRefs = [
   ['House of MVPs published pricing', 'https://houseofmvps.com/pricing'],
@@ -166,7 +166,7 @@ export const marketRefs = [
 export const contact = {
   email: 'hello@valetrace.com',
   hours: 'Mon–Fri, 9:00–17:00 Pacific · replies within 1 business day',
-  location: 'Remote studio · clients worldwide',
+  location: 'Remote team · clients worldwide',
   legalName: 'Hameed Ullah, trading as Valetrace', tradingNote: 'Valetrace is a trading name of Hameed Ullah.', // replace with registered entity when incorporated
 };
 export type Case = { cat: string; ind: string; status: 'Live concept demo' | 'Concept design'; mobile: string; svcs: string[]; screens: [string, string][]; arch: [string, string][]; outcome: string; slug: string; name: string; kind: string; demo?: string; img: string; url: string; summary: string; problem: string; approach: string[]; built: string[]; stack: string[]; measured: [string, string][]; pkg: string; timeline: string };
@@ -235,6 +235,6 @@ export const cases: Case[] = [
 ];
 
 export const docs = [
-  { file: '/docs/sample-spec.pdf', title: 'Sample written spec', d: 'How scope, acceptance criteria, price and milestones are written down before work starts.', size: 'PDF' },
+  { file: '/docs/sample-spec.pdf', title: 'Sample Blueprint (written plan)', d: 'How the scope, the checks it must pass, the price and the milestones are written down before work starts.', size: 'PDF' },
   { file: '/docs/handover-checklist.pdf', title: 'Launch & handover checklist', d: 'The 40-point list every project is checked against before launch.', size: 'PDF' },
 ];

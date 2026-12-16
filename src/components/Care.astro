@@ -5,12 +5,12 @@ const { compact = false } = Astro.props;
 ---
 <section id="care" class="sec13 relative">
   <div class="wrap">
-    <div class="hd13"><span class="eyebrow">After launch</span><h2 class="h2 mt-4">Care plans, <span class="ol13">only for what we build.</span></h2>
-      <p class="lead mt-4">Every build ends with a free bug-fix warranty and a full handover, so you never need us. If you want us to keep it healthy, pick a month-to-month plan.</p></div>
+    <div class="hd13"><span class="eyebrow">After launch</span><h2 class="h2 mt-4">Care plans <span class="ol13">for products we built.</span></h2>
+      <p class="lead mt-4">Every build ends with a free bug-fix warranty and a full handover, so you can run it without us. If you would like us to keep it maintained, choose a month-to-month plan.</p></div>
     <div class="grid md:grid-cols-3 gap-4 mt-10">
       {carePlans.map((c, i) => (
         <div class={`card care13 flex flex-col reveal ${i === 1 ? 'ring-1 ring-[var(--sig)]' : ''}`} style={`--d:${i * 80}ms`}>
-          <div class="flex items-center justify-between"><h3 class="font-medium text-[17px]">{c.name}</h3>{i === 1 && <span class="tag tag-sig">Most chosen</span>}</div>
+          <div class="flex items-center justify-between"><h3 class="font-medium text-[17px]">{c.name}</h3>{i === 1 && <span class="tag tag-sig">Adds changes</span>}</div>
           <p class="mut text-[14px] mt-1.5">{c.desc}</p>
           <div class="text-[30px] font-semibold tracking-[-.03em] mt-4 tabular-nums"><span data-usd={c.min}>${c.min}</span><span class="text-[15px] mut font-normal"> /month</span></div>
           {!compact && <ul class="mt-5 grid gap-2 text-[14px] border-t pt-5" style="border-color:var(--line)">{c.items.map((x) => <li class="check">{x}</li>)}</ul>}

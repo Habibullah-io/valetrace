@@ -7,8 +7,8 @@ import { services } from '../../data/services';
 import { pkg, rangeText } from '../../data/site';
 const also = services.filter((s) => s.slug === 'ui-ux-design' || s.slug === 'care-plans');
 ---
-<Base title="Services" description="Five build categories: AI products, web apps and SaaS, iOS and Android apps, websites and stores, and custom software. Each category and subcategory has its own page. Published USD ranges.">
-  <PageHead eyebrow="Services" title="Five disciplines. One team." dim="From a launch website to a custom dashboard." lead="Choose a discipline, then the shape of your project. Every range is a published package, and your Blueprint turns it into one fixed price." />
+<Base title="Services" description="Five build categories: AI products, web apps and SaaS, iOS and Android apps, websites and stores, and custom software. Each category and type of work has its own page. Published USD ranges.">
+  <PageHead eyebrow="Services" title="Five kinds of software. One team." dim="From a small launch website to a custom dashboard." lead="Pick a category, then the type of project. Every price range comes from a published package, and your Blueprint turns it into one fixed price." />
   <section class="sec"><div class="wrap">
     <div class="svc" data-r>
       {categories.map((c) => {
@@ -22,7 +22,7 @@ const also = services.filter((s) => s.slug === 'ui-ux-design' || s.slug === 'car
   </div></section>
   <section class="sec !pt-0" data-r><div class="wrap">
     <div class="num">With the build, and after</div>
-    <h2 class="h2 mt-3">Design is included. Care is optional.</h2>
+    <h2 class="h2 mt-3">Design comes with every build. Care after launch is optional.</h2>
     <div class="grid sm:grid-cols-2 gap-4 mt-8">{also.map((x) => <a href={`/services/${x.slug}`} class="svc"><h3 class="h3">{x.name}</h3><p class="mut text-[14.5px]">{x.tagline}</p><div class="mt-auto pt-3"><span class="font-semibold tabular-nums" data-usd={x.from}>${x.from.toLocaleString()}</span></div></a>)}</div>
   </div></section>
   <CTA />

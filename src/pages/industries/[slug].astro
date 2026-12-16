@@ -13,7 +13,7 @@ const svc = services.filter((s) => i.services.includes(s.slug));
 <Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
   <LxHero photo={`ind-${i.slug}`} pos="50% 50%" tall>
     <nav class="crumb" aria-label="Breadcrumb"><a href="/industries">Industries</a> / {i.name}</nav>
-    <h1>{i.name} software, <em>built in full.</em></h1>
+    <h1>{i.name} software, <em>designed, built and launched.</em></h1>
     <p class="lx-ihero-lead">{i.intro}</p>
     <Fragment slot="actions">
       <div class="lx-ctas lx-ihero-cta">
@@ -23,22 +23,22 @@ const svc = services.filter((s) => i.services.includes(s.slug));
     </Fragment>
   </LxHero>
   <section class="sec" data-tone="bone" style="padding-top:48px"><div class="wrap">
-    <div class="head"><span class="mono">01 — Challenges</span><div><h2 data-split="scroll">What we hear from <em>{i.name.toLowerCase()}</em> teams.</h2><p data-r>{i.challenges.length} pressures are written for this sector. They come from the brief, not from a client count.</p></div></div>
+    <div class="head"><span class="mono">01 — Common problems</span><div><h2 data-split="scroll">Common problems in <em>{i.name.toLowerCase()}</em>.</h2><p data-r>These are problems businesses in this industry often bring to us. Your Blueprint confirms which ones apply to you.</p></div></div>
     <div class="grid md:grid-cols-3 gap-4">{i.challenges.map(([t, d], n) => <div class="card lift13" data-r style={`--d:${n * 70}ms`}><div class="num">0{n + 1}</div><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[15px]">{d}</p></div>)}</div>
   </div></section>
   <section class="sec" data-tone="warm" style="padding-top:20px"><div class="wrap">
-    <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">Systems we can <em>shape.</em></h2><p data-r>{i.solutions.length} building blocks are listed for {i.name}. A written Blueprint decides which ones are in scope.</p></div></div>
+    <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">What we can <em>build for you.</em></h2><p data-r>These are the kinds of systems we build for {i.name.toLowerCase()}. Your written Blueprint decides which ones are included.</p></div></div>
     <div class="grid lg:grid-cols-2 gap-12 items-start">
     <div data-r><ul class="grid gap-3 text-[16px]">{i.solutions.map((x) => <li class="check">{x}</li>)}</ul>
-      <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security & compliance</div><p class="mut mt-2">{i.compliance}</p></div></div>
+      <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security and data protection</div><p class="mut mt-2">{i.compliance}</p></div></div>
     <div class="industry-detail-panel idp-list" data-r><div class="idp-top"><span class="mono">POSSIBLE BUILDING BLOCKS</span><span><b data-count={i.solutions.length}>{i.solutions.length}</b> areas</span></div>{i.solutions.slice(0, 5).map((x, n) => <div class="idp-row"><span class="mono">0{n + 1}</span><b>{x}</b><Icon name="ArrowUpRight" size={14}/></div>)}</div>
   </div></div></section>
   <section class="sec" data-tone="lift" style="padding-top:20px"><div class="wrap">
-    <div class="head"><span class="mono">03 — Relevant services</span><div><h2 data-split="scroll">Published packages <em>that fit.</em></h2><p data-r>Prices below are the published starting amounts for those services.</p></div></div>
+    <div class="head"><span class="mono">03 — Relevant services</span><div><h2 data-split="scroll">Services and packages <em>that fit.</em></h2><p data-r>The price shown is the published starting price for each service.</p></div></div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{svc.map((s) => <a href={`/services/${s.slug}`} class="svc" data-r><span class="mic"><Icon name={s.icon} size={16} /></span><div class="font-medium">{s.name}</div><p class="mut text-[14px]">{s.tagline}</p><span class="mt-auto text-[14px] font-medium" data-usd={s.from}>${s.from.toLocaleString()}</span></a>)}</div>
   </div></section>
   <section class="sec" data-tone="sand" style="padding-top:20px"><div class="wrap">
-    <div class="head"><span class="mono">04 — Also</span><div><h2 data-split="scroll">Other <em>sectors.</em></h2></div></div>
+    <div class="head"><span class="mono">04 — Also</span><div><h2 data-split="scroll">Other <em>industries.</em></h2></div></div>
     <div class="flex flex-wrap gap-2" data-r>{industries.filter((x) => x.slug !== i.slug).map((x) => <a href={`/industries/${x.slug}`} class="tag no-underline !h-9 !px-4 !text-[14px]">{x.name}</a>)}</div>
   </div></section>
   <section class="lx-iband" aria-label={`${i.name} in practice`}><div class="lx-iband-ph"><Pic name={`ind-${i.slug}`} widths={[828, 1280, 1920]} w={1920} h={1280} alt="" sizes="100vw" /></div><div class="lx-iband-tx"><p class="lx-eyebrow">{i.name}</p><p class="lx-iband-t">{i.tagline}</p></div></section>

@@ -15,7 +15,7 @@ import { site, contact, priceSpan } from '../data/site';
 import Icon from '../components/Icon.astro';
 import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean; app?: boolean }
-const { title, description = 'Websites, apps and AI features, built by our engineering team, in the open.', schema, noindex = false, app = false } = Astro.props;
+const { title, description = 'Websites, apps and AI features, built by our engineering team at a fixed USD price. You can follow every step.', schema, noindex = false, app = false } = Astro.props;
 const fullTitle = title ? (title.includes(site.name) ? title : `${title} — ${site.name}`) : `${site.name} — Software development company`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
@@ -58,7 +58,7 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
 <!-- cookie consent (only analytics; essential cookies are for sign-in) -->
 <div id="cc" class="card !p-5 hidden" role="dialog" aria-labelledby="ccT" aria-live="polite">
   <div id="ccT" class="font-medium text-[14.5px]">Cookies & analytics</div>
-  <p class="mut text-[13.5px] mt-1.5">We use one essential cookie for client sign-in and, with your OK, anonymous page-view counts (no third parties, no ad tracking). <a href="/privacy" class="underline">Privacy</a></p>
+  <p class="mut text-[13.5px] mt-1.5">We use one essential cookie to keep clients signed in. With your OK, we also count page views anonymously. No third parties and no ad tracking. <a href="/privacy" class="underline">Privacy</a></p>
   <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
 </div>
 
@@ -71,8 +71,8 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
 
 {!noindex && <dialog id="exit8" class="exit8" aria-labelledby="ex8t">
   <button class="exit8-x" aria-label="Close" data-x>×</button>
-  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a project? Start with the published ranges.</h2>
-  <p class="mut text-[14.5px] mt-2">The ranges are public. One fixed price is written in the Blueprint, and nothing is billed until you accept it.</p>
+  <div class="eyebrow">Before you go</div><h2 id="ex8t" class="h3 mt-2">Planning a project? Start with our published price ranges.</h2>
+  <p class="mut text-[14.5px] mt-2">Every range is published. Your Blueprint then sets one fixed price, and nothing is billed until you accept it.</p>
   <a href="/start" class="btn btn-sig mt-5 w-full justify-center" data-x>Start a project</a>
   <form id="ex8f" class="flex gap-2 mt-4" novalidate><input name="email" type="email" required placeholder="you@company.com" aria-label="Email for newsletter" class="flex-1" /><input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" /><button class="btn btn-ghost">Subscribe</button></form>
   <p class="mut text-[12px] mt-2">One email a month. Unsubscribe anytime.</p>

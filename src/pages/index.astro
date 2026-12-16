@@ -4,7 +4,7 @@ import Pic from '../components/LxPic.astro';
 import Mark from '../components/Mark.astro';
 import { steps, faq } from '../data/landing';
 import { packages, pkg, usd, contact, site, paymentPlans, carePlans, rates } from '../data/site';
-const description = 'Valetrace builds custom software for founders, online stores and teams that need their own tools: MVPs, e-commerce, dashboards and AI automation, built by a human engineering team at a fixed USD price. You own all the code.';
+const description = 'Valetrace builds custom software for founders, online stores and teams that need their own tools: MVPs (first working versions), online stores, dashboards and AI automation. A human engineering team builds it at one fixed USD price, and you own all the code.';
 const MEET = '/portal?next=%2Fmeet';
 const from = (id: string) => pkg(id);
 /** The four ways clients come to us. Prices and timelines come from site.ts packages; custom tools map to the MVP package, which the Custom software service already uses. */
@@ -19,7 +19,7 @@ const homeFaq: [string, string][] = [
   faq.find(([q]) => q.startsWith('Who actually builds'))!,
   faq.find(([q]) => q.startsWith('Who owns'))!,
   ['How do payments work?', `All prices and invoices are in US dollars. Payments follow milestones: ${paymentPlans.two.join('/')} for projects under ${usd(paymentPlans.threshold)} and ${paymentPlans.three.join('/')} for larger ones. The last payment is due only after you approve the staging build.`],
-  ['Do you work with clients in my country?', 'Yes. We are a remote team and work with clients worldwide, in English, through email, your client room and scheduled online meetings. Prices are the same everywhere, in USD.'],
+  ['Do you work with clients in my country?', 'Yes. We are a remote team and work with clients worldwide, in English, through email, your client room and scheduled online meetings. Prices are the same everywhere and always in USD.'],
   faq.find(([q]) => q.startsWith('What happens after launch'))!,
   faq.find(([q]) => q.startsWith('Is Alex'))!,
 ];
@@ -42,7 +42,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
         <span class="ln" aria-hidden="true"><span>founders, stores and</span></span>
         <span class="ln" aria-hidden="true"><span><em>teams with their own tools.</em></span></span>
       </h1>
-      <p class="lx-hero-sub" data-hero-fade>Our engineers build your MVP, store, dashboard or automation at one fixed USD price, and you own every line of code.</p>
+      <p class="lx-hero-sub" data-hero-fade>Our engineers build your MVP (first working version), online store, dashboard or automation. You get one fixed price in USD and own every line of code.</p>
       <nav class="lx-chips" aria-label="What do you need?" data-hero-fade>
         {paths.map((x) => <a class="lx-chip" href={`#path-${x.id}`}><span>{x.label}</span><small>from {usd(x.p.min)}</small></a>)}
       </nav>
@@ -59,8 +59,8 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap">
       <div class="lx-head">
         <p class="lx-eyebrow">What we build</p>
-        <h2 class="lx-h2" id="pathsH" data-split-words>Pick the thing you need built.</h2>
-        <p class="lx-lead">Each path has a published starting price and a typical timeline. Your written Blueprint turns it into one fixed price before work starts.</p>
+        <h2 class="lx-h2" id="pathsH" data-split-words>Choose what you want built.</h2>
+        <p class="lx-lead">Each option shows a starting price and a typical timeline. Before any work starts, we turn it into your Blueprint: a written plan with one fixed price.</p>
       </div>
       <ul class="lx-paths">
         {paths.map((x, i) => <li class="lx-path-i" id={`path-${x.id}`} data-rise data-tilt-host>
@@ -73,7 +73,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
               <ul class="lx-path-b">{x.bullets.map((b) => <li>{b}</li>)}</ul>
               <div class="lx-path-f">
                 <p class="lx-path-price"><b>From {usd(x.p.min)}</b><span>{x.p.timeline} typical{x.note ? ` · ${x.note}` : ''}</span></p>
-                <a class="cbtn cbtn-d" href="#contact" data-path={x.label}>Start this <span aria-hidden="true">→</span></a>
+                <a class="cbtn cbtn-d" href="#contact" data-path={x.label}>Start a project <span aria-hidden="true">→</span></a>
               </div>
             </div>
           </article>
@@ -88,8 +88,8 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap">
       <div class="lx-head">
         <p class="lx-eyebrow">Things we’ve built</p>
-        <h2 class="lx-h2" id="workH" data-split-words>Real work, shown as it is.</h2>
-        <p class="lx-lead">We only show work we actually built. More case studies are added as client projects launch.</p>
+        <h2 class="lx-h2" id="workH" data-split-words>Projects our team has built.</h2>
+        <p class="lx-lead">Every project below was built by our team. We add case studies as more client projects launch.</p>
       </div>
       <div class="lx-proof">
         <article class="lx-case" data-rise>
@@ -98,7 +98,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
             <figure class="lx-shot lx-shot-b"><Pic name="work-pmtracks-home" widths={[960, 1440]} w={1440} h={740} alt="PM Tracks home page" sizes="(min-width: 900px) 30vw, 60vw" /></figure>
           </div>
           <div class="lx-case-tx">
-            <p class="lx-path-n">Case study · Web platform</p>
+            <p class="lx-path-n">Our product · Web platform</p>
             <h3>PM Tracks</h3>
             <p>An exam-preparation platform for PMI certifications, in English and Arabic: courses, practice questions, mock exams with results by knowledge area, and an admin area with two-factor sign-in.</p>
             <ul class="lx-tags"><li>Web app</li><li>Student dashboard</li><li>Admin &amp; 2FA</li><li>English · Arabic</li></ul>
@@ -124,7 +124,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
         <a class="lx-next" href="#contact" data-rise>
           <span class="lx-next-plus" aria-hidden="true">+</span>
           <b>Your project next</b>
-          <span>Tell us what you need and get a written Blueprint with one fixed USD price.</span>
+          <span>Tell us what you need. We reply with a written plan and one fixed USD price.</span>
         </a>
       </div>
     </div>
@@ -135,12 +135,12 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap">
       <div class="lx-head">
         <p class="lx-eyebrow">What you get</p>
-        <h2 class="lx-h2" id="getH" data-split-words>Yours, in writing, from day one.</h2>
+        <h2 class="lx-h2" id="getH" data-split-words>What you own, and what you receive.</h2>
       </div>
       <ol class="lx-get">
         <li data-rise><span>01</span><h3>You own everything</h3><p>The code, repository, hosting, domains and app-store accounts are in your name from the first commit.</p></li>
-        <li data-rise><span>02</span><h3>Scope and price in writing</h3><p>A Blueprint with every screen and check, and one fixed price within the published USD range.</p></li>
-        <li data-rise><span>03</span><h3>Weekly updates</h3><p>A staging link and weekly written progress in your client room, so you always know where things stand.</p></li>
+        <li data-rise><span>02</span><h3>Scope and price in writing</h3><p>A Blueprint that lists every screen and the checks it must pass, with one fixed price inside the published USD range.</p></li>
+        <li data-rise><span>03</span><h3>Weekly updates</h3><p>A link to a private preview of the work in progress (staging), plus weekly written updates in your client room.</p></li>
         <li data-rise><span>04</span><h3>Handover docs</h3><p>Logins, documentation and a walkthrough video, so you or any developer can take it from here.</p></li>
         <li data-rise><span>05</span><h3>Support after launch</h3><p>A bug-fix warranty of up to 30 days, then optional care from {usd(carePlans[0].min)}/month or small changes at {usd(rates.hourly)}/hour, quoted first.</p></li>
       </ol>
@@ -152,8 +152,8 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap lx-proc">
       <div class="lx-proc-side">
         <p class="lx-eyebrow">How we work</p>
-        <h2 class="lx-h2" id="procH" data-split-words>Six steps. Nothing hidden.</h2>
-        <p class="lx-lead">One person is accountable for delivery, and every step is written down in your client room.</p>
+        <h2 class="lx-h2" id="procH" data-split-words>Six steps, each one written down.</h2>
+        <p class="lx-lead">One person is responsible for delivery, and every step is recorded in your client room.</p>
         <p class="lx-proc-count" aria-hidden="true"><b data-proc-n>01</b><span>/ 0{steps.length}</span></p>
         <div class="lx-proc-bar" aria-hidden="true"><i data-proc-bar></i></div>
         <p class="lx-proc-map">Live system map <a href="/portal">in your client room →</a></p>
@@ -198,12 +198,12 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
           <span class="lx-pk-d">{paymentPlans.three.join('/')} for larger projects. The final payment is due only after you approve the staging build.</span>
         </div></li>
         <li class="lx-pk-i" data-col="r" data-pk><div class="lx-pk-card" data-tilt>
-          <span class="lx-pk-t">Changes, quoted first</span>
+          <span class="lx-pk-t">Changes are priced first</span>
           <span class="lx-pk-p">{usd(rates.hourly)}<small>/hour</small></span>
-          <span class="lx-pk-d">New requests get their own written price and timeline. Work on them starts only after you approve.</span>
+          <span class="lx-pk-d">Any new request gets its own written price and timeline. We start it only after you approve.</span>
         </div></li>
       </ul>
-      <p class="lx-price-more"><a class="cbtn cbtn-g" href="/pricing">Compare every package <span aria-hidden="true">→</span></a></p>
+      <p class="lx-price-more"><a class="cbtn cbtn-g" href="/pricing">See every package <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
@@ -235,7 +235,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap lx-fc">
       <div class="lx-faq" id="faq">
         <p class="lx-eyebrow">Questions</p>
-        <h2 class="lx-h2" data-split-words>Straight answers.</h2>
+        <h2 class="lx-h2" data-split-words>Answers to common questions.</h2>
         <div class="lx-acc">
           {homeFaq.map(([q, a]) => <details class="lx-q"><summary>{q}<i aria-hidden="true"></i></summary><div class="lx-a"><p>{a}</p></div></details>)}
         </div>
@@ -244,7 +244,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
         <form class="lx-form" id="lxForm" novalidate>
           <p class="lx-eyebrow" data-field>Start a project</p>
           <h2 class="lx-form-h" id="contactH" data-field>Tell us what you’re building.</h2>
-          <p class="lx-form-p" data-field>A person on our team replies within one business day.</p>
+          <p class="lx-form-p" data-field>Someone on our team replies within one business day.</p>
           <label data-field><span>What do you need?</span><select name="service" id="lxPath">{paths.map((x) => <option value={x.label}>{x.label}</option>)}<option value="Other">Other</option></select></label>
           <div class="lx-row2">
             <label data-field><span>Name</span><input name="name" autocomplete="name" required minlength="2" /></label>
@@ -254,14 +254,14 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
           <label data-field><span>Project</span><textarea name="message" rows="4" required minlength="10" placeholder="A booking app for our clinic, with deposits and reminders…"></textarea></label>
           <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="lx-form-end" data-field>
-            <button class="cbtn cbtn-p" type="submit">Send the brief <span aria-hidden="true">→</span></button>
+            <button class="cbtn cbtn-p" type="submit">Send my brief <span aria-hidden="true">→</span></button>
             <a href={`mailto:${contact.email}`}>or email {contact.email}</a>
           </div>
           <p class="lx-form-err" role="alert" id="lxErr"></p>
         </form>
         <div class="lx-done" id="lxDone" hidden tabindex="-1">
           <p class="lx-eyebrow">Brief received</p>
-          <h2 class="lx-form-h">Thank you. Our team is on it.</h2>
+          <h2 class="lx-form-h">Thank you. We have your brief.</h2>
           <p class="lx-form-p">A confirmation is on its way to your inbox. We reply within one business day with questions and next steps.</p>
         </div>
       </div>
@@ -281,7 +281,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
   f?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (sending || !err) return; err.textContent = '';
     const bad = [...f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required],textarea[required]')].filter((x) => { const ok = x.checkValidity(); x.toggleAttribute('aria-invalid', !ok); return !ok; });
-    if (bad.length) { err.textContent = 'Please add your name, a valid email and a line about the project.'; bad[0].focus(); return; }
+    if (bad.length) { err.textContent = 'Add your name, a valid email address and a short line about your project.'; bad[0].focus(); return; }
     const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
     const b = f.querySelector('button')!; sending = true; b.disabled = true; b.setAttribute('aria-busy', 'true');
     try {

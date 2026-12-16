@@ -4,15 +4,15 @@ import PageHead from '../components/PageHead.astro';
 import { steps, docs, receives, pkg, rangeText } from '../data/site';
 const detail = [
   ['You get', 'A price range in writing, and an honest recommendation even if it is a smaller package.'],
-  ['You get', 'A spec listing every screen, acceptance tests, milestones and one fixed price. You sign it in the portal.'],
-  ['You get', 'A private staging link updated as we go, plus written progress notes in the portal.'],
-  ['You get', 'A test report, security scan results and a Lighthouse report for the main pages.'],
+  ['You get', 'A Blueprint listing every screen, the checks it must pass, the milestones and one fixed price. You sign it in your client room.'],
+  ['You get', 'A link to a private preview (staging) that we update as we go, plus written progress notes in your client room.'],
+  ['You get', 'A test report, security scan results and a Lighthouse speed report for the main pages.'],
   ['You get', 'A checklist to approve against. The balance is only due once you approve.'],
-  ['You get', 'Repo, accounts, docs and a walkthrough video. Your warranty starts the day you go live.'],
+  ['You get', 'The code repository, accounts, documentation and a walkthrough video. Your bug-fix warranty starts the day you go live.'],
 ];
 ---
-<Base title="Process" description="How a Valetrace project runs: brief, written spec, build on staging, tests, approval and handover. Download sample documents.">
-  <PageHead eyebrow="Process" title="Six steps. Every one in writing." dim="You always know what happens next, and what it costs." lead={`The same process from a Launch Site (${rangeText(pkg('launch-site').min, pkg('launch-site').max)}) to a mobile app (${rangeText(pkg('mobile-app').min, pkg('mobile-app').max)}). The estimate is a range; your signed Blueprint is the price.`} />
+<Base title="Process" description="How a Valetrace project runs: brief, written Blueprint, build on a private preview, tests, your approval and handover. Download sample documents.">
+  <PageHead eyebrow="Process" title="Six steps. Every one in writing." dim="You always know what happens next and what it costs." lead={`The same process from a Launch Site (${rangeText(pkg('launch-site').min, pkg('launch-site').max)}) to a mobile app (${rangeText(pkg('mobile-app').min, pkg('mobile-app').max)}). Your estimate is a range. The price in your signed Blueprint is what you pay.`} />
   <section class="sec"><div class="wrap">
     <ol class="grid gap-px rounded-[var(--r2)] overflow-hidden border" style="border-color:var(--line);background:var(--line)">
       {steps.map((s, i) => <li class="grid md:grid-cols-12 gap-4 p-6 md:p-8" style="background:var(--panel)">
@@ -23,17 +23,17 @@ const detail = [
     </ol>
   </div></section>
   <section id="receive" class="sec !pt-0"><div class="wrap">
-    <div class="max-w-[640px]"><div class="eyebrow">What you receive</div><h2 class="h2 mt-3">Every step leaves something you can keep.</h2><p class="mut mt-3">The same list is linked from the home page. An approval stores who approved it, which version, and when.</p></div>
+    <div class="max-w-[640px]"><div class="eyebrow">What you receive</div><h2 class="h2 mt-3">Every step leaves something you can keep.</h2><p class="mut mt-3">Each approval is saved with who approved it, which version, and when.</p></div>
     <div class="mt-8 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)"><table class="w-full text-[15px] min-w-[520px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4">Step</th><th class="p-4">You receive</th></tr></thead><tbody>{receives.map((r) => <tr class="border-t" style="border-color:var(--line)"><td class="p-4 font-medium">{r.stage}</td><td class="p-4">{r.item}</td></tr>)}</tbody></table></div>
   </div></section>
   <section id="documents" class="sec !pt-0"><div class="wrap">
-    <div class="max-w-[640px]"><div class="eyebrow">Documents</div><h2 class="h2 mt-3">See exactly what you'll receive.</h2><p class="mut mt-3">Real templates with fictional client details. These are the documents every project runs on.</p></div>
+    <div class="max-w-[640px]"><div class="eyebrow">Documents</div><h2 class="h2 mt-3">See the documents your project runs on.</h2><p class="mut mt-3">These are our real templates, filled in with fictional client details.</p></div>
     <div class="grid md:grid-cols-3 gap-4 mt-10">{docs.map((d) => <a href={d.file} download class="card card-h no-underline flex flex-col">
       <div class="w-10 h-12 rounded-md border grid place-items-center text-[10px] font-semibold" style="border-color:var(--line2);color:var(--acc)">PDF</div>
       <h3 class="font-medium mt-5">{d.title}</h3><p class="mut text-[14.5px] mt-1.5 flex-1">{d.d}</p><span class="mt-5 text-[14px] font-medium">Download →</span></a>)}</div>
   </div></section>
-  <section class="sec !pt-0" id="proof"><div class="wrap"><div class="eyebrow">From the build log</div><h2 class="h2 mt-3">What the work looks like in writing.</h2><p class="mut mt-3 max-w-[62ch]">Excerpts below are anonymized lines from real, reviewed build updates. If none are published, the note says so. These are not screenshots of a fictional client.</p><div id="proofList" class="grid gap-3 mt-8" aria-busy="true"><div class="skel h-16"></div></div></div></section>
-  <section class="wrap"><div class="card !p-8 md:!p-10 flex flex-wrap items-center justify-between gap-6"><div><h2 class="h3">Ready for step one?</h2><p class="mut mt-1">Send a project brief. You'll get an instant range and a written reply within 1 business day.</p></div><a href="/start" class="btn btn-sig">Start a project</a></div></section>
+  <section class="sec !pt-0" id="proof"><div class="wrap"><div class="eyebrow">From the build log</div><h2 class="h2 mt-3">What the work looks like in writing.</h2><p class="mut mt-3 max-w-[62ch]">The excerpts below are anonymised lines from real build updates that an engineer reviewed.</p><div id="proofList" class="grid gap-3 mt-8" aria-busy="true"><div class="skel h-16"></div></div></div></section>
+  <section class="wrap"><div class="card !p-8 md:!p-10 flex flex-wrap items-center justify-between gap-6"><div><h2 class="h3">Ready for step one?</h2><p class="mut mt-1">Send a project brief. You see an estimated range straight away, and we reply in writing within one business day.</p></div><a href="/start" class="btn btn-sig">Start a project</a></div></section>
 </Base>
 <script>
   const box = document.getElementById('proofList');
