@@ -63,11 +63,11 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
   };
   const actionDetails = (name: string) => {
     if (name === 'open_project_brief') return { title: 'Open your project brief?', description: 'Alex will carry the summary you discussed into the brief. You can review and edit it before sending.' };
-    if (name === 'open_client_portal') return { title: 'Open the client portal?', description: 'You will leave this meeting and go to the secure sign-in page.' };
-    if (name === 'open_portal_section') return { title: 'Open this portal section?', description: 'You will leave this meeting and navigate to the selected client portal area. Sign-in is required.' };
-    if (name === 'open_services') return { title: 'Explore our services?', description: 'You will leave this meeting and open the services overview.' };
-    if (name === 'request_scheduled_meeting') return { title: 'Book a discovery meeting?', description: 'This opens the available time slots. Confirming a slot creates a private voice-room link.' };
-    if (name === 'show_open_slots') return { title: 'Show the open times?', description: 'These are the real open slots from the studio calendar. Nothing is reserved until you confirm a time.' };
+    if (name === 'open_client_portal') return { title: 'Open your client room?', description: 'You will leave this meeting and go to the sign-in page.' };
+    if (name === 'open_portal_section') return { title: 'Open this section of your client room?', description: 'You will leave this meeting and open the selected section of your client room. You need to be signed in.' };
+    if (name === 'open_services') return { title: 'Explore our services?', description: 'You will leave this meeting and open the services page.' };
+    if (name === 'request_scheduled_meeting') return { title: 'Book a meeting?', description: 'This shows the available times. When you confirm a time, you get a private link to the meeting room.' };
+    if (name === 'show_open_slots') return { title: 'Show the open times?', description: 'These are the open times in our team’s calendar. Nothing is booked until you confirm a time.' };
     if (name === 'open_quote') return { title: 'Open the quote form?', description: 'Alex will carry your summary into the form. You can edit it before sending.' };
     return { title: 'Continue with this action?', description: 'Alex wants to open a page for you.' };
   };
@@ -119,7 +119,7 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
     }
     if (destination) {
       send({ type: 'response.create' });
-      status('Opening page', 'Taking you to the next step', 'Your conversation has not been submitted. You can review the destination before taking further action.');
+      status('Opening page', 'Taking you to the next step', 'Nothing from this meeting has been sent yet. Check where this link goes before you continue.');
       window.setTimeout(() => location.assign(destination), 650);
     } else send({ type: 'response.create' });
   };
@@ -133,9 +133,9 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
       const response = await fetch(`/api/meeting/verify?token=${encodeURIComponent(meetingToken)}`, { cache: 'no-store' });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.error || 'This meeting link is invalid.');
-      if (data.can_join) { start.disabled = false; status('Room available', 'Your private room is ready', 'Press Start voice conversation when you are ready. The room is private to this booking.'); }
+      if (data.can_join) { start.disabled = false; status('Room available', 'Your private room is ready', 'Choose voice or text to join when you are ready. The room is private to your booking.'); }
       else { start.disabled = true; const opens = new Date(data.opens_at).toLocaleString(); status('Not open yet', 'Your meeting is scheduled', `The room opens 15 minutes before your slot. It will become available at ${opens}.`); }
-    } catch (cause) { start.disabled = true; status('Room unavailable', 'This meeting link cannot be used', cause instanceof Error ? cause.message : 'Contact the team for a new link.'); }
+    } catch (cause) { start.disabled = true; status('Room unavailable', 'This meeting link cannot be used', cause instanceof Error ? cause.message : 'Please email the team to get a new link.'); }
   }
   if (meetingToken) { verifyMeeting(); verifyTimer = window.setInterval(verifyMeeting, 30000); }
   const finishMeeting = () => {
@@ -152,7 +152,7 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
     if (voice || (meetingToken && start.disabled)) return;
     if (consentAi && !consentAi.checked) { error.textContent = 'Confirm that you understand Alex is an AI.'; return; }
     start.disabled = true; error.textContent = '';
-    status('Connecting', 'Connecting to Alex…', navigator.onLine ? 'Requesting microphone access and establishing a secure realtime audio connection.' : 'You appear to be offline. You can still type, and voice will wait for a connection.');
+    status('Connecting', 'Connecting to Alex…', navigator.onLine ? 'Your browser may ask to use your microphone. Connecting the voice call now.' : 'You appear to be offline. You can still type, and voice will wait for a connection.');
     try {
       const invite = new URLSearchParams(location.search).get('invite') || '';
       const started = await fetch('/api/meet/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: invite ? 'project' : (meetingToken ? 'scheduled' : 'discovery'), token: meetingToken, invite, consent: { ai: true, transcript: !!consentSave?.checked } }) });
@@ -226,7 +226,7 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
       mute.disabled = false; end.disabled = false;
       mute.textContent = 'Mute';
     } catch (cause) {
-      error.textContent = cause instanceof Error ? cause.message : 'Voice session failed.';
+      error.textContent = cause instanceof Error ? cause.message : 'The voice call could not start. You can continue in text.';
       cleanup();
     }
   }
@@ -261,11 +261,11 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
     try {
       const response = await fetch('/api/meet/reply', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ meetingId, text }) });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Alex could not reply.');
+      if (!response.ok) throw new Error(data.error || 'Alex could not reply. Please send your message again.');
       addTranscript('Alex', String(data.text || ''));
       if (!typedInVoice) status('Text meeting', 'Alex is here in text', 'Keep going. Notes go to the engineering team.', 'connected');
     } catch (cause) {
-      error.textContent = cause instanceof Error ? cause.message : 'Alex could not reply.';
+      error.textContent = cause instanceof Error ? cause.message : 'Alex could not reply. Please send your message again.';
     }
   });
   document.getElementById('captionToggle')?.addEventListener('click', (event) => {

@@ -32,7 +32,7 @@ if (form && select && help && status && submit && confirmed && confirmedText && 
       }
       if (select.dataset.prefer && [...select.options].some((o) => o.value === select.dataset.prefer)) select.value = select.dataset.prefer;
       if (durationLabel) durationLabel.textContent = `${data.duration || 30} minutes`;
-      help.textContent = `Times shown in ${data.tz}. Slots update from the studio's availability settings.`;
+      help.textContent = `Times shown in ${data.tz}. Available times come from our team's calendar.`;
       if (!data.voice_ready) status.textContent = 'Booking voice meetings is not available yet. Please email the team and we will arrange a time.';
       else if (!data.slots.length) { select.innerHTML = '<option value="">No times currently available</option>'; submit.disabled = true; status.textContent = 'No times are open right now. Please email the team to arrange one.'; }
     } catch (error) {

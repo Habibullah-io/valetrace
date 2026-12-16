@@ -99,7 +99,7 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
   const post = async (path: string, body: Record<string, unknown>) => {
     const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf': csrf }, body: JSON.stringify(body) });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Request failed');
+    if (!response.ok) throw new Error(data.error || 'That did not work. Please try again.');
     return data;
   };
   const deliver = (decision: any) => {
@@ -164,7 +164,7 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
     if (event.type === 'response.created') say('Alex is speaking', 'The preview moves as Alex describes it.', 'Speaking', 'speaking');
     if (event.type === 'response.output_audio_transcript.delta' || event.type === 'response.audio_transcript.delta') addTranscript('Alex', String(event.delta || ''), true);
     if (event.type === 'conversation.item.input_audio_transcription.completed') addTranscript('You', String(event.transcript || ''));
-    if (event.type === 'response.output_audio_transcript.done' || event.type === 'response.audio_transcript.done') say('Live with Alex', 'Alex is walking the blueprint. Interrupt any time.', 'Connected', 'connected');
+    if (event.type === 'response.output_audio_transcript.done' || event.type === 'response.audio_transcript.done') say('Live with Alex', 'Alex is walking you through your Blueprint. Interrupt any time.', 'Connected', 'connected');
   };
   const cleanupVoice = () => {
     if (closeTimer) window.clearTimeout(closeTimer);
@@ -198,7 +198,7 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
     boot.hidden = true;
     gate.hidden = true;
     room.hidden = false;
-    say(project.name || 'Handover', 'Alex already has the blueprint and the build log. Start when you are ready — no booking required.', 'Ready');
+    say(project.name || 'Handover', 'Alex already has your Blueprint and the build log. Start when you are ready. No booking is needed.', 'Ready');
   };
 
   confirmYes.addEventListener('click', () => finishTool(true));
@@ -221,10 +221,10 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
       await post(`/api/projects/${projectId}/handover/question`, { question: body });
       noted.push({ body, drafted: true });
       input.value = '';
-      sub.textContent = 'Saved as a draft for the studio. It is not sent until you confirm it in the project thread.';
+      sub.textContent = 'Saved as a draft for our team. It is not sent until you confirm it in the project messages.';
     } catch (cause) {
       noted.push({ body, drafted: false });
-      error.textContent = cause instanceof Error ? cause.message : 'Could not save that question.';
+      error.textContent = cause instanceof Error ? cause.message : 'We could not save that question. Please try again.';
     }
   });
   start.addEventListener('click', async () => {
@@ -242,7 +242,7 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
         headers: { 'x-handover-project': projectId },
         onConnection: (next) => {
           if (next === 'connected') {
-            say('Live with Alex', 'Alex will walk the blueprint, feature by feature.', 'Connected', 'connected');
+            say('Live with Alex', 'Alex will walk you through your Blueprint, feature by feature.', 'Connected', 'connected');
             transcriptStatus.textContent = 'Live · saved with this project';
             send({ type: 'response.create' });
           } else if (next === 'playback') sub.textContent = 'If you cannot hear Alex, use your browser audio controls.';
@@ -253,7 +253,7 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
       mute.disabled = false;
       end.disabled = false;
     } catch (cause) {
-      error.textContent = cause instanceof Error ? cause.message : 'Could not start the walkthrough.';
+      error.textContent = cause instanceof Error ? cause.message : 'The walkthrough could not start. Please try again.';
       cleanupVoice();
     }
   });
@@ -268,7 +268,7 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
     end.disabled = true;
     error.textContent = '';
     if (voice) {
-      say('Ending', 'Posting the recap to your project thread.', 'Ending');
+      say('Ending', 'Saving the recap to your project messages.', 'Ending');
       voice.requestClose();
       closeTimer = window.setTimeout(() => voice?.close(), 4000);
     }
@@ -279,11 +279,11 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
       }
       const done = await post(`/api/projects/${projectId}/handover/end`, { session_id: sessionId, questions: noted, transcript: transcriptPayload() });
       recap.hidden = false;
-      recap.innerHTML = `<b>Recap posted to the project thread</b><p>${esc(done.recap_text || '')}</p><a href="/portal#/messages/${projectId}">Open the thread</a>`;
+      recap.innerHTML = `<b>Recap saved to your project messages</b><p>${esc(done.recap_text || '')}</p><a href="/portal#/messages/${projectId}">Open messages</a>`;
       sessionId = 0;
       say('Walkthrough saved', 'The recap is in your messages. Draft questions stay drafts until you confirm them.', 'Ready');
     } catch (cause) {
-      error.textContent = cause instanceof Error ? cause.message : 'Could not save the recap.';
+      error.textContent = cause instanceof Error ? cause.message : 'We could not save the recap. Please try again.';
     }
     cleanupVoice();
     try {
@@ -295,18 +295,18 @@ if (root && boot && gate && room && frame && fallback && openTab && bridgeNote &
   const back = document.getElementById('hoBack');
   if (back && /^\d+$/.test(projectId)) back.setAttribute('href', `/portal#/overview/${projectId}`);
   (async () => {
-    if (!/^\d+$/.test(projectId)) { showGate('<b>Unknown project.</b><p><a href="/portal">Back to the portal</a></p>'); return; }
+    if (!/^\d+$/.test(projectId)) { showGate('<b>We could not find this project.</b><p><a href="/portal">Back to your client room</a></p>'); return; }
     try {
       const response = await fetch(`/api/projects/${projectId}/handover`, { cache: 'no-store' });
       const data = await response.json().catch(() => ({}));
-      if (response.status === 401) { showGate('<b>Sign in to walk through this project.</b><p><a class="btn btn-sig btn-sm" href="/portal">Go to the portal</a></p>'); return; }
-      if (!response.ok) { showGate(`<b>${esc(data.error || 'Could not open the walkthrough.')}</b><p><a href="/portal">Back to the portal</a></p>`); return; }
+      if (response.status === 401) { showGate('<b>Sign in to walk through this project.</b><p><a class="btn btn-sig btn-sm" href="/portal">Go to sign-in</a></p>'); return; }
+      if (!response.ok) { showGate(`<b>${esc(data.error || 'We could not open the walkthrough. Please try again.')}</b><p><a href="/portal">Back to your client room</a></p>`); return; }
       payload = data;
       csrf = data.csrf || '';
       if (!data.ready) { showGate(`<b>This project is not ready for handover yet.</b><p class="mut">The walkthrough opens when launch is finished.</p><p><a href="/portal#/overview/${projectId}">Back to the project</a></p>`); return; }
       showRoom();
     } catch {
-      showGate('<b>Could not load the walkthrough.</b><p><button class="btn btn-sm" type="button" onclick="location.reload()">Try again</button></p>');
+      showGate('<b>We could not load the walkthrough.</b><p><button class="btn btn-sm" type="button" onclick="location.reload()">Try again</button></p>');
     }
   })();
 }

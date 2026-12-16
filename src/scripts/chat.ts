@@ -11,7 +11,7 @@ const tm = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', 
 const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const I = { x: '<path d="M6 6l12 12M18 6L6 18"/>', exp: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>', send: '<path d="M5 12h13M13 6l6 6-6 6"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', new: '<path d="M12 5v14M5 12h14"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="1.5"/>', retry: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>' };
 const ic = (p: string, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const STARTERS = [['Shape my idea', 'I have an idea but need help defining the scope.'], ['Explore services', 'Help me choose the right type of software for my business.'], ['Understand pricing', 'How do pricing and project milestones work?'], ['I am an existing client', 'Help me find my way around the client portal.']];
+const STARTERS = [['Help me shape my idea', 'I have an idea but need help defining the scope.'], ['Explore services', 'Help me choose the right type of software for my business.'], ['Understand pricing', 'How do pricing and project milestones work?'], ['I am an existing client', 'Help me find my way around my client room.']];
 
 // ---------- markdown (safe subset) ----------
 function inline(s: string) {
@@ -65,7 +65,7 @@ root.innerHTML = `
     <textarea rows="1" maxlength="1200" placeholder="Ask about pricing, timelines, or your project…" aria-label="Message"></textarea>
     <button class="vc-send" type="submit" aria-label="Send message">${ic(I.send, 17)}</button>
   </div>
-  <div class="vc-foot"><span><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>Esc</kbd> close</span><span>AI answers can be wrong. Quotes are confirmed in writing.</span></div>
+  <div class="vc-foot"><span><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>Esc</kbd> close</span><span>Alex is an AI, and AI answers can be wrong. Prices are confirmed in writing.</span></div>
 </form>`;
 document.body.append(root);
 const log = root.querySelector('.vc-log') as HTMLElement, form = root.querySelector('form')!, ta = root.querySelector('textarea')!, sendB = root.querySelector('.vc-send') as HTMLButtonElement;
@@ -82,7 +82,7 @@ function welcome() {
   log.innerHTML = `<div class="vc-wel">
     <div class="vc-av vc-av-l">${LOGO}</div>
     <h2>Hi, I’m Alex.</h2>
-    <p>I can help you work out what to build, understand the process, find your way around the client portal, and turn an early idea into a clear project brief.</p>
+    <p>I can help you work out what to build, explain how we work, help you find your way around your client room, and turn an early idea into a clear project brief. Our engineering team does the design and building.</p>
     <div class="vc-starters">${STARTERS.map(([l, q]) => `<button type="button" class="vc-st" data-q="${esc(q)}"><span>${esc(l)}</span>${ic(I.send, 14)}</button>`).join('')}</div>
     <div class="vc-trust"><span>Fixed prices</span><span>You own the code</span><span>Bug-fix warranty</span></div>
   </div>`;
@@ -95,7 +95,7 @@ function bubble(m: Msg, i: number) {
 }
 function fill(el: HTMLElement, m: Msg, last: boolean) {
   const b = el.querySelector('.vc-md') as HTMLElement;
-  if (m.err) { b.innerHTML = `<div class="vc-err"><strong>That didn't go through.</strong> ${esc(m.content)}</div><button type="button" class="vc-retry">${ic(I.retry, 14)} Try again</button>`; el.querySelector('.vc-meta')!.remove(); return; }
+  if (m.err) { b.innerHTML = `<div class="vc-err"><strong>That message did not go through.</strong> ${esc(m.content)}</div><button type="button" class="vc-retry">${ic(I.retry, 14)} Try again</button>`; el.querySelector('.vc-meta')!.remove(); return; }
   const p = parse(m.content, true); b.innerHTML = md(p.body);
   const cw = el.querySelector('.vc-cards') as HTMLElement; cw.innerHTML = ''; p.cards.forEach(([k, a]) => cw.append(card(k, a)));
   const sw = el.querySelector('.vc-sugg') as HTMLElement; sw.innerHTML = last ? p.sugg.map((s) => `<button type="button" class="vc-chip" data-q="${esc(s)}">${esc(s)}</button>`).join('') : '';
@@ -128,26 +128,26 @@ function alexQuery() {
 }
 function briefCard(c: HTMLElement) {
   const q = alexQuery();
-  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Guided next step</span></div><div class="vc-cn">Turn the idea into a brief</div><p class="vc-cd">I can carry the points you have already shared into the project brief, the quote form, or a booking. You can review and edit everything before sending.</p><div class="vc-acts"><a class="vc-btn" href="/start${q}">Continue with my brief</a><a class="vc-btn vc-gh" href="/quote${q}">Open quote</a><a class="vc-btn vc-gh" href="/book${q}">See times</a></div>`;
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Guided next step</span></div><div class="vc-cn">Turn your idea into a brief</div><p class="vc-cd">I can copy what you have already told me into the project brief, the quote form or a booking. You can review and edit everything before sending.</p><div class="vc-acts"><a class="vc-btn" href="/start${q}">Continue with my brief</a><a class="vc-btn vc-gh" href="/quote${q}">Open quote</a><a class="vc-btn vc-gh" href="/book${q}">See times</a></div>`;
 }
 function slotsCard(c: HTMLElement) {
-  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Live availability</span></div><div class="vc-cn">Open times</div><p class="vc-cd vc-slot-status">Checking the studio calendar…</p><div class="vc-acts"></div>`;
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Live availability</span></div><div class="vc-cn">Open times</div><p class="vc-cd vc-slot-status">Checking available times…</p><div class="vc-acts"></div>`;
   const status = c.querySelector('.vc-slot-status') as HTMLElement;
   const acts = c.querySelector('.vc-acts') as HTMLElement;
   fetch('/api/slots', { cache: 'no-store' }).then((r) => r.json()).then((data) => {
     const slots = Array.isArray(data.slots) ? data.slots : [];
     if (!data.ok) throw new Error(data.error || 'Could not load times');
-    if (!slots.length) { status.textContent = 'No open times right now. You can still send a brief, and the studio will suggest a time in writing.'; acts.innerHTML = `<a class="vc-btn" href="/start${alexQuery()}">Continue with my brief</a>`; return; }
-    status.textContent = `${slots.length} open ${slots.length === 1 ? 'time' : 'times'} in ${data.tz || 'the studio timezone'}. Nothing is held until you confirm.`;
+    if (!slots.length) { status.textContent = 'No open times right now. You can still send a brief, and our team will suggest a time in writing.'; acts.innerHTML = `<a class="vc-btn" href="/start${alexQuery()}">Continue with my brief</a>`; return; }
+    status.textContent = `${slots.length} open ${slots.length === 1 ? 'time' : 'times'} in ${data.tz || 'our team\'s time zone'}. Nothing is held until you confirm.`;
     const q = alexQuery();
     acts.innerHTML = slots.slice(0, 4).map((slot: string) => `<a class="vc-btn vc-gh" href="/book${q ? q + '&' : '?'}slot=${encodeURIComponent(slot)}">${esc(new Date(slot).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</a>`).join('') + `<a class="vc-btn" href="/book${q}">Choose a time</a>`;
   }).catch(() => { status.textContent = 'The calendar did not load. You can open the booking page and try again.'; acts.innerHTML = `<a class="vc-btn" href="/book${alexQuery()}">Open booking</a>`; });
 }
 function meetingCard(c: HTMLElement) {
-  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Discovery</span></div><div class="vc-cn">Choose how to talk</div><p class="vc-cd">Start an instant live voice conversation with Alex, or request a scheduled discovery meeting. Choose an available time and receive a unique private voice-room link.</p><div class="vc-acts"><a class="vc-btn" href="/meet">Talk to Alex now</a><a class="vc-btn vc-gh" href="/book">Book a meeting</a></div>`;
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Meet Alex</span></div><div class="vc-cn">Choose how to talk</div><p class="vc-cd">Talk to Alex by voice now, or book a meeting for later. Choose an available time and receive a private link to your meeting room.</p><div class="vc-acts"><a class="vc-btn" href="/meet">Talk to Alex now</a><a class="vc-btn vc-gh" href="/book">Book a meeting</a></div>`;
 }
 function portalCard(c: HTMLElement) {
-  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Existing clients</span></div><div class="vc-cn">Your project workspace</div><p class="vc-cd">Sign in to access the areas enabled for your project: progress, milestones, files, messages, approvals and invoices. Alex can guide you to the right section, but cannot see or change private records without your account permissions.</p><div class="vc-acts"><a class="vc-btn" href="/portal">Open client portal</a><a class="vc-btn vc-gh" href="/contact">Get account help</a></div>`;
+  c.innerHTML = `<div class="vc-ch"><span class="vc-kicker">Existing clients</span></div><div class="vc-cn">Your client room</div><p class="vc-cd">Sign in to see your project: progress, milestones, files, messages, approvals and invoices. Alex can point you to the right section, but cannot see or change your private records.</p><div class="vc-acts"><a class="vc-btn" href="/portal">Open your client room</a><a class="vc-btn vc-gh" href="/contact">Get account help</a></div>`;
 }
 
 function leadCard(c: HTMLElement) {
@@ -198,7 +198,7 @@ const drawAtt = () => { attBar.innerHTML = pend.map((a, i) => `<span>📎 ${a.na
 clipIn.addEventListener('change', async () => { const file = clipIn.files?.[0]; clipIn.value = ''; if (!file) return;
   if (pend.length >= 3) return; attBar.insertAdjacentHTML('beforeend', '<span class="mut">Uploading…</span>');
   const fd = new FormData(); fd.append('file', file);
-  try { const r = await fetch('/api/attach', { method: 'POST', body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed'); pend.push({ token: j.token, name: j.name }); drawAtt(); }
+  try { const r = await fetch('/api/attach', { method: 'POST', body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'The file could not be uploaded. Try a smaller file or share a link.'); pend.push({ token: j.token, name: j.name }); drawAtt(); }
   catch (e: any) { drawAtt(); attBar.insertAdjacentHTML('beforeend', `<span style="color:var(--bad)">${String(e.message).replace(/</g, '&lt;')}</span>`); } });
 
 // ---------- send / stream ----------
@@ -218,7 +218,7 @@ async function stream() {
   try {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
       body: JSON.stringify({ session: st.session, page: location.pathname, attachments: sendAtt.splice(0), messages: st.msgs.slice(0, -1).filter((m) => !m.err).map(({ role, content }) => ({ role, content })) }) });
-    if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); throw new Error(j.error || (r.status === 429 ? 'You are sending messages quickly. Wait a moment and try again.' : 'The assistant is unavailable right now.')); }
+    if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); throw new Error(j.error || (r.status === 429 ? 'You are sending messages quickly. Wait a moment and try again.' : 'Alex is unavailable right now. Please try again in a few minutes, or email hello@valetrace.com.')); }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', shown = 0, raf = 0;
     const paint = () => { raf = 0; const p = parse(a.content); const vis = p.body;
       // stable prefix rendered as markdown; the freshly-arrived tail fades in
@@ -232,7 +232,7 @@ async function stream() {
     if (!a.content.trim()) throw new Error('No reply came back. Please try again.');
   } catch (e: any) {
     if (e.name === 'AbortError') { if (!a.content.trim()) a.content = '_Stopped._'; }
-    else { a.content = e.message || 'Network error.'; a.err = true; }
+    else { a.content = e.message || 'Connection problem. Check your internet and try again.'; a.err = true; }
   }
   a.content = a.content.trim(); save(); busy = false; ctrl = null; setBusy(false);
   const fresh = bubble(a, i); el.replaceWith(fresh); scroll(true);

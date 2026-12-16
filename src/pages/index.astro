@@ -9,7 +9,7 @@ const MEET = '/portal?next=%2Fmeet';
 const from = (id: string) => pkg(id);
 /** The four ways clients come to us. Prices and timelines come from site.ts packages; custom tools map to the MVP package, which the Custom software service already uses. */
 const paths = [
-  { id: 'mvp', label: 'Startup MVP', photo: 'path-mvp', alt: 'A founder sketching app screens on paper', problem: 'You have a product idea and need a real first version people can sign up to and pay for.', bullets: ['Product scoping and a written spec', 'User accounts, roles and payments', 'Admin dashboard and email notifications', 'Automated tests, deployed to your accounts'], p: from('mvp') },
+  { id: 'mvp', label: 'Startup MVP', photo: 'path-mvp', alt: 'A founder sketching app screens on paper', problem: 'You have a product idea and need a real first version people can sign up to and pay for.', bullets: ['Product planning and a written Blueprint', 'User accounts, roles and payments', 'Admin dashboard and email notifications', 'Automated tests, deployed to your accounts'], p: from('mvp') },
   { id: 'store', label: 'Online store', photo: 'path-store', alt: 'A small business owner packing an order', problem: 'You sell products and need a store that is fast, trusted and easy for your team to run.', bullets: ['Catalogue, cart and checkout', 'Payments, shipping and tax setup', 'Product import and an editing guide', 'Order emails and analytics'], p: from('ecommerce') },
   { id: 'tools', label: 'Custom tools & dashboards', photo: 'path-tools', alt: 'An analyst reviewing charts on a large screen', problem: 'Your team runs on spreadsheets and needs its own tool, from dashboards to statistical analysis.', bullets: ['Dashboards, charts and statistical analysis', 'Role-based access for your team', 'Reports and exports', 'Integrations with the tools you already use'], p: from('mvp'), note: 'Larger tools are quoted in your Blueprint' },
   { id: 'ai', label: 'AI automation', photo: 'path-ai', alt: 'A robotic arm in a dark studio', problem: 'Repetitive work eats your week: inboxes, documents, data entry and support questions.', bullets: ['Workflow automation across your tools', 'Chatbots and support assistants', 'Document and data extraction', 'Usage limits and a human fallback'], p: from('ai-product') },
@@ -142,7 +142,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
         <li data-rise><span>02</span><h3>Scope and price in writing</h3><p>A Blueprint that lists every screen and the checks it must pass, with one fixed price inside the published USD range.</p></li>
         <li data-rise><span>03</span><h3>Weekly updates</h3><p>A link to a private preview of the work in progress (staging), plus weekly written updates in your client room.</p></li>
         <li data-rise><span>04</span><h3>Handover docs</h3><p>Logins, documentation and a walkthrough video, so you or any developer can take it from here.</p></li>
-        <li data-rise><span>05</span><h3>Support after launch</h3><p>A bug-fix warranty of up to 30 days, then optional care from {usd(carePlans[0].min)}/month or small changes at {usd(rates.hourly)}/hour, quoted first.</p></li>
+        <li data-rise><span>05</span><h3>Support after launch</h3><p>A bug-fix warranty of up to 30 days, then optional care from {usd(carePlans[0].min)}/month or small changes at {usd(rates.hourly)} per hour, priced in writing first.</p></li>
       </ol>
     </div>
   </section>

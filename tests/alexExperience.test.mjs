@@ -11,7 +11,7 @@ test('Alex is the virtual employee for client meetings and stays inside truthful
   assert.match(api, /Do not claim to have booked a meeting/);
   assert.match(api, /client portal/i);
   assert.match(chat, /Continue with my brief/);
-  assert.match(chat, /Open client portal/);
+  assert.match(chat, /Open your client room/); // button label renamed from "Open client portal"
   assert.match(chat, /Choose how to talk/);
 });
 

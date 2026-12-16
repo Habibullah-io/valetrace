@@ -19,7 +19,7 @@ import '../../styles/portal-app.css';
           <iframe id="previewFrame" title="Project preview" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
           <div id="previewFallback" class="ho-fallback">
             <b>This preview opens in a tab.</b>
-            <p>The staging site does not allow embedding. Alex still narrates, and each step is written in the action log. Open the preview, then Alex can move it when the bridge script is on that deploy.</p>
+            <p>This preview cannot be shown inside this page. Open it in a new tab to follow along. Alex still explains each step, and every step is listed in the action log.</p>
             <button type="button" class="btn btn-sig btn-sm" id="openPreview">Open preview</button>
             <p class="mut">Add this to the preview site:</p>
             <code id="bridgeNote"></code>
@@ -54,7 +54,7 @@ import '../../styles/portal-app.css';
             <div id="hoTranscript" aria-live="polite"></div>
           </div>
           <form id="hoQuestion" class="grid gap-2">
-            <label class="text-[14px] font-medium">Note a question for the studio<input name="question" maxlength="500" placeholder="Something Alex could not answer from the project record" /></label>
+            <label class="text-[14px] font-medium">Note a question for our team<input name="question" maxlength="500" placeholder="A question Alex could not answer from the project records" /></label>
             <button class="btn btn-ghost btn-sm justify-self-start" type="submit">Save as draft</button>
             <p class="mut text-[12px]">A draft stays a draft until you confirm it. Alex cannot send it.</p>
           </form>

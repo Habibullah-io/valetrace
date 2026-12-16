@@ -9,7 +9,7 @@ const { current = 'dashboard' } = Astro.props;
   <nav class="ab-nav" aria-label="Client">
     <a href="/portal" aria-current={current === 'dashboard' ? 'page' : undefined}>Dashboard</a>
     <a href="/meet" aria-current={current === 'meet' ? 'page' : undefined}>Meet Alex</a>
-    <a href="/start">Start a brief</a>
+    <a href="/start">Write a brief</a>
     <a href="/contact">Help</a>
   </nav>
   <div class="ab-end">
@@ -21,7 +21,7 @@ const { current = 'dashboard' } = Astro.props;
         <p class="ab-who"><small>Signed in as</small><b id="abName">your account</b></p>
         <a role="menuitem" href="/portal">Dashboard</a>
         <a role="menuitem" href="/meet">Meet Alex</a>
-        <a role="menuitem" href="/start">Start a brief</a>
+        <a role="menuitem" href="/start">Write a brief</a>
         <a role="menuitem" href="/portal#/settings">Settings</a>
         <a role="menuitem" class="ab-signout" href="/portal?logout=1">Sign out</a>
       </div>
