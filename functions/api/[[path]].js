@@ -3,6 +3,7 @@ import { admin6 } from '../_lib/admin6.js';
 import { public7, admin7 } from '../_lib/v7.js';
 import { public8, admin8, portal8 } from '../_lib/v8.js';
 import { onRequestGet as adminData } from './admin/data.js';
+import { adminGuard } from '../_lib/util.js';
 import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR, upsertUser as upsertUserRow, STUDIO, STUDIO_AUTHORS } from '../_lib/util.js';
 import { magicLink } from '../_lib/mail.js';
 import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
@@ -334,7 +335,7 @@ async function handle(ctx) {
     // ---------- admin (Bearer, header-only => not CSRF-able) ----------
     if (seg[0] === 'admin') {
       if (!(await rateLimit(env, `adm:${ip}`, 300, 3600))) return bad('Slow down', 429);
-      if (!(await authed(req, env))) return bad('Unauthorized', 401);
+      { const g = await adminGuard(req, env, ip); if (g) return bad(g === 429 ? 'Too many failed sign-in attempts. Try again in an hour.' : 'Unauthorized', g); }
       const a = seg.slice(1).join('/'), q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
       { const rMeet = await adminMeet(a, seg, m, req, env, body); if (rMeet) return rMeet; }
       { const rvt = await adminVT(a, seg, m, req, env, origin, body, waitUntil); if (rvt) return rvt; }

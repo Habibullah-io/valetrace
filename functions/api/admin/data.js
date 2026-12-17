@@ -1,6 +1,6 @@
-import { json, authed } from '../../_lib/util.js';
+import { json, adminGuard, ipOf } from '../../_lib/util.js';
 export async function onRequestGet({ request, env }) {
-  if (!(await authed(request, env))) return json({ ok: false, error: 'Unauthorized' }, 401);
+  const g = await adminGuard(request, env, ipOf(request)); if (g) return json({ ok: false, error: g === 429 ? 'Too many failed sign-in attempts. Try again in an hour.' : 'Unauthorized' }, g);
   const [q, l, c] = await Promise.all([
     env.DB.prepare('SELECT * FROM quotes ORDER BY id DESC LIMIT 200').all(),
     env.DB.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 200').all(),

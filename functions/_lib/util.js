@@ -53,6 +53,15 @@ export async function authed(req, env) {
   return !!r && r.exp > Date.now() / 1000;
 }
 
+// Admin sign-in brute-force guard: after 20 failed admin requests from one IP in an hour, even a correct password waits.
+export async function adminGuard(req, env, ip) {
+  const k = 'admf:' + ip, win = 3600, bucket = k + ':' + Math.floor(Date.now() / 1000 / win);
+  try { const r = env.DB ? await env.DB.prepare('SELECT n FROM rl WHERE k=?').bind(bucket).first() : null; if (r && r.n >= 20) return 429; } catch { /* rl table missing: fall through */ }
+  if (await authed(req, env)) return 0;
+  await rateLimit(env, k, 20, win);
+  return 401;
+}
+
 export async function upsertUser(env, email, name = '', company = '') {
   await env.DB.prepare("INSERT INTO users (email,name,company) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,''),users.name), company=COALESCE(NULLIF(excluded.company,''),users.company)").bind(email, name || '', company || '').run();
   return env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
