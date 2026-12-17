@@ -167,7 +167,7 @@ async function startMeeting(req, env, ip, readBody) {
   } else if (!(await rateLimit(env, `meetday:${ip}`, 20, 86400))) return bad('Too many meeting attempts. Please wait and try again.', 429);
   let body = {};
   try { body = await readBody(req); } catch { return bad('Invalid meeting request'); }
-  if (!body.consent?.ai) return bad('Confirm that you understand Alex is an AI before the meeting starts.');
+  if (!body.consent?.ai) return bad('Confirm that you understand Alex is a virtual guide for planning before the meeting starts.');
   const kind = ['discovery', 'scheduled', 'project'].includes(body.kind) ? body.kind : 'discovery';
   const store = db(env);
   let invite = null;

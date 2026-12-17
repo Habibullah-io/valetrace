@@ -4,19 +4,19 @@ import Pic from '../components/LxPic.astro';
 import Mark from '../components/Mark.astro';
 import { steps, faq } from '../data/landing';
 import { packages, pkg, usd, contact, site, paymentPlans, carePlans, rates } from '../data/site';
-const description = 'Valetrace builds custom software for founders, online stores and teams that need their own tools: MVPs (first working versions), online stores, dashboards and AI automation. A human engineering team builds it at one fixed USD price, and you own all the code.';
+const description = 'Custom software, MVP, web app, mobile app and online store development by a human engineering team. One fixed USD price agreed before work starts, and you own the code.';
 const MEET = '/portal?next=%2Fmeet';
 const from = (id: string) => pkg(id);
 /** The four ways clients come to us. Prices and timelines come from site.ts packages; custom tools map to the MVP package, which the Custom software service already uses. */
 const paths = [
-  { id: 'mvp', label: 'Startup MVP', photo: 'path-mvp', alt: 'A founder sketching app screens on paper', problem: 'You have a product idea and need a real first version people can sign up to and pay for.', bullets: ['Product planning and a written Blueprint', 'User accounts, roles and payments', 'Admin dashboard and email notifications', 'Automated tests, deployed to your accounts'], p: from('mvp') },
-  { id: 'store', label: 'Online store', photo: 'path-store', alt: 'A small business owner packing an order', problem: 'You sell products and need a store that is fast, trusted and easy for your team to run.', bullets: ['Catalogue, cart and checkout', 'Payments, shipping and tax setup', 'Product import and an editing guide', 'Order emails and analytics'], p: from('ecommerce') },
-  { id: 'tools', label: 'Custom tools & dashboards', photo: 'path-tools', alt: 'An analyst reviewing charts on a large screen', problem: 'Your team runs on spreadsheets and needs its own tool, from dashboards to statistical analysis.', bullets: ['Dashboards, charts and statistical analysis', 'Role-based access for your team', 'Reports and exports', 'Integrations with the tools you already use'], p: from('mvp'), note: 'Larger tools are quoted in your Blueprint' },
-  { id: 'ai', label: 'AI automation', photo: 'path-ai', alt: 'A robotic arm in a dark studio', problem: 'Repetitive work eats your week: inboxes, documents, data entry and support questions.', bullets: ['Workflow automation across your tools', 'Chatbots and support assistants', 'Document and data extraction', 'Usage limits and a human fallback'], p: from('ai-product') },
+  { id: 'mvp', label: 'Startup MVP', photo: 'path-mvp', alt: 'A founder sketching app screens on paper', problem: 'Turn your product idea into an MVP (first working version) that people can sign up to and pay for.', bullets: ['Product planning and a written Blueprint', 'User accounts, roles and payments', 'Admin dashboard and email notifications', 'Automated tests, launched on your own accounts'], p: from('mvp') },
+  { id: 'store', label: 'Online store', photo: 'path-store', alt: 'A small business owner packing an order', problem: 'Get an online store that loads fast, earns trust and is easy for your team to run.', bullets: ['Catalogue, cart and checkout', 'Payments, shipping and tax setup', 'Product import and an editing guide', 'Order emails and analytics'], p: from('ecommerce') },
+  { id: 'tools', label: 'Custom tools & dashboards', photo: 'path-tools', alt: 'An analyst reviewing charts on a large screen', problem: 'Replace the spreadsheets your team runs on with a tool built for how you work, from dashboards to statistical analysis.', bullets: ['Dashboards, charts and statistical analysis', 'Access set by each person’s role', 'Reports and exports', 'Connections to the tools you already use'], p: from('mvp'), note: 'Larger tools are quoted in your Blueprint' },
+  { id: 'ai', label: 'AI automation', photo: 'path-ai', alt: 'A robotic arm in a dark studio', problem: 'Get repetitive work off your team’s plate: inboxes, documents, data entry and support questions. Our engineers build the automation, and your people stay in control.', bullets: ['Automation across your tools', 'Chatbots and support assistants', 'Pulling data out of documents', 'Spending limits and a fallback to a person'], p: from('ai-product') },
 ];
 const homeFaq: [string, string][] = [
   faq.find(([q]) => q.startsWith('How long'))!,
-  faq.find(([q]) => q.startsWith('Who actually builds'))!,
+  faq.find(([q]) => q.startsWith('Who builds'))!,
   faq.find(([q]) => q.startsWith('Who owns'))!,
   ['How do payments work?', `All prices and invoices are in US dollars. Payments follow milestones: ${paymentPlans.two.join('/')} for projects under ${usd(paymentPlans.threshold)} and ${paymentPlans.three.join('/')} for larger ones. The last payment is due only after you approve the staging build.`],
   ['Do you work with clients in my country?', 'Yes. We are a remote team and work with clients worldwide, in English, through email, your client room and scheduled online meetings. Prices are the same everywhere and always in USD.'],
@@ -26,7 +26,7 @@ const homeFaq: [string, string][] = [
 const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15,000', '$15,000+', 'Not sure yet'];
 const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp', 'mobile-app'].map((id) => packages.find((p) => p.slug === id)!).filter(Boolean);
 ---
-<Base title={`${site.name} · Custom software for founders, stores and teams · Built by engineers, in the open`} description={description}>
+<Base title="Custom Software Development at a Fixed Price | Valetrace" description={description}>
 
   <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){var h=document.querySelector('.lx-hero');h&&h.classList.add('is-in');if(!window.__lx)d.classList.remove('lx-motion')},2600)})(document.documentElement)</script>
 
@@ -37,21 +37,21 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     </div>
     <div class="lx-hero-shade" aria-hidden="true"></div>
     <div class="lx-hero-in" data-hero-copy>
-      <h1 class="lx-h1" data-lines aria-label="Custom software for founders, stores and teams with their own tools.">
-        <span class="ln" aria-hidden="true"><span>Custom software for</span></span>
-        <span class="ln" aria-hidden="true"><span>founders, stores and</span></span>
-        <span class="ln" aria-hidden="true"><span><em>teams with their own tools.</em></span></span>
+      <h1 class="lx-h1" data-lines aria-label="Your software idea, built by our engineers at one fixed price you agree upfront.">
+        <span class="ln" aria-hidden="true"><span>Your software idea,</span></span>
+        <span class="ln" aria-hidden="true"><span>built by our engineers</span></span>
+        <span class="ln" aria-hidden="true"><span><em>at one fixed price you agree upfront.</em></span></span>
       </h1>
-      <p class="lx-hero-sub" data-hero-fade>Our engineers build your MVP (first working version), online store, dashboard or automation. You get one fixed price in USD and own every line of code.</p>
+      <p class="lx-hero-sub" data-hero-fade>Our engineers build custom software: MVPs (first working versions), online stores, dashboards and business automation. Agree one fixed price in USD before work starts, and own every line of code.</p>
       <nav class="lx-chips" aria-label="What do you need?" data-hero-fade>
         {paths.map((x) => <a class="lx-chip" href={`#path-${x.id}`}><span>{x.label}</span><small>from {usd(x.p.min)}</small></a>)}
       </nav>
       <div class="lx-ctas" data-hero-fade>
-        <a class="cbtn cbtn-p" href={MEET}>Meet Alex <span aria-hidden="true">→</span></a>
-        <a class="cbtn cbtn-g" href="#contact">Start a project</a>
+        <a class="cbtn cbtn-p" href={MEET}>Meet Alex – shape your idea into a brief <span aria-hidden="true">→</span></a>
+        <a class="cbtn cbtn-g" href="#contact">Send a short brief</a>
       </div>
     </div>
-    <p class="lx-hero-tag" data-hero-fade>Valetrace · Software development company <span>· Fixed USD prices · Clients worldwide</span></p>
+    <p class="lx-hero-tag" data-hero-fade>Software development company <span>· Fixed USD prices · Clients worldwide</span></p>
   </section>
 
   <!-- 2. FOUR PATHS -->
@@ -59,8 +59,8 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap">
       <div class="lx-head">
         <p class="lx-eyebrow">What we build</p>
-        <h2 class="lx-h2" id="pathsH" data-split-words>Choose what you want built.</h2>
-        <p class="lx-lead">Each option shows a starting price and a typical timeline. Before any work starts, we turn it into your Blueprint: a written plan with one fixed price.</p>
+        <h2 class="lx-h2" id="pathsH" data-split-words>Know the starting price before you ask.</h2>
+        <p class="lx-lead">Each option below shows a starting price and a typical timeline. Before any work starts, we turn your choice into a Blueprint: a written plan with one fixed price.</p>
       </div>
       <ul class="lx-paths">
         {paths.map((x, i) => <li class="lx-path-i" id={`path-${x.id}`} data-rise data-tilt-host>
@@ -79,7 +79,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
           </article>
         </li>)}
       </ul>
-      <p class="lx-also">Also: <a href="/services/web">business websites</a> from {usd(pkg('launch-site').min)} and <a href="/services/mobile">iOS &amp; Android apps</a> from {usd(pkg('mobile-app').min)}. <a href="/services">All services →</a></p>
+      <p class="lx-also">Also: <a href="/services/web">business websites</a> from {usd(pkg('launch-site').min)} and <a href="/services/mobile">iOS &amp; Android mobile app development</a> from {usd(pkg('mobile-app').min)}. <a href="/services">See all services →</a></p>
     </div>
   </section>
 
@@ -87,9 +87,9 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
   <section class="lx-panel lx-ink lx-round" id="work" data-stack style="z-index:3" aria-labelledby="workH">
     <div class="lx-wrap">
       <div class="lx-head">
-        <p class="lx-eyebrow">Things we’ve built</p>
-        <h2 class="lx-h2" id="workH" data-split-words>Projects our team has built.</h2>
-        <p class="lx-lead">Every project below was built by our team. We add case studies as more client projects launch.</p>
+        <p class="lx-eyebrow">Our work</p>
+        <h2 class="lx-h2" id="workH" data-split-words>See what our engineers have built.</h2>
+        <p class="lx-lead">Two projects our team has built, shown with screenshots you can check.</p>
       </div>
       <div class="lx-proof">
         <article class="lx-case" data-rise>
@@ -98,9 +98,9 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
             <figure class="lx-shot lx-shot-b"><Pic name="work-pmtracks-home" widths={[960, 1440]} w={1440} h={740} alt="PM Tracks home page" sizes="(min-width: 900px) 30vw, 60vw" /></figure>
           </div>
           <div class="lx-case-tx">
-            <p class="lx-path-n">Our product · Web platform</p>
+            <p class="lx-path-n">Our own product · Web app</p>
             <h3>PM Tracks</h3>
-            <p>An exam-preparation platform for PMI certifications, in English and Arabic: courses, practice questions, mock exams with results by knowledge area, and an admin area with two-factor sign-in.</p>
+            <p>An exam-preparation web app for PMI certifications, in English and Arabic, with courses, practice questions, mock exams scored by knowledge area, and an admin area protected by two-step sign-in.</p>
             <ul class="lx-tags"><li>Web app</li><li>Student dashboard</li><li>Admin &amp; 2FA</li><li>English · Arabic</li></ul>
           </div>
         </article>
@@ -123,8 +123,8 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
         </article>
         <a class="lx-next" href="#contact" data-rise>
           <span class="lx-next-plus" aria-hidden="true">+</span>
-          <b>Your project next</b>
-          <span>Tell us what you need. We reply with a written plan and one fixed USD price.</span>
+          <b>Your project could be next</b>
+          <span>Tell us what you need, and we reply within one business day with a written plan and one fixed USD price.</span>
         </a>
       </div>
     </div>
@@ -134,15 +134,15 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
   <section class="lx-panel lx-paper lx-round" id="get" data-stack style="z-index:4" aria-labelledby="getH">
     <div class="lx-wrap">
       <div class="lx-head">
-        <p class="lx-eyebrow">What you get</p>
-        <h2 class="lx-h2" id="getH" data-split-words>What you own, and what you receive.</h2>
+        <p class="lx-eyebrow">Why Valetrace</p>
+        <h2 class="lx-h2" id="getH" data-split-words>No surprises on price, progress or ownership.</h2>
       </div>
       <ol class="lx-get">
-        <li data-rise><span>01</span><h3>You own everything</h3><p>The code, repository, hosting, domains and app-store accounts are in your name from the first commit.</p></li>
-        <li data-rise><span>02</span><h3>Scope and price in writing</h3><p>A Blueprint that lists every screen and the checks it must pass, with one fixed price inside the published USD range.</p></li>
-        <li data-rise><span>03</span><h3>Weekly updates</h3><p>A link to a private preview of the work in progress (staging), plus weekly written updates in your client room.</p></li>
-        <li data-rise><span>04</span><h3>Handover docs</h3><p>Logins, documentation and a walkthrough video, so you or any developer can take it from here.</p></li>
-        <li data-rise><span>05</span><h3>Support after launch</h3><p>A bug-fix warranty of up to 30 days, then optional care from {usd(carePlans[0].min)}/month or small changes at {usd(rates.hourly)} per hour, priced in writing first.</p></li>
+        <li data-rise><span>01</span><h3>You own everything</h3><p>The code, repository, hosting, domains and app-store accounts are in your name from day one.</p></li>
+        <li data-rise><span>02</span><h3>Your scope and price in writing</h3><p>Your Blueprint lists every screen and the checks it must pass, with one fixed price inside the published USD range.</p></li>
+        <li data-rise><span>03</span><h3>See progress every week</h3><p>A link to a private preview of the work in progress (staging), plus weekly written updates in your client room.</p></li>
+        <li data-rise><span>04</span><h3>A clean handover</h3><p>Logins, documentation and a walkthrough video, so you or any developer can take it from here.</p></li>
+        <li data-rise><span>05</span><h3>Support after launch</h3><p>A free bug-fix warranty of up to 30 days, then optional care from {usd(carePlans[0].min)}/month or small changes at {usd(rates.hourly)} per hour, priced in writing first.</p></li>
       </ol>
     </div>
   </section>
@@ -152,7 +152,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap lx-proc">
       <div class="lx-proc-side">
         <p class="lx-eyebrow">How we work</p>
-        <h2 class="lx-h2" id="procH" data-split-words>Six steps, each one written down.</h2>
+        <h2 class="lx-h2" id="procH" data-split-words>Always know what happens next, and what it costs.</h2>
         <p class="lx-lead">One person is responsible for delivery, and every step is recorded in your client room.</p>
         <p class="lx-proc-count" aria-hidden="true"><b data-proc-n>01</b><span>/ 0{steps.length}</span></p>
         <div class="lx-proc-bar" aria-hidden="true"><i data-proc-bar></i></div>
@@ -183,27 +183,27 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     </div>
     <div class="lx-wrap lx-price-head">
       <p class="lx-eyebrow">Pricing in USD</p>
-      <h2 class="lx-h2" id="priceH" data-split-words>One fixed price, agreed before work starts.</h2>
+      <h2 class="lx-h2" id="priceH" data-split-words>Know your full price before you pay anything.</h2>
       <p class="lx-lead">Nothing is billed until you accept your written Blueprint.</p>
     </div>
     <div class="lx-wrap">
       <ul class="lx-pk">
         <li class="lx-pk-i" data-col="l" data-pk><div class="lx-pk-card" data-tilt>
-          <span class="lx-pk-t">Published ranges</span>
+          <span class="lx-pk-t">Published price ranges</span>
           <ul class="lx-rng">{ranges.map((p) => <li><a href={`/pricing#${p.slug}`}><span>{p.name}</span><b>{usd(p.min)}–{usd(p.max)}</b></a></li>)}</ul>
         </div></li>
         <li class="lx-pk-i" data-col="c" data-pk><div class="lx-pk-card" data-tilt>
-          <span class="lx-pk-t">Milestone payments</span>
+          <span class="lx-pk-t">Pay in stages</span>
           <span class="lx-pk-p">{paymentPlans.two.join('/')}<small> under {usd(paymentPlans.threshold)}</small></span>
           <span class="lx-pk-d">{paymentPlans.three.join('/')} for larger projects. The final payment is due only after you approve the staging build.</span>
         </div></li>
         <li class="lx-pk-i" data-col="r" data-pk><div class="lx-pk-card" data-tilt>
-          <span class="lx-pk-t">Changes are priced first</span>
-          <span class="lx-pk-p">{usd(rates.hourly)}<small>/hour</small></span>
-          <span class="lx-pk-d">Any new request gets its own written price and timeline. We start it only after you approve.</span>
+          <span class="lx-pk-t">No surprise extras</span>
+          <span class="lx-pk-p">Priced in writing</span>
+          <span class="lx-pk-d">Any new request gets its own written price and timeline. Small changes after launch are {usd(rates.hourly)}/hour. We start only after you approve.</span>
         </div></li>
       </ul>
-      <p class="lx-price-more"><a class="cbtn cbtn-g" href="/pricing">See every package <span aria-hidden="true">→</span></a></p>
+      <p class="lx-price-more"><a class="cbtn cbtn-g" href="/pricing">See all packages and prices <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
@@ -211,20 +211,20 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
   <section class="lx-panel lx-sand lx-round lx-alex" id="alex" data-stack style="z-index:7" aria-labelledby="alexH">
     <div class="lx-wrap lx-alex-g">
       <div class="lx-alex-tx">
-        <p class="lx-eyebrow">Not ready to fill in a form?</p>
-        <h2 class="lx-h2" id="alexH" data-split-words>Talk it through with Alex.</h2>
-        <p class="lx-lead">Alex is our virtual employee for first meetings, and an AI. Any hour, any time zone. Alex helps you shape the idea; our engineers do all the design and building.</p>
+        <p class="lx-eyebrow">Not sure where to start?</p>
+        <h2 class="lx-h2" id="alexH" data-split-words>Talk your idea through with Alex, any time.</h2>
+        <p class="lx-lead">Alex is our virtual employee for planning and guidance. Alex is available any hour, in any time zone, to help you shape your idea. Our engineers do all the design and building.</p>
         <div class="lx-ctas">
-          <a class="cbtn cbtn-p" href={MEET}>Meet Alex <span aria-hidden="true">→</span></a>
+          <a class="cbtn cbtn-p" href={MEET}>Meet Alex – shape your idea into a brief <span aria-hidden="true">→</span></a>
         </div>
         <p class="lx-alex-sm">You’ll sign in first, then go straight to your meeting.</p>
       </div>
       <div class="lx-alex-fr" data-alex-frame>
-        <div class="lx-alex-top"><span class="lx-alex-orb" aria-hidden="true"><span></span><i></i></span><span><b>Alex</b><small>Virtual employee · AI</small></span></div>
+        <div class="lx-alex-top"><span class="lx-alex-orb" aria-hidden="true"><span></span><i></i></span><span><b>Alex</b><small>Virtual employee · planning</small></span></div>
         <ol class="lx-alex-steps">
           <li><span>1</span><div><b>Tell Alex your idea</b><p>In your own words, by voice or text.</p></div></li>
           <li><span>2</span><div><b>Answer a few guided questions</b><p>Who it’s for, must-have features, budget and timing.</p></div></li>
-          <li><span>3</span><div><b>Leave with a written brief</b><p>Our team reviews it and replies within one business day.</p></div></li>
+          <li><span>3</span><div><b>Leave with a written brief for our team</b><p>Our team reviews it and replies within one business day.</p></div></li>
         </ol>
       </div>
     </div>
@@ -235,7 +235,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
     <div class="lx-wrap lx-fc">
       <div class="lx-faq" id="faq">
         <p class="lx-eyebrow">Questions</p>
-        <h2 class="lx-h2" data-split-words>Answers to common questions.</h2>
+        <h2 class="lx-h2" data-split-words>Questions clients ask before they start.</h2>
         <div class="lx-acc">
           {homeFaq.map(([q, a]) => <details class="lx-q"><summary>{q}<i aria-hidden="true"></i></summary><div class="lx-a"><p>{a}</p></div></details>)}
         </div>
@@ -243,15 +243,15 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
       <div class="lx-form-w">
         <form class="lx-form" id="lxForm" novalidate>
           <p class="lx-eyebrow" data-field>Start a project</p>
-          <h2 class="lx-form-h" id="contactH" data-field>Tell us what you’re building.</h2>
-          <p class="lx-form-p" data-field>Someone on our team replies within one business day.</p>
+          <h2 class="lx-form-h" id="contactH" data-field>Get a written plan and one fixed price.</h2>
+          <p class="lx-form-p" data-field>Tell us what you’re building. Someone on our team replies within one business day.</p>
           <label data-field><span>What do you need?</span><select name="service" id="lxPath">{paths.map((x) => <option value={x.label}>{x.label}</option>)}<option value="Other">Other</option></select></label>
           <div class="lx-row2">
             <label data-field><span>Name</span><input name="name" autocomplete="name" required minlength="2" /></label>
             <label data-field><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
           </div>
           <label data-field><span>Budget (USD)</span><select name="budget">{budgets.map((b) => <option>{b}</option>)}</select></label>
-          <label data-field><span>Project</span><textarea name="message" rows="4" required minlength="10" placeholder="A booking app for our clinic, with deposits and reminders…"></textarea></label>
+          <label data-field><span>About your project</span><textarea name="message" rows="4" required minlength="10" placeholder="A booking app for our clinic, with deposits and reminders…"></textarea></label>
           <input name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="lx-form-end" data-field>
             <button class="cbtn cbtn-p" type="submit">Send my brief <span aria-hidden="true">→</span></button>

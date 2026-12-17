@@ -15,7 +15,7 @@ const cmp = [
 ---
 <Base title="Pricing" description="Published USD price ranges for websites, online stores, web apps, mobile apps, MVPs and AI products, plus optional care plans for products we built. Estimate your project with our calculator.">
   <LxHero photo="pg-pricing" pos="50% 50%" eyebrow="Pricing">
-    <h1>Published price ranges. <em>One fixed price per project.</em></h1>
+    <h1>See the price range now. <em>Agree one fixed price before you pay.</em></h1>
     <p class="lx-ihero-lead">Every package shows its price range up front. After a short written brief, your Blueprint sets one fixed price, and that is what you pay. {paymentTerms} <a href="/terms" class="underline">Read the terms</a>.</p>
   </LxHero>
 
@@ -29,7 +29,7 @@ const cmp = [
           <div class="text-[13px] mut mt-1">{p.timeline}{p.warranty !== '—' && ` · ${p.warranty} warranty`}</div>
           <a href={`/start?package=${p.slug}`} class={`btn mt-6 w-full ${i === 3 ? 'btn-sig' : 'btn-ghost'}`}>Start a project</a>
           <ul class="mt-6 grid gap-2.5 text-[14px] border-t pt-6" style="border-color:var(--line)">{p.includes.map((x) => <li class="check">{x}</li>)}</ul>
-          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', ecommerce: 'ecommerce', mvp: 'saas-mvp', 'ai-product': 'ai-integration', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class="mt-6 text-[14px] font-medium nl">Full details →</a>
+          <a href={`/services/${({ 'launch-site': 'web-development', 'business-site': 'web-development', ecommerce: 'ecommerce', mvp: 'saas-mvp', 'ai-product': 'ai-integration', 'mobile-app': 'mobile-apps' } as Record<string, string>)[p.slug] || p.slug}`} class="mt-6 text-[14px] font-medium nl">What's included →</a>
         </div>
       ))}
     </div>
@@ -81,7 +81,7 @@ const cmp = [
           <div class="h-1.5 rounded-full mt-6 overflow-hidden" style="background:var(--bg2)"><div id="bar" class="h-full rounded-full" style="background:linear-gradient(90deg,#ff5a1f,#ff8a4c);width:0"></div></div>
           <ul id="outList" class="mt-5 grid gap-2 text-[14px]"></ul>
           <a id="toQuote" href="/start" class="btn btn-sig w-full mt-7">Start a project with this estimate</a>
-          <button class="btn btn-ghost w-full mt-2" type="button" data-ask="">Ask a quick question</button>
+          <button class="btn btn-ghost w-full mt-2" type="button" data-ask="">Ask Alex a question</button>
           <p class="text-[12.5px] mut mt-4">This estimate is a guide, not an offer. Your fixed price is confirmed in your written Blueprint.</p>
         </div></aside>
       </form>
@@ -90,7 +90,7 @@ const cmp = [
 
   <section class="sec !pt-0">
     <div class="wrap">
-      <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">How we compare with other options.</h2><p class="mut mt-3">This compares general patterns, not any specific company.</p></div>
+      <div class="max-w-[640px]"><div class="eyebrow">Compare</div><h2 class="h2 mt-3">Why clients choose a fixed-price team.</h2><p class="mut mt-3">This compares general patterns, not any specific company.</p></div>
       <div class="md:hidden mt-8 grid gap-3">{cmp.map(([a, b, c, d]) => <div class="card !p-4"><div class="font-medium text-[15px]">{a}</div><div class="grid gap-2 mt-3 text-[13.5px]"><div class="rounded-lg p-2.5" style="background:var(--ember-soft);border:1px solid rgba(255,90,31,.45)"><span class="mut text-[11.5px] block">Valetrace</span><span class="font-semibold block">{d}</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Freelancer</span><span class="block">{b}</span></div><div class="rounded-lg p-2.5 border" style="border-color:var(--line)"><span class="mut text-[11.5px] block">Agency</span><span class="block">{c}</span></div></div></div></div>)}</div>
       <div class="hidden md:block mt-10 overflow-x-auto rounded-[var(--r2)] border" style="border-color:var(--line)">
         <table class="w-full text-[14.5px] min-w-[640px]"><thead><tr class="text-left" style="background:var(--bg2)"><th class="p-4 font-medium w-[34%]"></th><th class="p-4 font-medium mut">Typical freelancer</th><th class="p-4 font-medium mut">Typical agency</th><th class="p-4 font-semibold">Valetrace</th></tr></thead>
@@ -123,7 +123,7 @@ const cmp = [
     document.getElementById('estCount')!.textContent = `${step + 1} / ${steps.length}`;
     (document.getElementById('estProg') as HTMLElement).style.width = `${((step + 1) / steps.length) * 100}%`;
     (document.getElementById('estBack') as HTMLButtonElement).disabled = step === 0;
-    (document.getElementById('estNext') as HTMLButtonElement).textContent = step === steps.length - 1 ? 'Done' : 'Continue';
+    (document.getElementById('estNext') as HTMLButtonElement).textContent = step === steps.length - 1 ? 'See my estimate' : 'Continue';
     const el = steps[step];
     if (motion && el) gsap.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, overwrite: true });
     el?.querySelector<HTMLElement>('input,button')?.focus();

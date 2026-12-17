@@ -4,7 +4,7 @@ import Mark from './Mark.astro';
 const year = new Date().getFullYear();
 const MEET = '/portal?next=%2Fmeet';
 const how = [
-  { n: '01', t: 'Meet Alex', d: 'Alex, our virtual employee and an AI, meets you, asks the right questions and helps you write the brief.' },
+  { n: '01', t: 'Meet Alex', d: 'Alex, our virtual employee for planning, meets you, asks the right questions and helps you write the brief.' },
   { n: '02', t: 'Get one fixed price', d: 'A written Blueprint in USD with the scope, milestones and delivery dates. Nothing is billed until you accept it.' },
   { n: '03', t: 'We build, you own it', d: 'Our engineers build it and launch it on your accounts. The code, logins and documentation are yours.' },
 ];
@@ -23,11 +23,11 @@ const cols: [string, [string, string][]][] = [
     <section class="vf-cta" aria-labelledby="vfCtaH">
       <div class="vf-cta-copy">
         <p class="vf-kick">Your next step</p>
-        <h2 id="vfCtaH">Plan it with Alex. <em>Then follow it in your client room.</em></h2>
-        <p class="vf-lead">Alex, our virtual employee and an AI, meets you to plan the project and helps you write the brief. After that, your client room keeps every plan, update, invoice and file in one place while our engineers build.</p>
+        <h2 id="vfCtaH">Plan your project with Alex. <em>Follow every step in your client room.</em></h2>
+        <p class="vf-lead">Meet Alex, our virtual employee for planning, to shape your idea and write your brief. Then our engineers build, and your client room keeps every plan, update, invoice and file in one place.</p>
       </div>
       <div class="vf-cta-act">
-        <a class="vf-btn vf-btn-p" href={MEET} data-mag>Meet Alex <span aria-hidden="true">→</span></a>
+        <a class="vf-btn vf-btn-p" href={MEET} data-mag>Meet Alex – shape your idea into a brief <span aria-hidden="true">→</span></a>
         <a class="vf-btn vf-btn-g" href="/portal" data-mag>Open your client room</a>
         <p class="vf-mail">Prefer email? <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
       </div>
@@ -50,7 +50,7 @@ const cols: [string, [string, string][]][] = [
     <div class="vf-grid">
       <div class="vf-brand">
         <a class="vf-logo" href="/"><span class="vf-mark"><Mark size={34} /></span><span>{site.name}</span></a>
-        <p>A software development company. Our engineering team builds your product at one fixed USD price, and you own the code.</p>
+        <p>A software development company for clients worldwide. Our engineers build custom software, web apps, mobile apps and online stores at one fixed USD price, and you own the code.</p>
         <a class="vf-email" href={`mailto:${contact.email}`}>{contact.email}</a>
       </div>
       {cols.map(([h, links]) => <div class="vf-col">

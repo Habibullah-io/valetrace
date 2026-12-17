@@ -30,7 +30,7 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
     <Fragment slot="actions">
       <div class="lx-ctas lx-ihero-cta">
         <a class="cbtn cbtn-p" href={startHref}>Start a project <span aria-hidden="true">→</span></a>
-        <a class="cbtn cbtn-g" href="/portal?next=%2Fmeet">Meet Alex</a>
+        <a class="cbtn cbtn-g" href="/portal?next=%2Fmeet">Meet Alex – shape your idea into a brief</a>
       </div>
     </Fragment>
   </LxHero>
@@ -58,10 +58,6 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
       <a href={startHref} class="btn btn-sig mt-6">Start a project</a></div>
   </div></section>
 
-  <section class="sec !pt-0"><div class="wrap grid lg:grid-cols-12 gap-8 items-start">
-    <div class="lg:col-span-5"><div class="num">Sample shape</div><h2 class="h2 mt-3">What a build like this includes</h2><p class="mut mt-3">An example of what this kind of build includes. It is not a client result. {s.tagline}</p></div>
-    <ul class="lg:col-span-7 grid gap-3">{s.outcomes.map((o) => <li class="card check">{o}</li>)}</ul>
-  </div></section>
 
   <section id="faq" class="sec !pt-0 scroll-mt-32"><div class="wrap-n"><h2 class="h2">{s.name} FAQs</h2>
     <div class="mt-8 border-t" style="border-color:var(--line)">{[...s.faq, ['Do you offer ongoing maintenance?', 'Yes, as optional monthly care plans, only for products we built. If you prefer, we hand over complete documentation so your team or any developer can maintain it. New features are quoted as a fixed-price phase.']].map(([q, a]) => <details class="border-b py-5" style="border-color:var(--line)"><summary class="flex justify-between gap-6 cursor-pointer font-medium list-none">{q}<span class="pm" aria-hidden="true"></span></summary><p class="mut mt-3">{a}</p></details>)}</div></div></section>

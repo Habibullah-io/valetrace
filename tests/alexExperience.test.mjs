@@ -19,7 +19,7 @@ test('public homepage no longer promotes fictional demo projects', async () => {
   const [home, layout] = await Promise.all([read('../src/pages/index.astro'), read('../src/layouts/Base.astro')]);
   assert.doesNotMatch(home, /Northwind|fictional data|href="\/demo"|THE DELIVERY SYSTEM|delivery-step/i);
   assert.match(home, /Live system map/);
-  assert.match(home, /engineers, in the open/);
+  assert.match(home, /Custom Software Development at a Fixed Price/);
   assert.doesNotMatch(layout, /href="\/demo"|#demos|Sample client room/i);
   const [portal, admin] = await Promise.all([read('../src/pages/portal.astro'), read('../src/pages/admin.astro')]);
   assert.match(portal, /id="cdemo" class="btn btn-ghost hidden/);

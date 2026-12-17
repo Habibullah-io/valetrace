@@ -5,7 +5,7 @@ import { SERVICES, FEATURES, SPEED } from '../lib/estimate';
 import { industries } from '../data/industries';
 import { budgetBands } from '../data/site';
 const budgets = budgetBands;
-const STEP_NAMES = ['Build', 'Features', 'Scope', 'Files', 'You', 'Review'];
+const STEP_NAMES = ['Project type', 'Features', 'Scope', 'Files', 'Your details', 'Review'];
 const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking demo', 'saas-dashboard': 'the SaaS dashboard demo', 'cafe-site': 'the cafe order-ahead demo' };
 ---
 <Base title="Start a project: brief with an instant estimate" description="Answer six short steps, attach your files, and see an estimated price range straight away. Nothing is billed until you accept a written plan.">
@@ -39,7 +39,7 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
         <p id="werr" role="alert" class="text-[14px] mt-4" style="color:var(--bad)"></p>
         <div class="flex justify-between mt-6 pt-5 border-t" style="border-color:var(--line)"><button type="button" class="btn btn-ghost" id="wb" disabled>Back</button><button type="button" class="btn btn-sig mag8" id="wf">Continue</button></div>
       </form>
-      <div id="wdone" class="lg:col-span-8 card !p-8 hidden" role="status"><div class="text-[40px]">🎉</div><h2 class="h3 mt-2">Brief received.</h2><p class="mut mt-2">We reply within one business day with any questions and a fixed price. Nothing is billed until you accept the written plan. Your estimate stays on this page.</p><div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/portal">Open your client room</a><button class="btn btn-ghost" data-ask="">Quick question</button><a class="btn btn-ghost" href="/">Back home</a></div></div>
+      <div id="wdone" class="lg:col-span-8 card !p-8 hidden" role="status"><div class="text-[40px]">🎉</div><h2 class="h3 mt-2">Brief received.</h2><p class="mut mt-2">We reply within one business day with any questions and a fixed price. Nothing is billed until you accept the written plan. Your estimate stays on this page.</p><div class="flex flex-wrap gap-2 mt-6"><a class="btn btn-sig" href="/portal">Open your client room</a><button class="btn btn-ghost" data-ask="">Ask a question</button><a class="btn btn-ghost" href="/">Back home</a></div></div>
       <aside class="lg:col-span-4 lg:sticky lg:top-24 card !p-6 est8" aria-live="polite"><div class="ptab">Instant estimate</div>
         <div class="text-[34px] font-semibold tracking-tight tabular-nums mt-2" id="eamt">—</div><div class="mut text-[14px]" id="ewk"></div>
         <div class="est8-bar mt-5"><b id="ebar"></b></div><ul class="mt-5 grid gap-1.5 text-[14px]" id="elines"></ul>
@@ -73,9 +73,9 @@ const likeMap: Record<string, string> = { 'clinic-booking': 'the clinic booking 
   }
   function show(n: number) { i = n; steps.forEach((s, k) => (s.hidden = k !== n)); dots.forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); });
     (f.querySelector('.wz8-bar b') as HTMLElement).style.width = ((n + 1) / steps.length) * 100 + '%'; (document.getElementById('wb') as HTMLButtonElement).disabled = n === 0;
-    document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true });
+    document.getElementById('wf')!.textContent = n === steps.length - 1 ? 'Send my brief' : 'Continue'; steps[n].querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true });
     document.getElementById('wsl')!.textContent = `Step ${n + 1} of ${steps.length} · ${NAMES[n]}`; dots.forEach((d, k) => { const b = d.querySelector('button')!; if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); if (n === steps.length - 1) fillReview(); persist(); }
-  const NAMES = ['Build', 'Features', 'Scope', 'Files', 'You', 'Review'], DK = 'vs_brief_draft';
+  const NAMES = ['Project type', 'Features', 'Scope', 'Files', 'Your details', 'Review'], DK = 'vs_brief_draft';
   let sent = false; const persist = () => { if (sent) return; try { const d = new FormData(f); const o: any = { step: i, v: {} as any }; for (const [k, v] of d.entries()) { if (k === '_gotcha' || typeof v !== 'string') continue; (o.v[k] ||= []).push(v); } localStorage.setItem(DK, JSON.stringify(o)); const sv = document.getElementById('wsv')!; sv.textContent = 'Draft saved'; } catch {} };
   const restore = () => { { const sp = new URLSearchParams(location.search); if (['like', 'package', 'pkg', 'd', 'industry', 'service', 'estimate'].some((k) => sp.has(k))) return 0; } try { const o = JSON.parse(localStorage.getItem(DK) || 'null'); if (!o) return 0;
     f.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((x) => (x.checked = (o.v[x.name] || []).includes(x.value)));

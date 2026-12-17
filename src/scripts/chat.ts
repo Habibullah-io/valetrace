@@ -65,7 +65,7 @@ root.innerHTML = `
     <textarea rows="1" maxlength="1200" placeholder="Ask about pricing, timelines, or your project…" aria-label="Message"></textarea>
     <button class="vc-send" type="submit" aria-label="Send message">${ic(I.send, 17)}</button>
   </div>
-  <div class="vc-foot"><span><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>Esc</kbd> close</span><span>Alex is an AI, and AI answers can be wrong. Prices are confirmed in writing.</span></div>
+  <div class="vc-foot"><span><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>Esc</kbd> close</span><span>Alex is a virtual guide for planning, and answers can be wrong. Prices are confirmed in writing.</span></div>
 </form>`;
 document.body.append(root);
 const log = root.querySelector('.vc-log') as HTMLElement, form = root.querySelector('form')!, ta = root.querySelector('textarea')!, sendB = root.querySelector('.vc-send') as HTMLButtonElement;

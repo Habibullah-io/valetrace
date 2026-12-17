@@ -2,7 +2,7 @@ export const STUDIO_KB = [
   { slug: 'studio-services', type: 'feature', title: 'What Valetrace builds', body: 'Valetrace designs and builds websites, web apps, mobile apps, stores and AI products at a fixed price. Hosting stays on the client account: Vercel, Netlify, AWS, Cloudflare, a VPS, or the app stores.', source: 'site.ts' },
   { slug: 'studio-process', type: 'faq', title: 'How a project runs', body: 'A project moves from a written brief to a written proposal, an approved design, a build with a staging link, a verification checklist, then launch and handover.', source: 'site.ts' },
   { slug: 'studio-prices', type: 'faq', title: 'Where prices come from', body: 'Alex may quote only the published package ranges returned by get_pricing. The final number is a written proposal. Alex does not offer a discount or a deadline.', source: 'site.ts' },
-  { slug: 'studio-ai', type: 'limitation', title: 'Alex is an AI', body: 'Alex is Valetrace\'s AI assistant. Meetings are transcribed when the visitor consents. Audio is not stored. Alex cannot accept a deal or change scope.', source: 'policy' },
+  { slug: 'studio-ai', type: 'limitation', title: 'Alex is a virtual guide for planning', body: 'Alex is Valetrace\'s virtual employee for planning meetings, not a person. Meetings are transcribed when the visitor consents. Audio is not stored. Alex cannot accept a deal or change scope.', source: 'policy' },
 ];
 
 export function rankEntries(entries, query, limit = 5) {

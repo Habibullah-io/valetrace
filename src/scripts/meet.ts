@@ -150,7 +150,7 @@ if (shell && start && mute && end && state && headline && sub && error && audio 
   document.getElementById('meetTextJoin')?.addEventListener('click', () => begin(true));
   async function begin(textOnly: boolean) {
     if (voice || (meetingToken && start.disabled)) return;
-    if (consentAi && !consentAi.checked) { error.textContent = 'Confirm that you understand Alex is an AI.'; return; }
+    if (consentAi && !consentAi.checked) { error.textContent = 'Confirm that you understand Alex is a virtual guide for planning.'; return; }
     start.disabled = true; error.textContent = '';
     status('Connecting', 'Connecting to Alex…', navigator.onLine ? 'Your browser may ask to use your microphone. Connecting the voice call now.' : 'You appear to be offline. You can still type, and voice will wait for a connection.');
     try {

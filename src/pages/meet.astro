@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 ---
-<Base title="Meet Alex — Valetrace" description="Meet Alex, Valetrace's virtual employee for client meetings. Alex is an AI who guides clients and hands notes to our engineering team." noindex>
+<Base title="Meet Alex — Valetrace" description="Meet Alex, Valetrace's virtual employee for client meetings. Alex guides clients and hands notes to our engineering team." noindex>
   <section class="room">
     <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()</script>
     <div class="room-glow" aria-hidden="true"></div>
     <div class="wrap room-intro">
       <div class="room-trail" aria-label="Your path"><span class="is-done">Signed in</span><i aria-hidden="true"></i><span class="is-now">Meet Alex</span><i aria-hidden="true"></i><span>Notes to the team</span><i aria-hidden="true"></i><span>Fixed USD price</span></div>
       <h1>Plan your project <em>with Alex.</em></h1>
-      <p>Alex is our virtual employee for planning and guidance, and an AI. Tell Alex what you want to build, who will use it and what it must do. Alex writes clear notes for our engineering team, who design and build it and reply in your client room.</p>
+      <p>Alex is our virtual employee for planning and guidance. Tell Alex what you want to build, who will use it and what it must do. Alex writes clear notes for our engineering team, who design and build it and reply in your client room.</p>
       <p class="room-links"><a href="/portal">Open your client room</a><span aria-hidden="true">·</span><a href="/start">Prefer writing? Send a brief</a></p>
     </div>
     <div class="wrap">
@@ -23,15 +23,15 @@ import Icon from '../components/Icon.astro';
           <div class="meet-stage" id="meetStage">
             <div class="meet-orb" id="meetOrb" aria-hidden="true"><span></span><span></span><span></span></div>
             <p class="meet-state" id="meetHeadline">Start a conversation</p>
-            <p class="meet-sub" id="meetSub">Join with voice, or type instead. Alex tells you it is an AI and does not build your project.</p>
+            <p class="meet-sub" id="meetSub">Join with voice, or type instead. Alex is your virtual guide for planning and does not build your project.</p>
             <div class="meet-confirm" id="meetConfirm" hidden>
               <div><b id="confirmTitle">Alex wants to take an action</b><p id="confirmDescription">Review the action before continuing.</p></div>
               <div class="meet-confirm-actions"><button type="button" class="btn btn-sig" id="confirmYes">Continue</button><button type="button" class="btn btn-ghost" id="confirmNo">Not now</button></div>
             </div>
           </div>
           <form id="meetJoin" class="meet-join">
-            <p>You are talking to an AI.</p>
-            <label><input id="consentAi" type="checkbox" required /> I understand Alex is an AI</label>
+            <p>You are talking to Alex, a virtual guide for planning.</p>
+            <label><input id="consentAi" type="checkbox" required /> I understand Alex is a virtual guide for planning</label>
             <label><input id="consentSave" type="checkbox" /> Save a transcript so the team can follow up. Audio is not recorded. <a href="/privacy">Privacy</a></label>
           </form>
           <div class="meet-controls">
