@@ -4,3 +4,32 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), interest-cohort=(), microphone=(self)
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+/media/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/alex-pics/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/og.png
+  Cache-Control: public, max-age=86400
+/portal
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+/portal/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+/admin
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/meet
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+/meet/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache

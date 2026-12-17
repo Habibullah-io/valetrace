@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /portal
+Disallow: /meet
+Disallow: /api/
 Disallow: /_internal
 Disallow: /style-guide
 Disallow: /sample-demo

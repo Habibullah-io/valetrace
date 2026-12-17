@@ -26,7 +26,7 @@ const homeFaq: [string, string][] = [
 const budgets = ['Under $500', '$500–$1,500', '$1,500–$5,000', '$5,000–$15,000', '$15,000+', 'Not sure yet'];
 const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp', 'mobile-app'].map((id) => packages.find((p) => p.slug === id)!).filter(Boolean);
 ---
-<Base title="Custom Software Development at a Fixed Price | Valetrace" description={description}>
+<Base title="Custom Software Development at a Fixed Price | Valetrace" description={description} schema={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: homeFaq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }}>
 
   <script is:inline>(function(d){var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData))d.classList.add('lx-motion');setTimeout(function(){var h=document.querySelector('.lx-hero');h&&h.classList.add('is-in');if(!window.__lx)d.classList.remove('lx-motion')},2600)})(document.documentElement)</script>
 

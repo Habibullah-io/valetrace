@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: process.env.SITE_URL || 'https://verishipped.pages.dev',
   output: 'static',
-  integrations: [sitemap({ filter: (p) => !/\/(admin|portal|_internal|style-guide|sample-demo)(\/|$)/.test(new URL(p).pathname) && !p.includes('/demos/') })],
+  integrations: [sitemap({ filter: (p) => !/\/(admin|portal|meet|alex-options|_internal|style-guide|sample-demo)(\/|$)/.test(new URL(p).pathname) && !p.includes('/demos/') })],
   vite: { plugins: [tailwindcss(), {
     name: 'handover-rewrite',
     configureServer(server) {

@@ -122,6 +122,8 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
   // Cookie card waits for the first real scroll so it never covers the first screen's calls to action.
   if (!consent) { const showCc = () => { if (scrollY < innerHeight * 0.6) return; removeEventListener('scroll', showCc); cc.classList.remove('hidden'); }; addEventListener('scroll', showCc, { passive: true }); setTimeout(() => { removeEventListener('scroll', showCc); cc.classList.remove('hidden'); }, 15000); } else if (consent === 'yes') track();
   document.addEventListener('vs:conv', (e: any) => beacon('conv:' + e.detail));
+  // Conversion events: every "Meet Alex" link (signed in: /meet, signed out: /portal?next=%2Fmeet) and Google sign-in.
+  document.addEventListener('click', (e) => { const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null; if (!a) return; const h = a.getAttribute('href') || ''; if (/^\/meet(?:[/?#]|$)|^\/portal\?next=(?:%2F|\/)meet/i.test(h)) beacon('conv:meet'); else if (h.startsWith('/api/auth/google/start')) beacon('conv:google'); }, { capture: true });
   cc.querySelectorAll<HTMLElement>('[data-cc]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('consent', b.dataset.cc!); cc.classList.add('hidden'); if (b.dataset.cc === 'yes') track(); }));
   document.getElementById('ccOpen')?.addEventListener('click', () => cc.classList.remove('hidden'));
   // hero brief chips
