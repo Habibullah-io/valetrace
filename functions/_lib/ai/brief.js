@@ -63,14 +63,18 @@ export function dedupeItems(items, cap = 10) {
   return out.slice(0, cap);
 }
 
+const JUNK = /"\s*:|[{}]|printstats|json object|`/i;
+const sane = (value) => (typeof value === 'string' && JUNK.test(value) ? '' : value);
+const saneList = (value) => (Array.isArray(value) ? value.filter((v) => typeof v !== 'string' || !JUNK.test(v)) : typeof value === 'string' && JUNK.test(value) ? [] : value);
+
 export function normalizeBrief(input) {
   const raw = input && typeof input === 'object' ? input : {};
   const brief = emptyBrief();
-  brief.goal = clean(raw.goal, 300);
-  brief.users = clean(raw.users ?? raw.audience, 200);
-  brief.budget = usdBudget(raw.budget);
-  brief.timeline = clean(raw.timeline, 80);
-  for (const key of LIST_FIELDS) brief[key] = dedupeItems(asList(raw[key]), LIST_CAP[key]);
+  brief.goal = clean(sane(raw.goal), 300);
+  brief.users = clean(sane(raw.users ?? raw.audience), 200);
+  brief.budget = usdBudget(sane(raw.budget));
+  brief.timeline = clean(sane(raw.timeline), 80);
+  for (const key of LIST_FIELDS) brief[key] = dedupeItems(asList(saneList(raw[key])), LIST_CAP[key]);
   return brief;
 }
 
@@ -148,7 +152,7 @@ export function heuristicBrief(userText) {
 }
 
 /** Questions the client asked about price, timing or the process are answered in the meeting, so they are not "open questions". */
-const NOT_OPEN = /^(?:how much|what(?:'s| is| will| does).{0,20}(?:cost|price)|are you (?:a |an )?(?:real|human|person|bot|ai)|is (?:this|alex) (?:a )?(?:bot|ai|human|real)|what happens (?:after|next)|who are you|cost$)/i;
+const NOT_OPEN = /^(?:what happens|how much|what(?:'s| is| will| does).{0,20}(?:cost|price)|are you (?:a |an )?(?:real|human|person|bot|ai)|is (?:this|alex) (?:a )?(?:bot|ai|human|real)|what happens (?:after|next)|who are you|cost$)/i;
 export function filterQuestions(list) {
   return (list || []).filter((q) => !NOT_OPEN.test(String(q).trim()));
 }
@@ -231,6 +235,7 @@ export function polishReply(text, { askedWho = false, askedBuild = false } = {})
   }
   const filler = /^(?:that'?s (?:great|awesome|wonderful|fantastic|exciting)|great(?: question| idea)?|awesome|wonderful|fantastic|excellent|perfect|sure(?: thing)?|absolutely|of course|certainly|got it|thanks(?: for sharing| for that)?|thank you(?: for sharing)?|no problem|sounds good|good question)[,.!]+\s*/i;
   for (let i = 0; i < 3 && filler.test(s); i++) s = s.replace(filler, '');
+  s = s.replace(/(?:^|(?<=[.!?]\s))i take meetings and pass your notes to them\.\s*/gi, '');
   s = s.replace(/^(?:let'?s start planning(?: your \w+)?|i'?ll guide you through the process|i'?ll take notes[^.!?]*)[,.!]+\s*/i, '');
   s = s.trim();
   if (s) s = s.replace(/^./, (c) => c.toUpperCase());

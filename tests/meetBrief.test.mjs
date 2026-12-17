@@ -124,7 +124,8 @@ test('an unpublished price in a streamed reply is replaced, but the client\'s ow
   const body = await started.json();
   const ask = (text) => publicMeet('meet/stream', 'POST', new Request('https://studio.example/api/meet/stream', { method: 'POST', headers: { 'x-meeting-secret': body.meetingSecret }, body: JSON.stringify({ meetingId: body.meetingId, text }) }), env, '203.0.113.41', readJson);
   const flagged = await events(await ask('How much would it cost?'));
-  assert.match(flagged.find((e) => e.event === 'replace').data.text, /confirm that figure/);
+  assert.match(flagged.find((e) => e.event === 'replace').data.text, /reply in writing with one fixed price in USD/);
+  assert.doesNotMatch(flagged.find((e) => e.event === 'reply').data.text, /\$7,777/);
   const echoed = await events(await ask('My budget is $7,777'));
   assert.equal(echoed.find((e) => e.event === 'replace'), undefined);
   const build = await events(await ask('Will you build my app?'));
@@ -153,4 +154,12 @@ test('Alex replies lose markdown, filler and repeated self-introductions', async
   assert.equal(polishReply("That's great! I'm Alex, a virtual guide for planning, not a person. **What** should the app do?"), 'What should the app do?');
   assert.equal(polishReply("I'm Alex, Valetrace's AI planning assistant, not a person. Our engineers do the build.", { askedWho: true }), "I'm Alex, Valetrace's AI planning assistant, not a person. Our engineers do the build.");
   assert.equal(polishReply('- First line\n- Second line'), 'First line Second line');
+});
+
+test('brief fields never show raw JSON or model chatter', async () => {
+  const { normalizeBrief } = await import('../functions/_lib/ai/brief.js');
+  const b = normalizeBrief({ goal: 'An app for gym members","users":"Gym members"} printStatsHere is the updated JSON object:', users: 'Gym members', features: ['booking', '{"x":1}'] });
+  assert.equal(b.goal, '');
+  assert.equal(b.users, 'Gym members');
+  assert.deepEqual(b.features, ['booking']);
 });

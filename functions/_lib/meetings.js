@@ -6,7 +6,7 @@ import { allowedAmounts, ungroundedClaims, moneyValue } from './ai/guard.js';
 import { packages, carePlans, rates } from '../../src/data/site.ts';
 import { ALEX_DISCLOSURE } from './ai/identity.js';
 import { BIG } from './ai.js';
-import { mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose, briefStatus, polishReply, filterQuestions, dedupeItems } from './ai/brief.js';
+import { mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose, briefStatus, briefProgress, polishReply, filterQuestions, dedupeItems } from './ai/brief.js';
 import { ALEX_IDENTITY } from './ai/identity.js';
 import {
   LIMITS, QUOTA_MESSAGE, TIME_MESSAGE, audioResponse, budgetAllows, disclosureAudio, estimate, kvLimit,
@@ -396,6 +396,8 @@ async function guardReply(env, meeting, userText, say, said = []) {
   }
   return say;
 }
+const PRICE_QUESTION = /\b(?:how much|cost|costs|price|pricing|budget|quote|charge)\b/i;
+const PRICE_ANSWER = 'Our engineers review your brief and reply in writing with one fixed price in USD, and nothing is billed until you accept the written proposal.';
 
 async function replyMeeting(req, env, readBody, ip = '') {
   let body = {};
@@ -644,7 +646,10 @@ async function extractBrief(env, meeting, previous, userText, alexText, history 
       try { out = await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0, response_format: { type: 'json_object' } }); }
       catch { out = await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0 }); }
       const raw = out?.response ?? out?.result?.response ?? '';
-      const parsed = raw && typeof raw === 'object' ? raw : parseJsonLoose(raw);
+      let parsed = raw && typeof raw === 'object' ? raw : parseJsonLoose(raw);
+      // Some JSON-mode replies arrive as a JSON string inside "response", or double-encoded.
+      if (typeof parsed === 'string') parsed = parseJsonLoose(parsed);
+      if (parsed && typeof parsed.goal === 'string' && /^\s*\{/.test(parsed.goal)) parsed = parseJsonLoose(parsed.goal) || parsed;
       await spendNeurons(env, estimate.llm(messages.reduce((n, item) => n + item.content.length, 0), 200));
       if (parsed) {
         const merged = mergeBrief(brief, parsed);
@@ -752,7 +757,8 @@ async function streamMeeting(req, env, readBody, ip = '') {
     try {
       const store = db(env);
       const { state, save } = await voiceState(env, meeting);
-      const previous = await loadBrief(env, meeting, body.brief);
+      // Include what the client just said, so Alex never asks about it in the same turn.
+      const previous = mergeBrief(await loadBrief(env, meeting, body.brief), heuristicBrief(text)).brief;
       const cites = [];
       let say = '';
       if (BUILD_QUESTION.test(text)) {
@@ -784,6 +790,13 @@ async function streamMeeting(req, env, readBody, ip = '') {
       }
       say = say.trim();
       let final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline]);
+      if (final !== say && /^I'll confirm that figure/.test(final)) {
+        // Keep the turn useful: explain how pricing works, then ask the next missing item.
+        const missing = briefProgress(previous).next;
+        const ask = { goal: 'What would you like to build?', users: 'Who will use it?', features: 'What are the must-have features?', budget: 'Do you have a budget range in mind, in USD?', timeline: 'Do you have a timeline in mind?', review: 'Shall I summarise the brief for you?' }[missing] || '';
+        final = (PRICE_QUESTION.test(text) ? PRICE_ANSWER : "I'll confirm that figure with our engineering team.") + (ask ? ' ' + ask : '');
+        if (!PRICE_QUESTION.test(text)) final = 'Our engineers confirm prices and dates in writing after reviewing the brief.' + (ask ? ' ' + ask : '');
+      }
       const askedWho = /\b(?:real person|human|a person|a bot|robot|are you (?:an? )?ai|who are you|what are you)\b/i.test(text);
       final = polishReply(final, { askedWho, askedBuild: BUILD_QUESTION.test(text) }) || final;
       if (final !== say) await send('replace', { text: final });
