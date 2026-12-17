@@ -6,7 +6,8 @@ import { allowedAmounts, ungroundedClaims, moneyValue } from './ai/guard.js';
 import { packages, carePlans, rates } from '../../src/data/site.ts';
 import { ALEX_DISCLOSURE } from './ai/identity.js';
 import { BIG } from './ai.js';
-import { mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose } from './ai/brief.js';
+import { mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose, briefStatus, polishReply, filterQuestions, dedupeItems } from './ai/brief.js';
+import { ALEX_IDENTITY } from './ai/identity.js';
 import {
   LIMITS, QUOTA_MESSAGE, TIME_MESSAGE, audioResponse, budgetAllows, disclosureAudio, estimate, kvLimit,
   spendNeurons, splitForSpeech, spokenReply, synthesize, transcribe, voiceMaxMinutes, voiceSystem,
@@ -107,7 +108,7 @@ async function voiceState(env, meeting) {
   let state = null;
   try { state = env.KV ? JSON.parse(await env.KV.get(key) || 'null') : null; } catch { state = null; }
   state = state || { history: [], turns: 0, say: null };
-  return { state, save: async () => { if (env.KV) await env.KV.put(key, JSON.stringify({ history: state.history.slice(-12), turns: state.turns, say: state.say }), { expirationTtl: 6 * 3600 }); } };
+  return { state, save: async () => { if (env.KV) await env.KV.put(key, JSON.stringify({ history: state.history.slice(-12), convo: (state.convo || []).slice(-16), turns: state.turns, say: state.say }), { expirationTtl: 6 * 3600 }); } };
 }
 
 /** Store transcript rows only with consent. Ids make retries idempotent. */
@@ -357,7 +358,7 @@ async function endMeeting(req, env, readBody) {
   let parsed = null;
   try { parsed = JSON.parse(summary.text.slice(summary.text.indexOf('{'), summary.text.lastIndexOf('}') + 1)); } catch { parsed = { summary: summary.text || 'Summary unavailable.', sentiment: 'neutral' }; }
   const brief = await loadBrief(env, meeting, body.brief);
-  if (Object.values(brief).some((value) => (Array.isArray(value) ? value.length : value))) parsed.brief = brief;
+  if (Object.values(brief).some((value) => (Array.isArray(value) ? value.length : value))) parsed.brief = briefForRoom(brief);
   const cap = meeting.kind === 'project' || meeting.kind === 'handover' ? 60 : 30;
   const started = Date.parse(meeting.started_at || '') || Date.now();
   const minutes = Math.min(meeting.provider === 'workers' ? voiceMaxMinutes(env) + 1 : cap, Math.max(0, (Date.now() - started) / 60000));
@@ -627,13 +628,21 @@ async function saveBrief(env, meeting, brief) {
 }
 
 /** Update the brief from one turn: a cheap parse of the client's words, then a small JSON pass on Workers AI. */
-async function extractBrief(env, meeting, previous, userText, alexText) {
+/** Brief as the room shows it: platforms and integrations appear inside the features list. */
+function briefForRoom(brief) {
+  const b = normalizeBrief(brief);
+  return { ...b, features: dedupeItems([...b.features, ...b.platforms.map((x) => 'Platform: ' + x), ...b.integrations.map((x) => 'Connects to: ' + x)], 14), questions: filterQuestions(b.questions) };
+}
+
+async function extractBrief(env, meeting, previous, userText, alexText, history = []) {
   let { brief, changed } = mergeBrief(previous, heuristicBrief(userText));
   const mock = String(env.AI_TEXT_PROVIDER || '').toLowerCase() === 'mock';
   if (!mock && env.AI && typeof env.AI.run === 'function' && (await budgetAllows(env, 80))) {
-    const messages = briefMessages(brief, userText, alexText);
+    const messages = briefMessages(brief, userText, alexText, history);
     try {
-      const out = await env.AI.run(BIG, { messages, max_tokens: 380, temperature: 0 });
+      let out;
+      try { out = await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0, response_format: { type: 'json_object' } }); }
+      catch { out = await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0 }); }
       const raw = out?.response ?? out?.result?.response ?? '';
       const parsed = raw && typeof raw === 'object' ? raw : parseJsonLoose(raw);
       await spendNeurons(env, estimate.llm(messages.reduce((n, item) => n + item.content.length, 0), 200));
@@ -644,8 +653,9 @@ async function extractBrief(env, meeting, previous, userText, alexText) {
       }
     } catch { /* keep the parsed fields */ }
   }
+  brief.questions = filterQuestions(brief.questions);
   await saveBrief(env, meeting, brief);
-  return { brief, changed };
+  return { brief: briefForRoom(brief), changed: changed.map((key) => (key === 'platforms' || key === 'integrations' ? 'features' : key)).filter((key, i, all) => all.indexOf(key) === i) };
 }
 
 async function briefMeeting(req, env, readBody) {
@@ -655,19 +665,24 @@ async function briefMeeting(req, env, readBody) {
   if (!meeting) return bad('Unknown meeting', 404);
   if (!(await secretOk(req, body, meeting))) return bad('Meeting secret required.', 403);
   const previous = await loadBrief(env, meeting, body.brief);
+  const { state } = await voiceState(env, meeting);
   const user = clip(body.user, 2000);
-  if (!user) return json({ ok: true, brief: previous, changed: [] });
-  return json({ ok: true, ...(await extractBrief(env, meeting, previous, user, clip(body.alex, 1200))) });
+  if (!user) return json({ ok: true, brief: briefForRoom(previous), changed: [] });
+  return json({ ok: true, ...(await extractBrief(env, meeting, previous, user, clip(body.alex, 1200), state.convo || state.history || [])) });
 }
 
+const ROOM_MODEL = (env) => String(env.MEET_ROOM_MODEL || BIG);
 const STREAM_NOTE = [
-  'You are in a live planning meeting room with a client who may not be technical.',
-  'The room already showed your introduction and the AI disclosure, so do not introduce yourself again unless the client asks who or what you are.',
-  'Never ask about something that is already in the brief so far or in the client\'s latest message. Ask one question per reply, not several.',
-  'Reply in plain spoken sentences: at most three short sentences, then one clear question. Never output JSON, markdown, code or tool calls.',
-  'Use everyday words. If you must use a technical term, explain it in a few words.',
-  'Guide the client through the brief in this order: what they want to build, who will use it, the must-have features, a budget range in USD, and the timeline. Ask about the next missing item only.',
-  'When all five are captured, say the brief is ready and suggest they end the meeting to review it and send it to our engineers, who reply with one fixed USD price in writing.',
+  'ROLE: You are Alex, running a live planning meeting for Valetrace as a sharp, warm, senior product consultant. Many clients are not technical, so use plain, everyday words and explain any technical term in a few words.',
+  'TURN SHAPE: 1 to 3 short, natural sentences. First reflect back what the client just said in your own words (a few words is enough), then ask ONE focused question. No lists, no markdown, no labels, no filler ("That\'s great", "Let\'s start planning", "I\'ll guide you"), no praise.',
+  'INTRODUCTION: The room already introduced you and showed the AI disclosure. Never introduce yourself, and never say "virtual guide", "virtual employee", "not a person" or "AI", unless the client asks whether you are a person, a human or a bot. If they ask, answer once and honestly: "I\'m Alex, Valetrace\'s AI planning assistant, not a person. Our engineers review every brief and do the build." Then continue with the next missing item.',
+  'AGENDA: Follow the order what to build, who will use it, must-have features, budget range in USD, timeline. Use KNOWN SO FAR and STILL MISSING below plus the conversation. Ask only about the first missing item. Never ask about anything already known or already said by the client, and never ask several questions at once. Do not ask how many users there are unless the client brings it up.',
+  'VAGUE OR VERY SHORT ANSWERS: If the client is vague ("something for my gym", "not sure", "an app"), offer two or three concrete examples of what people usually build or include for that kind of project, then ask which is closest or what they have in mind.',
+  'PRICE: If the client asks what it will cost, answer directly: our engineers review the brief and reply in writing with one fixed price in USD, and nothing is billed until they accept a written proposal. You may mention a published range from the published prices below, labelled as a published range. Never invent or estimate a price. Then ask about their budget range if it is still missing.',
+  'TIME: Never promise a delivery date or timeline. Say the engineers confirm timing in the written proposal.',
+  'OFF-TOPIC: Answer briefly from the knowledge entries if you can; otherwise say the engineering team will confirm it in writing. Then return to the next missing item.',
+  'END: When nothing is missing, or the client asks for a summary, summarise the brief in two or three plain sentences using only what is known (what, who, features, budget, timeline), ask if it looks right, and say they can press "End & review" to check it and send it to our engineers.',
+  'HONESTY: Never say or imply that you or any AI builds the project. Our engineering team designs, builds, tests and launches every project. Never agree a deal, a discount, a deadline or a scope change. Never ask for passwords, card numbers or codes.',
 ].join('\n');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -682,7 +697,7 @@ function workersStreams(env) {
 
 /** Tokens from a Workers AI text stream (server-sent events of {response}). */
 async function* workersTokens(env, messages) {
-  const stream = await env.AI.run(BIG, { messages, max_tokens: 360, temperature: 0.3, stream: true });
+  const stream = await env.AI.run(ROOM_MODEL(env), { messages, max_tokens: 260, temperature: 0.4, stream: true });
   if (!stream || typeof stream.getReader !== 'function') {
     const text = stream?.response || '';
     if (text) yield String(text);
@@ -746,13 +761,13 @@ async function streamMeeting(req, env, readBody, ip = '') {
         const hits = rankEntries(await kbEntries(env, meeting.project_id), text);
         cites.push(...hits.map((hit) => hit.slug));
         const system = [
-          sessionConfig(env).instructions,
+          ALEX_IDENTITY,
           STREAM_NOTE,
           'Knowledge entries you may answer from: ' + JSON.stringify(hits.map((hit) => ({ id: hit.slug, title: hit.title, body: clip(hit.body, 500) }))),
           'Published prices (USD): ' + JSON.stringify(pricingSnapshot()),
-          'Brief so far: ' + JSON.stringify(previous),
+          briefStatus(previous),
         ].join('\n');
-        const history = [...(state.history || []).slice(-10), { role: 'user', content: text }];
+        const history = [...(state.convo || state.history || []).slice(-16), { role: 'user', content: text }];
         const inChars = system.length + history.reduce((n, item) => n + String(item.content).length, 0);
         if (workersStreams(env)) {
           try { for await (const token of workersTokens(env, [{ role: 'system', content: system }, ...history])) { say += token; await send('token', { t: token }); } }
@@ -768,19 +783,23 @@ async function streamMeeting(req, env, readBody, ip = '') {
         }
       }
       say = say.trim();
-      const final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline]);
+      let final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline]);
+      const askedWho = /\b(?:real person|human|a person|a bot|robot|are you (?:an? )?ai|who are you|what are you)\b/i.test(text);
+      final = polishReply(final, { askedWho, askedBuild: BUILD_QUESTION.test(text) }) || final;
       if (final !== say) await send('replace', { text: final });
       await send('reply', { text: final, cites });
       const turnId = rand(6);
       if (meeting._kv || env.KV) {
         await appendTranscript(env, meeting, [{ id: 't-' + turnId + '-u', role: 'user', text, kind: 'text' }, { id: 't-' + turnId + '-a', role: 'assistant', text: clip(final, 4000), cites, kind: 'text' }]);
         state.history = [...(state.history || []), { role: 'user', content: text }, { role: 'assistant', content: clip(final, 1200) }].slice(-12);
+        // The room's own conversation, kept for context even when the client chose not to save the transcript.
+        state.convo = [...(state.convo || []), { role: 'user', content: text }, { role: 'assistant', content: clip(final, 1200) }].slice(-16);
         await save();
       } else if (meeting.consent_at) {
         await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, kind) VALUES (?,?,?,?,?)', 'u-' + turnId, meeting.meeting_id, 'user', text, 'text');
         await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, cites, kind) VALUES (?,?,?,?,?,?)', 'a-' + turnId, meeting.meeting_id, 'assistant', clip(final, 4000), JSON.stringify(cites), 'text');
       }
-      await send('brief', await extractBrief(env, meeting, previous, text, final));
+      await send('brief', await extractBrief(env, meeting, previous, text, final, (state.convo || []).slice(0, -1)));
     } catch (error) {
       console.error('meet stream', error);
       await send('error', { error: 'Alex could not reply. Please send your message again.' });

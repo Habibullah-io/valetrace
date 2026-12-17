@@ -153,5 +153,15 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
   import { initPages } from '../scripts/lx-pages';
   if (document.body.classList.contains('lx-page')) initPages();
 </script>
+<style is:global>
+  /* Cookie banner: readable body text on its dark card, and a light card that matches the light theme of the client room and Meet Alex. */
+  #cc p{color:#d9d1c6!important}
+  #cc p a{color:#ffb38a!important}
+  html[data-ptheme=light] #cc{background:#ffffff!important;border-color:rgba(30,22,16,.16)!important;box-shadow:0 18px 44px -20px rgba(30,22,16,.35)!important;color:#1c1612!important}
+  html[data-ptheme=light] #cc #ccT{color:#1c1612!important}
+  html[data-ptheme=light] #cc p{color:#3e352d!important}
+  html[data-ptheme=light] #cc p a{color:#b9410c!important}
+  html[data-ptheme=light] #cc .btn-ghost{color:#1c1612!important;border-color:rgba(30,22,16,.25)!important;background:#f4f0ea!important}
+</style>
 </body>
 </html>

@@ -95,15 +95,15 @@ async function events(res) {
 }
 
 test('a turn streams tokens, guards prices, saves the transcript and returns the updated brief', async () => {
-  const env = { DB: noTables, KV: kv(), AI: streamingAi(['Great, ', 'a booking app. ', 'Who will use it?']) };
+  const env = { DB: noTables, KV: kv(), AI: streamingAi(['So, ', 'a booking app. ', 'Who will use it?']) };
   const started = await publicMeet('meet/start', 'POST', new Request('https://studio.example/api/meet/start', { method: 'POST', body: JSON.stringify({ kind: 'discovery', consent: { ai: true, transcript: true } }) }), env, '203.0.113.40', readJson);
   const body = await started.json();
   const res = await publicMeet('meet/stream', 'POST', new Request('https://studio.example/api/meet/stream', { method: 'POST', headers: { 'x-meeting-secret': body.meetingSecret }, body: JSON.stringify({ meetingId: body.meetingId, text: 'I want a booking app for my gym, about $5,000, in 6 weeks' }) }), env, '203.0.113.40', readJson);
   assert.match(res.headers.get('content-type'), /text\/event-stream/);
   const list = await events(res);
   const tokens = list.filter((e) => e.event === 'token').map((e) => e.data.t).join('');
-  assert.equal(tokens, 'Great, a booking app. Who will use it?');
-  assert.equal(list.find((e) => e.event === 'reply').data.text, 'Great, a booking app. Who will use it?');
+  assert.equal(tokens, 'So, a booking app. Who will use it?');
+  assert.equal(list.find((e) => e.event === 'reply').data.text, 'So, a booking app. Who will use it?');
   const brief = list.find((e) => e.event === 'brief').data.brief;
   assert.equal(brief.goal, 'A booking app for a gym');
   assert.equal(brief.budget, '$5,000');
@@ -129,4 +129,28 @@ test('an unpublished price in a streamed reply is replaced, but the client\'s ow
   assert.equal(echoed.find((e) => e.event === 'replace'), undefined);
   const build = await events(await ask('Will you build my app?'));
   assert.match(build.find((e) => e.event === 'reply').data.text, /our engineering team builds it/);
+});
+
+test('vague and specific client words are captured on the first mention', async () => {
+  const { heuristicBrief, dedupeItems, mergeBrief, filterQuestions, briefStatus } = await import('../functions/_lib/ai/brief.js');
+  const got = heuristicBrief('My members would use it to book classes and pay online');
+  assert.equal(got.users, 'Members');
+  assert.deepEqual(got.features, ['booking', 'online payments']);
+  const tech = heuristicBrief('An iPhone app connected to Stripe');
+  assert.deepEqual(tech.platforms, ['iOS app']);
+  assert.deepEqual(tech.integrations, ['Stripe']);
+  assert.deepEqual(heuristicBrief('How much will it cost?'), {});
+  assert.deepEqual(dedupeItems(['book classes', 'class booking', 'pay online', 'online payments']), ['book classes', 'pay online']);
+  const merged = mergeBrief({ goal: 'Something for my gym', features: ['booking'] }, { goal: 'A mobile app for gym members to book classes', features: ['class booking', 'online payments'] });
+  assert.equal(merged.brief.goal, 'A mobile app for gym members to book classes');
+  assert.deepEqual(merged.brief.features, ['booking', 'online payments']);
+  assert.deepEqual(filterQuestions(['How much will it cost?', 'Are you a real person?', 'Can it sync offline?']), ['Can it sync offline?']);
+  assert.match(briefStatus({ goal: 'A shop', users: '' }), /STILL MISSING \(ask about the first one\): who will use it/);
+});
+
+test('Alex replies lose markdown, filler and repeated self-introductions', async () => {
+  const { polishReply } = await import('../functions/_lib/ai/brief.js');
+  assert.equal(polishReply("That's great! I'm Alex, a virtual guide for planning, not a person. **What** should the app do?"), 'What should the app do?');
+  assert.equal(polishReply("I'm Alex, Valetrace's AI planning assistant, not a person. Our engineers do the build.", { askedWho: true }), "I'm Alex, Valetrace's AI planning assistant, not a person. Our engineers do the build.");
+  assert.equal(polishReply('- First line\n- Second line'), 'First line Second line');
 });
