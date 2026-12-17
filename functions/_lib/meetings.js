@@ -2,9 +2,11 @@ import { json, rateLimit, rand, sha, clip, isEmail, notify, cleanName, session }
 import { voiceProvider, voiceReady, createVoiceSession, summarize, sessionConfig, textComplete } from './ai/providers.js';
 import { validateToolCall } from './ai/tools.js';
 import { STUDIO_KB, rankEntries } from './ai/kb.js';
-import { allowedAmounts, ungroundedClaims } from './ai/guard.js';
+import { allowedAmounts, ungroundedClaims, moneyValue } from './ai/guard.js';
 import { packages, carePlans, rates } from '../../src/data/site.ts';
 import { ALEX_DISCLOSURE } from './ai/identity.js';
+import { BIG } from './ai.js';
+import { mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose } from './ai/brief.js';
 import {
   LIMITS, QUOTA_MESSAGE, TIME_MESSAGE, audioResponse, budgetAllows, disclosureAudio, estimate, kvLimit,
   spendNeurons, splitForSpeech, spokenReply, synthesize, transcribe, voiceMaxMinutes, voiceSystem,
@@ -148,6 +150,8 @@ export async function publicMeet(p, m, req, env, ip, readBody) {
     if (action === 'message' && m === 'POST') return await saveMessage(req, env, readBody);
     if (action === 'end' && m === 'POST') return await endMeeting(req, env, readBody);
     if (action === 'reply' && m === 'POST') return await replyMeeting(req, env, readBody, ip);
+    if (action === 'stream' && m === 'POST') return await streamMeeting(req, env, readBody, ip);
+    if (action === 'brief' && m === 'POST') return await briefMeeting(req, env, readBody);
     if (action === 'voice/turn' && m === 'POST') return await voiceTurn(req, env, ip);
     if (action === 'voice/speak' && m === 'POST') return await voiceSpeak(req, env, ip, readBody);
     return null;
@@ -352,6 +356,8 @@ async function endMeeting(req, env, readBody) {
   if (workersVoice && lines.length) await spendNeurons(env, estimate.llm(Math.min(transcript.length, 12000) + 400, 400));
   let parsed = null;
   try { parsed = JSON.parse(summary.text.slice(summary.text.indexOf('{'), summary.text.lastIndexOf('}') + 1)); } catch { parsed = { summary: summary.text || 'Summary unavailable.', sentiment: 'neutral' }; }
+  const brief = await loadBrief(env, meeting, body.brief);
+  if (Object.values(brief).some((value) => (Array.isArray(value) ? value.length : value))) parsed.brief = brief;
   const cap = meeting.kind === 'project' || meeting.kind === 'handover' ? 60 : 30;
   const started = Date.parse(meeting.started_at || '') || Date.now();
   const minutes = Math.min(meeting.provider === 'workers' ? voiceMaxMinutes(env) + 1 : cap, Math.max(0, (Date.now() - started) / 60000));
@@ -377,9 +383,12 @@ const BUILD_QUESTION = /will you build|do you build|build my app|are you (?:goin
 const BUILD_ANSWER = 'No, our engineering team builds it. I take meetings and pass your notes to them.';
 
 /** Shared guards for every Alex reply: the build question and unpublished prices or dates. */
-async function guardReply(env, meeting, userText, say) {
+async function guardReply(env, meeting, userText, say, said = []) {
   if (BUILD_QUESTION.test(userText)) return BUILD_ANSWER;
-  const flagged = ungroundedClaims(say, { amounts: allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min)]) });
+  // Figures and dates the client said themselves may be repeated back; anything else must come from published prices.
+  const heard = ungroundedClaims([userText, ...said].join('\n'));
+  const amounts = allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min), ...heard.money.map(moneyValue)]);
+  const flagged = ungroundedClaims(say, { amounts, dates: heard.dates });
   if (flagged.flagged) {
     await addNote(env, meeting, 'question', `Price or date check flagged: ${[...flagged.money, ...flagged.dates].join(', ')}`, 'high');
     return "I'll confirm that figure with our engineering team.";
@@ -601,3 +610,183 @@ export async function adminMeet(a, seg, m, req, env, readBody) {
 }
 
 export { voiceReady };
+
+// ---- Live planning room: streamed replies and the live project brief ----
+
+const briefKey = (id) => `meet:b:${id}`;
+
+async function loadBrief(env, meeting, fallback) {
+  let stored = null;
+  if (env.KV) { try { stored = JSON.parse(await env.KV.get(briefKey(meeting.meeting_id)) || 'null'); } catch { stored = null; } }
+  return normalizeBrief(stored || fallback || {});
+}
+
+async function saveBrief(env, meeting, brief) {
+  if (!env.KV) return;
+  try { await env.KV.put(briefKey(meeting.meeting_id), JSON.stringify(brief), { expirationTtl: meeting.consent_at ? 30 * 86400 : 6 * 3600 }); } catch { /* the room keeps its own copy */ }
+}
+
+/** Update the brief from one turn: a cheap parse of the client's words, then a small JSON pass on Workers AI. */
+async function extractBrief(env, meeting, previous, userText, alexText) {
+  let { brief, changed } = mergeBrief(previous, heuristicBrief(userText));
+  const mock = String(env.AI_TEXT_PROVIDER || '').toLowerCase() === 'mock';
+  if (!mock && env.AI && typeof env.AI.run === 'function' && (await budgetAllows(env, 80))) {
+    const messages = briefMessages(brief, userText, alexText);
+    try {
+      const out = await env.AI.run(BIG, { messages, max_tokens: 380, temperature: 0 });
+      const raw = out?.response ?? out?.result?.response ?? '';
+      const parsed = raw && typeof raw === 'object' ? raw : parseJsonLoose(raw);
+      await spendNeurons(env, estimate.llm(messages.reduce((n, item) => n + item.content.length, 0), 200));
+      if (parsed) {
+        const merged = mergeBrief(brief, parsed);
+        brief = merged.brief;
+        changed = [...new Set([...changed, ...merged.changed])];
+      }
+    } catch { /* keep the parsed fields */ }
+  }
+  await saveBrief(env, meeting, brief);
+  return { brief, changed };
+}
+
+async function briefMeeting(req, env, readBody) {
+  let body = {};
+  try { body = await readBody(req); } catch { return bad('Invalid brief request'); }
+  const meeting = await loadMeeting(env, body.meetingId);
+  if (!meeting) return bad('Unknown meeting', 404);
+  if (!(await secretOk(req, body, meeting))) return bad('Meeting secret required.', 403);
+  const previous = await loadBrief(env, meeting, body.brief);
+  const user = clip(body.user, 2000);
+  if (!user) return json({ ok: true, brief: previous, changed: [] });
+  return json({ ok: true, ...(await extractBrief(env, meeting, previous, user, clip(body.alex, 1200))) });
+}
+
+const STREAM_NOTE = [
+  'You are in a live planning meeting room with a client who may not be technical.',
+  'Reply in plain spoken sentences: at most three short sentences, then one clear question. Never output JSON, markdown, code or tool calls.',
+  'Use everyday words. If you must use a technical term, explain it in a few words.',
+  'Guide the client through the brief in this order: what they want to build, who will use it, the must-have features, a budget range in USD, and the timeline. Ask about the next missing item only.',
+  'When all five are captured, say the brief is ready and suggest they end the meeting to review it and send it to our engineers, who reply with one fixed USD price in writing.',
+].join('\n');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function workersStreams(env) {
+  if (!env.AI || typeof env.AI.run !== 'function') return false;
+  const chosen = String(env.AI_TEXT_PROVIDER || '').toLowerCase();
+  if (chosen === 'workers') return true;
+  if (chosen === 'mock') return false;
+  return !(env.XAI_API_KEY || (env.OPENAI_API_KEY && env.OPENAI_MODEL) || (env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL));
+}
+
+/** Tokens from a Workers AI text stream (server-sent events of {response}). */
+async function* workersTokens(env, messages) {
+  const stream = await env.AI.run(BIG, { messages, max_tokens: 360, temperature: 0.3, stream: true });
+  if (!stream || typeof stream.getReader !== 'function') {
+    const text = stream?.response || '';
+    if (text) yield String(text);
+    return;
+  }
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += typeof value === 'string' ? value : decoder.decode(value, { stream: true });
+    let index;
+    while ((index = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, index).trim();
+      buffer = buffer.slice(index + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') return;
+      try {
+        const item = JSON.parse(data);
+        const token = item.response ?? item.choices?.[0]?.delta?.content ?? '';
+        if (token) yield String(token);
+      } catch { /* partial line */ }
+    }
+  }
+}
+
+const words = (text) => String(text || '').match(/\S+\s*/g) || [];
+const sse = (event, data) => 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n';
+
+/** One typed or spoken turn, streamed token by token as server-sent events. */
+async function streamMeeting(req, env, readBody, ip = '') {
+  let body = {};
+  try { body = await readBody(req); } catch { return bad('Invalid reply'); }
+  const meeting = await loadMeeting(env, body.meetingId);
+  if (!meeting) return bad('Unknown meeting', 404);
+  if (!(await secretOk(req, body, meeting))) return bad('Meeting secret required.', 403);
+  const text = clip(body.text, 2000);
+  if (!text) return bad('Empty message');
+  if (env.KV && ip && !(await kvLimit(env, 'meetreply:' + ip, 40, 300))) return bad('You are sending messages very fast. Please wait a moment.', 429);
+  if (!(await budgetAllows(env, 120))) return json({ ok: false, quota: true, error: "Today's free AI allowance is used up. The team still has your notes and will follow up." }, 429);
+  const { readable, writable } = new TransformStream();
+  const writer = writable.getWriter();
+  const encoder = new TextEncoder();
+  let open = true;
+  const send = async (event, data) => {
+    if (!open) return;
+    try { await writer.write(encoder.encode(sse(event, data))); } catch { open = false; }
+  };
+  (async () => {
+    try {
+      const store = db(env);
+      const { state, save } = await voiceState(env, meeting);
+      const previous = await loadBrief(env, meeting, body.brief);
+      const cites = [];
+      let say = '';
+      if (BUILD_QUESTION.test(text)) {
+        for (const part of words(BUILD_ANSWER)) { say += part; await send('token', { t: part }); await sleep(18); }
+      } else {
+        const hits = rankEntries(await kbEntries(env, meeting.project_id), text);
+        cites.push(...hits.map((hit) => hit.slug));
+        const system = [
+          sessionConfig(env).instructions,
+          STREAM_NOTE,
+          'Knowledge entries you may answer from: ' + JSON.stringify(hits.map((hit) => ({ id: hit.slug, title: hit.title, body: clip(hit.body, 500) }))),
+          'Published prices (USD): ' + JSON.stringify(pricingSnapshot()),
+          'Brief so far: ' + JSON.stringify(previous),
+        ].join('\n');
+        const history = [...(state.history || []).slice(-10), { role: 'user', content: text }];
+        const inChars = system.length + history.reduce((n, item) => n + String(item.content).length, 0);
+        if (workersStreams(env)) {
+          try { for await (const token of workersTokens(env, [{ role: 'system', content: system }, ...history])) { say += token; await send('token', { t: token }); } }
+          catch (error) { console.error('meet stream model', error); }
+          if (say) await spendNeurons(env, estimate.llm(inChars, Math.ceil(say.length / 4)));
+        }
+        if (!say.trim()) {
+          const result = await textComplete(env, { system, messages: history, max: 360 });
+          if (result.provider === 'workers') await spendNeurons(env, estimate.llm(inChars, Math.ceil(String(result.text).length / 4)));
+          const parsed = parseJsonLoose(result.text);
+          const full = parsed ? String(parsed.say || "I'll confirm that with our engineering team. What else should they know?") : (result.text || "I'll confirm that with our engineering team.");
+          for (const part of words(full)) { say += part; await send('token', { t: part }); await sleep(16); }
+        }
+      }
+      say = say.trim();
+      const final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline]);
+      if (final !== say) await send('replace', { text: final });
+      await send('reply', { text: final, cites });
+      const turnId = rand(6);
+      if (meeting._kv || env.KV) {
+        await appendTranscript(env, meeting, [{ id: 't-' + turnId + '-u', role: 'user', text, kind: 'text' }, { id: 't-' + turnId + '-a', role: 'assistant', text: clip(final, 4000), cites, kind: 'text' }]);
+        state.history = [...(state.history || []), { role: 'user', content: text }, { role: 'assistant', content: clip(final, 1200) }].slice(-12);
+        await save();
+      } else if (meeting.consent_at) {
+        await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, kind) VALUES (?,?,?,?,?)', 'u-' + turnId, meeting.meeting_id, 'user', text, 'text');
+        await store.run('INSERT OR IGNORE INTO meeting_transcript (id, meeting_id, role, text, cites, kind) VALUES (?,?,?,?,?,?)', 'a-' + turnId, meeting.meeting_id, 'assistant', clip(final, 4000), JSON.stringify(cites), 'text');
+      }
+      await send('brief', await extractBrief(env, meeting, previous, text, final));
+    } catch (error) {
+      console.error('meet stream', error);
+      await send('error', { error: 'Alex could not reply. Please send your message again.' });
+    } finally {
+      await send('done', {});
+      open = false;
+      try { await writer.close(); } catch { /* the room already left */ }
+    }
+  })();
+  return new Response(readable, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
+}

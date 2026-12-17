@@ -1,174 +1,338 @@
 ---
 import Base from '../layouts/Base.astro';
+import AppBar from '../components/AppBar.astro';
 import Icon from '../components/Icon.astro';
+import '../styles/portal-app.css';
+const steps = [
+  ['goal', 'Your idea'],
+  ['users', 'Who it’s for'],
+  ['features', 'Must-haves'],
+  ['budget', 'Budget'],
+  ['timeline', 'Timeline'],
+  ['review', 'Review & send'],
+];
+const fields = [
+  ['goal', 'What you want to build', 'Listening for your idea…'],
+  ['users', 'Who will use it', 'Customers, staff, members…'],
+  ['features', 'Must-have features', 'The things it has to do'],
+  ['budget', 'Budget (USD)', 'A rough range is fine'],
+  ['timeline', 'Timeline', 'When you would like it live'],
+  ['questions', 'Open questions for our engineers', 'Anything Alex could not answer'],
+];
 ---
-<Base title="Meet Alex — Valetrace" description="Meet Alex, Valetrace's virtual employee for client meetings. Alex guides clients and hands notes to our engineering team." noindex>
-  <section class="room">
-    <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()</script>
-    <div class="room-glow" aria-hidden="true"></div>
-    <div class="wrap room-intro">
-      <div class="room-trail" aria-label="Your path"><span class="is-done">Signed in</span><i aria-hidden="true"></i><span class="is-now">Meet Alex</span><i aria-hidden="true"></i><span>Notes to the team</span><i aria-hidden="true"></i><span>Fixed USD price</span></div>
-      <h1>Plan your project <em>with Alex.</em></h1>
-      <p>Alex is our virtual employee for planning and guidance. Tell Alex what you want to build, who will use it and what it must do. Alex writes clear notes for our engineering team, who design and build it and reply in your client room.</p>
-      <p class="room-links"><a href="/portal">Open your client room</a><span aria-hidden="true">·</span><a href="/start">Prefer writing? Send a brief</a></p>
-    </div>
-    <div class="wrap">
-      <div class="meet-shell">
-        <div class="meet-main">
-          <div class="meet-top">
-            <span class="meet-avatar" aria-hidden="true"><Icon name="AudioWaveform" size={22}/></span>
-            <div><b>Alex</b><small>Virtual employee · client meetings</small></div>
-            <span class="meet-live" id="meetState"><i></i>Ready when you are</span>
-          </div>
-          <div class="meet-stage" id="meetStage">
-            <div class="meet-orb" id="meetOrb" aria-hidden="true"><span></span><span></span><span></span></div>
-            <p class="meet-state" id="meetHeadline">Start a conversation</p>
-            <p class="meet-sub" id="meetSub">Join with voice, or type instead. Alex is your virtual guide for planning and does not build your project.</p>
-            <div class="meet-confirm" id="meetConfirm" hidden>
-              <div><b id="confirmTitle">Alex wants to take an action</b><p id="confirmDescription">Review the action before continuing.</p></div>
-              <div class="meet-confirm-actions"><button type="button" class="btn btn-sig" id="confirmYes">Continue</button><button type="button" class="btn btn-ghost" id="confirmNo">Not now</button></div>
-            </div>
-          </div>
-          <form id="meetJoin" class="meet-join">
-            <p>You are talking to Alex, a virtual guide for planning.</p>
-            <label><input id="consentAi" type="checkbox" required /> I understand Alex is a virtual guide for planning</label>
-            <label><input id="consentSave" type="checkbox" /> Save a transcript so the team can follow up. Audio is not recorded. <a href="/privacy">Privacy</a></label>
-          </form>
-          <div class="meet-controls">
-            <button type="button" class="meet-control meet-start" id="meetStart"><Icon name="Mic" size={17}/> Join with voice</button>
-            <button type="button" class="meet-control" id="meetTextJoin">Join with text</button>
-            <button type="button" class="meet-control" id="meetMute" disabled><Icon name="MicOff" size={17}/> Mute</button>
-            <button type="button" class="meet-control meet-end" id="meetEnd" disabled><Icon name="PhoneOff" size={17}/> End</button>
-          </div>
-          <audio id="alexAudio" autoplay playsinline></audio>
-          <form id="meetText" class="meet-text">
-            <label class="sr-only" for="meetSay">Message Alex</label>
-            <input id="meetSay" type="text" maxlength="1000" autocomplete="off" placeholder="Type a requirement, or ask about a built project" />
-            <button type="submit">Send</button>
-          </form>
-          <p class="meet-error" id="meetError" role="alert"></p>
-        </div>
-        <aside class="meet-side">
-          <div>
-            <p class="eyebrow">Before a build starts</p>
-            <ol class="meet-agenda">
-              <li><i>1</i><span>What you want to build</span></li>
-              <li><i>2</i><span>Who uses it</span></li>
-              <li><i>3</i><span>Must-have features</span></li>
-              <li><i>4</i><span>Limits you already know, such as budget or deadlines</span></li>
-              <li><i>5</i><span>The next step, which our team confirms in writing</span></li>
-            </ol>
-          </div>
-          <div class="meet-block">
-            <p class="eyebrow">After a project is built</p>
-            <p>Sign in and open the handover. Alex explains what our engineering team built and launched, and does not take credit for the work.</p>
-            <a href="/portal" class="btn btn-ghost">Open a built project</a>
-          </div>
-          <div class="meet-transcript">
-            <div class="meet-capbar"><b>Captions</b><button type="button" id="captionToggle">Hide captions</button><span id="transcriptStatus">Not recording</span></div>
-            <div id="meetTranscript" aria-live="polite"><p>Captions appear here. Nothing is stored until you consent.</p></div>
-          </div>
-          <div id="meetNotes">
-            <b>Notes for the team</b>
-            <ul id="noteList"><li class="mut">Questions and requirements show up here.</li></ul>
-          </div>
-        </aside>
+<Base title="Meet Alex: plan your project — Valetrace" description="A short planning meeting with Alex, Valetrace's AI planning assistant. Talk or type, watch your project brief fill in, then send it to our engineers for one fixed USD price." noindex app>
+  <script is:inline>(function(d){var t;try{t=localStorage.getItem('vs_ptheme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.ptheme=t;d.style.background=t==='light'?'#f5f2ed':'#0b0a09';d.style.colorScheme=t})(document.documentElement)<\/script>
+  <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()<\/script>
+  <AppBar current="meet" />
+  <main class="mr" id="mr" data-phase="lobby" data-state="idle" data-tab="brief" data-lenis-prevent>
+    <header class="mr-bar">
+      <div class="mr-title">
+        <span class="mr-live" id="mrLive"><i aria-hidden="true"></i><span id="mrLiveText">Not started</span></span>
+        <h1>Planning meeting with Alex</h1>
       </div>
+      <ol class="mr-steps" id="mrSteps" aria-label="Meeting agenda">
+        {steps.map(([key, label], i) => <li data-step={key}><i aria-hidden="true">{i + 1}</i><span>{label}</span></li>)}
+      </ol>
+      <div class="mr-bar-end">
+        <span class="mr-timer" id="mrTimer" role="timer" aria-label="Meeting time">00:00</span>
+        <button type="button" class="mr-ib" id="mrTheme" aria-label="Switch theme"><span class="ps-sun"><Icon name="Sun" size={18} /></span><span class="ps-moon"><Icon name="Moon" size={18} /></span></button>
+      </div>
+    </header>
+
+    <div class="mr-grid">
+      <section class="mr-trans" aria-labelledby="mrTransH">
+        <div class="mr-ph"><h2 id="mrTransH">Live captions</h2><span id="transcriptStatus">Not recording</span></div>
+        <div class="mr-log" id="meetTranscript" role="log" aria-live="polite" aria-relevant="additions"><p class="mr-empty">Everything you and Alex say appears here as text, so you can read back at any time.</p></div>
+      </section>
+
+      <section class="mr-stage" aria-label="Meeting with Alex">
+        <div class="mr-tile" id="mrTile">
+          <canvas id="mrOrb" aria-hidden="true"></canvas>
+          <div class="mr-badge"><b>Alex</b><span>AI planning assistant</span></div>
+          <div class="mr-you" id="mrYou" aria-hidden="true"><span class="mr-meter"><i></i><i></i><i></i><i></i><i></i></span><span>You</span></div>
+          <p class="mr-statusline" id="meetHeadline">Ready when you are</p>
+          <p class="mr-caption" id="mrCaption" aria-hidden="true"><b id="mrCapWho"></b><span id="mrCapText"></span></p>
+        </div>
+        <div class="sr-only" id="mrAnnounce" aria-live="polite"></div>
+
+        <div class="mr-lobby" id="mrLobby">
+          <p class="mr-eyebrow">Free · about 5 minutes · no commitment</p>
+          <h2>Shape your idea into a clear project brief</h2>
+          <p class="mr-lead">Tell Alex what you want to build, in your own words. Alex asks simple questions and writes your brief on the right as you talk. No technical knowledge needed.</p>
+          <ul class="mr-how">
+            <li><Icon name="MessageCircle" size={18} /><span><b>Talk or type.</b> Use your microphone or the keyboard. Switch whenever you like.</span></li>
+            <li><Icon name="ClipboardList" size={18} /><span><b>Watch your brief fill in.</b> Goal, users, features, budget and timeline.</span></li>
+            <li><Icon name="Send" size={18} /><span><b>Send it to our engineers.</b> They reply with one fixed price in USD, in writing.</span></li>
+          </ul>
+          <p class="mr-honest"><Icon name="ShieldCheck" size={18} /><span>Alex is an AI planning assistant. Our engineers review every brief and do the build.</span></p>
+          <form id="meetJoin" class="mr-consent">
+            <label><input id="consentAi" type="checkbox" required /> <span>I understand Alex is an automated AI assistant for planning, not a person.</span></label>
+            <label><input id="consentSave" type="checkbox" checked /> <span>Save the text of this meeting so our team can follow up. Audio is never recorded. <a href="/privacy">Privacy</a></span></label>
+          </form>
+          <div class="mr-join">
+            <button type="button" class="mr-btn mr-btn-acc" id="meetStart"><Icon name="Mic" size={18} /> Join with voice</button>
+            <button type="button" class="mr-btn" id="meetTextJoin"><Icon name="Keyboard" size={18} /> Join with text</button>
+          </div>
+          <p class="mr-fine" id="meetSub">Voice works best in Chrome, Edge or Safari. You can switch to typing at any time.</p>
+        </div>
+
+        <div class="mr-confirm" id="meetConfirm" hidden role="dialog" aria-labelledby="confirmTitle">
+          <div><b id="confirmTitle">Alex wants to take an action</b><p id="confirmDescription">Review the action before continuing.</p></div>
+          <div class="mr-confirm-actions"><button type="button" class="mr-btn mr-btn-acc" id="confirmYes">Continue</button><button type="button" class="mr-btn" id="confirmNo">Not now</button></div>
+        </div>
+
+        <div class="mr-live-ui">
+          <div class="mr-chips" id="mrChips" role="group" aria-label="Quick replies"></div>
+          <form id="meetText" class="mr-compose">
+            <label class="sr-only" for="meetSay">Message Alex</label>
+            <input id="meetSay" type="text" maxlength="1000" autocomplete="off" placeholder="Type here, or tap a suggestion above" />
+            <button type="submit" id="mrSend" aria-label="Send message"><Icon name="ArrowUp" size={18} /></button>
+          </form>
+        </div>
+        <p class="mr-error" id="meetError" role="alert"></p>
+
+        <div class="mr-controls" role="toolbar" aria-label="Meeting controls">
+          <button type="button" class="mr-ctl" id="meetMute" aria-pressed="false" disabled><span class="mr-ic-on"><Icon name="Mic" size={20} /></span><span class="mr-ic-off"><Icon name="MicOff" size={20} /></span><span class="mr-ctl-l" id="mrMuteLabel">Mic</span></button>
+          <button type="button" class="mr-ctl mr-talk" id="mrTalk" hidden><Icon name="Mic" size={20} /><span class="mr-ctl-l">Hold to talk</span></button>
+          <button type="button" class="mr-ctl" id="mrMode" aria-pressed="false" disabled title="Switch between hands-free and push to talk"><Icon name="Radio" size={20} /><span class="mr-ctl-l" id="mrModeLabel">Hands-free</span></button>
+          <button type="button" class="mr-ctl" id="mrVoiceOut" aria-pressed="true"><span class="mr-ic-on"><Icon name="Volume2" size={20} /></span><span class="mr-ic-off"><Icon name="VolumeX" size={20} /></span><span class="mr-ctl-l">Alex’s voice</span></button>
+          <button type="button" class="mr-ctl" id="captionToggle" aria-pressed="true"><Icon name="Captions" size={20} /><span class="mr-ctl-l">Captions</span></button>
+          <button type="button" class="mr-ctl" id="mrStop" disabled><Icon name="Hand" size={20} /><span class="mr-ctl-l">Interrupt</span></button>
+          <button type="button" class="mr-ctl mr-end" id="meetEnd" disabled><Icon name="PhoneOff" size={20} /><span class="mr-ctl-l">End &amp; review</span></button>
+        </div>
+        <span id="meetState" hidden></span>
+        <audio id="alexAudio" autoplay playsinline></audio>
+      </section>
+
+      <div class="mr-tabs" role="tablist" aria-label="Meeting panels">
+        <button type="button" role="tab" data-tab="brief" aria-selected="true">Brief <span id="mrTabCount">0/5</span></button>
+        <button type="button" role="tab" data-tab="transcript" aria-selected="false">Captions</button>
+      </div>
+
+      <aside class="mr-brief" aria-labelledby="mrBriefH">
+        <div class="mr-ph"><h2 id="mrBriefH">Your project brief</h2><span id="mrProgressText">0 of 5 captured</span></div>
+        <div class="mr-progress" aria-hidden="true"><i id="mrProgress"></i></div>
+        <dl class="mr-fields" id="mrFields">
+          {fields.map(([key, label, hint]) => <div class="mr-field" data-field={key}><dt>{label}</dt><dd data-hint={hint}></dd></div>)}
+        </dl>
+        <p class="mr-honest mr-honest-sm"><Icon name="ShieldCheck" size={16} /><span>Alex helps you plan. Our engineers review every brief and do the build.</span></p>
+      </aside>
     </div>
-  </section>
+
+    <section class="mr-summary" id="mrSummary" hidden aria-labelledby="mrSumH" tabindex="-1">
+      <div class="mr-sum-card">
+        <p class="mr-eyebrow">Meeting ended · <span id="mrSumTime">0 min</span></p>
+        <h2 id="mrSumH">Your project brief is ready</h2>
+        <p class="mr-lead">Check it, fix anything Alex got wrong, then send it. Our engineers read every brief and reply within 1 business day with questions and one fixed price in USD. Nothing is billed until you accept a written proposal.</p>
+        <form id="mrSumForm" class="mr-sum-form">
+          <label><span>What you want to build</span><textarea name="goal" rows="2"></textarea></label>
+          <label><span>Who will use it</span><textarea name="users" rows="2"></textarea></label>
+          <label class="mr-wide"><span>Must-have features <small>(one per line)</small></span><textarea name="features" rows="4"></textarea></label>
+          <label><span>Budget (USD)</span><input name="budget" type="text" placeholder="For example $5,000–$10,000" /></label>
+          <label><span>Timeline</span><input name="timeline" type="text" placeholder="For example within 2 months" /></label>
+          <label class="mr-wide"><span>Open questions for our engineers <small>(one per line)</small></span><textarea name="questions" rows="3"></textarea></label>
+          <label><span>Your name</span><input name="name" type="text" autocomplete="name" required /></label>
+          <label><span>Email for the reply</span><input name="email" type="email" autocomplete="email" required /></label>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+          <div class="mr-sum-actions mr-wide">
+            <button type="submit" class="mr-btn mr-btn-acc mr-btn-lg" id="mrSendBrief"><Icon name="Send" size={18} /> Send this brief to our engineers</button>
+            <a class="mr-btn mr-btn-lg" id="mrBook" href="/book"><Icon name="CalendarDays" size={18} /> Book a call</a>
+          </div>
+          <p class="mr-error mr-wide" id="mrSumError" role="alert"></p>
+        </form>
+        <div class="mr-sent" id="mrSent" hidden>
+          <span class="mr-sent-ic"><Icon name="Check" size={26} /></span>
+          <h3>Sent. Our engineers have your brief.</h3>
+          <p>You will get a reply by email within 1 business day, and you can follow everything in your client room.</p>
+          <div class="mr-sum-actions"><a class="mr-btn mr-btn-acc" href="/portal">Open your client room</a><a class="mr-btn" href="/meet">Start a new meeting</a></div>
+        </div>
+        <p class="mr-honest mr-honest-sm"><Icon name="ShieldCheck" size={16} /><span>Alex is an AI planning assistant. Our engineers review every brief and do the build.</span></p>
+      </div>
+    </section>
+  </main>
   <script>
     import '../scripts/meet';
-    const room = document.querySelector<HTMLElement>('.room'), shell = document.querySelector<HTMLElement>('.meet-shell');
-    if (room && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let raf = 0;
-      room.addEventListener('pointermove', (e) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = room.getBoundingClientRect(); room.style.setProperty('--mx', (e.clientX - r.left) + 'px'); room.style.setProperty('--my', (e.clientY - r.top) + 'px'); if (shell) { const s = shell.getBoundingClientRect(); shell.style.setProperty('--sx', (e.clientX - s.left) + 'px'); shell.style.setProperty('--sy', (e.clientY - s.top) + 'px'); } }); }, { passive: true });
+  <\/script>
+  <style is:global>
+    body[data-app="1"]:has(.mr){overflow-x:hidden}
+    .mr{--mr-h:calc(100dvh - 64px);position:relative;display:flex;flex-direction:column;min-height:var(--mr-h);color:var(--ps-text);background:radial-gradient(900px 520px at 50% -10%,color-mix(in srgb,var(--ps-acc) 12%,transparent),transparent 70%),var(--ps-bg);font-family:var(--sans)}
+    .mr .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .mr-bar{display:flex;align-items:center;gap:18px;padding:12px clamp(14px,2vw,28px);border-bottom:1px solid var(--ps-line);background:color-mix(in srgb,var(--ps-panel) 80%,transparent)}
+    .mr-title{display:flex;align-items:center;gap:12px;min-width:0}
+    .mr-title h1{margin:0;font:600 16px/1.2 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+    .mr-live{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;border:1px solid var(--ps-line2);font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ps-mut)}
+    .mr-live i{width:8px;height:8px;border-radius:50%;background:var(--ps-mut)}
+    .mr:not([data-phase=lobby]) .mr-live{color:var(--ps-acc2);border-color:color-mix(in srgb,var(--ps-acc) 45%,transparent);background:var(--ps-accsoft)}
+    .mr[data-phase=live] .mr-live i{background:var(--ps-acc);box-shadow:0 0 0 0 color-mix(in srgb,var(--ps-acc) 60%,transparent);animation:mr-ping 1.8s infinite}
+    .mr-steps{display:flex;gap:4px;margin:0 auto;padding:0;list-style:none;min-width:0;overflow-x:auto;scrollbar-width:none}
+    .mr-steps li{display:flex;align-items:center;gap:7px;padding:6px 10px 6px 6px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ps-mut);white-space:nowrap;transition:color .3s,background .3s}
+    .mr-steps i{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--ps-line2);font:600 11px/1 var(--mono);font-style:normal;transition:all .3s}
+    .mr-steps li.is-done{color:var(--ps-text2)}
+    .mr-steps li.is-done i{background:var(--ps-ok);border-color:var(--ps-ok);color:var(--ps-bg);font-size:0}
+    .mr-steps li.is-done i::after{content:"✓";font-size:12px}
+    .mr-steps li[aria-current=step]{color:var(--ps-text);background:var(--ps-accsoft)}
+    .mr-steps li[aria-current=step] i{border-color:var(--ps-acc);color:var(--ps-acc2)}
+    .mr-bar-end{display:flex;align-items:center;gap:10px}
+    .mr-timer{font:500 14px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ps-text2);padding:8px 10px;border-radius:10px;background:var(--ps-card)}
+    .mr-ib{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--ps-line);background:var(--ps-card);color:var(--ps-text2);cursor:pointer}
+    .mr-ib:hover{color:var(--ps-text);background:var(--ps-hover)}
+    .mr-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(300px,380px)}
+    .mr-trans,.mr-brief{display:flex;flex-direction:column;min-height:0;background:var(--ps-panel)}
+    .mr-trans{border-right:1px solid var(--ps-line)}
+    .mr-brief{border-left:1px solid var(--ps-line);padding-bottom:16px}
+    .mr-ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--ps-line)}
+    .mr-ph h2{margin:0;font:600 14px/1.2 var(--sans)}
+    .mr-ph span{font:400 12px/1.2 var(--mono);color:var(--ps-mut)}
+    .mr-log{flex:1;overflow-y:auto;padding:14px 14px 20px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+    .mr-log .mr-empty{color:var(--ps-mut);font-size:14px;line-height:1.5}
+    .mr-msg{padding:10px 12px;border-radius:14px;background:var(--ps-card);border:1px solid var(--ps-line);font-size:14.5px;line-height:1.5;color:var(--ps-text2);animation:mr-in .35s ease both}
+    .mr-msg b{display:block;margin-bottom:2px;font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ps-mut)}
+    .mr-msg.is-alex b{color:var(--ps-acc2)}
+    .mr-msg.is-you{background:var(--ps-card2)}
+    .mr-msg.is-cut::after{content:" (interrupted)";color:var(--ps-mut);font-size:12px}
+    .mr[data-captions=off] .mr-log,.mr[data-captions=off] .mr-caption{visibility:hidden}
+    .mr-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0;min-height:0;padding:18px clamp(14px,2.4vw,32px) 16px;overflow-y:auto}
+    .mr-tile{position:relative;width:100%;max-width:820px;flex:1 1 auto;min-height:260px;max-height:460px;border-radius:24px;overflow:hidden;border:1px solid var(--ps-line);background:radial-gradient(60% 70% at 50% 45%,color-mix(in srgb,var(--ps-acc) 16%,transparent),transparent 70%),linear-gradient(180deg,var(--ps-card),var(--ps-panel));box-shadow:var(--ps-shadow)}
+    .mr-tile canvas{position:absolute;inset:0;width:100%;height:100%}
+    .mr-badge{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:12px;background:color-mix(in srgb,var(--ps-bg) 72%,transparent);backdrop-filter:blur(10px);font-size:13px}
+    .mr-badge span{font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--ps-acc2);padding:4px 7px;border-radius:999px;background:var(--ps-accsoft)}
+    .mr-you{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:12px;background:color-mix(in srgb,var(--ps-bg) 72%,transparent);backdrop-filter:blur(10px);font-size:13px;color:var(--ps-text2)}
+    .mr-meter{display:flex;align-items:flex-end;gap:2px;height:14px}
+    .mr-meter i{width:3px;height:3px;border-radius:2px;background:var(--ps-mut);transition:height .08s}
+    .mr[data-mic=on] .mr-meter i{background:var(--ps-ok)}
+    .mr-statusline{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--ps-bg) 72%,transparent);backdrop-filter:blur(10px);font:500 13px/1.2 var(--sans);color:var(--ps-text2);white-space:nowrap}
+    .mr-caption{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:min(92%,640px);margin:0;text-align:center;font:500 clamp(16px,1.6vw,19px)/1.45 var(--sans);color:var(--ps-text);text-shadow:0 1px 12px var(--ps-bg);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .mr-caption b{color:var(--ps-acc2);margin-right:6px;font-weight:600}
+    .mr-caption:empty,.mr-caption:has(#mrCapText:empty){display:none}
+    .mr-lobby{width:100%;max-width:640px;display:grid;gap:14px;padding:22px;border-radius:22px;border:1px solid var(--ps-line);background:var(--ps-card);box-shadow:var(--ps-shadow)}
+    .mr-lobby h2{margin:0;font:600 clamp(22px,2.4vw,30px)/1.15 var(--sans);letter-spacing:-.025em}
+    .mr-eyebrow{margin:0;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ps-acc2)}
+    .mr-lead{margin:0;font-size:16px;line-height:1.55;color:var(--ps-text2)}
+    .mr-how{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+    .mr-how li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.5;color:var(--ps-text2)}
+    .mr-how svg{flex:none;margin-top:2px;color:var(--ps-acc2)}
+    .mr-how b{color:var(--ps-text)}
+    .mr-honest{display:flex;gap:9px;align-items:flex-start;margin:0;padding:11px 13px;border-radius:14px;background:var(--ps-accsoft);border:1px solid color-mix(in srgb,var(--ps-acc) 30%,transparent);font-size:14px;line-height:1.45;color:var(--ps-text)}
+    .mr-honest svg{flex:none;margin-top:1px;color:var(--ps-acc2)}
+    .mr-honest-sm{margin:14px 18px 0;font-size:13px;padding:9px 11px}
+    .mr-consent{display:grid;gap:10px}
+    .mr-consent label{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:var(--ps-text2);cursor:pointer}
+    .mr-consent input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--ps-acc)}
+    .mr-consent a{color:var(--ps-acc2)}
+    .mr-join{display:flex;flex-wrap:wrap;gap:10px}
+    .mr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--ps-line2);background:var(--ps-card);color:var(--ps-text);font:600 14.5px/1 var(--sans);text-decoration:none;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+    .mr-btn:hover{border-color:var(--ps-acc);background:var(--ps-hover)}
+    .mr-btn:active{transform:translateY(1px)}
+    .mr-btn:disabled{opacity:.5;cursor:not-allowed}
+    .mr-btn-acc{background:var(--ps-acc);border-color:var(--ps-acc);color:var(--ps-acc-ink);box-shadow:0 10px 30px -12px var(--ps-acc)}
+    .mr-btn-acc:hover{background:var(--ps-acc2);border-color:var(--ps-acc2)}
+    .mr-btn-lg{min-height:52px;padding:0 22px;font-size:15.5px}
+    .mr-fine{margin:0;font-size:13px;color:var(--ps-mut)}
+    .mr-live-ui{width:100%;max-width:820px;display:grid;gap:10px}
+    .mr[data-phase=lobby] .mr-live-ui,.mr[data-phase=lobby] .mr-controls,.mr[data-phase=lobby] .mr-caption{display:none}
+    .mr:not([data-phase=lobby]) .mr-lobby{display:none}
+    .mr[data-phase=lobby] .mr-tile{max-height:300px;min-height:220px}
+    .mr-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .mr-chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--ps-line2);background:var(--ps-card);color:var(--ps-text2);font:500 14px/1 var(--sans);cursor:pointer;animation:mr-in .35s ease both;transition:border-color .2s,color .2s,background .2s}
+    .mr-chip:hover{border-color:var(--ps-acc);color:var(--ps-text);background:var(--ps-accsoft)}
+    .mr-compose{display:flex;gap:8px;padding:6px;border-radius:999px;border:1px solid var(--ps-line2);background:var(--ps-card)}
+    .mr-compose:focus-within{border-color:var(--ps-acc);box-shadow:0 0 0 3px var(--ps-accsoft)}
+    .mr-compose input{flex:1;min-width:0;height:44px;padding:0 14px;border:0;outline:0;background:transparent;color:var(--ps-text);font-size:15.5px;box-shadow:none}
+    .mr-compose button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:0;background:var(--ps-acc);color:var(--ps-acc-ink);cursor:pointer}
+    .mr-error{margin:0;min-height:0;color:var(--ps-bad);font-size:14px;text-align:center}
+    .mr-error:empty{display:none}
+    .mr-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;border-radius:20px;border:1px solid var(--ps-line);background:var(--ps-card);box-shadow:var(--ps-shadow)}
+    .mr-ctl{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:70px;min-height:56px;padding:6px 10px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--ps-text2);font:500 11.5px/1.1 var(--sans);cursor:pointer;transition:background .2s,color .2s}
+    .mr-ctl:hover:not(:disabled){background:var(--ps-hover);color:var(--ps-text)}
+    .mr-ctl:disabled{opacity:.4;cursor:not-allowed}
+    .mr-ctl .mr-ic-off,.mr-ctl[aria-pressed=true] .mr-ic-on{display:none}
+    .mr-ctl[aria-pressed=true] .mr-ic-off{display:inline}
+    #mrVoiceOut .mr-ic-on,#mrVoiceOut[aria-pressed=false] .mr-ic-off{display:inline}
+    #mrVoiceOut .mr-ic-off,#mrVoiceOut[aria-pressed=false] .mr-ic-on{display:none}
+    #meetMute[aria-pressed=true]{background:color-mix(in srgb,var(--ps-bad) 16%,transparent);color:var(--ps-bad)}
+    .mr-talk{background:var(--ps-accsoft);color:var(--ps-acc2);touch-action:none;user-select:none}
+    .mr-talk.is-held{background:var(--ps-acc);color:var(--ps-acc-ink)}
+    .mr-end{background:color-mix(in srgb,var(--ps-bad) 14%,transparent);color:var(--ps-bad)}
+    .mr-end:hover:not(:disabled){background:var(--ps-bad)!important;color:#fff!important}
+    .mr-ctl:focus-visible,.mr-btn:focus-visible,.mr-chip:focus-visible,.mr-ib:focus-visible,.mr-tabs button:focus-visible{outline:2px solid var(--ps-acc);outline-offset:2px}
+    .mr-progress{height:4px;margin:12px 18px 4px;border-radius:4px;background:var(--ps-line)}
+    .mr-progress i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--ps-acc),var(--ps-acc2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+    .mr-fields{flex:1;overflow-y:auto;margin:0;padding:8px 14px 0;display:grid;align-content:start;gap:8px;overscroll-behavior:contain}
+    .mr-field{position:relative;padding:11px 13px;border-radius:14px;border:1px dashed var(--ps-line2);transition:border-color .4s,background .4s}
+    .mr-field dt{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ps-mut)}
+    .mr-field dd{margin:5px 0 0;font-size:14.5px;line-height:1.45;color:var(--ps-text)}
+    .mr-field dd:empty::before{content:attr(data-hint);color:var(--ps-mut);font-style:italic}
+    .mr-field.is-filled{border-style:solid;border-color:var(--ps-line);background:var(--ps-card)}
+    .mr-field.is-filled dt{color:var(--ps-acc2)}
+    .mr-field.is-filled dt::after{content:" ✓";color:var(--ps-ok)}
+    .mr-field.is-new{animation:mr-captured 1.4s ease}
+    .mr-field ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+    .mr-field li{padding:4px 9px;border-radius:999px;background:var(--ps-accsoft);font-size:13px;color:var(--ps-text);animation:mr-in .35s ease both}
+    .mr-field[data-field=questions] li{border-radius:10px;background:var(--ps-card2)}
+    .mr-tabs{display:none}
+    .mr-confirm{width:100%;max-width:520px;padding:16px;border-radius:16px;border:1px solid var(--ps-acc);background:var(--ps-card)}
+    .mr-confirm[hidden]{display:none}
+    .mr-confirm p{margin:6px 0 0;color:var(--ps-text2);font-size:14px}
+    .mr-confirm-actions{display:flex;gap:8px;margin-top:12px}
+    .mr-summary{position:fixed;inset:64px 0 0;z-index:40;overflow-y:auto;padding:clamp(16px,4vw,48px) 16px 60px;background:color-mix(in srgb,var(--ps-bg) 94%,transparent);backdrop-filter:blur(12px)}
+    .mr-summary[hidden]{display:none}
+    .mr-sum-card{max-width:860px;margin:0 auto;display:grid;gap:16px;padding:clamp(18px,3vw,32px);border-radius:24px;border:1px solid var(--ps-line);background:var(--ps-card);box-shadow:var(--ps-shadow);animation:mr-in .5s ease both}
+    .mr-sum-card h2{margin:0;font:600 clamp(26px,3vw,36px)/1.1 var(--sans);letter-spacing:-.03em}
+    .mr-sum-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .mr-sum-form label{display:grid;gap:6px;font:600 12px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ps-mut)}
+    .mr-sum-form small{text-transform:none;letter-spacing:0;font-weight:400}
+    .mr-sum-form textarea,.mr-sum-form input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--ps-line2);background:var(--ps-panel);color:var(--ps-text);font:400 15px/1.45 var(--sans);text-transform:none;letter-spacing:0;resize:vertical}
+    .mr-sum-form textarea:focus,.mr-sum-form input:focus{outline:0;border-color:var(--ps-acc);box-shadow:0 0 0 3px var(--ps-accsoft)}
+    .mr-wide{grid-column:1/-1}
+    .mr-sum-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .mr-sent{display:grid;gap:10px;justify-items:start}
+    .mr-sent[hidden]{display:none}
+    .mr-sent h3{margin:0;font:600 22px/1.2 var(--sans)}
+    .mr-sent p{margin:0;color:var(--ps-text2)}
+    .mr-sent-ic{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--ps-ok);color:var(--ps-bg)}
+    @keyframes mr-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @keyframes mr-captured{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ps-acc) 55%,transparent);border-color:var(--ps-acc);transform:translateX(-4px)}30%{transform:none}100%{box-shadow:0 0 0 12px transparent}}
+    @keyframes mr-ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ps-acc) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+    @media (min-width:1180px){.mr{height:var(--mr-h);overflow:hidden}.mr-stage{justify-content:center}}
+    @media (max-width:1179px){
+      .mr-grid{grid-template-columns:minmax(0,1fr) minmax(300px,360px)}
+      .mr-trans{grid-column:2;grid-row:1;border-right:0;border-left:1px solid var(--ps-line)}
+      .mr-brief{grid-column:2;grid-row:1}
+      .mr-stage{grid-column:1;grid-row:1}
+      .mr[data-tab=brief] .mr-trans,.mr[data-tab=transcript] .mr-brief{display:none}
+      .mr-tabs{display:flex;position:absolute;right:12px;top:72px;z-index:5;gap:4px;padding:4px;border-radius:12px;background:var(--ps-card);border:1px solid var(--ps-line)}
+      .mr-tabs button{min-height:34px;padding:0 12px;border-radius:9px;border:0;background:transparent;color:var(--ps-text2);font:500 13px/1 var(--sans);cursor:pointer}
+      .mr-tabs button[aria-selected=true]{background:var(--ps-accsoft);color:var(--ps-text)}
+      .mr-tabs span{font:400 11px var(--mono);color:var(--ps-mut)}
+      .mr-steps li:not([aria-current=step]) span{display:none}
+      .mr{height:var(--mr-h);overflow:hidden}
+      .mr-ph{padding-top:58px}
     }
-  </script>
-  <style>
-    .room{position:relative;isolation:isolate;padding:calc(var(--hd-h,68px) + 40px) 0 88px;--mx:70%;--my:10%}
-    .room-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(760px 520px at var(--mx) var(--my),rgba(255,90,31,.12),transparent 70%),radial-gradient(900px 520px at 0% 0%,rgba(255,90,31,.07),transparent 70%)}
-    .room-trail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
-    .room-trail span{padding:7px 10px;border-radius:999px;border:1px solid var(--line-2)}
-    .room-trail .is-done{color:#9fd8a8;border-color:rgba(159,216,168,.35)}
-    .room-trail .is-done::before{content:"✓ "}
-    .room-trail .is-now{color:#110904;background:var(--ember);border-color:var(--ember)}
-    .room-trail i{width:14px;height:1px;background:var(--line-2)}
-    .room-intro h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ember-glow);letter-spacing:-.02em}
-    .room-intro .room-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:15px;color:var(--fg-3)}
-    .room-links a{color:var(--ember-glow);text-decoration:none;border-bottom:1px solid rgba(255,138,76,.35)}
-    .room-links a:hover{border-color:var(--ember-glow)}
-    .meet-shell{position:relative}
-    .meet-shell::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:radial-gradient(380px 240px at var(--sx,50%) var(--sy,0%),rgba(255,138,76,.10),transparent 70%)}
-    .room-intro{max-width:760px;margin-bottom:28px}
-    .room-intro h1{margin:20px 0 0;font:500 clamp(40px,5vw,68px)/.98 var(--sans);letter-spacing:-.045em}
-    .room-intro>p:not(.room-links){margin-top:16px;color:var(--fg-2);font-size:18px;max-width:62ch}
-    .meet-shell{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);min-height:680px;overflow:hidden;border:1px solid var(--line-2);border-radius:28px;background:var(--bg-2);box-shadow:var(--shadow)}
-    .meet-main{display:flex;flex-direction:column;min-width:0;background:radial-gradient(520px 360px at 50% 38%,rgba(255,90,31,.14),transparent 70%),var(--bg)}
-    .meet-top{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
-    .meet-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--ember);color:#110904}
-    .meet-top>div{display:grid;gap:2px}
-    .meet-top b{font-size:16px}
-    .meet-top small{font:400 12px var(--mono);color:var(--fg-3)}
-    .meet-live{margin-left:auto;display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--fg-3)}
-    .meet-live i{width:8px;height:8px;border-radius:50%;background:#8a8277}
-    .meet-live[data-state="connected"] i,.meet-live[data-state="speaking"] i{background:var(--ember);box-shadow:0 0 0 4px rgba(255,90,31,.18)}
-    .meet-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 28px 12px;text-align:center}
-    .meet-orb{position:relative;width:168px;height:168px;border-radius:50%;margin-bottom:28px;background:radial-gradient(circle at 35% 30%,#ffd2b3,#ff5a1f 46%,#c93c00 78%);box-shadow:0 0 80px rgba(255,90,31,.45),inset 0 0 30px rgba(255,255,255,.18)}
-    .meet-orb:before,.meet-orb:after{content:"";position:absolute;inset:-16px;border:1px solid rgba(255,90,31,.45);border-radius:50%}
-    .meet-orb:after{inset:-32px;opacity:.45}
-    .meet-orb span{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.8}
-    .meet-orb span:nth-child(1){left:28%;top:32%}
-    .meet-orb span:nth-child(2){right:30%;top:46%;opacity:.45}
-    .meet-orb span:nth-child(3){left:46%;bottom:28%;opacity:.3}
-    .meet-shell[data-state="connected"] .meet-orb{animation:meet-breathe 2.8s ease-in-out infinite}
-    .meet-shell[data-state="speaking"] .meet-orb{animation:meet-speaking .8s ease-in-out infinite alternate}
-    .meet-state{font:500 28px/1.15 var(--sans);letter-spacing:-.03em}
-    .meet-sub{max-width:440px;margin-top:10px;font-size:16px;line-height:1.55;color:var(--fg-2)}
-    .meet-join{width:min(520px,100%);margin:22px auto 0;display:grid;gap:10px;text-align:left}
-    .meet-join p{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ember-glow)}
-    .meet-join label{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--fg-2);line-height:1.45}
-    .meet-join input{width:18px;height:18px;margin-top:3px;accent-color:var(--ember)}
-    .meet-join a{color:var(--ember-glow)}
-    .meet-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:20px}
-    .meet-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--fg);font:500 14px var(--sans)}
-    .meet-control:hover:not(:disabled){border-color:var(--ember);color:var(--ember-glow)}
-    .meet-control:disabled{opacity:.4;cursor:not-allowed}
-    .meet-start{background:var(--ember);color:#110904;border-color:var(--ember);box-shadow:var(--glow)}
-    .meet-start:hover:not(:disabled){color:#110904}
-    .meet-end{color:#f2b8b0}
-    .meet-text{display:flex;gap:8px;margin:0 20px 18px;padding:8px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-2)}
-    .meet-text:focus-within{border-color:var(--ember);box-shadow:var(--glow)}
-    .meet-text input{flex:1;min-width:0;height:44px;border:0;background:transparent;box-shadow:none;padding:0 14px}
-    .meet-text button{min-height:44px;padding:0 18px;border-radius:999px;background:var(--ember);color:#110904;font-weight:600}
-    .meet-error{min-height:22px;padding:0 22px 16px;color:#f0a8a0;font-size:14px;text-align:center}
-    .meet-error:empty{display:none}
-    .meet-side{display:flex;flex-direction:column;gap:22px;padding:22px;border-left:1px solid var(--line);background:var(--bg-2)}
-    .meet-agenda{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-    .meet-agenda li{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 12px;border-radius:14px;background:var(--bg-3);color:var(--fg);font-size:15px}
-    .meet-agenda i{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--ember-soft);color:var(--ember-glow);font:600 12px var(--mono);font-style:normal}
-    .meet-block p:last-of-type{margin:10px 0 14px;color:var(--fg-2);font-size:15px}
-    .meet-capbar{display:flex;align-items:center;gap:12px}
-    .meet-capbar b{font-size:14px}
-    .meet-capbar button{margin-left:auto;color:var(--ember-glow);font-size:13px}
-    .meet-capbar span{font:400 12px var(--mono);color:var(--fg-3)}
-    #meetTranscript{display:grid;gap:8px;max-height:180px;overflow:auto;margin-top:12px}
-    #meetTranscript p{padding:12px 14px;border-radius:14px;background:var(--bg);color:var(--fg-2);font-size:15px;line-height:1.5}
-    #meetNotes b{font-size:14px}
-    #noteList{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-    #noteList li{padding-left:14px;border-left:2px solid var(--ember);color:var(--fg-2);font-size:15px}
-    .meet-confirm{width:min(100%,440px);margin-top:18px;padding:16px;text-align:left;border:1px solid var(--ember);border-radius:16px;background:rgba(11,10,9,.92)}
-    .meet-confirm p{margin-top:6px;color:var(--fg-2);font-size:14px}
-    .meet-confirm-actions{display:flex;gap:8px;margin-top:14px}
-    .meet-confirm[hidden]{display:none}
-    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-    @keyframes meet-breathe{50%{box-shadow:0 0 110px rgba(255,90,31,.6),inset 0 0 30px rgba(255,255,255,.22)}}
-    @keyframes meet-speaking{to{transform:scale(1.06)}}
-    @media(max-width:900px){
-      .meet-shell{grid-template-columns:1fr;min-height:0}
-      .meet-side{border-left:0;border-top:1px solid var(--line)}
-      .meet-text{border-radius:18px}
-      .room-intro h1{font-size:clamp(36px,10vw,52px)}
+    @media (max-width:820px){
+      .mr{height:auto;overflow:visible;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+      .mr-bar{flex-wrap:wrap;gap:10px}
+      .mr-title h1{font-size:15px}
+      .mr-steps{order:3;width:100%;margin:0}
+      .mr-bar-end{margin-left:auto}
+      .mr-grid{display:flex;flex-direction:column}
+      .mr-stage{overflow:visible;padding:14px 12px}
+      .mr-tile{min-height:240px;max-height:320px;flex:none;height:44vh}
+      .mr[data-phase=lobby] .mr-tile{height:200px;min-height:180px}
+      .mr-trans,.mr-brief{border:0;border-top:1px solid var(--ps-line);max-height:none}
+      .mr-log,.mr-fields{overflow:visible}
+      .mr-tabs{position:static;margin:0 12px 0;align-self:stretch}
+      .mr-tabs button{flex:1}
+      .mr-ph{padding-top:16px}
+      .mr-stage{order:1}
+      .mr-tabs{order:2}
+      .mr-trans,.mr-brief{order:3}
+      .mr:not([data-phase=lobby]) .mr-controls{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;flex-wrap:nowrap;justify-content:space-between;gap:2px;padding:6px;border-radius:18px;overflow-x:auto;background:color-mix(in srgb,var(--ps-card) 92%,transparent);backdrop-filter:blur(14px)}
+      .mr-ctl{min-width:56px;padding:4px 6px;font-size:10.5px}
+      #captionToggle{display:none}
+      .mr-sum-form{grid-template-columns:1fr}
+      .mr-statusline{bottom:10px;font-size:12px}
+      .mr-caption{bottom:46px;font-size:15px}
     }
-    @media(prefers-reduced-motion:reduce){.meet-orb{animation:none}}
+    @media (prefers-reduced-motion:reduce){.mr *,.mr *::before,.mr *::after{animation:none!important;transition:none!important}}
   </style>
 </Base>

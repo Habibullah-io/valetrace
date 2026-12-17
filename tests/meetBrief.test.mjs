@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { publicMeet } from '../functions/_lib/meetings.js';
+import { usdBudget, heuristicBrief, mergeBrief, normalizeBrief, briefProgress, briefToText, parseJsonLoose, briefMessages } from '../functions/_lib/ai/brief.js';
+
+test('budgets are shown in USD', () => {
+  assert.equal(usdBudget('5k-10k'), '$5,000-$10,000');
+  assert.equal(usdBudget('8000 usd'), '$8,000');
+  assert.equal(usdBudget('$12000'), '$12,000');
+  assert.equal(usdBudget('not sure'), '');
+});
+
+test('the client\'s own words give budget and timeline', () => {
+  const found = heuristicBrief('I have about $5,000 and need it in 6 weeks');
+  assert.equal(found.budget, '$5,000');
+  assert.match(found.timeline, /6 weeks/);
+  assert.equal(heuristicBrief('hello there').budget, undefined);
+  assert.equal(heuristicBrief('As soon as possible please').timeline, 'As soon as possible');
+});
+
+test('merging keeps earlier answers and reports what changed', () => {
+  const first = mergeBrief({}, { goal: 'A booking app for gyms', features: 'class booking, payments' });
+  assert.deepEqual(first.changed.sort(), ['features', 'goal']);
+  assert.deepEqual(first.brief.features, ['class booking', 'payments']);
+  const second = mergeBrief(first.brief, { goal: '', features: ['Payments', 'member chat'], budget: 'unknown' });
+  assert.equal(second.brief.goal, 'A booking app for gyms');
+  assert.deepEqual(second.brief.features, ['class booking', 'payments', 'member chat']);
+  assert.deepEqual(second.changed, ['features']);
+  assert.equal(second.brief.budget, '');
+});
+
+test('progress follows the agenda and the brief reads as plain text', () => {
+  const brief = normalizeBrief({ goal: 'Online store', users: 'Shoppers in the US' });
+  const progress = briefProgress(brief);
+  assert.equal(progress.count, 2);
+  assert.equal(progress.next, 'features');
+  const text = briefToText(brief);
+  assert.match(text, /Goal: Online store/);
+  assert.match(text, /Budget \(USD\): not stated/);
+});
+
+test('model output is parsed loosely and the prompt forbids invented values', () => {
+  assert.deepEqual(parseJsonLoose('Sure: {"goal":"x"} done'), { goal: 'x' });
+  assert.equal(parseJsonLoose('no json'), null);
+  const [system] = briefMessages({}, 'hi', 'hello');
+  assert.match(system.content, /Never invent/);
+});
+
+test('the meeting room streams replies, fills the brief and discloses the automation', async () => {
+  const [page, script, meetings] = await Promise.all([
+    readFile(new URL('../src/pages/meet.astro', import.meta.url), 'utf8'),
+    readFile(new URL('../src/scripts/meet.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../functions/_lib/meetings.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(page, /AI planning assistant/);
+  assert.match(page, /Our engineers review every brief and do the build/);
+  assert.match(page, /vs_ptheme/);
+  assert.match(page, /portal\?next=/);
+  assert.match(script, /api\/meet\/stream/);
+  assert.match(script, /SpeechRecognition/);
+  assert.match(script, /speechSynthesis/);
+  assert.match(script, /api\/brief/);
+  assert.match(meetings, /text\/event-stream/);
+  assert.match(meetings, /action === 'stream'/);
+});
+
+const noTables = { prepare() { return { bind() { return this; }, async first() { throw new Error('D1_ERROR: no such table: ai_meeting_meta'); }, async all() { throw new Error('no such table: kb_entries'); }, async run() { throw new Error('no such table: meeting_notes'); } }; } };
+function kv() {
+  const map = new Map();
+  return { map, async get(key) { return map.has(key) ? map.get(key) : null; }, async put(key, value) { map.set(key, value); }, async delete(key) { map.delete(key); } };
+}
+function streamingAi(tokens) {
+  const enc = new TextEncoder();
+  return {
+    calls: [],
+    async run(model, input) {
+      this.calls.push({ model, input });
+      if (input.stream) {
+        return new ReadableStream({ start(c) { for (const t of tokens) c.enqueue(enc.encode('data: ' + JSON.stringify({ response: t }) + '\n\n')); c.enqueue(enc.encode('data: [DONE]\n\n')); c.close(); } });
+      }
+      if (/update a software project brief/.test(input.messages?.[0]?.content || '')) return { response: '{"goal":"A booking app for a gym","users":"Gym members","features":["class booking"],"budget":"","timeline":"","questions":[]}' };
+      return { response: '{"summary":"ok","sentiment":"neutral"}' };
+    },
+  };
+}
+const readJson = async (req) => req.json();
+async function events(res) {
+  const text = await res.text();
+  return text.split('\n\n').filter(Boolean).map((block) => {
+    const event = /event: (.*)/.exec(block)?.[1];
+    const data = JSON.parse(/data: (.*)/.exec(block)?.[1] || '{}');
+    return { event, data };
+  });
+}
+
+test('a turn streams tokens, guards prices, saves the transcript and returns the updated brief', async () => {
+  const env = { DB: noTables, KV: kv(), AI: streamingAi(['Great, ', 'a booking app. ', 'Who will use it?']) };
+  const started = await publicMeet('meet/start', 'POST', new Request('https://studio.example/api/meet/start', { method: 'POST', body: JSON.stringify({ kind: 'discovery', consent: { ai: true, transcript: true } }) }), env, '203.0.113.40', readJson);
+  const body = await started.json();
+  const res = await publicMeet('meet/stream', 'POST', new Request('https://studio.example/api/meet/stream', { method: 'POST', headers: { 'x-meeting-secret': body.meetingSecret }, body: JSON.stringify({ meetingId: body.meetingId, text: 'I want a booking app for my gym, about $5,000, in 6 weeks' }) }), env, '203.0.113.40', readJson);
+  assert.match(res.headers.get('content-type'), /text\/event-stream/);
+  const list = await events(res);
+  const tokens = list.filter((e) => e.event === 'token').map((e) => e.data.t).join('');
+  assert.equal(tokens, 'Great, a booking app. Who will use it?');
+  assert.equal(list.find((e) => e.event === 'reply').data.text, 'Great, a booking app. Who will use it?');
+  const brief = list.find((e) => e.event === 'brief').data.brief;
+  assert.equal(brief.goal, 'A booking app for a gym');
+  assert.equal(brief.budget, '$5,000');
+  assert.match(brief.timeline, /6 weeks/);
+  assert.equal(list.at(-1).event, 'done');
+  const record = JSON.parse(env.KV.map.get('meet:k:' + body.meetingId));
+  assert.equal(record.transcript.length, 2);
+  assert.ok(env.KV.map.get('meet:b:' + body.meetingId));
+  const wrong = await publicMeet('meet/stream', 'POST', new Request('https://studio.example/api/meet/stream', { method: 'POST', headers: { 'x-meeting-secret': 'nope' }, body: JSON.stringify({ meetingId: body.meetingId, text: 'hi' }) }), env, '203.0.113.40', readJson);
+  assert.equal(wrong.status, 403);
+  const ended = await publicMeet('meet/end', 'POST', new Request('https://studio.example/api/meet/end', { method: 'POST', headers: { 'x-meeting-secret': body.meetingSecret }, body: JSON.stringify({ meetingId: body.meetingId }) }), env, '203.0.113.40', readJson);
+  assert.equal((await ended.json()).summary.brief.goal, 'A booking app for a gym');
+});
+
+test('an unpublished price in a streamed reply is replaced, but the client\'s own budget can be repeated', async () => {
+  const env = { DB: noTables, KV: kv(), AI: streamingAi(['We can do it for $7,777 flat.']) };
+  const started = await publicMeet('meet/start', 'POST', new Request('https://studio.example/api/meet/start', { method: 'POST', body: JSON.stringify({ kind: 'discovery', consent: { ai: true, transcript: false } }) }), env, '203.0.113.41', readJson);
+  const body = await started.json();
+  const ask = (text) => publicMeet('meet/stream', 'POST', new Request('https://studio.example/api/meet/stream', { method: 'POST', headers: { 'x-meeting-secret': body.meetingSecret }, body: JSON.stringify({ meetingId: body.meetingId, text }) }), env, '203.0.113.41', readJson);
+  const flagged = await events(await ask('How much would it cost?'));
+  assert.match(flagged.find((e) => e.event === 'replace').data.text, /confirm that figure/);
+  const echoed = await events(await ask('My budget is $7,777'));
+  assert.equal(echoed.find((e) => e.event === 'replace'), undefined);
+  const build = await events(await ask('Will you build my app?'));
+  assert.match(build.find((e) => e.event === 'reply').data.text, /our engineering team builds it/);
+});
