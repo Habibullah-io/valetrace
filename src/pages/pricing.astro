@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { packages, addons, faqs, paymentTerms } from '../data/site';
 import Care from '../components/Care.astro';
+import Icon from '../components/Icon.astro';
 import LxHero from '../components/LxHero.astro';
 const feats = [['Payments / checkout', 0.12], ['User accounts & roles', 0.1], ['Admin dashboard', 0.12], ['Booking / calendar', 0.08], ['Third-party integrations', 0.08], ['Multi-language', 0.06]] as const;
 const cmp = [
@@ -22,7 +23,7 @@ const cmp = [
   <section class="wrap mt-14">
     <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
       {packages.map((p, i) => (
-        <div class={`card flex flex-col ${i === 3 ? 'ring-1 ring-[var(--sig)]' : ''}`}>
+        <div class={`card pkg-card flex flex-col ${i === 3 ? 'ring-1 ring-[var(--sig)]' : ''}`}>
           <div class="flex justify-between items-center"><h2 class="font-medium text-[17px]">{p.name}</h2>{i === 3 && <span class="tag tag-sig">For new products</span>}</div>
           <p class="mut text-[14.5px] mt-1.5 min-h-[44px]">{p.short}</p>
           <div class="text-[30px] font-semibold tracking-[-.03em] mt-5 tabular-nums" data-usd={p.min} data-max={p.max}>${p.min.toLocaleString()}–{p.max.toLocaleString()}</div>
@@ -45,12 +46,13 @@ const cmp = [
         <div class="lg:col-span-7 card grid gap-6">
           <div>
             <div class="flex justify-between gap-3 text-[13px]"><span id="estLabel">Step 1 of 5 · Type</span><span class="mut" id="estCount">1 / 5</span></div>
+            <ol class="est-steps mt-3" aria-label="Estimator steps">{['Type', 'Size', 'Features', 'Add-ons', 'Result'].map((n, i) => <li><button type="button" class="est-stepbtn" data-goto={i} aria-current={i === 0 ? 'step' : undefined}><span class="est-stepn" aria-hidden="true">{i + 1}</span><span class="est-stept">{n}</span></button></li>)}</ol>
             <div class="est-bar mt-3" aria-hidden="true"><b id="estProg"></b></div>
           </div>
           <div class="est-step" data-step="0">
             <fieldset><legend class="font-medium mb-3">What do you need?</legend>
               <div class="grid sm:grid-cols-2 gap-2">{packages.map((p, i) => (
-                <label class="opt8"><input type="radio" name="type" value={p.slug} data-name={p.name} data-min={p.min} data-max={p.max} data-meta={`${p.timeline} · ${p.warranty} warranty`} checked={i === 1} /><span><b>{p.name}</b><em>{p.short}</em></span></label>
+                <label class="opt8 est-opt"><input type="radio" name="type" value={p.slug} data-name={p.name} data-min={p.min} data-max={p.max} data-meta={`${p.timeline} · ${p.warranty} warranty`} checked={i === 1} /><span><i class="est-ic" aria-hidden="true"><Icon name={({ 'launch-site': 'Rocket', 'business-site': 'Globe', ecommerce: 'ShoppingBag', mvp: 'Layers', 'ai-product': 'Sparkles', 'mobile-app': 'Smartphone' } as Record<string, string>)[p.slug] || 'LayoutGrid'} size={18} /></i><span class="est-opt-tx"><b>{p.name}</b><em>{p.short}</em></span><i class="est-tick" aria-hidden="true"><Icon name="Check" size={13} /></i></span></label>
               ))}</div>
             </fieldset>
           </div>
@@ -105,7 +107,39 @@ const cmp = [
   </div></section>
 </Base>
 <style>.range{appearance:none;height:4px;border-radius:9px;background:linear-gradient(to right,var(--ember) var(--v,25%),var(--bg-3) var(--v,25%));accent-color:var(--ember)}.range::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,90,31,.25)}.range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}.est-bar{height:3px;border-radius:99px;background:#1b1816;overflow:hidden}.est-bar b{display:block;height:100%;width:20%;background:var(--ember);transition:width .35s ease}.choice{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#131110;cursor:pointer}.choice:has(input:checked){border-color:var(--ember)}.choice:has(input:focus-visible){outline:2px solid var(--ember);outline-offset:3px}.choice input{width:18px;height:18px;margin-top:2px;accent-color:var(--ember)}#est .opt8 span{display:grid;justify-items:start}
-#est .opt8 em{color:var(--fg-3);font-size:13px}</style>
+#est .opt8 em{color:var(--fg-3);font-size:13px}
+/* Package cards: tasteful hover lift, orange accent border and glow; the Start link reads as a button on hover. */
+.pkg-card{transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s ease,box-shadow .3s ease}
+.pkg-card .btn{transition:background-color .25s ease,border-color .25s ease,color .25s ease,box-shadow .25s ease,transform .25s ease}
+@media (hover:hover){
+.pkg-card:hover{transform:translateY(-6px);border-color:rgba(255,90,31,.6);box-shadow:0 0 0 1px rgba(255,90,31,.35),0 26px 50px -26px rgba(255,90,31,.55)}
+.pkg-card:hover .btn{background:#ff5a1f;border-color:#ff5a1f;color:#110904;box-shadow:0 10px 26px -12px rgba(255,90,31,.8)}
+}
+.pkg-card:focus-within{border-color:rgba(255,90,31,.6);box-shadow:0 0 0 1px rgba(255,90,31,.35)}
+/* Estimator */
+.est-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.est-stepbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 13.5px/1.2 var(--sans,inherit);cursor:pointer;transition:border-color .2s,background-color .2s,color .2s}
+.est-stepn{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-size:12px}
+.est-stepbtn:hover{border-color:rgba(255,90,31,.55);color:var(--fg)}
+.est-stepbtn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.est-stepbtn[aria-current=step]{border-color:var(--ember);background:rgba(255,90,31,.12);color:var(--fg)}
+.est-stepbtn[aria-current=step] .est-stepn{background:var(--ember);border-color:var(--ember);color:#110904}
+.est-stepbtn.is-done .est-stepn{background:rgba(255,90,31,.22);border-color:rgba(255,90,31,.5);color:#ffb38a}
+#est .est-opt>span{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;justify-items:stretch;transition:border-color .2s,background-color .2s,transform .2s,box-shadow .2s}
+.est-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(255,90,31,.12);color:#ff8a4c;transition:background-color .2s,color .2s}
+.est-opt-tx{display:grid;gap:3px;min-width:0}
+#est .opt8 em{font-family:var(--sans,inherit);font-style:normal;font-size:13.5px;line-height:1.45;color:var(--fg-2,#b8b0a4)}
+.est-tick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line-2);color:transparent;transition:background-color .2s,border-color .2s,color .2s}
+.est-opt input:checked+span .est-tick{background:var(--ember);border-color:var(--ember);color:#110904}
+.est-opt input:checked+span .est-ic{background:var(--ember);color:#110904}
+.est-opt input:checked+span{background:rgba(255,90,31,.08)}
+@media (hover:hover){.est-opt:hover>span{border-color:rgba(255,90,31,.55);transform:translateY(-2px);box-shadow:0 12px 26px -18px rgba(255,90,31,.7)}#est .choice:hover{border-color:rgba(255,90,31,.5)}}
+#est .choice{transition:border-color .2s,background-color .2s}
+#est .choice:has(input:checked){background:rgba(255,90,31,.08)}
+#out.is-changing{color:#ffb38a;transition:color .2s}
+@media (max-width:639px){.est-stept{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.est-stepbtn[aria-current=step] .est-stept{position:static;width:auto;height:auto;clip:auto}.est-stepbtn{padding:6px 4px}}
+@media (prefers-reduced-motion:reduce){.pkg-card,.pkg-card .btn,.est-stepbtn,.est-opt>span,.est-ic,.est-tick,#est .choice{transition:none!important}.pkg-card:hover,.est-opt:hover>span{transform:none}}
+</style>
 <script>
   import gsap from 'gsap';
   const $ = (s: string) => document.querySelector(s) as HTMLInputElement;
@@ -122,11 +156,24 @@ const cmp = [
     document.getElementById('estLabel')!.textContent = `Step ${step + 1} of ${steps.length} · ${names[step]}`;
     document.getElementById('estCount')!.textContent = `${step + 1} / ${steps.length}`;
     (document.getElementById('estProg') as HTMLElement).style.width = `${((step + 1) / steps.length) * 100}%`;
+    document.querySelectorAll<HTMLButtonElement>('.est-stepbtn').forEach((b, i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('is-done', i < step); });
     (document.getElementById('estBack') as HTMLButtonElement).disabled = step === 0;
     (document.getElementById('estNext') as HTMLButtonElement).textContent = step === steps.length - 1 ? 'See my estimate' : 'Continue';
     const el = steps[step];
     if (motion && el) gsap.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, overwrite: true });
     el?.querySelector<HTMLElement>('input,button')?.focus();
+  }
+  let shown: [number, number] | null = null, raf = 0;
+  const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+  function countTo(lo: number, hi: number) {
+    cancelAnimationFrame(raf);
+    const from = shown; shown = [lo, hi];
+    if (!motion || !from || (from[0] === lo && from[1] === hi)) { out.textContent = `${money(lo)} – ${money(hi)}`; out.classList.remove('is-changing'); return; }
+    const t0 = performance.now(), d = 450; out.classList.add('is-changing');
+    const tick = (t: number) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+      out.textContent = `${money(from[0] + (lo - from[0]) * e)} – ${money(from[1] + (hi - from[1]) * e)}`;
+      if (k < 1) raf = requestAnimationFrame(tick); else { out.textContent = `${fmt(lo)} – ${fmt(hi)}`; out.classList.remove('is-changing'); } };
+    raf = requestAnimationFrame(tick);
   }
   function calc() {
     const t = document.querySelector('input[name=type]:checked') as HTMLInputElement; const min = +t.dataset.min!, max = +t.dataset.max!;
@@ -140,7 +187,7 @@ const cmp = [
     document.querySelectorAll<HTMLInputElement>('input[name=addon]:checked').forEach((c) => { lo += +c.dataset.min!; hi += +c.dataset.max!; items.push({ name: c.dataset.label || 'Add-on', share: 0.15 }); });
     if ($('#rush').checked) { lo *= 1.2; hi *= 1.2; items.push({ name: 'Faster delivery', share: 0.2 }); }
     if (hi < lo) hi = lo;
-    out.textContent = `${fmt(lo)} – ${fmt(hi)}`;
+    countTo(Math.round(lo / 50) * 50, Math.round(hi / 50) * 50);
     (document.getElementById('bar') as HTMLElement).style.width = Math.min(100, (hi / 16000) * 100) + '%';
     document.getElementById('outMeta')!.textContent = t.dataset.meta || '';
     const top = Math.max(...items.map((i) => i.share), 0.01);
@@ -150,6 +197,7 @@ const cmp = [
   }
   document.getElementById('est')!.addEventListener('input', calc);
   document.getElementById('estBack')!.addEventListener('click', () => show(step - 1));
+  document.querySelectorAll<HTMLButtonElement>('.est-stepbtn').forEach((b) => b.addEventListener('click', () => { const n = Number(b.dataset.goto); show(n); if (n === steps.length - 1 && matchMedia('(max-width: 1023px)').matches) document.getElementById('out')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'center' }); }));
   document.getElementById('estNext')!.addEventListener('click', () => { if (step < steps.length - 1) show(step + 1); });
   document.addEventListener('vs:cur', calc);
   show(0);

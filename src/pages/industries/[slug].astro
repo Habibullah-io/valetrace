@@ -12,7 +12,6 @@ const svc = services.filter((s) => i.services.includes(s.slug));
 ---
 <Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
   <LxHero photo={`ind-${i.slug}`} pos="50% 50%" tall>
-    <nav class="crumb" aria-label="Breadcrumb"><a href="/industries">Industries</a> / {i.name}</nav>
     <h1>{i.name} software, <em>designed, built and launched.</em></h1>
     <p class="lx-ihero-lead">{i.intro}</p>
     <Fragment slot="actions">

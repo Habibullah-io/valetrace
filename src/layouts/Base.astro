@@ -104,6 +104,26 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
     document.querySelectorAll<HTMLAnchorElement>('a[href^="/portal?next="],a[href^="/portal/?next="]').forEach(direct);
     document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest?.('a') as HTMLAnchorElement | null; if (a) direct(a); }, true);
   }
+  // "Start a project" buttons: signed-out visitors go to sign-in and continue to the brief (package, service and industry choices kept);
+  // signed-in visitors go straight to their client room. Same vs_in session hint as the "Meet Alex" links. Delegated so chat links added later work too.
+  if (document.body.dataset.app !== '1') {
+    const startSignedIn = /(?:^|; )vs_in=[^;]+/.test(document.cookie);
+    const routeStart = (a: HTMLAnchorElement) => {
+      if (!/^Start a project\b/.test((a.textContent || '').replace(/\s+/g, ' ').trim())) return;
+      const cur = a.getAttribute('href') ?? '';
+      if (cur.startsWith('/portal') && !a.dataset.startHref) return;
+      const h = cur.startsWith('/portal') ? a.dataset.startHref! : cur;
+      let target = '/start';
+      try { const u = new URL(h, location.origin); if (u.origin === location.origin && u.pathname.replace(/\/$/, '') === '/start') target = '/start' + u.search; } catch {}
+      a.dataset.startHref = target;
+      a.setAttribute('href', startSignedIn ? '/portal' : '/portal?next=' + encodeURIComponent(target));
+    };
+    const scanStart = () => document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(routeStart);
+    scanStart();
+    document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null; if (a) routeStart(a); }, true);
+    document.addEventListener('auxclick', (e) => { const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null; if (a) routeStart(a); }, true);
+    new MutationObserver(scanStart).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+  }
   // prices: USD only, worldwide
   root.dataset.cur = 'USD'; try { localStorage.removeItem('cur'); } catch {}
   document.querySelectorAll<HTMLElement>('[data-usd]').forEach((e) => { const a = +e.dataset.usd!, b = e.dataset.max ? +e.dataset.max : 0; e.textContent = b ? `$${a.toLocaleString('en-US')}–${b.toLocaleString('en-US')}` : `$${a.toLocaleString('en-US')}`; });

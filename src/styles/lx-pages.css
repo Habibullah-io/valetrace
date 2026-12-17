@@ -146,3 +146,12 @@ body.lx-detail main .tag{font-size:15px!important;height:40px!important}
 html.motion.fine:has(body.lx-detail),html.motion.fine body.lx-detail,html.motion.fine body.lx-detail *{cursor:auto}
 html.motion.fine body.lx-detail :is(a,button,summary,label,[role=button]),html.motion.fine body.lx-detail :is(a,button) *{cursor:pointer}
 body.lx-detail .cursor{display:none!important}
+
+/* Process steps: the detail-page reading rule capped every <li> at 72ch, which shrank the step rows and left an empty panel on the right. */
+body.lx-detail main li:has(> :is(div,article,section,figure,ul,ol)){max-width:none}
+/* Work and other detail pages: breathing room between the hero and the first section. */
+body.lx-detail main> :is(.lx-hero,.lx-ihero)+*{margin-top:0!important;padding-top:clamp(40px,4.5vw,72px)!important}
+/* Public inner pages: normal pointer instead of the custom orange dot cursor (services, industries, pricing and the other inner pages). */
+html.motion.fine:has(body.lx-page),html.motion.fine body.lx-page,html.motion.fine body.lx-page *{cursor:auto}
+html.motion.fine body.lx-page :is(a,button,summary,label,[role=button]),html.motion.fine body.lx-page :is(a,button,label) *{cursor:pointer}
+body.lx-page .cursor{display:none!important}

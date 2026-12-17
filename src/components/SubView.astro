@@ -18,7 +18,6 @@ const others = c.subs.filter((x) => x.slug !== item.slug);
 ---
 <Base title={`${item.title} — ${c.title}`} description={item.summary} schema={schema}>
   <PageHead eyebrow={c.title} title={item.title} dim={`Part of ${c.title}`} lead={item.summary}>
-    <nav aria-label="Breadcrumb" class="text-[13.5px] mt-6" style="color:var(--fg-3)"><a href={c.href} class="nl">{c.title}</a> / <span aria-current="page">{item.title}</span></nav>
     <div class="lx-ctas lx-ihero-cta" slot="actions">
       <a class="cbtn cbtn-p" href={start}>Start a project <span aria-hidden="true">→</span></a>
       <a class="cbtn cbtn-g" href={item.detail}>Full scope and FAQs</a>
