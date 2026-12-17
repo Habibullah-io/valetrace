@@ -82,7 +82,8 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
   import { toast, postJSON } from '../scripts/fx';
   import '../scripts/fx8';
   import '../scripts/ux11';
-  import '../scripts/motion13';
+  // The client room is an app shell whose own content pane scrolls; the smooth-scroll layer would swallow wheel events there.
+  if (document.body.dataset.app !== '1') import('../scripts/motion13');
   if (document.body.dataset.app !== '1') import('../scripts/motion').then((m) => m.startMotion());
   const root = document.documentElement;
   // header state

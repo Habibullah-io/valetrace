@@ -314,3 +314,7 @@ html[data-ptheme=light] #login h2{color:var(--ps-text)}
 .wl-c em,.ps-h em.ser{font-family:var(--sans)}
 .ps-h em.ser{font-family:var(--serif);font-style:italic}
 .wl-c em{font-family:var(--sans)!important;font-style:normal!important}
+/* Scroll fix: the content pane and the sidebar scroll on their own; the page itself is locked. */
+.ps-scroll,.ps-nav{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ps-scroll{min-height:0;outline:none}
+.ps-scroll:focus-visible{outline:none}

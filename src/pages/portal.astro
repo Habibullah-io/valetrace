@@ -46,7 +46,7 @@ import '../styles/portal-app.css';
       <aside class="ps-side" id="pside" aria-label="Client room">
         <div class="ps-brand"><a href="/" class="ps-logo" aria-label="Valetrace home"><Mark size={28} /><span class="ps-word">Valetrace</span></a><button type="button" class="ps-col" id="pcol" aria-label="Collapse sidebar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>
         <label id="pswl" class="hidden ps-proj"><span>Project</span><select id="psw"></select></label>
-        <nav id="pnav" class="ps-nav" aria-label="Client room sections"></nav>
+        <nav id="pnav" class="ps-nav" aria-label="Client room sections" data-lenis-prevent></nav>
         <div class="ps-sfoot"><a href="/meet" class="ps-alex" title="Meet Alex"><span class="ps-dot" aria-hidden="true"></span><span class="ps-lbl">Meet Alex</span></a><p class="ps-trust ps-lbl">Every approval and payment is recorded with the date and time.</p></div>
       </aside>
       <div class="ps-scrim" id="pscrim"></div>
@@ -63,7 +63,7 @@ import '../styles/portal-app.css';
               <div class="ps-menu" id="pavm" role="menu" hidden><p class="ps-who"><small>Signed in as</small><b id="pavn">your account</b></p><a role="menuitem" href="#/settings">Settings</a><a role="menuitem" href="/meet">Meet Alex</a><button type="button" role="menuitem" data-theme-toggle><span class="ps-tl">Switch to light theme</span></button><a role="menuitem" href="/">Back to site</a><button id="out" type="button" role="menuitem" class="ps-out hidden">Sign out</button></div></div>
           </div>
         </header>
-        <div class="ps-scroll" id="pscroll">
+        <div class="ps-scroll" id="pscroll" data-lenis-prevent tabindex="0" aria-label="Page content">
           <div id="demobar" class="demobar hidden" role="status"><b>Demo mode, sample data.</b> <span>This project and its files, plans and invoices are fictional examples. You can look around, but nothing you do is saved.</span></div>
           <div id="pv" tabindex="-1" class="outline-none ps-content"></div>
           <nav id="thumb" class="vt-thumb" aria-label="Client room shortcuts"></nav>
@@ -124,9 +124,8 @@ import '../styles/portal-app.css';
 </style>
 <script>
   import { toast, esc } from '../scripts/fx';
-  import { approvalRoom, buildLogView, clientStage, commandView, conciergeView, isMobileProject, mobilePanel, referralsView } from '../scripts/portalvt';
+  import { approvalRoom, buildLogView, clientStage, commandView, conciergeView, isMobileProject, mobilePanel } from '../scripts/portalvt';
   import { nextClientAction } from '../../functions/_lib/workflow.js';
-  import { referral } from '../data/site';
   import { dashboard, emptyTab as emptyTabX, ETAB } from '../scripts/portaldash';
   const $ = (i: string) => document.getElementById(i)!;
   const usd = (n: number) => '$' + Number(n).toLocaleString('en-US');
@@ -158,7 +157,7 @@ import '../styles/portal-app.css';
   if (q.get('e') === 'expired') $('lerr').textContent = 'That sign-in link has expired or was already used. Request a new one below.';
   if (q.get('paid')) toast('Payment submitted. It will show as paid here once Stripe, our payment provider, confirms it.');
   if (q.get('care')) toast('Subscription submitted. It will show as active once Stripe, our payment provider, confirms it.');
-  if (q.get('tab') && ['overview', 'command', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'build', 'assistant', 'mobile', 'referrals'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
+  if (q.get('tab') && ['overview', 'command', 'timeline', 'approvals', 'files', 'messages', 'invoices', 'settings', 'live', 'build', 'assistant', 'mobile'].includes(q.get('tab') || '')) history.replaceState(null, '', `${location.pathname}#/${q.get('tab')}${q.get('project') ? '/' + q.get('project') : ''}`);
   $('lf').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('le') as HTMLInputElement; $('lerr').textContent = '';
     if (!em.checkValidity()) { em.setAttribute('aria-invalid', 'true'); $('lerr').textContent = 'Enter a valid email address.'; em.focus(); return; } em.removeAttribute('aria-invalid');
     const btn = (e.target as HTMLFormElement).querySelector('button')!; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
@@ -173,10 +172,10 @@ import '../styles/portal-app.css';
   const pill = (s: string) => `<span class="pst ${cls[s] || 'pst-warn'}">${esc(s)}</span>`;
   const ago = (t: string) => { const s = (Date.now() - Date.parse(t.replace(' ', 'T') + 'Z')) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
   let D: any = null, TAB = 'overview', PID = 0;
-  const TABS: [string, string, string][] = [['overview', 'Overview', 'home'], ['build', 'Build log', 'code'], ['approvals', 'Approval room', 'check'], ['timeline', 'Timeline', 'flag'], ['messages', 'Messages', 'chat'], ['files', 'Files', 'file'], ['assistant', 'Ask Alex', 'spark'], ['mobile', 'Mobile', 'phone'], ['invoices', 'Invoices', 'card'], ['referrals', 'Referrals', 'gift'], ['settings', 'Settings', 'gear']];
+  const TABS: [string, string, string][] = [['overview', 'Overview', 'home'], ['build', 'Build log', 'code'], ['approvals', 'Approval room', 'check'], ['timeline', 'Timeline', 'flag'], ['messages', 'Messages', 'chat'], ['files', 'Files', 'file'], ['assistant', 'Ask Alex', 'spark'], ['mobile', 'Mobile', 'phone'], ['invoices', 'Invoices', 'card'], ['settings', 'Settings', 'gear']];
   const IP: Record<string, string> = { home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>', code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/>', check: '<path d="M20 6 9 17l-5-5"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>', file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>', gift: '<path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14"/><path d="M12 7S10 3 7.5 3a2 2 0 0 0 0 4M12 7s2-4 4.5-4a2 2 0 0 1 0 4"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/>', dollar: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', doc: '<path d="M14 3H6v18h12V7z"/><path d="M9 13h6M9 17h6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
   const ico = (k: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || ''}</svg>`;
-  const GROUPS: [string, string[]][] = [['Project', ['overview', 'build', 'approvals', 'timeline', 'mobile']], ['Collaborate', ['messages', 'files', 'assistant']], ['Account', ['invoices', 'referrals', 'settings']]];
+  const GROUPS: [string, string[]][] = [['Project', ['overview', 'build', 'approvals', 'timeline', 'mobile']], ['Collaborate', ['messages', 'files', 'assistant']], ['Account', ['invoices', 'settings']]];
   const NAME_RE = /^[\p{L}][\p{L}\p{M}' .\-]*$/u;
   const validName = (v: string) => { const n = v.replace(/\s+/g, ' ').trim(); if (n.length < 2 || n.length > 80 || !NAME_RE.test(n) || (n.match(/\p{L}/gu) || []).length < 2) return ''; if (/^[A-Za-z' .\-]+$/.test(n) && !/[aeiouy]/i.test(n)) return ''; return n; };
   const firstName = () => (D.user.name ? D.user.name.split(' ')[0] : D.user.email.split('@')[0]);
@@ -295,7 +294,7 @@ import '../styles/portal-app.css';
     ${[['invoice', 'Invoices'], ['message', 'Messages'], ['milestone', 'Milestones']].map(([k, l]) => { const r = (D.prefs || []).find((p: any) => p.category === k); return `<label class="flex gap-2 items-center text-[14px]"><input type="checkbox" name="${k}" ${!r || r.email_enabled ? 'checked' : ''} ${DEMO() ? 'disabled' : ''}/> ${l}</label>`; }).join('')}
     ${DEMO() ? '' : '<button class="btn btn-ghost btn-sm mt-2 justify-self-start">Save email settings</button>'}</form>
     <section class="card !p-6 mt-4 max-w-xl"><h2 class="text-[17px] font-semibold">Session</h2><p class="mut text-[14px] mt-1">Signed in as ${esc(D.user.email)}.</p><button class="btn btn-ghost btn-sm mt-4" id="out2">Sign out</button></section>`;
-  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approval room', files: 'Files', messages: 'Messages', build: 'Build log', assistant: 'Concierge', mobile: 'Mobile readiness', referrals: 'Referrals' };
+  const TITLES: Record<string, string> = { timeline: 'Timeline', approvals: 'Approval room', files: 'Files', messages: 'Messages', build: 'Build log', assistant: 'Concierge', mobile: 'Mobile readiness' };
   function render() {
     const p = proj(), pend = D.projects.reduce((a: number, x: any) => a + pendingOf(x), 0), open = D.invoices.filter((i: any) => i.status === 'open').length;
     const unread = D.projects.reduce((n: number, x: any) => n + (x.messages || []).filter((m: any) => ['Valetrace', 'VeriShipped'].includes(m.author) && !m.read_at).length, 0);
@@ -322,7 +321,6 @@ import '../styles/portal-app.css';
     else if (TAB === 'build') h = head('Build log', `${esc(p.name)} · each change explained in plain English, with its test result`) + (!D.vt?.loadError && !((D.vt?.buildLog || {})[p.id] || []).length ? emptyTab('build', true) : buildLogView(p, D.vt, esc, ago)) + `<h3 class="text-[17px] font-semibold mt-8 mb-3">Preview updates</h3>` + liveView(p);
     else if (TAB === 'assistant') h = head('Alex', `${esc(p.name)} · ask questions about this project in writing`) + conciergeView(p, D.vt, esc, creditsLeft());
     else if (TAB === 'mobile') h = head('Mobile readiness', 'Set up your Apple and Google Play developer accounts, in your name, before your app is published.') + (isMobileProject(p, D.vt) ? mobilePanel(p, D.vt, esc) : empty('Web project', 'This section appears only for mobile app projects.'));
-    else if (TAB === 'referrals') h = head('Referrals', referral.note) + referralsView(D.vt, esc, referral.note);
     else if (TAB === 'invoices') h = head('Invoices & payments', 'Your deposit, milestone payments and care plan, in USD.') + invoices();
     else h = head('Settings', 'Your name, company and email notification settings.') + settings();
     $('pv').innerHTML = h; bind(); bindDash(); armPoll();
@@ -421,6 +419,19 @@ import '../styles/portal-app.css';
     $('pbellp').innerHTML = `<header><span>Notifications</span>${un ? '<button type="button" id="pnread">Mark all read</button>' : ''}</header>${ns.length ? `<ul>${ns.slice(0, 10).map((n: any) => `<li class="${n.read ? '' : 'new'}"><a href="${esc(n.href || '#')}"><b>${esc(n.title)}</b>${n.body ? `<small>${esc(n.body)}</small>` : ''}<small>${ago(n.created_at)}</small></a></li>`).join('')}</ul>` : '<p class="ps-pe">No notifications yet. Approvals, invoices and replies show up here.</p>'}`;
     document.getElementById('pnread')?.addEventListener('click', async (e) => { e.stopPropagation(); try { await post('/api/notifications/read'); await load(); } catch (er: any) { toast(er.message, 'err'); } });
   }
+  // Keyboard scrolling of the content pane (the window itself is locked in the app shell).
+  document.addEventListener('keydown', (e) => {
+    const sc = document.getElementById('pscroll'); if (!sc || !html.classList.contains('ps-on') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable || t.closest('dialog[open],.ps-menu,.ps-pop,.ps-sres'))) return;
+    const page = Math.max(120, sc.clientHeight * 0.9);
+    const by: Record<string, number> = { ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page };
+    if (e.key in by) sc.scrollBy({ top: by[e.key] });
+    else if (e.key === ' ' && t?.tagName !== 'BUTTON' && t?.tagName !== 'A') sc.scrollBy({ top: e.shiftKey ? -page : page });
+    else if (e.key === 'Home' && !location.hash.startsWith('#/')) sc.scrollTo({ top: 0 });
+    else if (e.key === 'End') sc.scrollTo({ top: sc.scrollHeight });
+    else return;
+    e.preventDefault();
+  });
   let streamOn = false;
   function listen() {
     if (streamOn || DEMO() || typeof EventSource === 'undefined') return;
@@ -469,7 +480,6 @@ import '../styles/portal-app.css';
     document.querySelectorAll<HTMLFormElement>('form.apcom').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const body = String(new FormData(f).get('body') || '').trim(); if (!body) return; withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/approval-comments`, { body, subject: f.dataset.subject || 'approval', decision: 'changes' }); toast('Comment saved'); await load(); })(); });
     document.querySelectorAll<HTMLElement>('[data-confirmdraft]').forEach((b) => (b.onclick = withBusy(b, async () => { const card = b.closest('article'); const body = card?.querySelector('p')?.textContent || ''; await post(`/api/vt/projects/${b.dataset.p}/change-requests`, { body, source: 'assistant', draftId: b.dataset.confirmdraft }); toast('Confirmed'); await load(); })));
     document.querySelectorAll<HTMLFormElement>('form.mobf').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(f); withBusy(f.querySelector('button')!, async () => { await post(`/api/vt/projects/${f.dataset.pid}/mobile`, { apple_account: fd.get('apple_account'), play_console: fd.get('play_console'), bundle_id: fd.get('bundle_id') }); toast('Saved'); await load(); })(); });
-    document.getElementById('refget')?.addEventListener('click', async () => { try { const j = await post('/api/vt/referrals/code', {}); const el = document.getElementById('reflink'); if (el) el.textContent = j.link; try { await navigator.clipboard.writeText(j.link); toast('Link copied'); } catch { toast(j.link); } } catch (e: any) { toast(e.message); } });
     document.querySelectorAll<HTMLCanvasElement>('canvas.vt-qr').forEach(async (c) => { const url = c.dataset.url; if (!url) return; const QR = await import('qrcode'); await QR.toCanvas(c, url, { width: 128, margin: 1, color: { dark: '#111416', light: '#ffffff' } }); });
     const pf = document.getElementById('pf') as HTMLFormElement | null; if (pf && !DEMO()) pf.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(pf); withBusy(pf.querySelector('button')!, async () => { await post('/api/me/prefs', { invoice: !!fd.get('invoice'), message: !!fd.get('message'), milestone: !!fd.get('milestone') }); toast('Email settings saved'); await load(); })(); };
   }

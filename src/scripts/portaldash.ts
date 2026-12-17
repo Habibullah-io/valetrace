@@ -73,7 +73,6 @@ const EX_ROWS: Record<string, [string, string, string][]> = {
   assistant: [['spark', 'What happened this week?', 'Alex explains in plain words'], ['spark', 'Draft a change request', 'you confirm before it is sent']],
   mobile: [['phone', 'Apple Developer account', 'ready'], ['phone', 'Google Play Console', 'invited']],
   invoices: [['dollar', 'Deposit 50%', '$1,500 · paid'], ['dollar', 'Final payment', '$1,500 · open']],
-  referrals: [['gift', 'a***@company.com', 'credit earned']],
 };
 export const ETAB: Record<string, [string, string, string[]]> = {
   build: ['code', 'Updates on the work in progress, each explained in plain English and reviewed by an engineer.', ['What changed and why, in plain words', 'Test status for every update', 'Links to commits once you are invited to the repo']],
@@ -84,7 +83,6 @@ export const ETAB: Record<string, [string, string, string[]]> = {
   assistant: ['spark', 'Ask Alex about your project in writing.', ['Alex explains milestones and invoices', 'Drafts change requests you confirm', 'Alex guides; our engineers build']],
   mobile: ['phone', 'Setup for publishing your app to the Apple App Store and Google Play.', ['Apple and Google accounts in your name', 'App ID and test links', 'QR codes to install test versions on your phone']],
   invoices: ['card', 'Deposits, milestone payments and your care plan, in USD.', ['Pay securely by card', 'Bank-transfer details by email', 'Receipts for every payment']],
-  referrals: ['gift', 'Invite another business and earn credit.', ['Your personal link', 'Status for each referral', 'Credit applied to your next invoice']],
 };
 export function emptyTab(c: Ctx, tab: string, hasProject: boolean) {
   const e = ETAB[tab] || ['doc', 'This section fills in once your project starts.', []];
