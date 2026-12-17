@@ -23,7 +23,7 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
 ---
 <Base title={`${s.name} — from $${s.from.toLocaleString()}`} description={`${s.tagline} ${s.overview[0]}`} schema={[schema, faqSchema]}>
   <LxHero photo={svcPhoto[s.slug] || 'pg-services'} pos="50% 45%">
-    <nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a> / <a href="/services">Services</a> / {parent && <><a href={parent.href}>{parent.title}</a> / </>}<span aria-current="page">{s.name}</span></nav>
+    <nav aria-label="Breadcrumb" class="crumb"><a href="/services">Services</a> / <span aria-current="page">{s.name}</span></nav>
     <h1>{s.name}</h1>
     <p class="lx-ihero-lead">{s.tagline}</p>
     <p class="lx-ihero-meta">From <b data-usd={s.from}>${s.from.toLocaleString()}</b> · {s.timeline} · You own all the code and rights · USD</p>
