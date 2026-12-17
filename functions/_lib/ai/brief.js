@@ -63,7 +63,7 @@ export function dedupeItems(items, cap = 10) {
   return out.slice(0, cap);
 }
 
-const JUNK = /"\s*:|[{}]|printstats|json object|`/i;
+const JUNK = /["']\s*:|[{}]|printstats|json object|`/i;
 const sane = (value) => (typeof value === 'string' && JUNK.test(value) ? '' : value);
 const saneList = (value) => (Array.isArray(value) ? value.filter((v) => typeof v !== 'string' || !JUNK.test(v)) : typeof value === 'string' && JUNK.test(value) ? [] : value);
 
@@ -231,7 +231,7 @@ export function polishReply(text, { askedWho = false, askedBuild = false } = {})
   if (!askedWho) {
     s = s.replace(/(?:^|(?<=[.!?]\s))(?:(?:hi|hello)[,!.]?\s*)?(?:i'?m|i am|this is)\s+alex\b[^.!?]*[.!?]\s*/gi, '');
     s = s.replace(/(?:^|(?<=[.!?]\s))[^.!?]*\b(?:virtual guide|virtual employee|not a person|ai planning assistant|not a human)\b[^.!?]*[.!?]\s*/gi, '');
-    if (!askedBuild && !/^no, our engineering team builds it/i.test(s.trim())) s = s.replace(/(?<=[.!?]\s)no, our engineering team builds it\.\s*/gi, '');
+    if (!askedBuild && !/^no, our engineering team builds it/i.test(s.trim())) s = s.replace(/(?<=[.!?]\s)no, our engineering team builds it[.,]?\s*(?:i take meetings and pass your notes to them\.?)?\s*/gi, '');
   }
   const filler = /^(?:that'?s (?:great|awesome|wonderful|fantastic|exciting)|great(?: question| idea)?|awesome|wonderful|fantastic|excellent|perfect|sure(?: thing)?|absolutely|of course|certainly|got it|thanks(?: for sharing| for that)?|thank you(?: for sharing)?|no problem|sounds good|good question)[,.!]+\s*/i;
   for (let i = 0; i < 3 && filler.test(s); i++) s = s.replace(filler, '');
