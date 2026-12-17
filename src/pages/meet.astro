@@ -24,7 +24,7 @@ const fields = [
   <script is:inline>(function(d){var t;try{t=localStorage.getItem('vs_ptheme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.ptheme=t;d.style.background=t==='light'?'#f5f2ed':'#0b0a09';d.style.colorScheme=t})(document.documentElement)</script>
   <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()</script>
   <AppBar current="meet" />
-  <main class="mr" id="mr" data-phase="lobby" data-state="idle" data-tab="brief" data-lenis-prevent>
+  <div class="mr" id="mr" data-phase="lobby" data-state="idle" data-tab="brief" data-lenis-prevent>
     <header class="mr-bar">
       <div class="mr-title">
         <span class="mr-live" id="mrLive"><i aria-hidden="true"></i><span id="mrLiveText">Not started</span></span>
@@ -149,13 +149,13 @@ const fields = [
         <p class="mr-honest mr-honest-sm"><Icon name="ShieldCheck" size={16} /><span>Alex is an AI planning assistant. Our engineers review every brief and do the build.</span></p>
       </div>
     </section>
-  </main>
+  </div>
   <script>
     import '../scripts/meet';
   </script>
   <style is:global>
     body[data-app="1"]:has(.mr){overflow-x:hidden}
-    .mr{--mr-h:calc(100dvh - 64px);position:relative;display:flex;flex-direction:column;min-height:var(--mr-h);color:var(--ps-text);background:radial-gradient(900px 520px at 50% -10%,color-mix(in srgb,var(--ps-acc) 12%,transparent),transparent 70%),var(--ps-bg);font-family:var(--sans)}
+    .mr{padding-top:0!important;--mr-h:calc(100dvh - 64px);position:relative;display:flex;flex-direction:column;min-height:var(--mr-h);color:var(--ps-text);background:radial-gradient(900px 520px at 50% -10%,color-mix(in srgb,var(--ps-acc) 12%,transparent),transparent 70%),var(--ps-bg);font-family:var(--sans)}
     .mr .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .mr-bar{display:flex;align-items:center;gap:18px;padding:12px clamp(14px,2vw,28px);border-bottom:1px solid var(--ps-line);background:color-mix(in srgb,var(--ps-panel) 80%,transparent)}
     .mr-title{display:flex;align-items:center;gap:12px;min-width:0}
