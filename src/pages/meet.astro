@@ -21,8 +21,8 @@ const fields = [
 ];
 ---
 <Base title="Meet Alex: plan your project — Valetrace" description="A short planning meeting with Alex, Valetrace's AI planning assistant. Talk or type, watch your project brief fill in, then send it to our engineers for one fixed USD price." noindex app>
-  <script is:inline>(function(d){var t;try{t=localStorage.getItem('vs_ptheme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.ptheme=t;d.style.background=t==='light'?'#f5f2ed':'#0b0a09';d.style.colorScheme=t})(document.documentElement)<\/script>
-  <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()<\/script>
+  <script is:inline>(function(d){var t;try{t=localStorage.getItem('vs_ptheme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.ptheme=t;d.style.background=t==='light'?'#f5f2ed':'#0b0a09';d.style.colorScheme=t})(document.documentElement)</script>
+  <script is:inline>(function(){var s=new URLSearchParams(location.search);if(!/(?:^|; )vs_in=[^;]+/.test(document.cookie)&&!s.get('token')&&!s.get('invite')){location.replace('/portal?next='+encodeURIComponent(location.pathname.replace(/\/$/,'')+location.search));}})()</script>
   <AppBar current="meet" />
   <main class="mr" id="mr" data-phase="lobby" data-state="idle" data-tab="brief" data-lenis-prevent>
     <header class="mr-bar">
@@ -152,7 +152,7 @@ const fields = [
   </main>
   <script>
     import '../scripts/meet';
-  <\/script>
+  </script>
   <style is:global>
     body[data-app="1"]:has(.mr){overflow-x:hidden}
     .mr{--mr-h:calc(100dvh - 64px);position:relative;display:flex;flex-direction:column;min-height:var(--mr-h);color:var(--ps-text);background:radial-gradient(900px 520px at 50% -10%,color-mix(in srgb,var(--ps-acc) 12%,transparent),transparent 70%),var(--ps-bg);font-family:var(--sans)}
