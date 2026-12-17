@@ -16,6 +16,7 @@ import { endHandoverSession, handoverPayload, noteHandoverQuestion, recordHandov
 import { followupAllowed, followupEmail } from '../_lib/alex4.js';
 import { adminMeet, publicMeet } from '../_lib/meetings.js';
 import { voiceReady } from '../_lib/ai/providers.js';
+import { devLoginAllowed, meetStartGate, safeNext, verifyRedirect } from '../_lib/authgate.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const bad = (m, s = 400) => json({ ok: false, error: m }, s);
@@ -88,21 +89,25 @@ async function handle(ctx) {
     // ---------- public ----------
     { const rvt = await publicVT(p, seg, m, req, env, ip, body, origin, waitUntil); if (rvt) return rvt; }
     { const r15 = await public15(p, seg, m, req, env, ip, body); if (r15) return r15; }
+    if (p === 'meet/start' && m === 'POST') { const g = await meetStartGate(req, env); if (g) return g; }
     { const rMeet = await publicMeet(p, m, req, env, ip, body); if (rMeet) return rMeet; }
     { const r8 = await public8(p, m, req, env, ip, body); if (r8) return r8; }
     if (p === 'auth/request' && m === 'POST') {
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
       if (!isEmail(email)) return bad('Enter a valid email');
       if (!(await rateLimit(env, `auth:${ip}`, 5, 900)) || !(await rateLimit(env, `authe:${email}`, 3, 900))) return bad('Too many requests, try again in 15 minutes', 429);
-      const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
-      if (u) await magicLink(env, origin, email, 'Your Valetrace sign-in link', 'Here is your sign-in link for the Valetrace client portal.');
+      // New and returning clients both get a link; the account is created when the link is opened (upsertUser in auth/verify).
+      const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first(), next = safeNext(d.next);
+      if (u) await magicLink(env, origin, email, 'Your Valetrace sign-in link', 'Here is your sign-in link for your Valetrace client room.', next);
+      else await magicLink(env, origin, email, 'Open your Valetrace client room', 'Welcome to Valetrace. Use this link to open your client room. No password needed.', next);
       return json({ ok: true, mode: env.RESEND_API_KEY ? 'email' : 'dev' }); // same answer whether or not the account exists
     }
-    if (p === 'auth/config' && m === 'GET') return json({ ok: true, devEmail: env.DEV_EMAIL_LOGIN === '1' });
+    if (p === 'auth/config' && m === 'GET') return json({ ok: true, devEmail: devLoginAllowed(env, url) }, 200, { 'cache-control': 'no-store' });
     if (p === 'auth/dev' && m === 'POST') {
       // DEV_EMAIL_LOGIN=1 keeps email-only sign-in for local development.
       // When the flag is off this route is hidden and /api/auth/request sends a one-time link (30 minutes, single use) through Resend.
-      if (env.DEV_EMAIL_LOGIN !== '1') return bad('Not found', 404);
+      // Never on a production host (valetrace.com, or PRODUCTION_HOST), even if the flag is left on.
+      if (!devLoginAllowed(env, url)) return bad('Not found', 404);
       const d = await body(req), email = clip(d.email, 200).trim().toLowerCase();
       if (!isEmail(email)) return bad('Enter a valid email');
       if (!(await rateLimit(env, `authd:${ip}`, 20, 900))) return bad('Too many requests, try again in 15 minutes', 429);
@@ -119,7 +124,7 @@ async function handle(ctx) {
       await env.DB.prepare('UPDATE magic SET used=1, dev_link=NULL WHERE hash=?').bind(h).run();
       const u = await upsertUser(env, r.email), st = rand(32), csrf = rand(16);
       await env.DB.prepare('INSERT INTO sessions (hash,user_id,csrf,exp) VALUES (?,?,?,?)').bind(await sha(st), u.id, csrf, now() + 14 * 86400).run();
-      const hh = new Headers({ location: '/portal' }); hh.append('set-cookie', `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${14 * 86400}`); hh.append('set-cookie', hintCookie(cleanName(u.name) || '1', 14 * 86400));
+      const hh = new Headers({ location: verifyRedirect(url.searchParams.get('next')), 'cache-control': 'no-store' }); hh.append('set-cookie', `vs_sess=${st}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${14 * 86400}`); hh.append('set-cookie', hintCookie(cleanName(u.name) || '1', 14 * 86400));
       return new Response(null, { status: 302, headers: hh });
     }
     if (p === 'auth/logout' && m === 'POST') {
