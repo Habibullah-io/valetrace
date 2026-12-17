@@ -130,3 +130,19 @@ body.lx-detail main .mut,body.lx-detail main :is(.card,.svc) .mut{color:var(--fg
 body.lx-detail main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.svc,.industry-card) :is(p,li,.mut){color:#d9d2c7}
 body.lx-detail main :is([data-lx-tone="ink"],[data-lx-tone="lift"],[data-lx-tone="black"]) :is(p,li,.mut){color:rgba(242,237,228,.82)}
 body.lx-detail main :is(.card,.svc) :is(h2,h3,.h3){font-size:max(19px,1em);line-height:1.25}
+
+/* Full-bleed inner hero starts flush under the fixed nav: main reserved 84px for a 68px header, leaving a beige strip of page background. */
+body.lx-page main:has(> :is(.lx-hero,.lx-ihero):first-child){padding-top:0}
+
+/* Detail pages: clean continuous sections instead of stacked, rounded slide-over panels with page background showing at the corners. */
+body.lx-detail{background:#0b0a09}
+body.lx-detail main [data-lx-panel]{border-radius:0!important;margin-top:0!important;box-shadow:none!important}
+body.lx-detail main [data-lx-curve]{padding-top:clamp(72px,8vw,120px)}
+body.lx-detail main>section.sec[data-lx-panel]{padding-top:clamp(64px,6.5vw,104px);padding-bottom:clamp(64px,6.5vw,104px)}
+body.lx-detail .lx-iband{min-height:min(52vh,500px)}
+body.lx-detail .lx-iband-tx{padding-bottom:clamp(56px,6vw,96px)}
+body.lx-detail main .tag{font-size:15px!important;height:40px!important}
+/* Detail pages: normal pointer instead of the custom orange dot cursor, which read as a stray dot in empty hero space. */
+html.motion.fine:has(body.lx-detail),html.motion.fine body.lx-detail,html.motion.fine body.lx-detail *{cursor:auto}
+html.motion.fine body.lx-detail :is(a,button,summary,label,[role=button]),html.motion.fine body.lx-detail :is(a,button) *{cursor:pointer}
+body.lx-detail .cursor{display:none!important}
