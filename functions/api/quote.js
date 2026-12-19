@@ -1,9 +1,9 @@
-import { json, ipOf, turnstile, notify, clip } from '../_lib/util.js';
+import { json, ipOf, turnstile, notify, clip, body } from '../_lib/util.js';
 import { linkAtt } from '../_lib/v8.js';
 import { createLead } from '../_lib/leadCapture.js';
 export async function onRequestPost({ request, env }) {
   const ip = ipOf(request);
-  let d; try { d = await request.json(); } catch { return json({ ok: false, error: 'Bad JSON' }, 400); }
+  let d; try { d = await body(request, 25000); } catch (e) { return json({ ok: false, error: e?.message === 'Too large' ? 'Request too large' : 'Bad JSON' }, e?.message === 'Too large' ? 413 : 400); }
   if (d._gotcha) return json({ ok: true });
   const message = clip(d.message || d.description, 5000).trim();
   if (message.length < 10) return json({ ok: false, error: 'Add a few sentences about the project' }, 400);
@@ -23,5 +23,5 @@ export async function onRequestPost({ request, env }) {
     const mail = await notify(env, `New quote: ${made.lead.name} (${made.lead.build_type || 'project'})`, `Name: ${made.lead.name}\nEmail: ${made.lead.email}\nPhone: ${made.lead.phone || '—'}\nCompany: ${clip(d.company, 120)}\nBuild: ${made.lead.build_type}\nBudget: ${made.lead.budget_range}\n\n${message}`);
     await notify(env, 'We received your quote request', `Hi ${made.lead.name},\n\nThanks for the request. We will reply within 1 business day with questions and a fixed price. Nothing is billed until you accept a written proposal.\n\n— Valetrace`, made.lead.email);
     return json({ ok: true, id: made.id, quote_id: q.id, email: mail });
-  } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 500); }
+  } catch (e) { console.error('quote error', e); return json({ ok: false, error: 'Could not submit your quote request. Please try again.' }, 500); }
 }

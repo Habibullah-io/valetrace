@@ -1,8 +1,8 @@
-import { json, ipOf, notify, clip } from '../_lib/util.js';
+import { json, ipOf, notify, clip, body } from '../_lib/util.js';
 import { linkAtt } from '../_lib/v8.js';
 import { createLead } from '../_lib/leadCapture.js';
 export async function onRequestPost({ request, env }) {
-  const ip = ipOf(request); let d; try { d = await request.json(); } catch { return json({ ok: false }, 400); }
+  const ip = ipOf(request); let d; try { d = await body(request, 20000); } catch (e) { return json({ ok: false, error: e?.message === 'Too large' ? 'Request too large' : 'Bad JSON' }, e?.message === 'Too large' ? 413 : 400); }
   if (d._gotcha) return json({ ok: true });
   const note = clip(d.note, 1000).trim();
   try {
@@ -15,5 +15,5 @@ export async function onRequestPost({ request, env }) {
     await notify(env, `New ${clip(made.lead.source, 20)} lead: ${made.lead.email}`, `${made.lead.name} <${made.lead.email}>\n${note}`);
     try { await linkAtt(env, d.attachments, 'lead', made.lead.email); } catch {}
     return json({ ok: true, id: made.id });
-  } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 500); }
+  } catch (e) { console.error('lead error', e); return json({ ok: false, error: 'Could not save your message. Please try again.' }, 500); }
 }

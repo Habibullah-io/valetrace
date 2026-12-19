@@ -29,7 +29,7 @@ body.home .hd.is-scrolled{background:transparent}
 .hd.is-scrolled .hd-menu{min-width:44px;width:44px;padding:0;border-radius:12px}
 .hd.is-scrolled .hd-menu-t{opacity:0;transform:scale(.7)}
 .hd.is-scrolled .hd-menu-i{opacity:1;transform:none}
-@media (max-width:1099px){.hd-nav{display:none}}
+/* single top menu stays visible on mobile; layout handled in SiteHeader.astro */
 @media (max-width:640px){.hd-talk{padding:12px 14px;font-size:13.5px}}
 /* Menu sheet */
 .mn{position:fixed;inset:0;z-index:var(--z-sheet);background:rgba(0,0,0,.6)}

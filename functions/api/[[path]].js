@@ -4,7 +4,7 @@ import { public7, admin7 } from '../_lib/v7.js';
 import { public8, admin8, portal8 } from '../_lib/v8.js';
 import { onRequestGet as adminData } from './admin/data.js';
 import { adminGuard } from '../_lib/util.js';
-import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR, upsertUser as upsertUserRow, STUDIO, STUDIO_AUTHORS } from '../_lib/util.js';
+import { json, ipOf, cookies, rateLimit, clip, isEmail, authed, notify, rand, sha, session, body, cleanName, NAME_ERR, upsertUser as upsertUserRow, STUDIO, STUDIO_AUTHORS, timingSafeEqualStr } from '../_lib/util.js';
 import { magicLink } from '../_lib/mail.js';
 import { public15, admin15, hintCookie, careForUser } from '../_lib/v15.js';
 import { acceptProposal, applyStripeEvent, advanceMilestone, clientApproveMilestone, clientAsk, portalExtras, savePresale, recordDeployment, handleDeployHook, saveTyping, savePrefs, notificationSnapshot, checkUptime, startCareCheckout, fileLink, openFileToken, applyLaunch, audit, projectVisible, reviseProposal } from '../_lib/phases.js';
@@ -35,9 +35,9 @@ async function hmac(secret, msg) {
 }
 async function ownsProject(env, uid, pid) { return projectVisible(env, uid, pid); }
 async function saveFile(env, pid, f, by, milestoneId = 0) {
-  if (!f || typeof f === 'string') throw new Error('No file');
+  if (!f || typeof f === 'string' || !f.size) throw new Error('No file');
   const lim = env.FILES ? R2_FILE_MAX : MAX_FILE; if (f.size > lim) throw new Error(`File too large (max ${Math.round(lim / 1048576 * 10) / 10}MB)`);
-  const name = clip(f.name, 120).replace(/[^\w.\- ]/g, '_'), buf = await f.arrayBuffer(), mid = milestoneId > 0 ? milestoneId : null;
+  const name = clip(f.name, 120).replace(/[^\w.\- ]/g, '_').replace(/^\.+/, '_') || 'file', buf = await f.arrayBuffer(), mid = milestoneId > 0 ? milestoneId : null;
   const stored = await storeAttachment(env, { key: `p${pid}/${rand(8)}-${name}`, bytes: buf, type: f.type, size: f.size });
   if (stored.error) throw new Error(stored.error);
   const put = async (store, data) => {
@@ -60,7 +60,10 @@ async function sendFile(env, id) {
   const f = await env.DB.prepare('SELECT * FROM files WHERE id=?').bind(id).first(); if (!f) return bad('Not found', 404);
   let data = f.data; if (f.store?.startsWith('r2:')) { let o = null; try { o = await env.FILES?.get(f.store.slice(3)); } catch { o = null; } if (!o) return bad(f.data ? 'Stored copy is unavailable' : 'File storage is briefly unavailable', 404); data = o.body; }
   else data = new Uint8Array(data);
-  return new Response(data, { headers: { 'content-type': f.type || 'application/octet-stream', 'content-disposition': `attachment; filename="${f.name}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
+  const rawType = String(f.type || '').split(';')[0].trim().toLowerCase();
+  const unsafeType = /^(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|text\/javascript|application\/javascript|text\/xml|application\/xml)$/.test(rawType);
+  const safeName = String(f.name || 'file').replace(/["\r\n\\]/g, '_');
+  return new Response(data, { headers: { 'content-type': (!rawType || unsafeType) ? 'application/octet-stream' : rawType, 'content-disposition': `attachment; filename="${safeName}"`, 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
 }
 async function portalData(env, uid) {
   const q = (s, ...b) => env.DB.prepare(s).bind(...b).all().then((r) => r.results);
@@ -265,8 +268,10 @@ async function handle(ctx) {
     }
     if (p === 'stripe/webhook' && m === 'POST') {
       if (!env.STRIPE_WEBHOOK_SECRET) return bad('Webhook not configured', 501);
-      const raw = await req.text(), sig = Object.fromEntries((req.headers.get('stripe-signature') || '').split(',').map((x) => x.split('=')));
-      if (!sig.t || Math.abs(now() - int(sig.t)) > 300 || (await hmac(env.STRIPE_WEBHOOK_SECRET, `${sig.t}.${raw}`)) !== sig.v1) return bad('Bad signature', 400);
+      const raw = await req.text(), parts = (req.headers.get('stripe-signature') || '').split(',').map((x) => x.trim().split('='));
+      const sigT = parts.find(([k]) => k === 't')?.[1] || '', sigV1s = parts.filter(([k]) => k === 'v1').map(([, v]) => v || '');
+      const expectedSig = sigT ? await hmac(env.STRIPE_WEBHOOK_SECRET, `${sigT}.${raw}`) : '';
+      if (!sigT || Math.abs(now() - int(sigT)) > 300 || !sigV1s.some((v) => timingSafeEqualStr(expectedSig, v))) return bad('Bad signature', 400);
       const ev = JSON.parse(raw);
       return json(await applyStripeEvent(env, ev));
     }
@@ -430,7 +435,14 @@ async function handle(ctx) {
       return bad('Unknown admin action', 404);
     }
     return bad('Not found', 404);
-  } catch (e) { return bad(String(e.message || e).slice(0, 200), e instanceof SyntaxError ? 400 : 500); }
+  } catch (e) {
+    if (e instanceof SyntaxError) return bad('Invalid request payload', 400);
+    const msg = String(e?.message || '');
+    if (msg === 'Too large' || msg.startsWith('File too large')) return bad(msg, 413);
+    if (msg === 'No file') return bad(msg, 400);
+    console.error('api error', e);
+    return bad('Something went wrong. Please try again.', 500);
+  }
 }
 
 // ---------- one-click demo (sandboxed) ----------

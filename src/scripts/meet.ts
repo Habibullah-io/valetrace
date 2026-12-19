@@ -354,15 +354,18 @@ function initRoom(room: HTMLElement) {
     }
   }
 
-  async function sendTurn(raw: string) {
+  async function sendTurn(raw: string, isRetry = false) {
     const text = raw.trim();
     if (!text || phase !== 'live') return;
     if (!meetingId) { error.textContent = 'Join the meeting first.'; return; }
     interruptAlex(false);
     error.textContent = '';
-    lastUser = text; userTurns += 1;
-    addLine('You', text);
-    caption('You', text);
+    lastUser = text;
+    if (!isRetry) {
+      userTurns += 1;
+      addLine('You', text);
+      caption('You', text);
+    }
     renderChips();
     if (voice && mode === 'realtime') {
       voice.send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
@@ -400,7 +403,14 @@ function initRoom(room: HTMLElement) {
     } catch (cause) {
       if (controller.signal.aborted) { if (reply) line.cut(); else line.remove(); return; }
       if (!reply) line.remove(); else line.done();
-      error.textContent = cause instanceof Error ? cause.message : 'Alex could not reply. Please send your message again.';
+      const msg = cause instanceof Error ? cause.message : 'Alex could not reply. Please try again.';
+      error.replaceChildren(document.createTextNode(msg + ' '));
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.textContent = 'Retry';
+      retryBtn.style.cssText = 'margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:none';
+      retryBtn.addEventListener('click', () => sendTurn(text, true));
+      error.appendChild(retryBtn);
     } finally {
       if (turnAbort === controller) turnAbort = null;
       if (!controller.signal.aborted && !speaker.busy()) afterAlex();

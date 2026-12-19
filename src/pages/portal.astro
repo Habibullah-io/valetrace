@@ -223,7 +223,18 @@ import '../styles/portal-app.css';
     const rq = D.reviews.find((r: any) => r.status === 'requested');
     let h = '';
     const fresh = !D.projects.length && !(D.proposals || []).length && !((D.vt || {}).blueprints || []).length;
-    h += `<header class="ps-h"><div><h2>${fresh ? 'Welcome' : 'Welcome back'}, <em class="ser">${esc(firstName())}</em></h2><p>${fresh ? 'Your client room is ready. Choose how you would like to start.' : 'Your projects, approvals, messages and invoices in one view.'}</p></div><div class="ps-hact"><a class="btn btn-ghost btn-sm" href="/start">Write a brief</a><a class="btn btn-sig btn-sm" href="/meet">Meet Alex</a></div></header>`;
+    const pickPkg = q.get('package') || q.get('service') || '';
+    const pickInd = q.get('industry') || '';
+    const pickQs = new URLSearchParams();
+    if (q.get('package')) pickQs.set('package', q.get('package')!);
+    if (q.get('service')) pickQs.set('service', q.get('service')!);
+    if (pickInd) pickQs.set('industry', pickInd);
+    const pickHref = '/start' + (pickQs.toString() ? '?' + pickQs.toString() : '');
+    const pickLabel = [pickPkg, pickInd].filter(Boolean).map((s) => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())).join(' · ');
+    h += `<header class="ps-h"><div><h2>${fresh ? 'Welcome' : 'Welcome back'}, <em class="ser">${esc(firstName())}</em></h2><p>${fresh ? 'Your client room is ready. Choose how you would like to start.' : 'Your projects, approvals, messages and invoices in one view.'}</p></div><div class="ps-hact"><a class="btn btn-ghost btn-sm" href="${esc(pickHref)}">Write a brief</a><a class="btn btn-sig btn-sm" href="/meet">Meet Alex</a></div></header>`;
+    if (pickLabel && !sessionStorage.getItem('vs_pick_dismissed')) {
+      h += `<section class="card !p-5 mb-4 flex flex-wrap items-center justify-between gap-4" id="pickCard" style="border-color:rgba(255,90,31,.45);background:rgba(255,90,31,.06)"><div><div class="pa-eyebrow">Selected project</div><h3 class="h3 mt-1">${esc(pickLabel)}</h3><p class="mut text-[14px] mt-1">Continue with this selection pre-filled in your brief, or shape the scope live with Alex.</p></div><div class="flex flex-wrap gap-2 items-center"><a class="btn btn-sig btn-sm" href="${esc(pickHref)}">Continue to brief →</a><a class="btn btn-ghost btn-sm" href="/meet">Plan with Alex</a><button type="button" class="btn btn-ghost btn-sm" id="pickDismiss" aria-label="Dismiss selection">Dismiss</button></div></section>`;
+    }
     if (rq) h += `<form id="rvf" class="card !p-6 rv8 mb-4" data-id="${rq.id}"><h2 class="h3">How did we do?</h2><p class="mut text-[14.5px] mt-1">Two minutes of honest feedback helps us improve and, only if you allow it, helps other buyers.</p>
       <div class="stars8 mt-4" role="radiogroup" aria-label="Rating">${[5, 4, 3, 2, 1].map((i) => `<label><input type="radio" name="rating" value="${i}" required /><span aria-label="${i} stars">★</span></label>`).join('')}</div>
       <textarea name="body" rows="3" required minlength="10" maxlength="2000" class="mt-3" placeholder="What went well? What could be better?" aria-label="Your feedback"></textarea>
@@ -251,6 +262,7 @@ import '../styles/portal-app.css';
   const C = () => ({ D, esc, usd, pill, ago, ico, demo: DEMO() });
   const emptyTab = (t: string, has: boolean) => emptyTabX(C(), t, has);
   function bindDash() {
+    document.getElementById('pickDismiss')?.addEventListener('click', () => { sessionStorage.setItem('vs_pick_dismissed', '1'); document.getElementById('pickCard')?.remove(); });
     const pop = document.getElementById('mtpop');
     document.querySelectorAll<HTMLButtonElement>('[data-ms]').forEach((b) => (b.onclick = () => {
       if (!pop) return;

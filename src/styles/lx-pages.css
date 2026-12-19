@@ -50,8 +50,10 @@ body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) :is(.card,.s
 /* services list rows on light panels */
 body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) .svc.row,body.lx-page main :is([data-lx-tone="paper"],[data-lx-tone="sand"]) a.row{color:#f2ede4}
 
-/* CTA band becomes a panel */
-body.lx-page main>section.wrap.mt-24{max-width:none;margin-top:0;padding-left:0;padding-right:0}
+/* CTA band sits flush with no empty dark padding above or below the photo card */
+body.lx-page main>section.cta-band,
+body.lx-page main>section.wrap.mt-24{max-width:none;margin-top:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+body.lx-page main>section.cta-band>.ph7,
 body.lx-page main>section.wrap.mt-24>.ph7{border-radius:0;min-height:460px}
 
 /* reveal */

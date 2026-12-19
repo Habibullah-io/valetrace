@@ -6,7 +6,7 @@ import { allowedAmounts, ungroundedClaims, moneyValue } from './ai/guard.js';
 import { packages, carePlans, rates } from '../../src/data/site.ts';
 import { ALEX_DISCLOSURE } from './ai/identity.js';
 import { BIG } from './ai.js';
-import { mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose, briefStatus, briefProgress, polishReply, filterQuestions, dedupeItems } from './ai/brief.js';
+import { BRIEF_JSON_SCHEMA, mergeBrief, normalizeBrief, heuristicBrief, briefMessages, parseJsonLoose, briefStatus, briefProgress, polishReply, filterQuestions, dedupeItems, sanitizeExtractedBrief } from './ai/brief.js';
 import { ALEX_IDENTITY } from './ai/identity.js';
 import {
   LIMITS, QUOTA_MESSAGE, TIME_MESSAGE, audioResponse, budgetAllows, disclosureAudio, estimate, kvLimit,
@@ -483,17 +483,20 @@ async function voiceTurn(req, env, ip) {
   let heard = '';
   try { heard = await transcribe(env, bytes); } catch (cause) { console.error('meet stt', cause?.message || cause); return json({ ok: false, retry: true, error: "Alex didn't catch that. Please say it again." }, 502); }
   if (!heard) { await spendNeurons(env, sttCost); return json({ ok: true, heard: '', reply: '', parts: 0 }); }
+  const previous = await loadBrief(env, meeting);
   let say;
   let llmCost = 0;
   if (BUILD_QUESTION.test(heard)) say = BUILD_ANSWER;
   else {
     const hits = rankEntries(await kbEntries(env, meeting.project_id), heard).slice(0, 3);
-    const system = voiceSystem({ hits, pricing: pricingSnapshot() });
+    const system = voiceSystem({ hits, pricing: pricingSnapshot(), brief: previous });
     const result = await spokenReply(env, system, state.history || [], heard);
     llmCost = result.neurons;
     say = result.text || "Sorry, I lost my train of thought. Could you say that once more?";
   }
-  say = await guardReply(env, meeting, heard, say);
+  say = await guardReply(env, meeting, heard, say, [previous.budget, previous.timeline]);
+  const askedWho = /\b(?:real person|human|a person|a bot|robot|are you (?:an? )?ai|who are you|what are you)\b/i.test(heard);
+  say = polishReply(say, { askedWho, askedBuild: BUILD_QUESTION.test(heard) }) || say;
   const parts = splitForSpeech(say);
   const spoken = parts.join(' ');
   const turnId = rand(6);
@@ -507,8 +510,9 @@ async function voiceTurn(req, env, ip) {
   await save();
   // TTS for this reply is charged now, so playback does not need another write.
   await spendNeurons(env, sttCost + llmCost + estimate.tts(spoken.length));
+  const briefUpdate = BUILD_QUESTION.test(heard) ? { brief: briefForRoom(previous), changed: [] } : await extractBrief(env, meeting, previous, heard, spoken, state.history || []);
   const started = Date.parse(meeting.started_at || '') || Date.now();
-  return json({ ok: true, heard, reply: spoken, sayId: turnId, parts: parts.length, secondsLeft: Math.max(0, Math.round((started + voiceMaxMinutes(env) * 60000 - Date.now()) / 1000)) });
+  return json({ ok: true, heard, reply: spoken, sayId: turnId, parts: parts.length, brief: briefUpdate.brief, changed: briefUpdate.changed, secondsLeft: Math.max(0, Math.round((started + voiceMaxMinutes(env) * 60000 - Date.now()) / 1000)) });
 }
 
 /** Speak the disclosure line, or one part of the reply Alex just gave. Never arbitrary text. */
@@ -642,17 +646,25 @@ async function extractBrief(env, meeting, previous, userText, alexText, history 
   if (!mock && env.AI && typeof env.AI.run === 'function' && (await budgetAllows(env, 80))) {
     const messages = briefMessages(brief, userText, alexText, history);
     try {
-      let out;
-      try { out = await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0, response_format: { type: 'json_object' } }); }
-      catch { out = await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0 }); }
-      const raw = out?.response ?? out?.result?.response ?? '';
-      let parsed = raw && typeof raw === 'object' ? raw : parseJsonLoose(raw);
-      // Some JSON-mode replies arrive as a JSON string inside "response", or double-encoded.
-      if (typeof parsed === 'string') parsed = parseJsonLoose(parsed);
-      if (parsed && typeof parsed.goal === 'string' && /^\s*\{/.test(parsed.goal)) parsed = parseJsonLoose(parsed.goal) || parsed;
+      const parseOut = (res) => {
+        const raw = res?.response ?? res?.result?.response ?? '';
+        let p = raw && typeof raw === 'object' ? raw : parseJsonLoose(raw);
+        if (typeof p === 'string') p = parseJsonLoose(p);
+        if (p && typeof p.goal === 'string' && /^\s*\{/.test(p.goal)) p = parseJsonLoose(p.goal) || p;
+        return p;
+      };
+      let parsed = null;
+      try { parsed = parseOut(await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0, response_format: { type: 'json_schema', json_schema: { name: 'project_brief', schema: BRIEF_JSON_SCHEMA } } })); } catch {}
+      if (!parsed) {
+        try { parsed = parseOut(await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0, response_format: { type: 'json_object' } })); } catch {}
+      }
+      if (!parsed) {
+        try { parsed = parseOut(await env.AI.run(BIG, { messages, max_tokens: 420, temperature: 0 })); } catch {}
+      }
       await spendNeurons(env, estimate.llm(messages.reduce((n, item) => n + item.content.length, 0), 200));
       if (parsed) {
-        const merged = mergeBrief(brief, parsed);
+        const cleanParsed = sanitizeExtractedBrief(parsed, brief, userText, history);
+        const merged = mergeBrief(brief, cleanParsed);
         brief = merged.brief;
         changed = [...new Set([...changed, ...merged.changed])];
       }
@@ -683,7 +695,8 @@ const STREAM_NOTE = [
   'INTRODUCTION: The room already introduced you and showed the AI disclosure. Never introduce yourself, and never say "virtual guide", "virtual employee", "not a person" or "AI", unless the client asks whether you are a person, a human or a bot. If they ask, answer once and honestly: "I\'m Alex, Valetrace\'s AI planning assistant, not a person. Our engineers review every brief and do the build." Then continue with the next missing item.',
   'AGENDA: Follow the order what to build, who will use it, must-have features, budget range in USD, timeline. Use KNOWN SO FAR and STILL MISSING below plus the conversation. Ask only about the first missing item. Never ask about anything already known or already said by the client, and never ask several questions at once. Do not ask how many users there are unless the client brings it up.',
   'VAGUE OR VERY SHORT ANSWERS: If the client is vague ("something for my gym", "not sure", "an app"), offer two or three concrete examples of what people usually build or include for that kind of project, then ask which is closest or what they have in mind.',
-  'PRICE: If the client asks what it will cost, answer directly: our engineers review the brief and reply in writing with one fixed price in USD, and nothing is billed until they accept a written proposal. You may mention a published range from the published prices below, labelled as a published range. Never invent or estimate a price. Then ask about their budget range if it is still missing.',
+  'PLATFORM: Never assume the client wants a mobile app, website, or desktop app unless they explicitly said so. If the platform is not yet stated, ask what platform they have in mind (web, mobile, or both) when clarifying the idea or features.',
+  'PRICE & BUDGET DISCIPLINE: If the client asks what it will cost, answer honestly in USD: our engineers review the brief and reply in writing with one fixed price upfront, and nothing is billed until they accept a written proposal. Mention relevant published ranges from the published prices below (labelled as published ranges) without inventing new figures. Never skip asking for their budget just because they asked about price — smoothly ask what budget range in USD they are planning around whenever budget is still missing.',
   'TIME: Never promise a delivery date or timeline. Say the engineers confirm timing in the written proposal.',
   'OFF-TOPIC: Answer briefly from the knowledge entries if you can; otherwise say the engineering team will confirm it in writing. Then return to the next missing item.',
   'END: When nothing is missing, or the client asks for a summary, summarise the brief in two or three plain sentences using only what is known (what, who, features, budget, timeline), ask if it looks right, and say they can press "End & review" to check it and send it to our engineers.',
@@ -792,8 +805,8 @@ async function streamMeeting(req, env, readBody, ip = '') {
       let final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline]);
       if (final !== say && /^I'll confirm that figure/.test(final)) {
         // Keep the turn useful: explain how pricing works, then ask the next missing item.
-        const missing = briefProgress(previous).next;
-        const ask = { goal: 'What would you like to build?', users: 'Who will use it?', features: 'What are the must-have features?', budget: 'Do you have a budget range in mind, in USD?', timeline: 'Do you have a timeline in mind?', review: 'Shall I summarise the brief for you?' }[missing] || '';
+        const missing = PRICE_QUESTION.test(text) && !previous.budget ? 'budget' : briefProgress(previous).next;
+        const ask = { goal: 'What would you like to build?', users: 'Who will use it?', features: 'What are the must-have features?', budget: 'What budget range in USD are you planning around?', timeline: 'Do you have a timeline in mind?', review: 'Shall I summarise the brief for you?' }[missing] || '';
         final = (PRICE_QUESTION.test(text) ? PRICE_ANSWER : "I'll confirm that figure with our engineering team.") + (ask ? ' ' + ask : '');
         if (!PRICE_QUESTION.test(text)) final = 'Our engineers confirm prices and dates in writing after reviewing the brief.' + (ask ? ' ' + ask : '');
       }

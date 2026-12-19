@@ -68,13 +68,21 @@ export async function upsertUser(env, email, name = '', company = '') {
 }
 export const rand = (n = 32) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 export async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
-export const cookies = (req) => Object.fromEntries((req.headers.get('cookie') || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }));
+export function timingSafeEqualStr(a, b) {
+  const left = String(a ?? ''), right = String(b ?? '');
+  if (!left || left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return diff === 0;
+}
+const safeDecode = (v) => { try { return decodeURIComponent(v); } catch { return v; } };
+export const cookies = (req) => Object.fromEntries((req.headers.get('cookie') || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return i < 0 ? [c, ''] : [c.slice(0, i), safeDecode(c.slice(i + 1))]; }));
 // client session: HttpOnly cookie holds random token; DB stores only its SHA-256. CSRF token must be echoed in X-CSRF on writes.
 export async function session(req, env, write = false) {
   const t = cookies(req).vs_sess; if (!t) return null;
   const s = await env.DB.prepare('SELECT s.user_id, s.csrf, s.exp, u.email, u.name, u.company FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?').bind(await sha(t)).first();
   if (!s || s.exp < Date.now() / 1000) return null;
-  if (write && req.headers.get('x-csrf') !== s.csrf) return null;
+  if (write && !timingSafeEqualStr(req.headers.get('x-csrf') || '', s.csrf || '')) return null;
   return s;
 }
 export async function body(req, max = 20000) { const t = await req.text(); if (t.length > max) throw new Error('Too large'); return t ? JSON.parse(t) : {}; }
