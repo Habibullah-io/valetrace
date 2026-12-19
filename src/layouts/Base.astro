@@ -115,8 +115,11 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
       const h = cur.startsWith('/portal') ? a.dataset.startHref! : cur;
       let target = '/start';
       try { const u = new URL(h, location.origin); if (u.origin === location.origin && u.pathname.replace(/\/$/, '') === '/start') target = '/start' + u.search; } catch {}
-      a.dataset.startHref = target;
-      a.setAttribute('href', startSignedIn ? '/portal' : '/portal?next=' + encodeURIComponent(target));
+      // Only write when the value actually changes: Chrome queues a mutation record even for a same-value setAttribute,
+      // so rewriting on every scan made the href MutationObserver below re-trigger itself forever and blocked the load event.
+      if (a.dataset.startHref !== target) a.dataset.startHref = target;
+      const want = startSignedIn ? '/portal' : '/portal?next=' + encodeURIComponent(target);
+      if (cur !== want && a.getAttribute('href') !== want) a.setAttribute('href', want);
     };
     const scanStart = () => document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(routeStart);
     scanStart();
