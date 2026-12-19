@@ -2,7 +2,7 @@ import { json, rateLimit, rand, sha, clip, isEmail, notify, cleanName, session }
 import { voiceProvider, voiceReady, createVoiceSession, summarize, sessionConfig, textComplete } from './ai/providers.js';
 import { validateToolCall } from './ai/tools.js';
 import { STUDIO_KB, rankEntries } from './ai/kb.js';
-import { allowedAmounts, ungroundedClaims, moneyValue } from './ai/guard.js';
+import { allowedAmounts, ungroundedClaims, moneyValue, moneyValues } from './ai/guard.js';
 import { packages, carePlans, rates } from '../../src/data/site.ts';
 import { ALEX_DISCLOSURE } from './ai/identity.js';
 import { BIG } from './ai.js';
@@ -163,13 +163,13 @@ export async function publicMeet(p, m, req, env, ip, readBody) {
 }
 
 async function startMeeting(req, env, ip, readBody) {
-  if (!(await rateLimit(env, `meet:${ip}`, 8, 3600))) return bad('Too many meeting attempts. Please wait and try again.', 429);
+  if (!(await rateLimit(env, `meet:${ip}`, 20, 3600))) return bad('Too many meeting attempts. Please wait and try again.', 429);
   if (env.KV) {
     const key = `meet:starts:${new Date().toISOString().slice(0, 10)}:${ip}`;
     const used = Number(await env.KV.get(key) || 0);
-    if (used >= 20) return bad('Too many meeting attempts. Please wait and try again.', 429);
+    if (used >= 60) return bad('Too many meeting attempts. Please wait and try again.', 429);
     await env.KV.put(key, String(used + 1), { expirationTtl: 172800 });
-  } else if (!(await rateLimit(env, `meetday:${ip}`, 20, 86400))) return bad('Too many meeting attempts. Please wait and try again.', 429);
+  } else if (!(await rateLimit(env, `meetday:${ip}`, 60, 86400))) return bad('Too many meeting attempts. Please wait and try again.', 429);
   let body = {};
   try { body = await readBody(req); } catch { return bad('Invalid meeting request'); }
   if (!body.consent?.ai) return bad('Confirm that you understand Alex is a virtual guide for planning before the meeting starts.');
@@ -385,10 +385,16 @@ const BUILD_ANSWER = 'No, our engineering team builds it. I take meetings and pa
 
 /** Shared guards for every Alex reply: the build question and unpublished prices or dates. */
 async function guardReply(env, meeting, userText, say, said = []) {
-  if (BUILD_QUESTION.test(userText)) return BUILD_ANSWER;
+  if (BUILD_QUESTION.test(userText)) {
+    const clean = String(say || '').trim();
+    if (!clean) return BUILD_ANSWER;
+    if (/^no,\s+our engineering team builds it/i.test(clean)) return clean;
+    return BUILD_ANSWER + ' ' + clean;
+  }
   // Figures and dates the client said themselves may be repeated back; anything else must come from published prices.
   const heard = ungroundedClaims([userText, ...said].join('\n'));
-  const amounts = allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min), ...heard.money.map(moneyValue)]);
+  const clientAmounts = heard.money.flatMap((m) => moneyValues(m));
+  const amounts = allowedAmounts(packages, [rates.hourly, ...carePlans.map((item) => item.min), ...clientAmounts]);
   const flagged = ungroundedClaims(say, { amounts, dates: heard.dates });
   if (flagged.flagged) {
     await addNote(env, meeting, 'question', `Price or date check flagged: ${[...flagged.money, ...flagged.dates].join(', ')}`, 'high');
@@ -664,7 +670,8 @@ async function extractBrief(env, meeting, previous, userText, alexText, history 
       await spendNeurons(env, estimate.llm(messages.reduce((n, item) => n + item.content.length, 0), 200));
       if (parsed) {
         const cleanParsed = sanitizeExtractedBrief(parsed, brief, userText, history);
-        const merged = mergeBrief(brief, cleanParsed);
+        const replaceFeatures = /\b(?:strip it down|instead|scratch that|forget (?:the|that)|no live|actually just|pivot|smaller version)\b/i.test(String(userText || ''));
+        const merged = mergeBrief(brief, cleanParsed, { replaceFeatures });
         brief = merged.brief;
         changed = [...new Set([...changed, ...merged.changed])];
       }
@@ -698,6 +705,9 @@ const STREAM_NOTE = [
   'PLATFORM: Never assume the client wants a mobile app, website, or desktop app unless they explicitly said so. If the platform is not yet stated, ask what platform they have in mind (web, mobile, or both) when clarifying the idea or features.',
   'PRICE & BUDGET DISCIPLINE: If the client asks what it will cost, answer honestly in USD: our engineers review the brief and reply in writing with one fixed price upfront, and nothing is billed until they accept a written proposal. Mention relevant published ranges from the published prices below (labelled as published ranges) without inventing new figures. Never skip asking for their budget just because they asked about price — smoothly ask what budget range in USD they are planning around whenever budget is still missing.',
   'TIME: Never promise a delivery date or timeline. Say the engineers confirm timing in the written proposal.',
+  'REALISM & PUSHBACK: If a client asks for a huge multi-app product at an unrealistic budget or timeline (like a full ride-hailing platform for $500 in a week), be warm, honest, and grounded: explain clearly that a full multi-app build is not realistic at that budget or timeline, suggest starting with a smaller, focused phase-1 version, and ask what the core workflow is.',
+  'CONTACT & CURRENCY: Valetrace works online in writing (via this brief, email, or booking a session on /book) and quotes in USD only. If a client asks for a direct number or external messaging handle, politely explain that everything is handled online in writing so every detail and fixed USD price is clear. If they share a non-USD budget, acknowledge it, explain proposals are in USD only, and ask for a rough USD range.',
+  'COMPARISONS & TONE: Never scold a client or say "You already mentioned that". If they compare custom software against an off-the-shelf tool (like Shopify), give a brief, honest one-sentence answer (off-the-shelf works for standard setups, while custom fits unique workflows without plugin limits) before asking the next missing item.',
   'OFF-TOPIC: Answer briefly from the knowledge entries if you can; otherwise say the engineering team will confirm it in writing. Then return to the next missing item.',
   'END: When nothing is missing, or the client asks for a summary, summarise the brief in two or three plain sentences using only what is known (what, who, features, budget, timeline), ask if it looks right, and say they can press "End & review" to check it and send it to our engineers.',
   'HONESTY: Never say or imply that you or any AI builds the project. Our engineering team designs, builds, tests and launches every project. Never agree a deal, a discount, a deadline or a scope change. Never ask for passwords, card numbers or codes.',
@@ -774,7 +784,8 @@ async function streamMeeting(req, env, readBody, ip = '') {
       const previous = mergeBrief(await loadBrief(env, meeting, body.brief), heuristicBrief(text)).brief;
       const cites = [];
       let say = '';
-      if (BUILD_QUESTION.test(text)) {
+      const askedBuild = BUILD_QUESTION.test(text);
+      if (askedBuild && text.trim().length < 55) {
         for (const part of words(BUILD_ANSWER)) { say += part; await send('token', { t: part }); await sleep(18); }
       } else {
         const hits = rankEntries(await kbEntries(env, meeting.project_id), text);
@@ -784,8 +795,9 @@ async function streamMeeting(req, env, readBody, ip = '') {
           STREAM_NOTE,
           'Knowledge entries you may answer from: ' + JSON.stringify(hits.map((hit) => ({ id: hit.slug, title: hit.title, body: clip(hit.body, 500) }))),
           'Published prices (USD): ' + JSON.stringify(pricingSnapshot()),
+          askedBuild ? 'IMPORTANT: The client asked whether AI writes the code or builds the project. Start your reply with: "No, our engineering team builds it. I take meetings and pass your notes to them." Then briefly address any other question they asked (such as security or privacy, noting our engineers confirm architecture details in writing) and ask about the next missing item.' : '',
           briefStatus(previous),
-        ].join('\n');
+        ].filter(Boolean).join('\n');
         const history = [...(state.convo || state.history || []).slice(-16), { role: 'user', content: text }];
         const inChars = system.length + history.reduce((n, item) => n + String(item.content).length, 0);
         if (workersStreams(env)) {
@@ -802,7 +814,8 @@ async function streamMeeting(req, env, readBody, ip = '') {
         }
       }
       say = say.trim();
-      let final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline]);
+      const priorUserTexts = (state.convo || state.history || []).filter((m) => m.role === 'user').map((m) => String(m.content || ''));
+      let final = await guardReply(env, meeting, text, say, [previous.budget, previous.timeline, ...priorUserTexts]);
       if (final !== say && /^I'll confirm that figure/.test(final)) {
         // Keep the turn useful: explain how pricing works, then ask the next missing item.
         const missing = PRICE_QUESTION.test(text) && !previous.budget ? 'budget' : briefProgress(previous).next;

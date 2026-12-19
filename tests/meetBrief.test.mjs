@@ -163,3 +163,46 @@ test('brief fields never show raw JSON or model chatter', async () => {
   assert.equal(b.users, 'Gym members');
   assert.deepEqual(b.features, ['booking']);
 });
+
+test('QA-10 regressions: no false feature, integration, budget, or negated-mobile hallucinations', async () => {
+  const { ungroundedClaims, allowedAmounts, moneyValues } = await import('../functions/_lib/ai/guard.js');
+  const { polishReply } = await import('../functions/_lib/ai/brief.js');
+  // 1. No false reviews/delivery/reports/admin hallucinations
+  const h1 = heuristicBrief('We need to review reports, upload proof of delivery, and track progress in data analytics for the clinic I manage.');
+  assert.equal((h1.features || []).includes('reviews and ratings'), false);
+  assert.equal((h1.features || []).includes('delivery tracking'), false);
+  assert.equal((h1.features || []).includes('reports'), false);
+  assert.equal((h1.features || []).includes('admin dashboard'), false);
+
+  // 2. Comparing Shopify does not hallucinate Connects to: Shopify
+  const h2 = heuristicBrief('I heard Shopify is cheap so I am wondering why I would build something custom.');
+  assert.equal((h2.integrations || []).includes('Shopify'), false);
+
+  // 3. Spoken thousand budget ("2 or 3 thousand") and "or" range ("$3,500 or $4,000") are captured & allowed by guard
+  const h3 = heuristicBrief("hmm i havent really decided on a budget yet... maybe around 2 or 3 thousand? could we start small?");
+  assert.equal(h3.budget, '$2,000 to $3,000');
+  const heard = ungroundedClaims("maybe around 2 or 3 thousand");
+  const amounts = allowedAmounts([], heard.money.flatMap((m) => moneyValues(m)));
+  assert.equal(ungroundedClaims('A budget of $2,000 to $3,000 works for a focused starter version.', { amounts }).flagged, false);
+
+  // 4. Asking about Valetrace's published $800+ range does NOT overwrite client budget
+  const h4 = heuristicBrief("What's typically included in your $800+ automation range?");
+  assert.equal(h4.budget, undefined);
+
+  // 5. Negated mobile ("definitely NO mobile app") blocks mobile platform extraction
+  const h5 = heuristicBrief('Strictly a desktop web app for now — definitely NO mobile app.');
+  assert.equal((h5.platforms || []).some((p) => /mobile|ios|android/i.test(p)), false);
+
+  // 6. Scope pivot replaces stale features instead of keeping rejected ones
+  const pivoted = mergeBrief(
+    { goal: 'Uber clone', features: ['live GPS tracking', 'surge pricing', 'wallet'] },
+    { goal: 'Airport shuttle booking web app', features: ['scheduled ride booking', 'Stripe payments'] },
+    { replaceFeatures: true }
+  );
+  assert.deepEqual(pivoted.brief.features, ['scheduled ride booking', 'Stripe payments']);
+
+  // 7. polishReply preserves the honest build explanation when askedBuild is true
+  const built = polishReply('No, our engineering team builds it. I take meetings and pass your notes to them. Our engineers also handle healthcare security in writing.', { askedBuild: true });
+  assert.match(built, /engineering team builds it/i);
+  assert.match(built, /pass your notes to them/i);
+});

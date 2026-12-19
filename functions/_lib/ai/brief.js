@@ -79,17 +79,27 @@ export function normalizeBrief(input) {
 }
 
 /** Merge an update into the brief. Strings are replaced only by a non-empty value; lists are unioned. */
-export function mergeBrief(previous, update) {
+export function mergeBrief(previous, update, { replaceFeatures = false } = {}) {
   const prev = normalizeBrief(previous);
   const next = normalizeBrief(update);
   const brief = emptyBrief();
   const changed = [];
   for (const key of BRIEF_FIELDS) {
     if (LIST_FIELDS.has(key)) {
-      brief[key] = dedupeItems([...prev[key], ...next[key]], LIST_CAP[key]);
-      if (brief[key].length !== prev[key].length) changed.push(key);
+      if (key === 'features' && replaceFeatures && next.features.length) {
+        brief[key] = dedupeItems(next.features, LIST_CAP[key]);
+        if (JSON.stringify(brief[key]) !== JSON.stringify(prev[key])) changed.push(key);
+      } else {
+        brief[key] = dedupeItems([...prev[key], ...next[key]], LIST_CAP[key]);
+        if (brief[key].length !== prev[key].length) changed.push(key);
+      }
     } else {
-      brief[key] = next[key] || prev[key];
+      // Never let "Not decided yet" overwrite an actual numeric budget.
+      if (key === 'budget' && prev.budget && !/^not decided/i.test(prev.budget) && /^not decided/i.test(next.budget)) {
+        brief[key] = prev.budget;
+      } else {
+        brief[key] = next[key] || prev[key];
+      }
       // A vague first goal ("Something for my gym") gives way to a fuller one.
       if (key === 'goal' && prev.goal && next.goal && next.goal.length > prev.goal.length + 12 && prev.goal.split(' ').length <= 5) brief[key] = next.goal;
       if (brief[key] !== prev[key]) changed.push(key);
@@ -101,53 +111,77 @@ export function mergeBrief(previous, update) {
 const FEATURE_PATTERNS = [
   [/\b(?:book|booking|bookings|schedule|scheduling|reserve|reservations?)\b/i, 'booking'],
   [/\b(?:pay|payment|payments|checkout|stripe|paypal)\b/i, 'online payments'],
-  [/\b(?:sign[- ]?in|log[- ]?in|accounts?|register|registration)\b/i, 'user accounts and sign-in'],
-  [/\b(?:admin|dashboard|back office|manage)\b/i, 'admin dashboard'],
+  [/\b(?:sign[- ]?in|log[- ]?in|user accounts?|register|registration)\b/i, 'user accounts and sign-in'],
+  [/\b(?:admin (?:dashboard|panel|view|portal)|back[- ]?office|staff dashboard)\b/i, 'admin dashboard'],
   [/\b(?:chat|messag(?:e|es|ing))\b/i, 'chat or messaging'],
-  [/\b(?:notifications?|reminders?|push)\b/i, 'notifications'],
-  [/\b(?:reviews?|ratings?)\b/i, 'reviews and ratings'],
-  [/\b(?:delivery|shipping|tracking)\b/i, 'delivery tracking'],
-  [/\b(?:cart|basket)\b/i, 'shopping cart'],
-  [/\b(?:search|filter)\b/i, 'search and filters'],
-  [/\b(?:reports?|analytics)\b/i, 'reports'],
-  [/\b(?:upload|files?|documents?)\b/i, 'file uploads'],
-  [/\b(?:map|location|gps)\b/i, 'maps and location'],
-  [/\b(?:subscription|memberships?)\b/i, 'subscriptions or memberships'],
+  [/\b(?:notifications?|reminders?|push notifications?)\b/i, 'notifications'],
+  [/\b(?:customer reviews?|user reviews?|product reviews?|star ratings?|ratings? and reviews?|reviews? and ratings?|leave a review)\b/i, 'reviews and ratings'],
+  [/\b(?:delivery tracking|order tracking|shipment tracking|package tracking|live gps tracking|gps tracking)\b/i, 'delivery tracking'],
+  [/\b(?:shopping cart|cart|basket)\b/i, 'shopping cart'],
+  [/\b(?:search|filter|filters)\b/i, 'search and filters'],
+  [/\b(?:export(?:ing)? (?:reports?|pdfs?|csv)|custom reports?|reporting|analytics dashboard|sales reports?)\b/i, 'reports'],
+  [/\b(?:upload|uploads|file uploads?|document upload)\b/i, 'file uploads'],
+  [/\b(?:interactive map|map search|live gps|gps tracking|maps? and location)\b/i, 'maps and location'],
+  [/\b(?:subscriptions?|memberships?)\b/i, 'subscriptions or memberships'],
 ];
 const PLATFORM_PATTERNS = [
   [/\b(?:ios|iphone|ipad)\b/i, () => 'iOS app'],
   [/\bandroid\b/i, () => 'Android app'],
   [/\b(?:mobile app|phone app|mobile)\b/i, () => 'mobile app'],
-  [/\b(?:website|web app|web platform|web portal|online store|webshop|web shop|shopify|saas|browser)\b/i, () => 'website'],
-  [/\b(?:desktop|windows app|mac app)\b/i, () => 'desktop app'],
+  [/\b(?:website|web app|web platform|web portal|web dashboard|online store|webshop|web shop|saas|browser)\b/i, () => 'website'],
+  [/\b(?:desktop app|windows app|mac app)\b/i, () => 'desktop app'],
 ];
 const INTEGRATION_PATTERNS = [
   [/\bstripe\b/i, 'Stripe'], [/\bpaypal\b/i, 'PayPal'], [/\bshopify\b/i, 'Shopify'], [/\bquickbooks\b/i, 'QuickBooks'],
   [/\bgoogle calendar\b/i, 'Google Calendar'], [/\bcalendly\b/i, 'Calendly'], [/\bmailchimp\b/i, 'Mailchimp'], [/\bhubspot\b/i, 'HubSpot'],
   [/\bsalesforce\b/i, 'Salesforce'], [/\bgoogle sheets?\b/i, 'Google Sheets'], [/\bxero\b/i, 'Xero'], [/\bzoom\b/i, 'Zoom'],
 ];
+const NEGATED_MOBILE = /\b(?:no|not|without|don'?t want|definitely no)\s+(?:a\s+)?(?:mobile|ios|iphone|android)\b/i;
+const COMPARE_CUE = /\b(?:vs\.?|versus|instead of|why (?:would|should) i|compared to|heard \w+ is)\b/i;
+const CONNECT_CUE = /\b(?:connect|integrat|sync|into|from|using|with|via|billing|checkout|accept|pay|existing|current)\b/i;
+const WORD_TO_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, fifty: 50 };
 const USER_RE = /\b(?:for|used by|use it|users? (?:are|will be)|my|our)\s+(?:the\s+)?((?:gym |new |existing |paying )?(?:members|customers|clients|patients|students|staff|employees|team|teams|teachers|parents|drivers|riders|guests|shoppers|buyers|sellers|vendors|freelancers|doctors|nurses|tenants|landlords|volunteers|subscribers|users|visitors|partners|agents|admins?))\b/i;
+
+function extractSpokenBudget(text) {
+  // Ignore questions asking about Valetrace's published ranges ("what's included in your $800+ range?").
+  const nonRangeQ = String(text || '').replace(/[^.!?]*\b(?:your|published|starting|automation)\s+\$?\d[\d,.]*\+?\s*(?:range|tier|package|plan)[^.!?]*[.!?]?/gi, '');
+  const m1 = nonRangeQ.match(/\$\s?\d[\d,.]*\s?k?(?:\s*(?:-|–|to|or)\s*\$?\s?\d[\d,.]*\s?k?)?|\b\d[\d,.]*\s?k?(?:\s*(?:-|–|to|or)\s*\d[\d,.]*\s?k?)?\s*(?:usd|dollars?)\b/i);
+  if (m1) return m1[0].trim().replace(/[,\.\s]+$/, '').replace(/\s+or\s+/i, ' to ');
+  const m2 = nonRangeQ.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|fifty)(?:\s*(?:-|–|to|or)\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|fifty))?\s+thousand\b/i);
+  if (m2) {
+    const a = WORD_TO_NUM[m2[1].toLowerCase()] ?? Number(m2[1]);
+    const b = m2[2] ? (WORD_TO_NUM[m2[2].toLowerCase()] ?? Number(m2[2])) : null;
+    if (Number.isFinite(a) && a > 0) return b && Number.isFinite(b) ? '$' + (a * 1000).toLocaleString('en-US') + ' to $' + (b * 1000).toLocaleString('en-US') : '$' + (a * 1000).toLocaleString('en-US');
+  }
+  return '';
+}
 
 /** Cheap pass over the client's own words, so the first mention of users, features, platforms and integrations is caught even before the model answers. */
 export function heuristicBrief(userText) {
   const text = String(userText || '');
   const out = {};
-  const money = text.match(/\$\s?\d[\d,.]*\s?k?(?:\s?(?:-|–|to)\s?\$?\s?\d[\d,.]*\s?k?)?|\b\d[\d,.]*\s?k?\s?(?:-|–|to)?\s?\d*[\d,.]*\s?k?\s?(?:usd|dollars)\b/i);
-  if (money) out.budget = money[0].trim().replace(/[,.\s]+$/, '');
-  else if (/\b(?:not sure|no idea|don'?t know)\b[^.?!]*\b(?:budget|cost|price|spend)\b|\b(?:budget|cost|spend)\b[^.?!]*\b(?:not sure|no idea|don'?t know)\b/i.test(text)) out.budget = 'Not decided yet';
+  const statements = text.split(/(?<=[.!?])\s+/).filter((s) => !/\?\s*$/.test(s) && !/^\s*(?:how|what|when|can|could|do|does|is|are|will|would|should)\b/i.test(s)).join(' ');
+  const spokenBudget = extractSpokenBudget(statements) || extractSpokenBudget(text);
+  if (spokenBudget && !/^\s*(?:what|how much|what'?s)\b[^.!?]*\?\s*$/i.test(text.trim())) {
+    out.budget = spokenBudget;
+  } else if (/\b(?:not sure|no idea|don'?t know|haven'?t (?:really )?decided)\b[^.?!]*\b(?:budget|cost|price|spend)\b|\b(?:budget|cost|spend)\b[^.?!]*\b(?:not sure|no idea|don'?t know|haven'?t (?:really )?decided)\b/i.test(text)) {
+    out.budget = 'Not decided yet';
+  }
   const time = text.match(/\b(?:in|within|by|under|around|about|next)?\s*\d+\s*(?:(?:-|–|to)\s*\d+\s*)?(?:days?|weeks?|months?)\b/i)
     || text.match(/\b(?:asap|as soon as possible|next month|this month|no (?:fixed )?(?:deadline|date|rush))\b/i);
-  if (time) out.timeline = time[0].trim().replace(/^./, (c) => c.toUpperCase());
-  // Questions are not statements about the project ("How much will it cost?", "Can it have payments?").
-  const statements = text.split(/(?<=[.!?])\s+/).filter((s) => !/\?\s*$/.test(s) && !/^\s*(?:how|what|when|can|could|do|does|is|are|will|would|should)\b/i.test(s)).join(' ');
+  if (time && !/^\s*can you\b[^.!?]*\?\s*$/i.test(text.trim())) out.timeline = time[0].trim().replace(/^./, (c) => c.toUpperCase());
   if (statements.trim()) {
     const features = FEATURE_PATTERNS.filter(([re]) => re.test(statements)).map(([, label]) => label);
     if (features.length) out.features = features;
+    const noMobile = NEGATED_MOBILE.test(statements);
     let platforms = PLATFORM_PATTERNS.filter(([re]) => re.test(statements)).map(([re, label]) => label(statements.match(re)[0]));
+    if (noMobile) platforms = platforms.filter((p) => !/ios|android|mobile/i.test(p));
     if (platforms.some((p) => p === 'iOS app' || p === 'Android app')) platforms = platforms.filter((p) => p !== 'mobile app');
     if (platforms.length) out.platforms = platforms;
-    const integrations = INTEGRATION_PATTERNS.filter(([re]) => re.test(statements)).map(([, label]) => label);
-    if (integrations.length) out.integrations = integrations;
+    if (!COMPARE_CUE.test(statements)) {
+      const integrations = INTEGRATION_PATTERNS.filter(([re]) => re.test(statements)).map(([, label]) => label);
+      if (integrations.length) out.integrations = integrations;
+    }
     const m = statements.match(USER_RE);
     if (m) out.users = m[1].trim().replace(/^./, (c) => c.toUpperCase());
   }
@@ -247,10 +281,11 @@ export const BRIEF_JSON_SCHEMA = {
   required: ['goal', 'users', 'features', 'platforms', 'integrations', 'budget', 'timeline', 'questions'],
 };
 
-const USER_BUDGET_SIGNAL = /\$\s?\d|\b\d+(?:[.,]\d+)?\s?(?:k|usd|dollars?)\b|\b(?:budget|spend|around|under|up to|max|between)\b.{0,24}\d|\b(?:not sure|no idea|don'?t know|undecided|flexible)\b/i;
+const USER_BUDGET_SIGNAL = /\$\s?\d|\b\d+(?:[.,]\d+)?\s?(?:k|usd|dollars?|thousand)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+thousand\b|\b(?:budget|spend|around|under|up to|max|between)\b.{0,24}\d|\b(?:not sure|no idea|don'?t know|undecided|flexible)\b/i;
 const USER_MOBILE_SIGNAL = /\b(?:ios|iphone|ipad|android|mobile|phone app|app store|play store)\b/i;
-const USER_WEB_SIGNAL = /\b(?:web|website|browser|online store|webshop|portal|saas|shopify)\b/i;
+const USER_WEB_SIGNAL = /\b(?:web|website|browser|online store|webshop|portal|saas)\b/i;
 const USER_DESKTOP_SIGNAL = /\b(?:desktop|windows|mac|macos|linux)\b/i;
+const PUBLISHED_RANGE_Q = /\b(?:your|published|starting|automation)\s+\$?\d[\d,.]*\+?\s*(?:range|tier|package|plan)\b/i;
 
 /** Drop LLM-hallucinated budget (copied from Alex's quoted ranges) or assumed platforms the client never stated. */
 export function sanitizeExtractedBrief(parsed, previous, userText, history = []) {
@@ -261,15 +296,17 @@ export function sanitizeExtractedBrief(parsed, previous, userText, history = [])
     String(userText || ''),
   ].join('\n');
   const prev = normalizeBrief(previous);
-  if (out.budget && !prev.budget && !USER_BUDGET_SIGNAL.test(String(userText || ''))) {
+  const rawUser = String(userText || '');
+  if (out.budget && !prev.budget && (!USER_BUDGET_SIGNAL.test(rawUser) || (PUBLISHED_RANGE_Q.test(rawUser) && !extractSpokenBudget(rawUser)))) {
     out.budget = '';
   }
+  const noMobile = NEGATED_MOBILE.test(clientCorpus);
   if (Array.isArray(out.platforms)) {
     const prevPlats = new Set(prev.platforms.map((p) => p.toLowerCase()));
     out.platforms = out.platforms.filter((p) => {
       const low = String(p || '').toLowerCase();
+      if (/ios|iphone|ipad|android|mobile/.test(low)) return !noMobile && USER_MOBILE_SIGNAL.test(clientCorpus);
       if (prevPlats.has(low)) return true;
-      if (/ios|iphone|ipad|android|mobile/.test(low)) return USER_MOBILE_SIGNAL.test(clientCorpus);
       if (/web|site/.test(low)) return USER_WEB_SIGNAL.test(clientCorpus);
       if (/desktop/.test(low)) return USER_DESKTOP_SIGNAL.test(clientCorpus);
       return false;
@@ -285,7 +322,7 @@ export const BRIEF_SYSTEM = [
   '- users: who will use it, for example "Gym members" or "My staff". If the client says who uses it, fill this even if nobody asked.',
   '- features: array of short must-have features in plain words, for example ["class booking", "online payments"]. Split combined statements: "book classes and pay online" gives two features.',
   '- platforms: array from ["website", "mobile app", "iOS app", "Android app", "desktop app"], ONLY if the client explicitly stated it. Never assume "mobile app" when the client did not mention mobile, iOS, iPhone, or Android.',
-  '- integrations: array of existing tools or services it must connect to, only if the client named them.',
+  '- integrations: array of existing tools or services it must connect to, ONLY if the client wants to integrate with them (not when merely comparing alternatives like "why not Shopify?").',
   '- budget: the client\'s budget in USD, or "Not decided yet".',
   '- timeline: when the client wants it, in their words.',
   '- questions: array of questions the CLIENT asked that need an answer from the engineering team, such as technical feasibility. Do not include questions about price, process or whether Alex is human, and never include questions Alex asked the client.',
@@ -315,7 +352,7 @@ export function polishReply(text, { askedWho = false, askedBuild = false } = {})
   }
   const filler = /^(?:that'?s (?:great|awesome|wonderful|fantastic|exciting)|great(?: question| idea)?|awesome|wonderful|fantastic|excellent|perfect|sure(?: thing)?|absolutely|of course|certainly|got it|thanks(?: for sharing| for that)?|thank you(?: for sharing)?|no problem|sounds good|good question)[,.!]+\s*/i;
   for (let i = 0; i < 3 && filler.test(s); i++) s = s.replace(filler, '');
-  s = s.replace(/(?:^|(?<=[.!?]\s))i take meetings and pass your notes to them\.\s*/gi, '');
+  if (!askedBuild) s = s.replace(/(?:^|(?<=[.!?]\s))i take meetings and pass your notes to them\.\s*/gi, '');
   s = s.replace(/^(?:let'?s start planning(?: your \w+)?|i'?ll guide you through the process|i'?ll take notes[^.!?]*)[,.!]+\s*/i, '');
   s = s.trim();
   if (s) s = s.replace(/^./, (c) => c.toUpperCase());
