@@ -63,7 +63,7 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
   <div class="flex gap-2 mt-4"><button class="btn btn-sm" data-cc="yes">Accept</button><button class="btn btn-sm btn-ghost" data-cc="no">Essential only</button></div>
 </div>
 
-<button id="chatBtn" hidden={app || path.startsWith('/meet')} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-keyshortcuts="Control+K Meta+K">
+<button id="chatBtn" hidden={app || path.startsWith('/meet')} class="fixed z-[60] right-4 bottom-4 sm:right-6 sm:bottom-6 h-12 pl-3 pr-4 rounded-full flex items-center gap-2.5 text-[14px] font-medium shadow-[var(--sh2)] transition-transform hover:-translate-y-0.5" style="background:#141518e6;color:#fff;border:1px solid #ffffff1f;backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px #000" aria-haspopup="dialog" aria-expanded="false" aria-controls="vsChat" aria-label="Ask Alex" aria-keyshortcuts="Control+K Meta+K">
   <Mark size={18} />
   <span>Ask Alex</span>
 </button>
@@ -196,5 +196,13 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
   html[data-ptheme=light] #cc p a{color:#b9410c!important}
   html[data-ptheme=light] #cc .btn-ghost{color:#1c1612!important;border-color:rgba(30,22,16,.25)!important;background:#f4f0ea!important}
 </style>
+  <style is:global>
+    /* Mobile: icon-only Ask Alex launcher in a reserved right rail, so it never covers text, prices or controls. */
+    @media (max-width:720px){
+      body:has(> #chatBtn) > main, body:has(> #chatBtn) > footer{padding-right:56px!important;box-sizing:border-box}
+      #chatBtn{width:48px!important;min-width:48px;padding:0!important;justify-content:center!important;right:6px!important;gap:0!important}
+      #chatBtn>span:not([aria-hidden="true"]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    }
+  </style>
 </body>
 </html>
