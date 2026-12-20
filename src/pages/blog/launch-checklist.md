@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Post.astro
-title: "The pre-launch checklist for web apps: 20 things to verify"
+title: "Web app pre-launch checklist: 20 things to verify"
 description: "Before real users touch your app, check these security, reliability and usability essentials."
 date: "2026-10-22"
 read: 7

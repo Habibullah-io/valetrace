@@ -33,3 +33,12 @@
 /meet/*
   X-Robots-Tag: noindex
   Cache-Control: no-cache
+/alex-options
+  X-Robots-Tag: noindex, nofollow
+/alex-options/*
+  X-Robots-Tag: noindex, nofollow
+/demos/*
+  X-Robots-Tag: noindex, nofollow
+/api/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

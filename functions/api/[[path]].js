@@ -314,7 +314,7 @@ async function handle(ctx) {
       const token = clip(url.searchParams.get('t'), 80);
       if (!token) return bad('Missing token');
       try { await env.DB.prepare("UPDATE followups SET status='unsubscribed' WHERE token=?").bind(token).run(); } catch { /* table optional */ }
-      return new Response('<!doctype html><title>Unsubscribed</title><p style="font-family:sans-serif">You will not get another follow-up about that conversation.</p>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+      return new Response('<!doctype html><title>Unsubscribed</title><p style="font-family:sans-serif">You will not get another follow-up about that conversation.</p>', { headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
     }
     if (p === 'chat/leave' && m === 'POST') {
       if (!(await rateLimit(env, `leave:${ip}`, 5, 3600))) return json({ ok: true });
@@ -328,7 +328,8 @@ async function handle(ctx) {
         if (prior) return json({ ok: true, skipped: prior.status });
         await env.DB.prepare("INSERT INTO followups (email, session, topic, token, status) VALUES (?,?,?,?,'queued')").bind(email, clip(d.session, 64), topic, token).run();
       } catch { return json({ ok: true, skipped: true }); }
-      const mail = followupEmail({ topic, resumeUrl: origin + (d.path || '/start'), unsubscribeUrl: `${origin}/api/unsubscribe?t=${token}` });
+      const safeResumePath = typeof d.path === 'string' && /^\/(?!\/)[a-zA-Z0-9/_-]{0,120}$/.test(d.path) ? d.path : '/start';
+      const mail = followupEmail({ topic, resumeUrl: origin + safeResumePath, unsubscribeUrl: `${origin}/api/unsubscribe?t=${token}` });
       if (!followupAllowed(mail.text)) return json({ ok: true, skipped: 'copy' });
       const sent = await notify(env, mail.subject, mail.text, email);
       if (sent === 'sent') { try { await env.DB.prepare("UPDATE followups SET status='sent', sent_at=CURRENT_TIMESTAMP WHERE email=?").bind(email).run(); } catch { /* optional */ } }

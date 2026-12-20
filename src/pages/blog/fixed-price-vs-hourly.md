@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Post.astro
-title: "Fixed price vs hourly: how to buy software development without surprises"
+title: "Fixed price vs hourly: buying software without surprises"
 description: "Why fixed-scope pricing protects founders and small businesses — and how to make it work."
 date: "2026-10-15"
 read: 5

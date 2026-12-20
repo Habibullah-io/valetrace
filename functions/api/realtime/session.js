@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
     if (!/^[a-f0-9]{48}$/i.test(meetingToken) || !env.DB) return json({ error: 'This meeting link is invalid.' }, 403);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(meetingToken));
     const tokenHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    let booking; try { booking = await env.DB.prepare('SELECT slot,status,name,topic,duration FROM bookings WHERE join_token_hash=?').bind(tokenHash).first(); } catch { return json({ error: 'Meeting room setup is incomplete. Apply migration 0012_meeting_tokens.' }, 503); }
+    let booking; try { booking = await env.DB.prepare('SELECT slot,status,name,topic,duration FROM bookings WHERE join_token_hash=?').bind(tokenHash).first(); } catch { return json({ error: 'Meeting room setup is temporarily unavailable. Please contact the team.' }, 503); }
     const starts = booking ? Date.parse(booking.slot) : 0;
     const ends = starts + Math.max(15, Math.min(60, Number(booking?.duration) || 30)) * 60000;
     if (!booking || booking.status === 'cancelled' || booking.status === 'done' || Date.now() < starts - 15 * 60000 || Date.now() > ends + 15 * 60000) return json({ error: 'This meeting room is not available. Check the meeting time or contact the team.' }, 403);

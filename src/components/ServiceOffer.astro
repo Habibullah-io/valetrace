@@ -18,7 +18,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 const inds = industries.filter((i) => i.services.includes(s.slug));
 const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).concat(services.filter((x) => x.pillar !== s.pillar)).slice(0, 3);
 const pkgFor: Record<string, string> = { 'web-development': 'launch-site', 'mobile-apps': 'mobile-app', 'custom-software': 'mvp', 'saas-mvp': 'mvp', ecommerce: 'ecommerce', 'ui-ux-design': 'launch-site', 'ai-integration': 'ai-product' };
-const svcPhoto: Record<string, string> = { 'web-development': 'step-3', 'mobile-apps': 'path-mvp', 'custom-software': 'path-tools', 'saas-mvp': 'path-mvp', ecommerce: 'path-store', 'ui-ux-design': 'path-mvp', 'ai-integration': 'path-ai', 'care-plans': 'step-6' };
+const svcPhoto: Record<string, string> = { 'web-development': 'step-3', 'mobile-apps': 'step-5', 'custom-software': 'path-tools', 'saas-mvp': 'path-mvp', ecommerce: 'path-store', 'ui-ux-design': 'step-3', 'ai-integration': 'path-ai', 'care-plans': 'step-6' };
 const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor[s.slug]}` : ''}`;
 ---
 <Base title={`${s.name} — from $${s.from.toLocaleString()}`} description={`${s.tagline} ${s.overview[0]}`} schema={[schema, faqSchema]}>

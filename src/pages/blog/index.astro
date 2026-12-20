@@ -5,7 +5,7 @@ const posts = Object.values(import.meta.glob('./*.md', { eager: true })) as any[
 posts.sort((a, b) => +new Date(b.frontmatter.date) - +new Date(a.frontmatter.date));
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 ---
-<Base title="Journal" description="Practical notes on building, launching and buying websites and apps.">
+<Base title="Journal" description="Practical articles for founders and business owners on software costs, fixed-price scoping, pre-launch checklists, and post-launch care.">
   <PageHead eyebrow="Journal" title="Notes on building and buying software." lead="Practical articles for founders and business owners, focused on costs, choices and what to check." />
   <section class="wrap-n mt-10">
     <div class="relative"><label for="bs" class="sr-only">Search the journal</label>

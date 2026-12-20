@@ -31,7 +31,7 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
 <head>
 <meta charset="utf-8" /><script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__fx)d.classList.add("rv-all")},2500)})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{fullTitle}</title>
-<meta name="description" content={description} />
+<meta name="description" content={metaDesc} />
 {noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonical} />
 <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
@@ -40,7 +40,7 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <meta name="theme-color" content="#0b0a09" /><meta name="color-scheme" content="dark" />
-<meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} />
+<meta property="og:type" content="website" /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={metaDesc} />
 <meta property="og:url" content={canonical} /><meta property="og:image" content={og} /><meta property="og:site_name" content={site.name} />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json" set:html={JSON.stringify(org)} />

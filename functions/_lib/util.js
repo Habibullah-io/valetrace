@@ -1,6 +1,6 @@
 export const STUDIO = 'Valetrace';
 export const STUDIO_AUTHORS = ['Valetrace', 'VeriShipped'];
-export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', ...h } });
+export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', ...h } });
 export const ipOf = (req) => req.headers.get('cf-connecting-ip') || '0.0.0.0';
 // fixed-window rate limit in D1 (100k writes/day free vs KV 1k): `limit` hits per `win` seconds
 export async function rateLimit(env, key, limit, win) {
@@ -44,7 +44,7 @@ export async function authed(req, env) {
   if (!env.ADMIN_PASSWORD || !pw) return false;
   if (env.ADMIN_EMAIL && (req.headers.get('x-admin-email') || '').trim().toLowerCase() !== String(env.ADMIN_EMAIL).toLowerCase()) return false;
   const enc = new TextEncoder(); const a = await crypto.subtle.digest('SHA-256', enc.encode(pw)); const b = await crypto.subtle.digest('SHA-256', enc.encode(env.ADMIN_PASSWORD));
-  const okPw = crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b) : btoa(String.fromCharCode(...new Uint8Array(a))) === btoa(String.fromCharCode(...new Uint8Array(b)));
+  const okPw = crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b) : timingSafeEqualStr(btoa(String.fromCharCode(...new Uint8Array(a))), btoa(String.fromCharCode(...new Uint8Array(b))));
   if (!okPw) return false;
   // Optional TOTP 2FA: once enabled, every admin request also needs a short-lived admin session issued after a valid code.
   const tf = await setting(env, 'totp', null); if (!tf || !tf.enabled) return true;

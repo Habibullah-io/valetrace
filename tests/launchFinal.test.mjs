@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { json } from '../functions/_lib/util.js';
+
+const read = (p) => readFile(new URL('../' + p, import.meta.url), 'utf8');
+
+test('json() defaults to nosniff and no-store while allowing explicit cache-control override', async () => {
+  const res = json({ ok: true });
+  assert.equal(res.headers.get('content-type'), 'application/json');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+
+  const cached = json({ ok: true }, 200, { 'cache-control': 'public, max-age=60' });
+  assert.equal(cached.headers.get('cache-control'), 'public, max-age=60');
+  assert.equal(cached.headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('photography rules: pg-pricing removed, mobile-apps uses step-5, CTA avoids duplicating step-5', async () => {
+  const [pricing, pageHead, svcOffer, cta] = await Promise.all([
+    read('src/pages/pricing.astro'),
+    read('src/components/PageHead.astro'),
+    read('src/components/ServiceOffer.astro'),
+    read('src/components/CTA.astro'),
+  ]);
+  assert.doesNotMatch(pricing, /pg-pricing/);
+  assert.doesNotMatch(pageHead, /pg-pricing/);
+  assert.match(pricing, /photo="cta-finance"/);
+  assert.match(svcOffer, /'mobile-apps': 'step-5'/);
+  assert.match(svcOffer, /'ui-ux-design': 'step-3'/);
+  assert.match(cta, /mobile: \{ photo: 'step-3'/);
+});
+
+test('SEO hardening: sitemap excludes /legal and /blog/post, noindex on internal pages, Service JSON-LD on industries', async () => {
+  const [astroCfg, blogPost, alexOpt, headers, indSlug, base] = await Promise.all([
+    read('astro.config.mjs'),
+    read('src/pages/blog/post/index.astro'),
+    read('src/pages/alex-options.astro'),
+    read('public/_headers'),
+    read('src/pages/industries/[slug].astro'),
+    read('src/layouts/Base.astro'),
+  ]);
+  assert.match(astroCfg, /legal/);
+  assert.match(astroCfg, /blog\\/post/);
+  assert.match(blogPost, /noindex/);
+  assert.match(alexOpt, /name="robots" content="noindex, nofollow"/);
+  assert.match(headers, /\/alex-options/);
+  assert.match(headers, /\/api\/\*/);
+  assert.match(indSlug, /'@type': 'Service'/);
+  assert.match(base, /const metaDesc =/);
+});
+
+test('privacy, client room, and backend hardening regressions', async () => {
+  const [privacy, portal, api, rt] = await Promise.all([
+    read('src/pages/privacy.astro'),
+    read('src/pages/portal.astro'),
+    read('functions/api/[[path]].js'),
+    read('functions/api/realtime/session.js'),
+  ]);
+  assert.doesNotMatch(privacy, /Your currency/);
+  assert.match(privacy, /Google: optional sign-in/);
+  assert.doesNotMatch(portal, /<ol id="crumb"/);
+  assert.match(api, /safeResumePath/);
+  assert.doesNotMatch(rt, /0012_meeting_tokens/);
+});

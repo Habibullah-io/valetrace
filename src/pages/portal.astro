@@ -53,7 +53,7 @@ import '../styles/portal-app.css';
       <div class="ps-main">
         <header class="ps-top">
           <button type="button" class="ps-burger" id="pburger" aria-label="Open navigation" aria-controls="pside" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-          <div class="ps-title"><ol id="crumb" class="ps-crumb" aria-label="Breadcrumb"></ol><h1 id="ptitle">Overview</h1></div>
+          <div class="ps-title"><h1 id="ptitle">Overview</h1></div>
           <div class="ps-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="psearch" type="search" placeholder="Search sections, projects, invoices" aria-label="Search the client room" autocomplete="off" aria-controls="psres" /><kbd>/</kbd><div class="ps-sres" id="psres" hidden></div></div>
           <div class="ps-acts">
             <button type="button" class="ps-ib" id="pbell" aria-label="Notifications" aria-expanded="false" aria-controls="pbellp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><em id="pbellc" hidden></em></button>
@@ -319,7 +319,7 @@ import '../styles/portal-app.css';
     if (thumb) thumb.innerHTML = [['overview', 'Project'], ['approvals', 'Approve'], ['messages', 'Messages'], ['invoices', 'Invoices']].map(([k, l]) => `<a href="#/${k}${PID ? '/' + PID : ''}" ${TAB === k ? 'aria-current="page"' : ''}>${l}${badge[k] ? ` (${badge[k]})` : ''}</a>`).join('');
     const perProj = !!TITLES[TAB];
     $('ptitle').textContent = TAB === 'overview' ? 'Overview' : TABS.find((t) => t[0] === TAB)![1];
-    $('crumb').innerHTML = `<li><a href="#/overview">Client room</a></li>${perProj && p ? `<li><a href="#/overview">${esc(p.name)}</a></li>` : ''}<li aria-current="page">${TABS.find((t) => t[0] === TAB)![1]}</li>`;
+    if ($('crumb')) $('crumb').innerHTML = `<li><a href="#/overview">Client room</a></li>${perProj && p ? `<li><a href="#/overview">${esc(p.name)}</a></li>` : ''}<li aria-current="page">${TABS.find((t) => t[0] === TAB)![1]}</li>`;
     $('pswl').classList.toggle('hidden', !(perProj && D.projects.length > 1)); $('pswl').classList.toggle('flex', perProj && D.projects.length > 1);
     ($('psw') as HTMLSelectElement).innerHTML = D.projects.map((x: any) => `<option value="${x.id}" ${p && x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
     const head = (t: string, d: string) => `<header class="ps-h"><div><h2>${t}</h2>${d ? `<p>${d}</p>` : ''}</div></header>`;

@@ -9,8 +9,9 @@ import { services } from '../../data/services';
 export function getStaticPaths() { return industries.map((i) => ({ params: { slug: i.slug }, props: { i } })); }
 const { i } = Astro.props;
 const svc = services.filter((s) => i.services.includes(s.slug));
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: i.name + ' software development', serviceType: i.name + ' software development', areaServed: 'Worldwide', provider: { '@type': 'Organization', name: 'Valetrace' }, description: i.tagline };
 ---
-<Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`}>
+<Base title={`${i.name} software development`} description={`${i.tagline} ${i.intro}`} schema={schema}>
   <LxHero photo={`ind-${i.slug}`} pos="50% 50%" tall>
     <h1>{i.name} software, <em>designed, built and launched.</em></h1>
     <p class="lx-ihero-lead">{i.intro}</p>
