@@ -200,7 +200,7 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
     /* Mobile: icon-only Ask Alex launcher in a reserved right rail, so it never covers text, prices or controls. */
     @media (max-width:720px){
       body:has(> #chatBtn) > main>*{margin-right:-56px!important;width:auto!important;max-width:none!important;padding-right:56px!important;box-sizing:border-box}
-      body:has(> #chatBtn) > footer{margin-right:-56px!important;width:auto!important;max-width:none!important;padding-right:56px!important;box-sizing:border-box}
+      body:has(> #chatBtn) > footer{padding-right:56px!important;box-sizing:border-box}
       body:has(> #chatBtn) > main{padding-right:56px!important;box-sizing:border-box}
       #chatBtn{width:48px!important;min-width:48px;padding:0!important;justify-content:center!important;right:6px!important;gap:0!important}
       #chatBtn>span:not([aria-hidden="true"]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
