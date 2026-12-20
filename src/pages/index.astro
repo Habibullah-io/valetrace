@@ -161,7 +161,7 @@ const ranges = ['launch-site', 'business-site', 'ecommerce', 'ai-product', 'mvp'
       <ol class="lx-stack" data-stack-cards>
         {steps.map((st, i) => <li class="lx-card" style={`--i:${i}`} data-card>
           <div class="lx-card-in">
-            <div class="lx-card-ph"><Pic name={`step-${i + 1}`} widths={[960, 1600]} w={1600} h={1067} sizes="(min-width: 900px) 30vw, 92vw" /></div>
+            <div class="lx-card-ph"><Pic name={i === 4 ? 'mobile-phones' : `step-${i + 1}`} widths={[960, 1600]} w={1600} h={1067} sizes="(min-width: 900px) 30vw, 92vw" /></div>
             <div class="lx-card-tx">
               <span class="lx-card-n">{st.n}</span>
               <h3>{st.t}</h3>
