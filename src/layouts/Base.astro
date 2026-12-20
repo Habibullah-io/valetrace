@@ -181,6 +181,14 @@ const lxDetail = lxPage && /^\/(services\/[^/]+|industries\/[^/]+|pricing|proces
 <style is:global>
   /* Cookie banner: readable body text on its dark card, and a light card that matches the light theme of the client room and Meet Alex. */
   #cc p{color:#d9d1c6!important}
+  /* Slim bottom cookie bar (overrides the card widths set in system.css and cinematic.css). */
+  #cc:not(.hidden){display:flex!important;align-items:center;gap:8px 20px;left:12px!important;right:12px!important;bottom:12px!important;max-width:none!important;padding:10px 18px!important}
+  #cc #ccT{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #cc p{margin-top:0!important;flex:1 1 auto;min-width:0}
+  #cc>div.flex{margin-top:0!important;flex:none}
+  #cc .btn{min-height:40px}
+  #cc:not(.hidden)+#chatBtn{bottom:84px!important}
+  @media (max-width:720px){#cc:not(.hidden){flex-wrap:wrap;left:8px!important;right:8px!important;bottom:8px!important;padding:10px 12px!important}#cc p{flex-basis:100%}#cc>div.flex{width:100%}#cc .btn{flex:1}#cc:not(.hidden)+#chatBtn{bottom:128px!important}}
   #cc p a{color:#ffb38a!important}
   html[data-ptheme=light] #cc{background:#ffffff!important;border-color:rgba(30,22,16,.16)!important;box-shadow:0 18px 44px -20px rgba(30,22,16,.35)!important;color:#1c1612!important}
   html[data-ptheme=light] #cc #ccT{color:#1c1612!important}
