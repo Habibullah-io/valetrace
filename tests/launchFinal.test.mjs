@@ -40,14 +40,14 @@ test('SEO hardening: sitemap excludes /legal and /blog/post, noindex on internal
     read('src/pages/industries/[slug].astro'),
     read('src/layouts/Base.astro'),
   ]);
-  assert.match(astroCfg, /legal/);
-  assert.match(astroCfg, /blog\\/post/);
-  assert.match(blogPost, /noindex/);
-  assert.match(alexOpt, /name="robots" content="noindex, nofollow"/);
-  assert.match(headers, /\/alex-options/);
-  assert.match(headers, /\/api\/\*/);
-  assert.match(indSlug, /'@type': 'Service'/);
-  assert.match(base, /const metaDesc =/);
+  assert.ok(astroCfg.includes('legal'));
+  assert.ok(astroCfg.includes('blog\\/post'));
+  assert.ok(blogPost.includes('noindex'));
+  assert.ok(alexOpt.includes('name="robots" content="noindex, nofollow"'));
+  assert.ok(headers.includes('/alex-options'));
+  assert.ok(headers.includes('/api/*'));
+  assert.ok(indSlug.includes("'@type': 'Service'"));
+  assert.ok(base.includes('const metaDesc ='));
 });
 
 test('privacy, client room, and backend hardening regressions', async () => {
@@ -57,9 +57,9 @@ test('privacy, client room, and backend hardening regressions', async () => {
     read('functions/api/[[path]].js'),
     read('functions/api/realtime/session.js'),
   ]);
-  assert.doesNotMatch(privacy, /Your currency/);
-  assert.match(privacy, /Google: optional sign-in/);
-  assert.doesNotMatch(portal, /<ol id="crumb"/);
-  assert.match(api, /safeResumePath/);
-  assert.doesNotMatch(rt, /0012_meeting_tokens/);
+  assert.ok(!privacy.includes('Your currency'));
+  assert.ok(privacy.includes('Google: optional sign-in'));
+  assert.ok(!portal.includes('<ol id="crumb"'));
+  assert.ok(api.includes('safeResumePath'));
+  assert.ok(!rt.includes('0012_meeting_tokens'));
 });

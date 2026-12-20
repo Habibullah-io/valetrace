@@ -16,6 +16,7 @@ import Icon from '../components/Icon.astro';
 import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 interface Props { title?: string; description?: string; schema?: object; noindex?: boolean; bare?: boolean; app?: boolean }
 const { title, description = 'Websites, apps and AI features, built by our engineering team at a fixed USD price. You can follow every step.', schema, noindex = false, app = false } = Astro.props;
+const metaDesc = (() => { const d = String(description || "").replace(/\s+/g, " ").trim(); if (d.length <= 158) return d; const cut = d.slice(0, 155); const stop = cut.lastIndexOf(". "); if (stop >= 95) return cut.slice(0, stop + 1); const sp = cut.lastIndexOf(" "); return (sp > 90 ? cut.slice(0, sp) : cut).replace(/[,;:-]+$/, "") + "…"; })();
 const fullTitle = title ? (title.includes(site.name) ? title : `${title} — ${site.name}`) : `${site.name} — Software development company`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.png', Astro.site);
