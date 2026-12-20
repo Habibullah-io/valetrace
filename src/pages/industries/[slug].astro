@@ -23,11 +23,11 @@ const schema = { '@context': 'https://schema.org', '@type': 'Service', name: i.n
     </Fragment>
   </LxHero>
   <section class="sec" data-tone="bone" style="padding-top:48px"><div class="wrap">
-    <div class="head"><span class="mono">01 — Common problems</span><div><h2 data-split="scroll">Common problems in <em>{i.name.toLowerCase()}</em>.</h2><p data-r>These are problems businesses in this industry often bring to us. Your Blueprint confirms which ones apply to you.</p></div></div>
+    <div class="head"><span class="mono">01 — Common problems</span><div><h2 data-split="scroll">Common problems in <em>{i.name}</em>.</h2><p data-r>These are problems businesses in this industry often bring to us. Your Blueprint confirms which ones apply to you.</p></div></div>
     <div class="grid md:grid-cols-3 gap-4">{i.challenges.map(([t, d], n) => <div class="card lift13" data-r style={`--d:${n * 70}ms`}><div class="num">0{n + 1}</div><h3 class="h3 mt-3">{t}</h3><p class="mut mt-2 text-[15px]">{d}</p></div>)}</div>
   </div></section>
   <section class="sec" data-tone="warm" style="padding-top:20px"><div class="wrap">
-    <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">What we can <em>build for you.</em></h2><p data-r>These are the kinds of systems we build for {i.name.toLowerCase()}. Your written Blueprint decides which ones are included.</p></div></div>
+    <div class="head"><span class="mono">02 — What we build</span><div><h2 data-split="scroll">What we can <em>build for you.</em></h2><p data-r>These are the kinds of systems we build for {i.name}. Your written Blueprint decides which ones are included.</p></div></div>
     <div class="grid lg:grid-cols-2 gap-12 items-start">
     <div data-r><ul class="grid gap-3 text-[16px]">{i.solutions.map((x) => <li class="check">{x}</li>)}</ul>
       <div class="card mt-8 text-[14.5px]"><div class="font-medium flex gap-2 items-center"><Icon name="ShieldCheck" size={16} /> Security and data protection</div><p class="mut mt-2">{i.compliance}</p></div></div>

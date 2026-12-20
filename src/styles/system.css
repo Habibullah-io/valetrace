@@ -400,6 +400,15 @@ a.pk.ai{border-color:rgba(255,90,31,.4);background:linear-gradient(180deg,rgba(2
 @keyframes assemble{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #cc{position:fixed;left:16px;right:auto;bottom:16px;z-index:80;max-width:420px;background:#161311;border:1px solid var(--line-2);box-shadow:var(--shadow)}
 #cc:not(.hidden)+#chatBtn{bottom:188px}
+/* Cookie card as a slim bottom bar, so it covers as little page content and as few controls as possible. Consent buttons stay visible. */
+#cc{left:12px;right:12px;bottom:12px;max-width:none;padding:10px 16px!important;display:flex;align-items:center;gap:10px 20px;border-radius:14px}
+#cc.hidden{display:none}
+#cc #ccT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#cc p{margin-top:0!important;flex:1;font-size:13px!important;line-height:1.45}
+#cc>div.flex{margin-top:0!important;flex:none}
+#cc .btn{min-height:40px}
+#cc:not(.hidden)+#chatBtn{bottom:96px}
+@media (max-width:720px){#cc{flex-wrap:wrap;padding:10px 12px!important;bottom:8px;left:8px;right:8px}#cc p{flex-basis:100%}#cc>div.flex{width:100%}#cc .btn{flex:1}#cc:not(.hidden)+#chatBtn{bottom:150px}}
 .tb11{display:none}
 .menu{position:relative}
 .menu span,.menu span:before,.menu span:after{display:block;width:16px;height:1.5px;background:currentColor;border-radius:2px}

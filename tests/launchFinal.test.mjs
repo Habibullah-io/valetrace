@@ -26,7 +26,7 @@ test('photography rules: pg-pricing removed, mobile-apps uses step-5, CTA avoids
   assert.doesNotMatch(pricing, /pg-pricing/);
   assert.doesNotMatch(pageHead, /pg-pricing/);
   assert.match(pricing, /photo="cta-finance"/);
-  assert.match(svcOffer, /'mobile-apps': 'step-5'/);
+  assert.match(svcOffer, /'mobile-apps': 'mobile-phones'/);
   assert.match(svcOffer, /'ui-ux-design': 'step-3'/);
   assert.match(cta, /mobile: \{ photo: 'step-3'/);
 });
@@ -62,4 +62,22 @@ test('privacy, client room, and backend hardening regressions', async () => {
   assert.ok(!portal.includes('<ol id="crumb"'));
   assert.ok(api.includes('safeResumePath'));
   assert.ok(!rt.includes('0012_meeting_tokens'));
+});
+
+test('WEB-16 follow-up: process deliverables match steps, casing kept, cookie bar slim, people photos replaced', async () => {
+  const [proc, svc, ind, meet, blog, terms, css, home, head] = await Promise.all([
+    read('src/pages/process.astro'), read('src/components/ServiceOffer.astro'), read('src/pages/industries/[slug].astro'),
+    read('src/pages/meet.astro'), read('src/pages/blog/care-after-launch.md'), read('src/pages/terms.astro'),
+    read('src/styles/system.css'), read('src/pages/index.astro'), read('src/components/PageHead.astro'),
+  ]);
+  const design = proc.indexOf('A design preview to approve before building starts');
+  const build = proc.indexOf('A link to a private preview (staging) that we update');
+  assert.ok(design > 0 && build > design, 'Design step lists the design preview, Build step lists the staging preview');
+  assert.doesNotMatch(svc, /s\.name\.toLowerCase\(\)/);
+  assert.doesNotMatch(ind, /i\.name\.toLowerCase\(\)/);
+  assert.doesNotMatch(meet, /Book a call/);
+  assert.doesNotMatch(blog, /client portal/);
+  assert.doesNotMatch(terms, /\{paymentTerms\}\./);
+  assert.match(css, /Cookie card as a slim bottom bar/);
+  for (const f of [home, head, svc]) assert.doesNotMatch(f, /path-mvp|path-store|path-tools/);
 });

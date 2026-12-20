@@ -7,15 +7,15 @@ const pick = (): [string, string] => {
   if (photo) return [photo, pos || '50% 50%'];
   if (path.startsWith('/services/ai')) return ['pg-ai', '50% 50%'];
   if (path.startsWith('/services/web/')) return ['step-3', '50% 50%'];
-  if (path.startsWith('/services/mobile/')) return ['step-5', '50% 50%'];
-  if (path.startsWith('/services/custom/')) return ['path-tools', '50% 45%'];
+  if (path.startsWith('/services/mobile/')) return ['mobile-phones', '50% 50%'];
+  if (path.startsWith('/services/custom/')) return ['step-4', '50% 50%'];
   if (path.startsWith('/services/webapps/')) return ['step-4', '50% 50%'];
   if (path.startsWith('/services')) return ['pg-services', '50% 45%'];
   if (path.startsWith('/industr')) return ['pg-industries', '50% 50%'];
   if (path.startsWith('/pricing') || path.startsWith('/engagement')) return ['cta-finance', '50% 50%'];
   if (path.startsWith('/about')) return ['pg-about', '50% 40%'];
   if (path.startsWith('/process') || path.startsWith('/guarantee')) return ['step-2', '50% 50%'];
-  if (path.startsWith('/work')) return ['path-tools', '50% 45%'];
+  if (path.startsWith('/work')) return ['step-4', '50% 50%'];
   if (/^\/(contact|book|quote|start|refer)/.test(path)) return ['hero', '60% 50%'];
   if (path.startsWith('/blog') || path.startsWith('/resources') || path.startsWith('/technolog')) return ['step-3', '50% 50%'];
   return ['step-1', '50% 50%'];

@@ -18,4 +18,4 @@ We do not take over software someone else built. If the product was not ours, a 
 
 ## How you use it
 
-Requests go through the client portal, in writing, against the product you already accepted. If a request is larger than care, it becomes a change request with its own price.
+Requests go through your client room, in writing, against the product you already accepted. If a request is larger than care, it becomes a change request with its own price.

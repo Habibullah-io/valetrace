@@ -18,7 +18,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 const inds = industries.filter((i) => i.services.includes(s.slug));
 const rel = services.filter((x) => x.slug !== s.slug && x.pillar === s.pillar).concat(services.filter((x) => x.pillar !== s.pillar)).slice(0, 3);
 const pkgFor: Record<string, string> = { 'web-development': 'launch-site', 'mobile-apps': 'mobile-app', 'custom-software': 'mvp', 'saas-mvp': 'mvp', ecommerce: 'ecommerce', 'ui-ux-design': 'launch-site', 'ai-integration': 'ai-product' };
-const svcPhoto: Record<string, string> = { 'web-development': 'step-3', 'mobile-apps': 'step-5', 'custom-software': 'path-tools', 'saas-mvp': 'path-mvp', ecommerce: 'path-store', 'ui-ux-design': 'step-3', 'ai-integration': 'path-ai', 'care-plans': 'step-6' };
+const svcPhoto: Record<string, string> = { 'web-development': 'step-3', 'mobile-apps': 'mobile-phones', 'custom-software': 'step-4', 'saas-mvp': 'pg-about', ecommerce: 'ind-ecommerce', 'ui-ux-design': 'step-3', 'ai-integration': 'path-ai', 'care-plans': 'step-6' };
 const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor[s.slug]}` : ''}`;
 ---
 <Base title={`${s.name} — from $${s.from.toLocaleString()}`} description={`${s.tagline} ${s.overview[0]}`} schema={[schema, faqSchema]}>
@@ -45,7 +45,7 @@ const startHref = `/start?service=${s.slug}${pkgFor[s.slug] ? `&package=${pkgFor
   <section id="process" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Process</div><h2 class="h2 mt-3">How we run this project</h2>
     <ol class="grid md:grid-cols-4 gap-4 mt-10" style="counter-reset:s">{s.process.map(([t, d]) => <li class="card stp7 grid gap-3"><h3 class="font-semibold text-[17px]">{t}</h3><p class="mut text-[14.5px]">{d}</p></li>)}</ol></div></section>
 
-  <section id="stack" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Tech stack</div><h2 class="h2 mt-3">Tools we use for {s.name.toLowerCase()}</h2>
+  <section id="stack" class="sec scroll-mt-32"><div class="wrap"><div class="eyebrow">Tech stack</div><h2 class="h2 mt-3">Tools we use for {s.name}</h2>
     <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-8">{s.stack.map((t) => { const l = logo(t); return <div class="logo7"><span style={`color:${l.hex}`} set:html={l.svg} /><span>{t}</span></div>; })}</div>
     <a href="/technologies" class="nl mt-6 inline-block text-[14px]">See all technologies →</a></div></section>
 
